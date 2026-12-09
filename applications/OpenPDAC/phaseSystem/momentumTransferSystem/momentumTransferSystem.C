@@ -1274,14 +1274,29 @@ void Foam::momentumTransferSystem::dragEnergy
                 (
                     (otherPhase/max(otherPhase, otherPhase.residualAlpha()))*K
                 );
-                volVectorField dragForce(K1 * (j == -1 ? -Uphis[i] : (Uphis[j] - Uphis[i])));
-                
-                const volVectorField& Umult = 
-                    (phase.name() != continuousPhaseName) ? Uphis[i] :
-                    (otherPhase.name() != continuousPhaseName) ? Uphis[j] :
-                    volVectorField("Umult", 0.5 * (Uphis[i] + Uphis[j]));
+                const volVectorField dragForce
+                (
+                    K1 * (j == -1 ? -Uphis[i] : (Uphis[j] - Uphis[i]))
+                );
 
-                volScalarField dragEnergy((dragForce & Umult));
+                volScalarField dragEnergy(dragForce & Uphis[i]);
+                if (j != -1)
+                {
+                    if (phase.name() == continuousPhaseName)
+                    {
+                        dragEnergy = dragForce & Uphis[j];
+                    }
+                    else if (otherPhase.name() != continuousPhaseName)
+                    {
+                        // Recover half of the pair dissipation in each solid.
+                        dragEnergy = dragForce & (0.5 * (Uphis[i] + Uphis[j]));
+                    }
+                }
+                else if (phase.name() == continuousPhaseName)
+                {
+                    // A stationary dispersed partner has zero velocity.
+                    dragEnergy = dimensionedScalar(dragEnergy.dimensions(), 0);
+                }
                 addField
                 (
                     i, 
