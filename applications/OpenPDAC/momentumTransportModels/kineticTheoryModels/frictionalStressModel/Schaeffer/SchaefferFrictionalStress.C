@@ -95,10 +95,9 @@ Foam::kineticTheoryModels::frictionalStressModels::Schaeffer::~Schaeffer() {}
 //   limit (alpha_s = alphaTot), while distributing the total frictional
 //   pressure consistently among identical solid phases in split-phase cases.
 //
-// Important consequence:
-//   frictionalPressurePrime() must be corrected consistently as the derivative
-//   of the modified per-phase pressure, otherwise pPrime() becomes
-//   inconsistent.
+// Momentum uses the full face-normal gradient of the partitioned pressure.
+// The local derivative returned below contributes to pPrime() for the
+// optional implicit phase-pressure correction of the volume fractions.
 // -------------------------------------------------------------------------
 
 Foam::tmp<Foam::volScalarField>
@@ -191,38 +190,27 @@ Foam::kineticTheoryModels::frictionalStressModels::Schaeffer::
         dimensionedScalar(dimensionSet(1, -1, -2, 0, 0), 1e25)
         * pow(Foam::max(alphaTot - alphasMax, scalar(0)), 9.0));
 
-    // Main correction:
+    // Differentiate the partition with the other solid fractions and maximum
+    // packing fixed, so d(alphaTot)/d(alpha_s) = 1. Define
     //
-    // The per-species frictional pressure is now
+    //   A = max(alphaTot, SMALL), w_s = alpha_s/A,
+    //   pf_s = w_s * pfTot(alphaTot).
     //
-    //   pf_s = (alpha_s / alphaTot) * pfTot(alphaTot)
-    //
-    // Therefore its derivative with respect to the same phase fraction alpha_s
-    // is NOT obtained by simply multiplying the old derivative by
-    // alpha/alphaTot.
-    //
-    // Using the product rule:
+    // The product rule gives
     //
     //   d(pf_s)/d(alpha_s)
-    // = d(alpha_s/alphaTot)/d(alpha_s) * pfTot
-    //   + (alpha_s/alphaTot) * d(pfTot)/d(alphaTot)
+    //     = ((1 - w_s*dA/d(alpha_s))/A) * pfTot + w_s * pfTotPrime.
     //
-    // which gives:
+    // dA/d(alpha_s) = 1 above the floor and 0 at or below it. Without the
+    // floor, the first coefficient is (alphaTot - alpha_s)/alphaTot^2.
     //
-    //   d(pf_s)/d(alpha_s)
-    // = ((alphaTot - alpha_s)/alphaTot^2) * pfTot
-    //   + (alpha_s/alphaTot) * pfTotPrime
-    //
-    // This correction is essential because frictionalPressurePrime() feeds
-    // directly into pPrime(), and therefore affects both:
-    //   1) the phase-pressure force in the momentum equation,
-    //   2) the pressure-momentum coupling.
-    //
-    // If frictionalPressure() were corrected without correcting
-    // frictionalPressurePrime() consistently, the model would become
-    // internally inconsistent.
-    return ((alphaTotEff - alpha) / sqr(alphaTotEff)) * pfTot
-         + (alpha / alphaTotEff) * pfTotPrime;
+    // The momentum force uses snGrad(pf_s), which includes changes in the
+    // other solid fractions. This local partial derivative is used only
+    // by the optional implicit phase-pressure correction of the fractions.
+    const volScalarField fraction(alpha/alphaTotEff);
+    return
+        (scalar(1) - fraction*pos(alphaTot - alphaTotSmall))/alphaTotEff*pfTot
+      + fraction*pfTotPrime;
 }
 
 

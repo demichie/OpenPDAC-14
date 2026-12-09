@@ -110,10 +110,9 @@ Foam::kineticTheoryModels::frictionalStressModels::JohnsonJacksonSchaeffer::
 //   (alpha_s = alphaTot), while distributing the total frictional pressure
 //   consistently among identical solid phases in split-phase simulations.
 //
-// Important consequence:
-//   frictionalPressurePrime() must be corrected consistently as the derivative
-//   of the modified per-phase pressure, otherwise pPrime() becomes
-//   inconsistent.
+// Momentum uses the full face-normal gradient of the partitioned pressure.
+// The local derivative returned below contributes to pPrime() for the
+// optional implicit phase-pressure correction of the volume fractions.
 // -------------------------------------------------------------------------
 
 
@@ -192,58 +191,47 @@ Foam::kineticTheoryModels::frictionalStressModels::JohnsonJacksonSchaeffer::
     const dimensionedScalar alphaTotSmall("alphaTotSmall", dimless, SMALL);
     const volScalarField alphaTotEff(max(alphaTot, alphaTotSmall));
 
-    // First build the original "total" frictional pressure:
-    //
-    //   pfTot = pfTot(alphaTot)
-    //
-    // i.e. the same law already present in the original code, expressed in
-    // terms of the total solid volume fraction.
-    const volScalarField alphaDiff(max(alphaTot - alphaMinFriction, scalar(0)));
+    const volScalarField excess(max(alphaTot - alphaMinFriction, scalar(0)));
     const volScalarField gap(max(alphasMax - alphaTot, alphaDeltaMin_));
+    const dimensionedScalar maxPress("maxPress", Fr_.dimensions(), 1e9);
+    const volScalarField rawPressure(Fr_*pow(excess, eta_)/pow(gap, p_));
+    const volScalarField pfTot(min(rawPressure, maxPress));
 
-    const volScalarField pfTot(
-        min(Fr_ * pow(alphaDiff, eta_) / pow(gap, p_),
-            dimensionedScalar("maxPress", Fr_.dimensions(), 1e9)));
+    // With x = max(alphaTot - alphaMinFriction, 0) and
+    // g = max(alphasMax - alphaTot, alphaDeltaMin), the uncapped law is
+    // Fr*x^eta/g^p. The numerator and gap derivatives use their active
+    // branches. At or above maxPress the total pressure slope is zero,
+    // but the phase partition can still contribute to the derivative.
+    const volScalarField pfTotPrime
+    (
+        pos(maxPress - rawPressure)*Fr_/pow(gap, p_)
+       *(
+            eta_*pos(excess)*pow(excess + neg0(excess), eta_ - 1)
+          + p_*pow(excess, eta_)*pos(alphasMax - alphaTot - alphaDeltaMin_)/gap
+        )
+    );
 
-    // Derivative of the total frictional pressure law with respect to alphaTot.
+    // Differentiate the partition with the other solid fractions and maximum
+    // packing fixed, so d(alphaTot)/d(alpha_s) = 1. Define
     //
-    // This is essentially the same derivative already used in the original
-    // code.
-    const volScalarField pfTotPrime(
-        Fr_
-        * (eta_ * pow(alphaDiff, eta_ - 1) * gap + p_ * pow(alphaDiff, eta_))
-        / pow(gap, p_ + 1));
-
-    // Main correction:
+    //   A = max(alphaTot, SMALL), w_s = alpha_s/A,
+    //   pf_s = w_s * pfTot(alphaTot).
     //
-    // It is NOT sufficient to multiply the old derivative by (alpha/alphaTot).
-    // The per-species frictional pressure is now defined as
-    //
-    //   pf_s = (alpha_s / alphaTot) * pfTot(alphaTot)
-    //
-    // therefore its derivative with respect to the same phase fraction alpha_s
-    // is
+    // The product rule gives
     //
     //   d(pf_s)/d(alpha_s)
-    // = d(alpha_s/alphaTot)/d(alpha_s) * pfTot
-    //   + (alpha_s/alphaTot) * d(pfTot)/d(alphaTot)
+    //     = ((1 - w_s*dA/d(alpha_s))/A) * pfTot + w_s * pfTotPrime.
     //
-    // i.e.
+    // dA/d(alpha_s) = 1 above the floor and 0 at or below it. Without the
+    // floor, the first coefficient is (alphaTot - alpha_s)/alphaTot^2.
     //
-    //   d(pf_s)/d(alpha_s)
-    // = ((alphaTot - alpha_s)/alphaTot^2) * pfTot
-    //   + (alpha_s/alphaTot) * pfTotPrime
-    //
-    // This term is essential because frictionalPressurePrime() enters pPrime(),
-    // and therefore contributes to both the phase-pressure force and the
-    // pressure-momentum coupling of the solver.
-    //
-    // If frictionalPressure() were corrected without correcting
-    // frictionalPressurePrime() consistently, the model would become internally
-    // inconsistent: the frictional pressure and its effective gradient would no
-    // longer match.
-    return ((alphaTotEff - alpha) / sqr(alphaTotEff)) * pfTot
-         + (alpha / alphaTotEff) * pfTotPrime;
+    // The momentum force uses snGrad(pf_s), which includes changes in the
+    // other solid fractions. This local partial derivative is used only
+    // by the optional implicit phase-pressure correction of the fractions.
+    const volScalarField fraction(alpha/alphaTotEff);
+    return
+        (scalar(1) - fraction*pos(alphaTot - alphaTotSmall))/alphaTotEff*pfTot
+      + fraction*pfTotPrime;
 }
 
 
