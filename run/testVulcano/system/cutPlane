@@ -6,17 +6,19 @@
 |    \\/     M anipulation  |                                                 |
 \*---------------------------------------------------------------------------*/
 
+
 cutPlanes
 {
     type            surfaces;
-    functionObjectLibs ("libsampling.so");
-    // writeControl    writeTime;
+    libs            ("libsampling.so");
+
     writeControl    adjustableRunTime;
     writeInterval   0.1;
-    
+
     surfaceFormat   vtk;
-    writeFormat     binary; 
-    fields          ( p alpha.particles );
+    writeFormat     binary;
+
+    fields          (p alpha.particles);
 
     interpolationScheme cellPoint;
 
@@ -24,29 +26,22 @@ cutPlanes
     (
         yNormal
         {
-            type            cutPlane;
-            planeType       pointAndNormal;
-            pointAndNormalDict
-            {
-                basePoint       (0 0 0);
-                normalVector    (0 1 0);
-            }
-            interpolate     yes;
-        }
-        xNormal
-        {
-            type            cutPlane;
-            planeType       pointAndNormal;
-            pointAndNormalDict
-            {
-                basePoint       (0 0 0);
-                normalVector    (1 0 0);
-            }
-            interpolate     yes;
+            type        cutPlane;
+            point       (0 0 0);
+            normal      (0 1 0);
+            interpolate yes;
         }
 
+        xNormal
+        {
+            type        cutPlane;
+            point       (0 0 0);
+            normal      (1 0 0);
+            interpolate yes;
+        }
     );
 }
+
 
 
 // ************************************************************************* //
