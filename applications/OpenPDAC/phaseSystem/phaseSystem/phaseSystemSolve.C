@@ -153,6 +153,67 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
         }
     }
 
+    // Use a split-invariant dilatation-source linearisation for the model
+    // consisting of one compressible continuous gas and any number of pure,
+    // constant-density dispersed phases. The solids may have DIFFERENT
+    // diameters, densities, velocities and constitutive properties: only
+    // their density independence is required here.
+    //
+    // For this model, the phase dilatation rates are Dg for the gas and zero
+    // for the solids. Therefore vDot.g = alphaSolids*Dg and
+    // vDot.si = -alpha.si*Dg, independently of the solid phase properties.
+    //
+    // A non-zero solid divU (e.g. from mass sources) or a moving/stationary
+    // phase configuration outside this model retains the original general
+    // source treatment below; such cases need a separate derivation.
+    bool splitConsistentDilatation =
+        dilatation
+     && !mesh_.moving()
+     && stationaryPhases().size() == 0
+     && continuousPhaseName_ != word::null;
+
+    const phaseModel* gasPhase = nullptr;
+
+    if (splitConsistentDilatation)
+    {
+        gasPhase = &phases()[continuousPhaseName_];
+
+        splitConsistentDilatation =
+            !gasPhase->stationary()
+         && !gasPhase->isochoric()
+         && !gasPhase->incompressible()
+         && gasPhase->divU().valid();
+
+        if (splitConsistentDilatation)
+        {
+            forAll(phases(), phasei)
+            {
+                const phaseModel& phase = phases()[phasei];
+
+                if (&phase == gasPhase)
+                {
+                    continue;
+                }
+
+                if
+                (
+                    phase.stationary()
+                 || !phase.pure()
+                 || !phase.isochoric()
+                 ||
+                    (
+                        phase.divU().valid()
+                     && max(mag(phase.divU()())).value() > 0
+                    )
+                )
+                {
+                    splitConsistentDilatation = false;
+                    break;
+                }
+            }
+        }
+    }
+
     PtrList<volScalarField::Internal> Sps(phases().size());
     PtrList<volScalarField::Internal> Sus(phases().size());
 
@@ -176,9 +237,10 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
                     min(alpha.v(), scalar(1))
                         * fvc::div(fvc::absolute(phi_, phase.U()))->v()));
 
-        if (dilatation)
+        if (dilatation && !splitConsistentDilatation)
         {
-            // Construct the dilatation rate source term
+            // General dilatation source for configurations not covered by
+            // the split-invariant gas/constant-density-solid linearisation.
             volScalarField::Internal vDot(volScalarField::Internal::New(
                 "vDot", mesh_, dimensionedScalar(dimless / dimTime, 0)));
 
@@ -220,6 +282,78 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
                     Sp[celli] +=
                         vDot[celli]
                         / max(alpha[celli], alphaControls.vDotResidualAlpha);
+                }
+            }
+        }
+    }
+
+    if (splitConsistentDilatation)
+    {
+        // Sum the fractions of ALL phases, including different solid species.
+        // This is a local mixture property, not a phase-splitting group.
+        volScalarField::Internal alphaTotal
+        (
+            IOobject("vDotAlphaTotal", mesh_.time().name(), mesh_),
+            mesh_,
+            dimensionedScalar(dimless, 0)
+        );
+
+        forAll(phases(), phasei)
+        {
+            alphaTotal += phases()[phasei]();
+        }
+
+        const volScalarField& alphaGas = *gasPhase;
+        const volScalarField::Internal& Dg = gasPhase->divU()()();
+
+        // The original vDot contribution satisfies
+        //   vDot.g  = alphaSolids*Dg,
+        //   vDot.si = -alpha.si*Dg.
+        // Linearise it with a COMMON non-positive Sp for all phases:
+        //   lambda = max(Dg,0) + max(-Dg,0)*alphaSolids/alphaGas.
+        // For Dg>=0: Su.g = Dg*alphaTotal, Su.si = 0.
+        // For Dg< 0: Su.g = 0,
+        //             Su.si = (-Dg)*alphaTotal*alpha.si/alphaGas.
+        //
+        // Since lambda depends only on the gas and TOTAL solids, splitting
+        // any one solid into identical sub-phases leaves lambda unchanged.
+        // The solid Su terms add linearly, even if OTHER solid phases have
+        // different properties. Moreover, sum(Su) = lambda*alphaTotal,
+        // so the linearised vDot source has zero mixture sum.
+        //
+        // vDotResidualAlpha now protects ONLY the gas denominator in this
+        // branch. With a small configured floor and physical maximum packing it is inactive.
+        forAll(alphaTotal, celli)
+        {
+            const scalar gasAlpha = alphaGas[celli];
+            const scalar solidsAlpha = alphaTotal[celli] - gasAlpha;
+            const scalar gasExpansion = max(Dg[celli], scalar(0));
+            const scalar gasCompression = max(-Dg[celli], scalar(0));
+            const scalar gasDenominator =
+                max(gasAlpha, alphaControls.vDotResidualAlpha);
+
+            const scalar compressionByGasAlpha =
+                gasCompression/gasDenominator;
+
+            const scalar lambda =
+                gasExpansion + compressionByGasAlpha*solidsAlpha;
+
+            forAll(movingPhases(), movingPhasei)
+            {
+                const phaseModel& phase = movingPhases()[movingPhasei];
+                const label phasei = phase.index();
+
+                Sps[phasei][celli] -= lambda;
+
+                if (&phase == gasPhase)
+                {
+                    Sus[phasei][celli] += gasExpansion*alphaTotal[celli];
+                }
+                else
+                {
+                    Sus[phasei][celli] +=
+                        compressionByGasAlpha
+                       *alphaTotal[celli]*phase[celli];
                 }
             }
         }
