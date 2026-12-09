@@ -443,7 +443,10 @@ Foam::word Foam::phaseSystem::continuousPhaseName() const
 Foam::tmp<Foam::volScalarField> Foam::phaseSystem::alfasMax() const
 {
 
-    dimensionedScalar alphaFloor("alphaFloor", dimless, 1e-10);
+    // Stabilisation is used only when dividing by the total solid fraction.
+    // Never add a per-phase floor to the physical solid concentrations:
+    // that would introduce an artificial dependence on the number of phases.
+    const dimensionedScalar alphaFloor("alphaFloor", dimless, 1e-10);
 
     // 1. Calculate total solid fraction 'alphas' and find the monodisperse
     // limit
@@ -455,7 +458,7 @@ Foam::tmp<Foam::volScalarField> Foam::phaseSystem::alfasMax() const
         const phaseModel& phase = phaseModels_[phasei];
         if (&phase != &phaseModels_[continuousPhaseName_])
         {
-            alphas += max(volScalarField(phase), alphaFloor);
+            alphas += max(volScalarField(phase), scalar(0));
             if (phase.alphaMax() < minSolidAlphaMax)
             {
                 minSolidAlphaMax = phase.alphaMax();
@@ -486,17 +489,15 @@ Foam::tmp<Foam::volScalarField> Foam::phaseSystem::alfasMax() const
             const phaseModel& phase = phaseModels_[phasei];
             if (&phase != &phaseModels_[continuousPhaseName_])
             {
-                cx.set(
+                cx.set
+                (
                     phasei,
-                    new volScalarField(max(volScalarField(phase), alphaFloor)));
-            }
-        }
-
-        forAll(cx, i)
-        {
-            if (cx.set(i))
-            {
-                cx[i] /= (alphas + 1e-10);
+                    new volScalarField
+                    (
+                        max(volScalarField(phase), scalar(0))
+                        / max(alphas, alphaFloor)
+                    )
+                );
             }
         }
 
