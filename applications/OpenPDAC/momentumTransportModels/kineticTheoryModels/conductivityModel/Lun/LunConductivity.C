@@ -87,8 +87,8 @@ Foam::kineticTheoryModels::conductivityModels::Lun::kappa(
            + (6 * beta * kappa) / (5 * rho1 * alpha1)));
     // Eq. B8 MFIX2012
     return kappaStar / g0
-         * ((1 + 12 / 5 * eta * sumAlphaGs0)
-                * (1 + 12 / 5 * sqr(eta) * (4 * eta - 3) * sumAlphaGs0)
+         * ((1 + 12.0 / 5.0 * eta * sumAlphaGs0)
+                * (1 + 12.0 / 5.0 * sqr(eta) * (4 * eta - 3) * sumAlphaGs0)
             + 64 / (25 * Pi) * (41 - 33 * eta) * sqr(eta) * sqr(sumAlphaGs0));
 }
 

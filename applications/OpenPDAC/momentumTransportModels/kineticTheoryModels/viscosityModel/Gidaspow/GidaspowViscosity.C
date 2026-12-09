@@ -104,8 +104,8 @@ Foam::kineticTheoryModels::viscosityModels::Gidaspow::nu(
     const volScalarField mu_b(256.0 / (5.0 * Pi) * mu * sumAlphaGs0);
 
     const volScalarField mu_i(
-        (mu / (g0 * eta) * sqr(1 + 8 / 5 * eta * sumAlphaGs0)
-         + 3 / 5 * eta * mu_b));
+        (mu / (g0 * eta) * sqr(1 + 8.0 / 5.0 * eta * sumAlphaGs0)
+         + 3.0 / 5.0 * eta * mu_b));
 
     return volScalarField::New(
         IOobject::groupName(Foam::typedName<viscosityModel>("nu"),

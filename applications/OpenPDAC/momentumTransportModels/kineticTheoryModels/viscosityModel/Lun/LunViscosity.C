@@ -120,9 +120,9 @@ Foam::kineticTheoryModels::viscosityModels::Lun::nu(
     // Eq. B4 MFIX2012, using the unweighted muStar and mu_b defined above.
     const volScalarField mu_i(
         (2 + alfa_) / 3.0
-        * (muStar / (g0 * eta * (2 - eta)) * (1 + 8 / 5 * eta * sumAlphaGs0)
-               * (1 + 8 / 5 * eta * (3 * eta - 2) * sumAlphaGs0)
-           + 3 / 5 * eta * mu_b));
+        * (muStar / (g0 * eta * (2 - eta)) * (1 + 8.0 / 5.0 * eta * sumAlphaGs0)
+               * (1 + 8.0 / 5.0 * eta * (3 * eta - 2) * sumAlphaGs0)
+           + 3.0 / 5.0 * eta * mu_b));
 
     return volScalarField::New(
         IOobject::groupName(Foam::typedName<viscosityModel>("nu"),
