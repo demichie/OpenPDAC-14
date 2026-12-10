@@ -29,6 +29,9 @@ License
 #include "phaseSystem.H"
 #include "fvcDdt.H"
 #include "fvcSup.H"
+#include "fvcSnGrad.H"
+#include "gaussGrad.H"
+#include "snGradScheme.H"
 #include "fvModels.H"
 #include "fvConstraints.H"
 
@@ -239,39 +242,45 @@ Foam::RASModels::kineticTheoryModel::R() const
 
 
 Foam::tmp<Foam::volScalarField>
+Foam::RASModels::kineticTheoryModel::granularPressurePrime
+(
+    const phaseModel& continuousPhase,
+    const volScalarField& alphasMax
+) const
+{
+    const phaseSystem& fluid = phase_.fluid();
+    const dimensionedScalar& alphaMinFriction = fluid.alphaMinFriction();
+
+    return
+        Theta_*granularPressureModel_->granularPressureCoeffPrime
+        (
+            phase_,
+            continuousPhase,
+            fluid.radial().g0(phase_, continuousPhase, alphaMinFriction, alphasMax),
+            fluid.radial().g0prime
+            (
+                phase_, continuousPhase, alphaMinFriction, alphasMax
+            ),
+            phase_.rho(),
+            e_
+        );
+}
+
+
+Foam::tmp<Foam::volScalarField>
 Foam::RASModels::kineticTheoryModel::pPrime() const
 {
-    const volScalarField& rho = phase_.rho();
-
     const phaseSystem& fluid = phase_.fluid();
     const phaseModel& continuousPhase = this->continuousPhase();
-    Info << "Continuous and dispersed phases: " << continuousPhase.name()
-         << ", " << phase_.name() << endl;
-
-    const volScalarField alphasMax_(phase_.fluid().alfasMax());
-
+    const volScalarField alphasMax(fluid.alfasMax());
 
     tmp<volScalarField> tpPrime(volScalarField::New(
         IOobject::groupName("pPrime", U_.group()),
-        Theta_
-                * granularPressureModel_->granularPressureCoeffPrime(
-                    phase_,
-                    continuousPhase,
-                    fluid.radial().g0(phase_,
-                                      continuousPhase,
-                                      fluid.alphaMinFriction(),
-                                      alphasMax_),
-                    fluid.radial().g0prime(phase_,
-                                           continuousPhase,
-                                           fluid.alphaMinFriction(),
-                                           alphasMax_),
-                    rho,
-                    e_)
-            + frictionalStressModel_->frictionalPressurePrime(
-                phase_,
-                continuousPhase,
-                fluid.alphaMinFriction(),
-                alphasMax_)));
+        granularPressurePrime(continuousPhase, alphasMax)
+      + frictionalStressModel_->frictionalPressurePrime
+        (
+            phase_, continuousPhase, fluid.alphaMinFriction(), alphasMax
+        )));
 
     volScalarField::Boundary& bpPrime = tpPrime.ref().boundaryFieldRef();
 
@@ -292,6 +301,54 @@ Foam::RASModels::kineticTheoryModel::pPrimef() const
 {
     return surfaceScalarField::New(IOobject::groupName("pPrimef", U_.group()),
                                    fvc::interpolate(pPrime()));
+}
+
+
+Foam::tmp<Foam::surfaceScalarField>
+Foam::RASModels::kineticTheoryModel::phasePressureGradient() const
+{
+    const phaseSystem& fluid = phase_.fluid();
+    const phaseModel& continuousPhase = this->continuousPhase();
+    const volScalarField alphasMax(fluid.alfasMax());
+    const volScalarField pf
+    (
+        frictionalStressModel_->frictionalPressure
+        (
+            phase_, continuousPhase, fluid.alphaMinFriction(), alphasMax
+        )
+    );
+
+    const fvMesh& mesh = pf.mesh();
+
+    // A common linear operator keeps the sum of split frictional forces.
+    const surfaceScalarField pfGrad
+    (
+        fv::snGradScheme<scalar>::snGrad(pf, mesh.nonOrthDeltaCoeffs())
+      + linear<vector>(mesh).dotInterpolate
+        (
+            mesh.nonOrthCorrectionVectors(),
+            fv::gaussGrad<scalar>(mesh).calcGrad(pf, "gradFrictionalPressure")
+        )
+    );
+
+    const volScalarField& alpha = phase_;
+    tmp<surfaceScalarField> tgrad
+    (
+        fvc::interpolate(granularPressurePrime(continuousPhase, alphasMax))
+       *fvc::snGrad(alpha)
+      + pfGrad
+    );
+
+    surfaceScalarField::Boundary& gradBf = tgrad.ref().boundaryFieldRef();
+    forAll(gradBf, patchi)
+    {
+        if (!alpha.boundaryField()[patchi].coupled())
+        {
+            gradBf[patchi] == 0;
+        }
+    }
+
+    return tgrad;
 }
 
 

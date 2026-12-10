@@ -26,6 +26,7 @@ License
 #include "phaseModel.H"
 #include "phaseSystem.H"
 #include "diameterModel.H"
+#include "fvcSnGrad.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -210,6 +211,13 @@ void Foam::phaseModel::correctInflowOutflow(surfaceScalarField& alphaPhi) const
             alphaPhip = phiBf[patchi]*alphaBf[patchi];
         }
     }
+}
+
+
+Foam::tmp<Foam::surfaceScalarField>
+Foam::phaseModel::phasePressureGradient() const
+{
+    return pPrimef()*fvc::snGrad(*this);
 }
 
 

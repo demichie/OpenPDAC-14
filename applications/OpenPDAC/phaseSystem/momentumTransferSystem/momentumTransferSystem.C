@@ -294,7 +294,7 @@ Foam::momentumTransferSystem::Fs() const
         (
             phase,
             "F",
-            phase.pPrimef()*fvc::snGrad(phase)*fluid_.mesh().magSf(),
+            phase.phasePressureGradient()*fluid_.mesh().magSf(),
             Fs
         );
     }
@@ -412,7 +412,7 @@ Foam::momentumTransferSystem::Ffs() const
         (
             phase,
             "Ff",
-            phase.pPrimef()*fvc::snGrad(phase)*fluid_.mesh().magSf(),
+            phase.phasePressureGradient()*fluid_.mesh().magSf(),
             Ffs
         );
     }

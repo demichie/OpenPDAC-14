@@ -69,7 +69,8 @@ namespace RASModels
 \*---------------------------------------------------------------------------*/
 
 class kineticTheoryModel
-: public eddyViscosity<RASModel<phaseCompressible::momentumTransportModel>>
+: public eddyViscosity<RASModel<phaseCompressible::momentumTransportModel>>,
+    public phasePressureGradientModel
 {
     // Private Data
 
@@ -157,6 +158,13 @@ class kineticTheoryModel
     // (derivative of phase-pressure w.r.t. phase-fraction)
     tmp<volScalarField> pPrime() const;
 
+    //- Kinetic-collisional pressure coefficient for the current phase
+    tmp<volScalarField> granularPressurePrime
+    (
+        const phaseModel& continuousPhase,
+        const volScalarField& alphasMax
+    ) const;
+
 
 public:
     //- Runtime type information
@@ -219,6 +227,9 @@ public:
     //- Return the face-phase-pressure'
     // (derivative of phase-pressure w.r.t. phase-fraction)
     virtual tmp<surfaceScalarField> pPrimef() const;
+
+    //- Face-normal gradient including the full partitioned frictional pressure
+    virtual tmp<surfaceScalarField> phasePressureGradient() const override;
 
     //- Return the effective stress
     virtual tmp<surfaceVectorField> devTau() const;

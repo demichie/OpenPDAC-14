@@ -48,6 +48,17 @@ namespace Foam
 class phaseSystem;
 class diameterModel;
 
+
+//- Optional face-normal phase-pressure gradient supplied by a transport model.
+class phasePressureGradientModel
+{
+public:
+
+    virtual ~phasePressureGradientModel() = default;
+
+    virtual tmp<surfaceScalarField> phasePressureGradient() const = 0;
+};
+
 /*---------------------------------------------------------------------------*\
                          Class phaseModel Declaration
 \*---------------------------------------------------------------------------*/
@@ -400,6 +411,9 @@ public:
             //- Return the face-phase-pressure'
             // (derivative of phase-pressure w.r.t. phase-fraction)
             virtual tmp<surfaceScalarField> pPrimef() const = 0;
+
+            //- Face-normal phase-pressure gradient for the momentum force
+            virtual tmp<surfaceScalarField> phasePressureGradient() const;
 };
 
 

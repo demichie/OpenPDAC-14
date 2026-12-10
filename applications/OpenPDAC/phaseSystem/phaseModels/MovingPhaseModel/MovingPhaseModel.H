@@ -233,6 +233,8 @@ public:
             //- Return the face-phase-pressure'
             // (derivative of phase-pressure w.r.t. phase-fraction)
             virtual tmp<surfaceScalarField> pPrimef() const;
+
+            virtual tmp<surfaceScalarField> phasePressureGradient() const override;
 };
 
 

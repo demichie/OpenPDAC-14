@@ -602,4 +602,20 @@ Foam::MovingPhaseModel<BasePhaseModel>::pPrimef() const
 }
 
 
+template<class BasePhaseModel>
+Foam::tmp<Foam::surfaceScalarField>
+Foam::MovingPhaseModel<BasePhaseModel>::phasePressureGradient() const
+{
+    const auto* pressureModel =
+        dynamic_cast<const phasePressureGradientModel*>(&momentumTransport_());
+
+    if (pressureModel)
+    {
+        return pressureModel->phasePressureGradient();
+    }
+
+    return BasePhaseModel::phasePressureGradient();
+}
+
+
 // ************************************************************************* //
