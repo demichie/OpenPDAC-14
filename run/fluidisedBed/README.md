@@ -2,60 +2,46 @@
 
 ## 1. Case Summary
 
-This tutorial demonstrates a **2D simulation of a fluidized bed with a polydisperse granular mixture**. Specifically, this case is a modification of the standard `fluidisedBed` tutorial available in the OpenFOAM repository, but it has been adapted to include **two distinct solid phases** (`particles1` and `particles2`) instead of one.
+Air flows upward through a bed of two particle sizes in a vertical channel. Both solid phases start in the bottom 0.15 m of the channel. The inlet velocity rises from 0.10 m/s at startup to 0.55 m/s at 0.2 s and 1.10 m/s at 0.5 s.
 
-The primary goal of this tutorial is to **test and demonstrate the capabilities of the polydisperse kinetic theory models for granular flows**, as implemented in the **OpenPDAC** solver.
-
-The simulation setup is as follows:
-
-1. A bed of two different types of particles is initialized at the bottom of a rectangular domain.
-1. A gas (air) is injected from an inlet at the bottom of the domain.
-1. As the gas flows upward through the bed, it exerts drag on the particles. When the drag force is sufficient to counteract the weight of the particles, the bed "fluidizes," behaving like a fluid.
-1. The simulation captures the mixing, segregation, and bubbling phenomena characteristic of polydisperse fluidized beds.
+To follow bed expansion, plot the total solids volume fraction, `alpha.particles1 + alpha.particles2`. To examine segregation, compare the two fields separately. The particles have different diameters and densities, so their local volume fractions can evolve differently even though they start at equal values.
 
 ______________________________________________________________________
 
 ## 2. Case Features
 
-- **Phenomenon:** Fluidization of a polydisperse (two-phase) granular bed.
-- **Solver:** `OpenPDAC` (or a similar multiphase solver capable of handling polydisperse kinetic theory).
-- **Meshing:** A simple rectangular domain created with `blockMesh`.
-- **Initialization:** The `setFields` utility is used to define the initial location and volume fractions of both `particles1` and `particles2`.
-- **Key Physics:** This case allows for the study of phenomena like particle segregation (where different particle types separate due to differences in size or density) and bubbling, all governed by the polydisperse granular flow models.
+- **Mesh** — The 0.57 m wide, 1.00 m high domain has 57 × 100 cells and one cell through the thickness. The front and back patches are `empty`.
+- **Particles** — `particles1` has a diameter of 1.5 mm and a density of 2523 kg/m³. For `particles2`, the values are 2.5 mm and 2526 kg/m³.
+- **Initial bed** — In the bottom 15 cell rows, each solid occupies 0.29 of the cell volume and air occupies 0.42. The rest of the channel initially contains only air.
+- **Momentum and pressure** — OpenPDAC uses the face momentum corrector and direct `Gauss limitedLinearV 1` convection. The inlet uses `fixedFluxExtrapolatedPressure` for `p_rgh` with the prescribed air velocity.
+- **Granular flow** — Each solid has a transport equation for granular temperature (`equilibrium off`). The Johnson–Jackson wall conditions for velocity and granular temperature share a specularity coefficient of 0.01.
+- **Convergence** — PIMPLE allows 4 to 15 outer corrections and up to 10 pressure corrections per outer iteration. Early convergence requires both the pressure and mass balance criteria. The absolute mass balance tolerance is `1e-8`. If the target is missed at the iteration limit, OpenPDAC issues a warning and continues.
+- **Time stepping** — The run lasts 10 s. The time step adapts to a maximum Courant number of 0.1 and a maximum step of 0.01 s. Fields are written every 0.1 s.
 
 ______________________________________________________________________
 
 ## 3. How to Run the Case
 
-This tutorial is designed to be run in parallel.
+Load OpenFOAM 14 and the OpenPDAC solver libraries. Run the commands from `run/fluidisedBed` with six MPI processes available. Save any results you want to keep before starting because `Allrun` calls `Allclean` first.
 
 ### Automated Execution
 
-First, make the scripts executable:
-
 ```bash
 chmod +x Allrun Allclean
-```
-
-To run the entire workflow from start to finish, simply execute:
-
-```bash
 ./Allrun
 ```
 
-The `Allrun` script will automatically:
-
-1. Create the mesh (`blockMesh`).
-1. Set the initial particle bed (`setFields`).
-1. Decompose the case for parallel running (`decomposePar`).
-1. Run the simulation (`runParallel`).
-1. Reconstruct the results for easy visualization (`reconstructPar`).
+1. `blockMesh` creates the channel.
+1. `setFields` assigns the three volume fractions from the `defaultValues` and `zones` entries. Check `log.setFields` for the `bed` zone and all three fields.
+1. `decomposePar` divides the mesh into six subdomains along the horizontal direction.
+1. `runParallel` launches `foamRun` with the `OpenPDAC` solver. Follow the iterations in `log.foamRun`.
+1. `reconstructPar` assembles the fields for visualization.
 
 ______________________________________________________________________
 
 ## 4. Cleaning the Case
 
-To remove all generated data and reset the case to its original state, run the `Allclean` script:
+Run the following command from the case directory to remove the generated mesh, processor directories, output times and logs.
 
 ```bash
 ./Allclean
@@ -65,8 +51,12 @@ ______________________________________________________________________
 
 ## 5. Description of Key Files
 
-- **`Allrun` / `Allclean`**: Master scripts for running the case or cleaning it.
-- **`system/setFieldsDict`**: This is a critical file for this tutorial. It defines a `box` region at the bottom of the domain and specifies the initial volume fractions for `alpha.particles1` and `alpha.particles2` within that box.
-- **`system/decomposeParDict`**: Defines the number of processors and the method used for parallel decomposition.
-- **`constant/kineticTheoryProperties`**: Another crucial file. This is where the physical properties of the two solid phases are defined, such as their diameter, density, and coefficient of restitution. The differences between `particles1` and `particles2` in this file will drive the polydisperse behavior.
-- **`0/U`**: Defines the inlet velocity of the fluidizing gas at the bottom boundary.
+- **`Allrun` / `Allclean`** — Run the parallel workflow and clean the case.
+- **`system/blockMeshDict` / `system/decomposeParDict`** — Define the mesh and parallel decomposition.
+- **`system/setFieldsDict`** — Sets the background gas fraction and the bed geometry and composition.
+- **`0/U.air` / `0/p_rgh`** — Specify the inlet velocity ramp and pressure boundary conditions.
+- **`constant/phaseProperties`** — Defines particle diameters, packing parameters and the Sinclair–Jackson radial distribution model. The two `constant/physicalProperties.particles*` files specify the material densities.
+- **`constant/momentumTransfer`** — Selects `GidaspowErgunWenYu` with the OpenPDAC Huilin–Gidaspow transition for gas–solid drag and `solidSolidDrag` for particle interactions.
+- **`constant/momentumTransport.particles1` / `constant/momentumTransport.particles2`** — Define the kinetic theory models and the Johnson–Jackson–Schaeffer strain-rate regularization, `gammaDot0 = 1e-6` s⁻¹.
+- **`system/fvSchemes` / `system/fvSolution`** — Set the discretization, implicit phase pressure treatment, linear solver tolerances and PIMPLE convergence controls.
+- **`system/controlDict`** — Sets the solver, time limits and output schedule.

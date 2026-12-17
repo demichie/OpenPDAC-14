@@ -2,65 +2,44 @@
 
 ## 1. Case Summary
 
-This tutorial is based on the numerical experiments described in the paper **"Initiation of dilute and concentrated pyroclastic currents from collapsing mixtures and origin of their proximal deposits"** by G. A. Valentine (2020), *Bulletin of Volcanology*, 82:20.
+A column of air and particles descends through a 25 m wide inlet at the top left of a two-dimensional domain. The mixture strikes a flat surface and spreads along the ground. The case follows the experimental design of G. A. Valentine (2020), *Initiation of dilute and concentrated pyroclastic currents from collapsing mixtures and origin of their proximal deposits*, Bulletin of Volcanology, 82, article 20.
 
-The case models a **2D collapsing column of a gas-particle mixture** impacting a flat surface, similar to the setup shown in Figure 1b of the paper. The primary goal is to explore the dynamics of the "impact zone" and understand the conditions under which the collapsing mixture forms either a **concentrated, granular underflow** or a **dilute, turbulent current** (as illustrated in Figure 2 of the paper).
-
-The simulation features:
-
-- **One gas phase** (air).
-
-- **Two distinct solid phases** (`particles1` and `particles2`), representing the "coarse" and "fine" particles discussed in the paper. This allows for the study of particle segregation and differential coupling with the gas phase.
-
-- A **two-stage simulation process**, managed by swapping configuration files.
-
-  - **Stage 1: Hydrostatic Initialization.** A preliminary run establishes a stable atmosphere. Using separate `.init` files is necessary because the inlet conditions would otherwise create an incorrect atmospheric profile.
-  - **Stage 2: Main Surge Simulation.** The main run uses different `.run` files to define the inlet conditions.
-
-- The `Allrun` script executes two separate runs (`.init` and `.run`) for the two stages.
-
-This tutorial is an excellent example of how to use OpenFOAM to replicate and explore the physics described in a scientific publication.
+To locate the impact zone and follow the current front, plot `alpha.particles1 + alpha.particles2`. Compare the individual fractions and velocities to see how the fine and coarse particles respond to the change in flow direction at the ground.
 
 ______________________________________________________________________
 
 ## 2. Case Features
 
-- **Phenomenon:** 2D simulation of a collapsing eruptive column impacting a flat surface.
-- **Physics:** Multiphase flow with one gas and two solid phases (coarse and fine particles).
-- **Methodology:** Two-stages simulation to initialize a stable atmosphere and then to simulate the process. This is managed by swapping dictionary files (`controlDict`, `fvSolution`) and renaming field files in the `0` directory.
-- **Meshing:** A simple 2D domain created with `blockMesh`. `changeDictionary` is used to apply the `empty` boundary condition for 2D simulations.
+- **Mesh** — Two blocks span 400 m horizontally and 100 m vertically. The mesh contains 400 × 100 cells, with one cell through the thickness and `empty` front and back patches.
+- **Particle classes** — The fine particles (`particles1`) have a diameter of 0.1 mm. The coarse particles (`particles2`) have a diameter of 10 mm. Both have a material density of 2500 kg/m³.
+- **Inlet** — All phases enter at 50 m/s downward and 293 K. The inlet volume fractions are 0.99 for air, 0.009 for fine particles and 0.001 for coarse particles. The fine particles therefore account for 90% of the incoming solids by volume.
+- **Interphase drag** — The gas couples to each particle class through `SyamlalOBrien`. The two solids interact through `solidSolidDrag`.
+- **Granular flow** — OpenPDAC solves a granular temperature equation for each solid (`equilibrium off`). On `groundAndWall`, the Johnson–Jackson slip and granular temperature conditions share a specularity coefficient of 0.01. The wall restitution coefficient is 0.8.
+- **Discretization** — The face momentum corrector uses `Gauss deferred limitedLinearV 1` for the momentum of each solid and direct `Gauss limitedLinearV 1` for the gas. Each time step includes two volume fraction subcycles.
+- **Main run** — PIMPLE allows up to 15 outer corrections with a pressure residual tolerance of `1e-6`. The time step adapts to a maximum Courant number of 0.25. The simulation runs to 6 s and writes fields every 0.1 s.
 
 ______________________________________________________________________
 
 ## 3. How to Run the Case
 
-This tutorial can be executed via a single, comprehensive `Allrun` script, which will run the two simulation scenarios sequentially.
+Load OpenFOAM 14 and the OpenPDAC solver libraries. Run the commands from `run/Valentine2020_twoP`. Both stages run in serial. Save any results you want to keep before starting because `Allrun` calls `Allclean` first.
 
 ### Automated Execution
 
-First, make the scripts executable:
-
 ```bash
 chmod +x Allrun Allclean
-```
-
-To run the entire workflow from start to finish, simply execute:
-
-```bash
 ./Allrun
 ```
 
-The script is divided into logical phases:
-
-1. **Meshing:** The simple 2D mesh is created.
-1. **Initialization Run:** The first simulation is executed using the `.init` configuration files.
-1. **Main Simulation Run:** The second simulation is executed using the `.run` configuration files. The initial conditions in the `0` directory are reset before this run.
+1. **Mesh preparation** — `blockMesh` creates the domain, `checkMesh` checks its quality and `changeDictionary` assigns the boundary groups.
+1. **Hydrostatic initialization** — The script copies `org.0/` to `0/` and selects the `.init` dictionaries and fields. OpenPDAC initializes the atmosphere at time zero with no inlet flow. Check `log.foamRun0` for this stage.
+1. **Column collapse** — The script selects the `.run` dictionaries and loads the inlet conditions from the `alpha`, `T` and `U` field templates for all three phases. The main simulation starts from the initialized pressure field. Follow its progress in `log.foamRun`.
 
 ______________________________________________________________________
 
 ## 4. Cleaning the Case
 
-To remove all generated data and reset the case to its original state, run the `Allclean` script:
+Run the following command from the case directory to remove the generated mesh, output times, logs, working `0/` directory and active copies of `system/controlDict` and `system/fvSolution`. The templates in `org.0/` and the stage-specific dictionaries are retained.
 
 ```bash
 ./Allclean
@@ -70,7 +49,11 @@ ______________________________________________________________________
 
 ## 5. Description of Key Files
 
-- **`Allrun` / `Allclean`**: Master scripts for running the two simulation scenarios or cleaning the case.
-- **`system/controlDict.init` & `.run`**: Control dictionaries for the two different simulation runs. They likely differ in end time, write intervals, or other run-time parameters.
-- **`system/fvSolution.init` & `.run`**: Solution dictionaries, which might specify different numerical schemes or solver tolerances for each run.
-- **`org.0/`**: A "template" directory for the initial conditions. It contains two complete sets of boundary conditions for each field, distinguished by `.init` and `.run` suffixes. The `Allrun` script renames the appropriate files before each simulation stage. This is a common and effective method for managing multiple case setups within a single directory.
+- **`Allrun` / `Allclean`** — Run both stages in sequence and clean the case.
+- **`system/blockMeshDict` / `system/changeDictionaryDict`** — Define the two blocks, boundary patches and patch groups.
+- **`system/controlDict.init` / `system/controlDict.run`** — Control the time-zero initialization and the duration, time stepping and output of the main run.
+- **`system/fvSolution.init` / `system/fvSolution.run`** — Select hydrostatic initialization, linear solvers and PIMPLE controls for each stage.
+- **`system/fvSchemes`** — Defines the shared discretization and the two phase-specific solid momentum schemes.
+- **`org.0/`** — Contains the stage-specific field templates and the fields shared by both stages. Each `Theta` field uses its own phase flux at the open boundaries.
+- **`constant/phaseProperties` / `constant/momentumTransfer`** — Specify the particle diameters, Carnahan–Starling radial distribution and drag models.
+- **`constant/momentumTransport.particles1` / `constant/momentumTransport.particles2`** — Define the kinetic theory models and the Johnson–Jackson–Schaeffer strain-rate regularization, `gammaDot0 = 1e-6` s⁻¹.
