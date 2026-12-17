@@ -1,5 +1,3 @@
-#include "OpenPDACLog.H"
-#include "wallFvPatch.H"
 /*---------------------------------------------------------------------------*\
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
@@ -26,6 +24,8 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#include "OpenPDACLog.H"
+#include "wallFvPatch.H"
 #include "kineticTheoryModel.H"
 #include "JohnsonJacksonSchaefferFrictionalStress.H"
 #include "SchaefferRate.H"
