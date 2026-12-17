@@ -55,13 +55,6 @@ solvers
         relTol          0;
     }
 
-    p_rghFinal
-    {
-        $p_rgh;
-        tolerance           1e-6;
-        relTol              0;
-    };
-
     ph_rgh
     {
         $p_rgh;

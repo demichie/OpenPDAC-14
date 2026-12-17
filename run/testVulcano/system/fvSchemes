@@ -30,11 +30,12 @@ divSchemes
 {
     default                         none;
 
-    "div\(phi,alpha.*\)"            Gauss limitedLinear 1;;
-    "div\(phir,alpha.*\)"           Gauss limitedLinear 1;;
+    "div\(phi,alpha.*\)"            Gauss limitedLinear 1;
+    "div\(phir,alpha.*\)"           Gauss limitedLinear 1;
 
     "div\(alphaRhoPhi.*,Yi\)"             Gauss limitedLinear 1;
 
+    div(alphaRhoPhi.particles,U.particles) Gauss deferred limitedLinearV 1;
     "div\(alphaRhoPhi.*,U.*\)"      Gauss linearUpwind default;
     "div\(phi.*,U.*\)"              Gauss linearUpwind default;
 
@@ -46,7 +47,7 @@ divSchemes
 
     div(alphaRhoPhi,(p|rho)) Gauss linearUpwind default;
     
-    div(alphaRhoPhi.particles,Theta.particles) Gauss linearUpwind default;
+    div(alphaRhoPhi.particles,Theta.particles) Gauss limitedLinear 1;
 
     "div\(alphaRhoPhi.*,(k|epsilon).*\)"  Gauss linearUpwind default;
 

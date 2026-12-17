@@ -18,6 +18,7 @@ FoamFile
 phases (particles gas);
 
 continuousPhase gas;
+referencePhase  gas;
 
 pMin 10000;
 
