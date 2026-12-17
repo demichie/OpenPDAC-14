@@ -55,6 +55,15 @@ RE_PHASE_MAX_MAG_UR = re.compile(
 )
 RE_DELTA_T = re.compile(r"^deltaT = ([0-9Ee+\-\.]+)$")
 RE_PIMPLE_ITER = re.compile(r"^PIMPLE: Iteration ([0-9]+)$")
+RE_REPEAT_OUTER = re.compile(r"^OpenPDAC repeat final outer (\d+)\b")
+RE_ACCEPTED_OUTER = re.compile(r"^OpenPDAC accepted outer iterations = (\d+)$")
+RE_MASS_VERIFIED = re.compile(
+    r"^massBalance verified (\S+) relative (\S+) limiting (\S+) passed (true|false)$"
+)
+RE_MASS_MISSED = re.compile(
+    r"^massBalance target missed at time \S+ after (\d+)/\d+ outer corrections\. "
+    r"Before transport = (\S+), after transport = (\S+) \(limiting phase ([^)]+)\)"
+)
 RE_PIMPLE_NOT_CONVERGED = re.compile(
     r"^PIMPLE: Not converged within ([0-9]+) iterations$"
 )
@@ -92,7 +101,9 @@ RE_PHASE_AFTER_CLIP = re.compile(
     r"([0-9Ee+\-\.]+) ([0-9Ee+\-\.]+) ([0-9Ee+\-\.]+)$"
 )
 RE_PACKING_PROXIMITY = re.compile(
-    r"^Packing proximity \(sum\(alpha\) - alfasMax\): avg, min, max = "
+    r"^Packing proximity (?:"
+    r"\(alphasMax min, max = ([0-9Ee+\-.]+), ([0-9Ee+\-.]+)\) sum\(alpha\) - alfasMax"
+    r"|\(sum\(alpha\) - alfasMax\):) avg, min, max = "
     r"([0-9Ee+\-\.]+), ([0-9Ee+\-\.]+), ([0-9Ee+\-\.]+)$"
 )
 RE_ALPHAS_MAX = re.compile(
@@ -204,8 +215,8 @@ def initialize_step(
     """
     return {
         "time": time_value,
-        "execution_time_s": pending.get("execution_time_s"),
-        "clock_time_s": pending.get("clock_time_s"),
+        "execution_time_s": None,
+        "clock_time_s": None,
         "courant_max": pending.get("courant_max"),
         "delta_t": pending.get("delta_t"),
         "_phase_max_mag_u": dict(pending.get("_phase_max_mag_u", {})),
@@ -217,6 +228,13 @@ def initialize_step(
         "packing_proximity_min": None,
         "packing_proximity_max": None,
         "alphas_max": None,
+        "packing_limit_min": None,
+        "packing_limit_max": None,
+        "accepted_outer_iterations": None,
+        "mass_balance_verified": None,
+        "mass_balance_passed": None,
+        "mass_balance_limiting_phase": None,
+        "mass_balance_warning": False,
         "_phase_theta": {},
         "max_pimple_iteration": 0,
         "pimple_not_converged_limit": None,
@@ -449,8 +467,6 @@ def parse_log(log_path: Path) -> Tuple[pd.DataFrame, List[str], Optional[str]]:
         RuntimeError: If no physical time steps are detected in the log.
     """
     pending = {
-        "execution_time_s": None,
-        "clock_time_s": None,
         "courant_max": None,
         "delta_t": None,
         "_phase_max_mag_u": {},
@@ -471,8 +487,10 @@ def parse_log(log_path: Path) -> Tuple[pd.DataFrame, List[str], Optional[str]]:
 
             match = RE_EXEC_CLOCK.match(line)
             if match:
-                pending["execution_time_s"] = to_float(match.group(1))
-                pending["clock_time_s"] = to_float(match.group(2))
+                # Timings close the current step. Courant and velocity precede Time.
+                if current_step is not None:
+                    current_step["execution_time_s"] = to_float(match.group(1))
+                    current_step["clock_time_s"] = to_float(match.group(2))
                 continue
 
             match = RE_COURANT.match(line)
@@ -504,9 +522,36 @@ def parse_log(log_path: Path) -> Tuple[pd.DataFrame, List[str], Optional[str]]:
                 if current_step is not None:
                     steps.append(finalize_step(current_step))
                 current_step = initialize_step(to_float(match.group(1)), pending)
+                pending = {"_phase_max_mag_u": {}, "_phase_max_mag_ur": {}}
                 continue
 
             if current_step is None:
+                continue
+
+            match = RE_ACCEPTED_OUTER.match(line)
+            if match:
+                current_step["accepted_outer_iterations"] = int(match.group(1))
+                continue
+
+            match = RE_REPEAT_OUTER.match(line)
+            if match:
+                current_step["_current_pimple_iteration"] = int(match.group(1))
+                continue
+
+            match = RE_MASS_VERIFIED.match(line)
+            if match:
+                current_step["mass_balance_verified"] = to_float(match.group(1))
+                current_step["mass_balance_limiting_phase"] = match.group(3)
+                current_step["mass_balance_passed"] = match.group(4) == "true"
+                continue
+
+            match = RE_MASS_MISSED.match(line)
+            if match:
+                current_step["mass_balance_warning"] = True
+                current_step["accepted_outer_iterations"] = int(match.group(1))
+                current_step["mass_balance_before_transport"] = to_float(match.group(2))
+                current_step["mass_balance_verified"] = to_float(match.group(3))
+                current_step["mass_balance_limiting_phase"] = match.group(4)
                 continue
 
             match = RE_PIMPLE_ITER.match(line)
@@ -596,14 +641,20 @@ def parse_log(log_path: Path) -> Tuple[pd.DataFrame, List[str], Optional[str]]:
 
             match = RE_PACKING_PROXIMITY.match(line)
             if match:
-                current_step["packing_proximity_avg"] = to_float(match.group(1))
-                current_step["packing_proximity_min"] = to_float(match.group(2))
-                current_step["packing_proximity_max"] = to_float(match.group(3))
+                if match.group(1) is not None:
+                    current_step["alphas_max"] = to_float(match.group(1))
+                    current_step["packing_limit_min"] = to_float(match.group(1))
+                    current_step["packing_limit_max"] = to_float(match.group(2))
+                current_step["packing_proximity_avg"] = to_float(match.group(3))
+                current_step["packing_proximity_min"] = to_float(match.group(4))
+                current_step["packing_proximity_max"] = to_float(match.group(5))
                 continue
 
             match = RE_ALPHAS_MAX.match(line)
             if match:
                 current_step["alphas_max"] = to_float(match.group(1))
+                current_step["packing_limit_min"] = to_float(match.group(1))
+                current_step["packing_limit_max"] = to_float(match.group(2))
                 continue
 
             match = RE_PHASE_THETA.match(line)
@@ -703,11 +754,13 @@ def parse_log(log_path: Path) -> Tuple[pd.DataFrame, List[str], Optional[str]]:
 
     dataframe = pd.DataFrame(steps)
     dataframe = dataframe.sort_values("time").reset_index(drop=True)
-    dataframe["execution_time_step_s"] = dataframe["execution_time_s"].diff()
-    dataframe["clock_time_step_s"] = dataframe["clock_time_s"].diff()
-    dataframe["effective_pimple_iterations"] = (
-        dataframe["max_pimple_iteration"] - dataframe["bypass_count"]
-    ).clip(lower=0)
+    for timer in ("execution_time", "clock_time"):
+        cumulative = pd.to_numeric(dataframe[f"{timer}_s"], errors="coerce")
+        dataframe[f"{timer}_step_s"] = cumulative.diff().where(cumulative.diff() >= 0)
+    # OpenPDAC may repeat the terminal pass inside the OpenFOAM outer loop.
+    reported = (dataframe["max_pimple_iteration"] - dataframe["bypass_count"]).clip(lower=0)
+    accepted = pd.to_numeric(dataframe["accepted_outer_iterations"], errors="coerce")
+    dataframe["effective_pimple_iterations"] = accepted.fillna(reported).astype(int)
 
     return dataframe, sorted(phases), energy_variable
 
