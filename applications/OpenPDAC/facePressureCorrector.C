@@ -473,18 +473,6 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
             }
 
 
-            if (lowPressureTimestepCorrection)
-            {
-                const scalar new_p_ratio =
-                    max(0.01,
-                        min(p).value() / p.weightedAverage(mesh_.V()).value());
-                p_ratio = min(p_ratio, new_p_ratio);
-                if (openPDACLogLevel(mesh().time()) >= 2)
-                {
-                    Info << "p_ratio = " << p_ratio << endl;
-                }
-            }
-
             if (tempOscillationControl_)
             {
                 if (fluid_.thermalPhases().size() > 0)

@@ -69,6 +69,16 @@ bool Foam::solvers::OpenPDAC::read()
         pimple.dict().lookupOrDefault<int>("nEnergyCorrectors", 1);
 
     const dictionary& settings = mesh.time().controlDict();
+    meshRefinementDeltaTFactor_ =
+        settings.lookupOrDefault<scalar>("meshRefinementDeltaTFactor", 0.5);
+    if (!std::isfinite(meshRefinementDeltaTFactor_)
+        || meshRefinementDeltaTFactor_ <= 0 || meshRefinementDeltaTFactor_ > 1)
+    {
+        FatalIOErrorInFunction(settings)
+            << "meshRefinementDeltaTFactor must be in (0, 1]"
+            << exit(FatalIOError);
+    }
+
     const label level = openPDACLogLevel(mesh.time());
     if (level < 0 || level > 2)
     {
@@ -125,6 +135,21 @@ bool Foam::solvers::OpenPDAC::read()
 }
 
 
+void Foam::solvers::OpenPDAC::updatePressureRatio()
+{
+    if (!lowPressureTimestepCorrection) return;
+
+    const scalar minP = min(p_).value();
+    const scalar meanP = p_.weightedAverage(mesh_.V()).value();
+    p_ratio = meanP > 0 ? min(scalar(1), max(scalar(0.01), minP / meanP))
+                        : scalar(0.01);
+    if (openPDACLogLevel(mesh.time()) >= 2)
+    {
+        Info << "p_ratio = " << p_ratio << endl;
+    }
+}
+
+
 void Foam::solvers::OpenPDAC::correctCoNum()
 {
     scalarField sumPhi(fvc::surfaceSum(mag(phi))().primitiveField());
@@ -157,7 +182,6 @@ void Foam::solvers::OpenPDAC::correctCoNum()
 
     if (lowPressureTimestepCorrection)
     {
-        Info << "p_ratio = " << p_ratio << endl;
         appliedCorrectionFactor *= p_ratio;
         sumPhi /= sqrt(p_ratio);
     }
@@ -166,13 +190,6 @@ void Foam::solvers::OpenPDAC::correctCoNum()
     {
         Info << "tempOscillationFactor = " << tempOscillationFactor_ << endl;
         appliedCorrectionFactor *= tempOscillationFactor_;
-        sumPhi /= sqrt(tempOscillationFactor_);
-    }
-
-    if (isMeshChanging_)
-    {
-        Info << "Mesh Changing -> Reducing time step " << endl;
-        appliedCorrectionFactor *= 0.1;
         sumPhi /= sqrt(tempOscillationFactor_);
     }
 
@@ -409,8 +426,6 @@ Foam::solvers::OpenPDAC::OpenPDAC(fvMesh& mesh)
 
     Info << "min p " << min(p_).value() << " max p " << max(p_).value() << endl;
 
-    p_ratio = min(p_).value() / p_.weightedAverage(mesh_.V()).value();
-
     Info << "min p_rgh " << min(p_rgh).value() << " max p_rgh "
          << max(p_rgh).value() << endl;
     Info << "min rho " << min(rho).value() << " max rho " << max(rho).value()
@@ -546,6 +561,7 @@ Foam::solvers::OpenPDAC::OpenPDAC(fvMesh& mesh)
         model->initialiseBulkViscosity(rAs.size() != 0);
     }
 
+    updatePressureRatio();
     correctCoNum();
 }
 
@@ -556,6 +572,20 @@ Foam::solvers::OpenPDAC::~OpenPDAC() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
+
+Foam::scalar Foam::solvers::OpenPDAC::maxDeltaT() const
+{
+    const scalar limit = basicFluidSolver::maxDeltaT();
+
+    // update() also reports redistribution. Only the topology flag covers
+    // refinement and unrefinement, including events with zero net cell change.
+    if (isMeshChanging_ && mesh.poly().topoChanged())
+    {
+        return min(limit, meshRefinementDeltaTFactor_ * runTime.deltaTValue());
+    }
+    return limit;
+}
+
 
 void Foam::solvers::OpenPDAC::preSolve()
 {
@@ -591,12 +621,6 @@ void Foam::solvers::OpenPDAC::preSolve()
     pimpleIter = 0;
     forceFinalPimpleIter_ = false;
     ratioFirstCheck = false;
-
-    if (lowPressureTimestepCorrection)
-    {
-        // Initialize p_ratio to find the minimum value during PIMPLE iterations
-        p_ratio = 1.0;
-    }
 
     if (tempOscillationControl_)
     {
@@ -741,6 +765,9 @@ void Foam::solvers::OpenPDAC::postSolve()
                  << endl;
         }
     }
+    // The final mass check includes any additional PIMPLE corrections.
+    updatePressureRatio();
+
     if (mesh.time().writeTime())
     {
         forAll(movingPhases_, i)

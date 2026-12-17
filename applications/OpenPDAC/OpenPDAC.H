@@ -109,7 +109,7 @@ protected:
 
     dictionary energyControlDict;
 
-    //- Partial elimination drag contribution optimisation
+    //- Time-step correction based on the accepted pressure field
     //  Defaults to false
     Switch lowPressureTimestepCorrection;
 
@@ -157,7 +157,10 @@ protected:
     Switch useAitkenRelaxation_;
 
     //- Flag to indicate mesh is changing in the current time-step
-    bool isMeshChanging_;
+    bool isMeshChanging_ = false;
+
+    //- Upper bound on the step ratio after a topology change
+    scalar meshRefinementDeltaTFactor_;
 
     //- Buoyancy force
     solvers::buoyancy buoyancy;
@@ -202,7 +205,8 @@ protected:
 
     parcelClouds& clouds;
 
-    scalar p_ratio;
+    //- Pressure ratio of the initial or last accepted state
+    scalar p_ratio = 1;
 
     // Pressure reference
 
@@ -246,6 +250,9 @@ private:
 
     //- Correct the cached Courant numbers
     void correctCoNum();
+
+    //- Store the pressure correction for the next Courant calculation
+    void updatePressureRatio();
 
     //- Composition predictor
     //  called in prePredictor() after phase-fraction prediction
@@ -325,6 +332,9 @@ public:
 
 
     // Member Functions
+
+    //- Combine the solver time-step limit with the topology-change limit
+    virtual scalar maxDeltaT() const;
 
     //- Called at the start of the time-step, before the PIMPLE loop
     virtual void preSolve();
