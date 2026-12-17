@@ -24,6 +24,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#include "OpenPDACLog.H"
 #include "OpenPDAC.H"
 #include "constrainHbyA.H"
 #include "constrainPressure.H"
@@ -73,11 +74,6 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
     }
 
     // Diagonal coefficients
-    rAs.clear();
-    if (fluid.implicitPhasePressure())
-    {
-        rAs.setSize(phases.size());
-    }
 
     PtrList<surfaceScalarField> HVmfs(movingPhases.size());
     PtrList<PtrList<surfaceScalarField>> invADVfs;
@@ -93,13 +89,6 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
                 byDt(max(alpha.oldTime(), phase.residualAlpha())
                      * phase.rho().oldTime())
                 + UEqns[phase.index()].A());
-
-            if (fluid.implicitPhasePressure())
-            {
-                rAs.set(phase.index(),
-                        new volScalarField(
-                            IOobject::groupName("rA", phase.name()), 1 / A));
-            }
 
             Afs.set(
                 movingPhasei,
@@ -163,6 +152,9 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
     // --- Pressure corrector loop
     while (pimple.correct())
     {
+        // Always execute the terminal PISO pass with the final solver.
+        if (checkInnerResidual && !pimple.finalPisoIter()) continue;
+
         // Correct fixed-flux BCs to be consistent with the velocity BCs
         fluid_.correctBoundaryFlux();
 
@@ -292,7 +284,7 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
             fvScalarMatrix pEqnIncomp(fvc::div(phiHbyA)
                                       - fvm::laplacian(rAf, p_rgh));
 
-            if ((!checkResidual) && (!checkInnerResidual))
+            if (!checkResidual || pimple.finalNonOrthogonalIter())
             {
                 // Solve
                 {
@@ -342,8 +334,11 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
                         && pimple.firstPisoIter() && !pimple.finalIter())
                     {
 
-                        Info << "PIMPLE iter: " << pimpleIter
-                             << ", Initial p_rgh residual: " << r0 << endl;
+                        if (openPDACLogLevel(mesh().time()) >= 2)
+                        {
+                            Info << "PIMPLE iter: " << pimpleIter
+                                 << ", Initial p_rgh residual: " << r0 << endl;
+                        }
 
                         // Reset the state at the first PIMPLE iteration
                         // (corr=1)
@@ -355,18 +350,24 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
                         else if (pimpleIter > (minOuterCorrectors - 3)
                                  && !pimple.finalIter())
                         {
-                            Info << "residual ratio "
-                                 << r0 / prevPimpleInitialResidual_ << endl;
+                            if (openPDACLogLevel(mesh().time()) >= 2)
+                            {
+                                Info << "residual ratio "
+                                     << r0 / max(prevPimpleInitialResidual_, SMALL) << endl;
+                            }
                             // If the residual has not decreased, set the flag
                             if (r0 > prevPimpleInitialResidual_ * residualRatio
-                                && !isMeshChanging_)
+                                && !isMeshChanging_ && !massBalance_.valid())
                             {
                                 if (ratioFirstCheck)
                                 {
-                                    Info << "  --> PIMPLE: Initial residual "
-                                            "reduction insufficient. "
-                                         << "Scheduling jump to final iter."
-                                         << endl;
+                                    if (openPDACLogLevel(mesh().time()) >= 2)
+                                    {
+                                        Info << "  --> PIMPLE: Initial residual "
+                                                "reduction insufficient. "
+                                             << "Scheduling jump to final iter."
+                                             << endl;
+                                    }
                                     forceFinalPimpleIter_ = true;
                                 }
                                 else
@@ -389,13 +390,14 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
                         }
                     }
 
-                    // Info << " p_rgh initial residual " << r0 << endl;
-                    // Info << checkResidual << endl;
                     if (r0 <= nonOrthogonalResidual)
                     {
                         checkResidual = true;
-                        Info << "NonOrthogonal convergence " << checkResidual
-                             << endl;
+                        if (openPDACLogLevel(mesh().time()) >= 2)
+                        {
+                            Info << "NonOrthogonal convergence " << checkResidual
+                                 << endl;
+                        }
                     }
                 }
             }
@@ -443,7 +445,6 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
             }
         }
 
-        if (!checkInnerResidual)
         {
 
             // Update and limit the static pressure
@@ -461,8 +462,11 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
                         - getRefCellValue(p, pressureReference.refCell()));
             }
 
-            Info << "p, min, max = " << min(p).value() << " " << max(p).value()
-                 << endl;
+            if (openPDACLogLevel(mesh().time()) >= 2)
+            {
+                Info << "p, min, max = " << min(p).value() << " " << max(p).value()
+                     << endl;
+            }
 
 
             if (lowPressureTimestepCorrection)
@@ -471,7 +475,10 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
                     max(0.01,
                         min(p).value() / p.weightedAverage(mesh_.V()).value());
                 p_ratio = min(p_ratio, new_p_ratio);
-                Info << "p_ratio = " << p_ratio << endl;
+                if (openPDACLogLevel(mesh().time()) >= 2)
+                {
+                    Info << "p_ratio = " << p_ratio << endl;
+                }
             }
 
             if (tempOscillationControl_)
@@ -536,10 +543,13 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
             p_rgh.correctBoundaryConditions();
         }
 
-        if ((r0Inner <= innerResidual) && (!checkInnerResidual))
+        if (r0Inner <= innerResidual)
         {
             checkInnerResidual = true;
-            Info << "Innerloop convergence " << checkInnerResidual << endl;
+            if (openPDACLogLevel(mesh().time()) >= 2)
+            {
+                Info << "Innerloop convergence " << checkInnerResidual << endl;
+            }
         }
     }
 

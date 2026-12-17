@@ -24,6 +24,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#include "OpenPDACLog.H"
 #include "OpenPDAC.H"
 #include "fvcDdt.H"
 #include "fvcDiv.H"
@@ -176,6 +177,7 @@ void Foam::solvers::OpenPDAC::thermophysicalPredictor()
 
     // Store residual from previous iteration
     autoPtr<volScalarField> heDisplPrev;
+    scalar omegaPrev = 1;
 
     const word& continuousPhaseName_ = fluid.continuousPhaseName();
 
@@ -183,9 +185,6 @@ void Foam::solvers::OpenPDAC::thermophysicalPredictor()
     {
         const phaseModel& continuousPhase =
             fluid.phases()[continuousPhaseName_];
-
-        // Store the starting enthalpy of the continuous phase (h_k)
-        volScalarField heStart(continuousPhase.thermo().he());
 
         // Pre-corrections for dispersed phases (e.g., temperature clipping)
         forAll(fluid.thermalPhases(), thermalPhasei)
@@ -219,6 +218,8 @@ void Foam::solvers::OpenPDAC::thermophysicalPredictor()
 
         // Standard OpenFOAM predictor sequence
         fluid_.correctThermo();
+        // Measure the displacement from the actual bounded Picard input.
+        volScalarField heStart(continuousPhase.thermo().he());
         fluid_.predictThermophysicalTransport();
         compositionPredictor();
 
@@ -258,31 +259,39 @@ void Foam::solvers::OpenPDAC::thermophysicalPredictor()
                 // Delta_h_{k-1}
                 volScalarField deltaDispl(heDisplCurr - heDisplPrev());
 
-                // Compute scalar products using primitiveField() to avoid
-                // dimension checks
-                scalar num = gSumProd(heDisplCurr.primitiveField(),
-                                      deltaDispl.primitiveField());
-                scalar den = gSumSqr(deltaDispl.primitiveField());
-
-                checkFiniteScalar(
-                    num, "Aitken numerator", "thermophysicalPredictor");
-                checkFiniteScalar(
-                    den, "Aitken denominator", "thermophysicalPredictor");
-
-                if (den > SMALL)
+                // Global volume inner product. All three sums have the
+                // same units, so the relative test is independent of units.
+                const scalarField& V = mesh().V();
+                const scalarField& prev = heDisplPrev().primitiveField();
+                const scalarField& curr = heDisplCurr.primitiveField();
+                const scalarField& diff = deltaDispl.primitiveField();
+                scalar num = 0, den = 0, scale = 0;
+                forAll(V, celli)
                 {
-                    scalar omega = 1.0 - (num / den);
+                    num += V[celli]*prev[celli]*diff[celli];
+                    den += V[celli]*sqr(diff[celli]);
+                    scale += V[celli]*(sqr(curr[celli]) + sqr(prev[celli]));
+                }
+                reduce(num, sumOp<scalar>());
+                reduce(den, sumOp<scalar>());
+                reduce(scale, sumOp<scalar>());
+                checkFiniteScalar(num, "Aitken numerator", "thermophysicalPredictor");
+                checkFiniteScalar(den, "Aitken denominator", "thermophysicalPredictor");
+                checkFiniteScalar(scale, "Aitken scale", "thermophysicalPredictor");
 
-                    // Stable clamp for stiff thermodynamic systems
-                    omega = max(0.2, min(omega, 1.2));
-
-                    checkFiniteScalar(
-                        omega, "Aitken omega", "thermophysicalPredictor");
-
+                // Degenerate history gives an ordinary Picard step.
+                scalar omega = 1;
+                if (den > SMALL*scale)
+                {
+                    omega = -omegaPrev*(num/den);
+                    checkFiniteScalar(omega, "Aitken omega", "thermophysicalPredictor");
+                    omega = max(scalar(0.2), min(omega, scalar(1.2)));
+                    he = heStart + omega*heDisplCurr;
+                }
+                omegaPrev = omega;
+                if (openPDACLogLevel(mesh().time()) >= 2)
+                {
                     Info << "  Continuous Aitken omega: " << omega << endl;
-
-                    // Final Update: h_{k+1} = h_k + omega * Delta_h_k
-                    he = heStart + omega * heDisplCurr;
                 }
             }
 
@@ -299,10 +308,15 @@ void Foam::solvers::OpenPDAC::thermophysicalPredictor()
             // Ensure boundary conditions are correct for the history field
             heDisplPrev().correctBoundaryConditions();
 
-            // Update thermodynamics with the accelerated field (if modified)
+            // Bound extrapolated energy using the same gas floor as the input.
             if (Ecorr > 0)
             {
+                volScalarField Tmin(continuousPhase.thermo().T());
+                Tmin = dimensionedScalar(dimTemperature, 273.0);
+                he = max(he, continuousPhase.thermo().he(p_, Tmin));
+                he.correctBoundaryConditions();
                 fluid_.correctThermo();
+                fluid_.correctContinuityError(dmdts_);
             }
         }
 
@@ -313,9 +327,12 @@ void Foam::solvers::OpenPDAC::thermophysicalPredictor()
         {
             const phaseModel& phase = fluid.thermalPhases()[thermalPhasei];
 
-            Info << phase.name() << " min/max T "
-                 << min(phase.thermo().T()).value() << " - "
-                 << max(phase.thermo().T()).value() << endl;
+            if (openPDACLogLevel(mesh().time()) >= 2)
+            {
+                Info << phase.name() << " min/max T "
+                     << min(phase.thermo().T()).value() << " - "
+                     << max(phase.thermo().T()).value() << endl;
+            }
         }
 
         // Check LINEAR RESIDUALS (r0) for Early Exit
@@ -346,7 +363,10 @@ void Foam::solvers::OpenPDAC::thermophysicalPredictor()
                 r0, name + " initial residual", "thermophysicalPredictor");
 
 
-            Info << name << " initial residual " << r0 << endl;
+            if (openPDACLogLevel(mesh().time()) >= 2)
+            {
+                Info << name << " initial residual " << r0 << endl;
+            }
 
             if (energyControlDict.found(name))
             {
@@ -356,8 +376,11 @@ void Foam::solvers::OpenPDAC::thermophysicalPredictor()
             }
         }
 
-        Info << "Iteration " << Ecorr + 1
-             << " Check for initial Energy Residual " << checkResidual << endl;
+        if (openPDACLogLevel(mesh().time()) >= 2)
+        {
+            Info << "Iteration " << Ecorr + 1
+                 << " Check for initial Energy Residual " << checkResidual << endl;
+        }
 
         // If linear residuals are small enough, break the inner loop
         if (doCheck)
@@ -371,7 +394,10 @@ void Foam::solvers::OpenPDAC::thermophysicalPredictor()
             {
                 convergenceFlag = false;
             }
-            Info << "convergenceFlag = " << convergenceFlag << endl;
+            if (openPDACLogLevel(mesh().time()) >= 2)
+            {
+                Info << "convergenceFlag = " << convergenceFlag << endl;
+            }
         }
     }
 }

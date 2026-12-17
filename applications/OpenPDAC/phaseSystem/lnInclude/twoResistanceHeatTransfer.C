@@ -1,1 +1,0 @@
-../twoResistanceHeatTransfer/twoResistanceHeatTransfer.C

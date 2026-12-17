@@ -70,7 +70,8 @@ namespace RASModels
 
 class kineticTheoryModel
 : public eddyViscosity<RASModel<phaseCompressible::momentumTransportModel>>,
-    public phasePressureGradientModel
+    public phasePressureGradientModel,
+    public phasePressureStabilizationModel
 {
     // Private Data
 
@@ -137,6 +138,7 @@ class kineticTheoryModel
 
     //- The frictional viscosity
     volScalarField nuFric_;
+    volScalarField wallPf_;
 
     //- The total solid viscosity
     volScalarField nus_;
@@ -146,6 +148,13 @@ class kineticTheoryModel
 
 
     // Private Member Functions
+
+    void faceFriction
+    (
+        const volVectorField& U,
+        surfaceScalarField& mu,
+        surfaceVectorField& correction
+    ) const;
 
     void correctNut() {}
 
@@ -166,7 +175,11 @@ class kineticTheoryModel
     ) const;
 
 
+    PtrList<volScalarField> updateContacts(const volScalarField& packing);
+
 public:
+    void initialiseBulkViscosity(const bool resume);
+
     //- Runtime type information
     TypeName("kineticTheory");
 
@@ -227,6 +240,17 @@ public:
     //- Return the face-phase-pressure'
     // (derivative of phase-pressure w.r.t. phase-fraction)
     virtual tmp<surfaceScalarField> pPrimef() const;
+
+    tmp<volScalarField> kineticPressureCoefficient
+    (
+        const volScalarField& packing
+    ) const override;
+
+    const kineticTheoryModels::frictionalStressModel&
+        frictionalStress() const override
+    {
+        return frictionalStressModel_();
+    }
 
     //- Face-normal gradient including the full partitioned frictional pressure
     virtual tmp<surfaceScalarField> phasePressureGradient() const override;

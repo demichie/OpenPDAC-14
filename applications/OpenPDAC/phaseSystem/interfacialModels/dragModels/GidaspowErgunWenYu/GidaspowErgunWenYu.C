@@ -27,6 +27,7 @@ License
 #include "Ergun.H"
 #include "WenYu.H"
 #include "addToRunTimeSelectionTable.H"
+#include "../HuilinGidaspow.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -66,9 +67,9 @@ Foam::dragModels::GidaspowErgunWenYu::~GidaspowErgunWenYu()
 Foam::tmp<Foam::volScalarField>
 Foam::dragModels::GidaspowErgunWenYu::CdRe() const
 {
-    return
-        pos0(interface_.continuous() - 0.8)*WenYu_.CdRe()
-      + neg(interface_.continuous() - 0.8)*Ergun_.CdRe();
+    const volScalarField w(wenYuWeight(interface_.continuous()));
+    return (scalar(1) - w)*Ergun_.CdRe()
+         + w*WenYu_.CdRe();
 }
 
 

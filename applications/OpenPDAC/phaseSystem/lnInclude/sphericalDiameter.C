@@ -1,1 +1,0 @@
-../diameterModels/sphericalDiameter/sphericalDiameter.C

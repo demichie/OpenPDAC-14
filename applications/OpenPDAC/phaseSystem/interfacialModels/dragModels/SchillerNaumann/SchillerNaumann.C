@@ -63,9 +63,8 @@ Foam::tmp<Foam::volScalarField> Foam::dragModels::SchillerNaumann::CdRe() const
 {
     const volScalarField Re(interface_.Re());
 
-    return
-        neg(Re - 1000)*24*(1.0 + 0.15*pow(Re, 0.687))
-      + pos0(Re - 1000)*0.44*Re;
+    // The two positive branches meet at their unique intersection.
+    return max(24*(1.0 + 0.15*pow(Re, 0.687)), 0.44*Re);
 }
 
 

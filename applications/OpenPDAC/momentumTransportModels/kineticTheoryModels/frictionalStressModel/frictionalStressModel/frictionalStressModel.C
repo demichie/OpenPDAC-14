@@ -63,4 +63,37 @@ bool Foam::kineticTheoryModels::frictionalStressModel::read(
 }
 
 
+Foam::tmp<Foam::volScalarField>
+Foam::kineticTheoryModels::frictionalStressModel::frictionalPressure(
+    const phaseModel& phase,
+    const phaseModel& continuousPhase,
+    const dimensionedScalar& alphaMinFriction,
+    const volScalarField& packing
+) const
+{
+    const volScalarField solids(1 - continuousPhase);
+    return (phase/max(solids, scalar(SMALL)))
+        *totalPressure(solids, alphaMinFriction, packing);
+}
+
+
+Foam::tmp<Foam::volScalarField>
+Foam::kineticTheoryModels::frictionalStressModel::frictionalPressurePrime(
+    const phaseModel& phase,
+    const phaseModel& continuousPhase,
+    const dimensionedScalar& alphaMinFriction,
+    const volScalarField& packing
+) const
+{
+    const volScalarField solids(1 - continuousPhase);
+    const volScalarField denominator(max(solids, scalar(SMALL)));
+    const volScalarField fraction(phase/denominator);
+
+    return
+        (1 - fraction*pos(solids - scalar(SMALL)))
+       *totalPressure(solids, alphaMinFriction, packing)/denominator
+      + fraction*totalPressureSlope(solids, alphaMinFriction, packing);
+}
+
+
 // ************************************************************************* //

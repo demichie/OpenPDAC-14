@@ -88,9 +88,11 @@ Foam::tmp<Foam::volScalarField> Foam::dragModels::WenYu::CdRe() const
     */
 
 
-    const volScalarField CdsRes(neg(Res - 1000) * 24
-                                    * (1.0 + 0.15 * pow(Res, 0.687))
-                                + pos0(Res - 1000) * 0.44 * Res);
+    // Join the two branches where they agree, without a jump at 1000.
+    const volScalarField CdsRes
+    (
+        max(24*(1.0 + 0.15*pow(Res, 0.687)), 0.44*Res)
+    );
 
     return CdsRes * pow(alpha2, -2.65);
 }

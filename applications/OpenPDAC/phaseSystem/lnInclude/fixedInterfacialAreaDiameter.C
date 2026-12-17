@@ -1,1 +1,0 @@
-../diameterModels/fixedInterfacialAreaDiameter/fixedInterfacialAreaDiameter.C

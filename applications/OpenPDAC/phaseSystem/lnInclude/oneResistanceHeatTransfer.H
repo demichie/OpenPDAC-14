@@ -1,1 +1,0 @@
-../oneResistanceHeatTransfer/oneResistanceHeatTransfer.H

@@ -72,7 +72,11 @@ class JohnsonJacksonParticleThetaFvPatchScalarField
         const scalar restitutionCoefficient_;
 
         //- Specularity coefficient
-        const scalar specularityCoefficient_;
+        scalar specularityCoefficient_;
+
+        // Only allocated for the optional local wall-power audit.
+        scalarField input_, loss_, mechanical_, conductivity_;
+
 
 
 public:
@@ -127,6 +131,11 @@ public:
 
 
     // Member Functions
+
+        virtual void evaluate
+        (
+            const Pstream::commsTypes = Pstream::commsTypes::blocking
+        );
 
         //- Update the coefficients
         virtual void updateCoeffs();

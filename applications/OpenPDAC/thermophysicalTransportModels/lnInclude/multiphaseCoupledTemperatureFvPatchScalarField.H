@@ -1,1 +1,0 @@
-../derivedFvPatchFields/multiphaseCoupledTemperature/multiphaseCoupledTemperatureFvPatchScalarField.H

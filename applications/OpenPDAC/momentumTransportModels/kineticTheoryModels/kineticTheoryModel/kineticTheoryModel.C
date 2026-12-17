@@ -1,3 +1,5 @@
+#include "OpenPDACLog.H"
+#include "wallFvPatch.H"
 /*---------------------------------------------------------------------------*\
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
@@ -25,8 +27,11 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "kineticTheoryModel.H"
+#include "JohnsonJacksonSchaefferFrictionalStress.H"
+#include "SchaefferRate.H"
 #include "mathematicalConstants.H"
 #include "phaseSystem.H"
+#include "radialContactRow.H"
 #include "fvcDdt.H"
 #include "fvcSup.H"
 #include "fvcSnGrad.H"
@@ -158,6 +163,10 @@ Foam::RASModels::kineticTheoryModel::kineticTheoryModel(
           U.mesh(),
           dimensionedScalar(dimensionSet(0, 2, -1, 0, 0), 0)),
 
+  wallPf_(IOobject(IOobject::groupName("wallPf", phase_.name()),
+                   U.time().name(), U.mesh(), IOobject::NO_READ,
+                   IOobject::NO_WRITE), U.mesh(), dimensionedScalar(dimPressure,0)),
+
   nus_(IOobject(IOobject::groupName(typedName("nus"), phase_.name()),
                 U.time().name(),
                 U.mesh(),
@@ -268,10 +277,33 @@ Foam::RASModels::kineticTheoryModel::granularPressurePrime
 
 
 Foam::tmp<Foam::volScalarField>
+Foam::RASModels::kineticTheoryModel::kineticPressureCoefficient
+(
+    const volScalarField& packing
+) const
+{
+    const word& law = granularPressureModel_->type();
+    if (law != "Lun" && law != "SyamlalRogersOBrien")
+    {
+        FatalErrorInFunction << "Unsupported pressure model " << law
+            << exit(FatalError);
+    }
+    const radialModels::radialContactRow row(phase_, continuousPhase(), packing);
+    const scalar ideal = law == "Lun" ? 1.0 : 0.0;
+    return Theta_*phase_.rho()*(ideal + 2.0*(1.0 + e_)*row.collective());
+}
+
+
+Foam::tmp<Foam::volScalarField>
 Foam::RASModels::kineticTheoryModel::pPrime() const
 {
     const phaseSystem& fluid = phase_.fluid();
     const phaseModel& continuousPhase = this->continuousPhase();
+    if (openPDACLogLevel(mesh_.time()) >= 2)
+    {
+        Info<< "Continuous and dispersed phases: " << continuousPhase.name()
+            << ", " << phase_.name() << endl;
+    }
     const volScalarField alphasMax(fluid.alfasMax());
 
     tmp<volScalarField> tpPrime(volScalarField::New(
@@ -320,24 +352,34 @@ Foam::RASModels::kineticTheoryModel::phasePressureGradient() const
 
     const fvMesh& mesh = pf.mesh();
 
-    // A common linear operator keeps the sum of split frictional forces.
-    const surfaceScalarField pfGrad
+    const volScalarField& alpha = phase_;
+    const volScalarField bulkStress((alpha_*rho_*lambda_)*fvc::div(phi_));
+    const auto normalGradient = [&](const volScalarField& x)
+        -> tmp<surfaceScalarField>
+    {
+        return
+            fv::snGradScheme<scalar>::snGrad(x, mesh.nonOrthDeltaCoeffs())
+          + linear<vector>(mesh).dotInterpolate
+            (
+                mesh.nonOrthCorrectionVectors(),
+                fv::gaussGrad<scalar>(mesh).calcGrad(x, "gradSolidPressure")
+            );
+    };
+    tmp<surfaceScalarField> tgrad;
+    const volScalarField pressure
     (
-        fv::snGradScheme<scalar>::snGrad(pf, mesh.nonOrthDeltaCoeffs())
-      + linear<vector>(mesh).dotInterpolate
+        pf + Theta_*granularPressureModel_->granularPressureCoeff
         (
-            mesh.nonOrthCorrectionVectors(),
-            fv::gaussGrad<scalar>(mesh).calcGrad(pf, "gradFrictionalPressure")
+            phase_, continuousPhase,
+            fluid.radial().g0
+            (
+                phase_, continuousPhase, fluid.alphaMinFriction(), alphasMax
+            ),
+            phase_.rho(), e_
         )
     );
-
-    const volScalarField& alpha = phase_;
-    tmp<surfaceScalarField> tgrad
-    (
-        fvc::interpolate(granularPressurePrime(continuousPhase, alphasMax))
-       *fvc::snGrad(alpha)
-      + pfGrad
-    );
+    const volScalarField normalPressure(pressure - bulkStress);
+    tgrad = normalGradient(normalPressure);
 
     surfaceScalarField::Boundary& gradBf = tgrad.ref().boundaryFieldRef();
     forAll(gradBf, patchi)
@@ -352,43 +394,157 @@ Foam::RASModels::kineticTheoryModel::phasePressureGradient() const
 }
 
 
+void Foam::RASModels::kineticTheoryModel::faceFriction
+(
+    const volVectorField& U,
+    surfaceScalarField& mu,
+    surfaceVectorField& correction
+) const
+{
+    using Law = kineticTheoryModels::frictionalStressModels::JohnsonJacksonSchaeffer;
+    if (!isA<Law>(frictionalStressModel_())) return;
+
+    const auto& law = refCast<const Law>(frictionalStressModel_());
+    const volScalarField pf(law.frictionalPressure
+    (
+        phase_, continuousPhase(), phase_.fluid().alphaMinFriction(),
+        phase_.fluid().alfasMax()
+    ));
+    const surfaceScalarField b(fvc::interpolate
+    (
+        (0.5*sin(law.frictionAngle()))*pf*alpha_/max(alpha_,phase_.residualAlpha())
+    ));
+    const surfaceScalarField cap(fvc::interpolate(alpha_*rho_*(maxNut_-nut_)));
+    const surfaceScalarField kinetic(fvc::interpolate(alpha_*rho_*nut_));
+    const surfaceTensorField G(fvc::interpolate(fvc::grad(U)));
+    const surfaceVectorField sn(fvc::snGrad(U));
+    const surfaceVectorField n(mesh().nf());
+    const auto apply = [&](auto& m, auto& t, const auto& B, const auto& C,
+        const auto& k, const auto& g, const auto& s, const auto& normal)
+    {
+        forAll(m, i)
+        {
+            // OpenFOAM stores the differentiation index first.
+            const vector& a = normal[i];
+            const tensor gf = g[i] + a*(s[i] - (a & g[i]));
+            const symmTensor e = dev(symm(gf));
+            const scalar r = schaefferRate::rate(e);
+            const scalar mf = schaefferRate::boundedNu
+            (
+                B[i], r, C[i], law.gammaDot0()
+            );
+            m[i] = k[i] + mf;
+            t[i] = k[i]*(a & dev2(g[i].T())) + mf*(2*(a & e) - s[i]);
+        }
+    };
+    apply(mu.primitiveFieldRef(), correction.primitiveFieldRef(), b,cap,kinetic,G,sn,n);
+    forAll(mu.boundaryField(), p)
+    {
+        if (!mesh().boundary()[p].coupled()) continue;
+        apply(mu.boundaryFieldRef()[p],correction.boundaryFieldRef()[p],
+            b.boundaryField()[p],cap.boundaryField()[p],kinetic.boundaryField()[p],
+            G.boundaryField()[p],sn.boundaryField()[p],n.boundaryField()[p]);
+    }
+}
+
 Foam::tmp<Foam::surfaceVectorField>
 Foam::RASModels::kineticTheoryModel::devTau() const
 {
-    const surfaceScalarField alphaRhoNuEff(
-        fvc::interpolate(alpha_ * rho_ * (nut_ + nuFric_)));
-
-    return tmp<surfaceVectorField>(surfaceVectorField::New(
+    surfaceScalarField mu(fvc::interpolate(alpha_*rho_*(nut_+nuFric_)));
+    surfaceVectorField t(mu*fvc::dotInterpolate(mesh().nf(),dev2(T(fvc::grad(U_)))));
+    faceFriction(U_,mu,t);
+    return surfaceVectorField::New
+    (
         IOobject::groupName("devTau", U_.group()),
-        -alphaRhoNuEff
-                * (fvc::dotInterpolate(mesh().nf(), dev2(T(fvc::grad(U_))))
-                   + fvc::snGrad(U_))
-            - fvc::interpolate((alpha_ * rho_ * lambda_) * fvc::div(phi_))
-                  * mesh().nf()));
+        -t - mu*fvc::snGrad(U_)
+        - fvc::interpolate((alpha_*rho_*lambda_)*fvc::div(phi_))*mesh().nf()
+    );
 }
-
 
 Foam::tmp<Foam::fvVectorMatrix>
 Foam::RASModels::kineticTheoryModel::divDevTau(volVectorField& U) const
 {
-    const surfaceScalarField alphaRhoNuEff(
-        fvc::interpolate(alpha_ * rho_ * (nut_ + nuFric_)));
+    surfaceScalarField mu(fvc::interpolate(alpha_*rho_*(nut_+nuFric_)));
+    surfaceVectorField t(mu*fvc::dotInterpolate(mesh().nf(),dev2(T(fvc::grad(U)))));
+    faceFriction(U,mu,t);
+    return -fvc::div(mesh().magSf()*t) - fvm::laplacian(mu,U);
+}
 
-    return (
-        -fvc::div(alphaRhoNuEff
-                      * fvc::dotInterpolate(mesh().Sf(), dev2(T(fvc::grad(U))))
-                  + fvc::interpolate((alpha_ * rho_ * lambda_) * fvc::div(phi_))
-                        * mesh().Sf())
-        - fvm::laplacian(alphaRhoNuEff, U));
+
+Foam::PtrList<Foam::volScalarField>
+Foam::RASModels::kineticTheoryModel::updateContacts(const volScalarField& alphasMax_)
+{
+    const phaseSystem& fluid = phase_.fluid();
+    const phaseModel& continuousPhase = this->continuousPhase();
+    PtrList<volScalarField> g0list_ = fluid.radial().g0(
+        phase_, continuousPhase, fluid.alphaMinFriction(), alphasMax_);
+    gs0_ = g0list_[phase_.index()];
+    sumAlphaGs0_ = 0.0 * gs0_;
+    forAll(fluid.phases(), phaseIdx)
+    {
+        const phaseModel& phase = fluid.phases()[phaseIdx];
+
+        if (&phase != &continuousPhase)
+        {
+            // Each contributor owns its concentration floor, so splitting it
+            // also partitions the regularized concentration in this sum.
+            const auto* kinetic = dynamic_cast<const kineticTheoryModel*>
+            (
+                phase.pressureStabilization()
+            );
+            const dimensionedScalar& floor =
+                kinetic ? kinetic->residualAlpha_ : phase.residualAlpha();
+            sumAlphaGs0_ += max(floor, phase) * g0list_[phaseIdx];
+        }
+    }
+
+    return g0list_;
+}
+
+
+void Foam::RASModels::kineticTheoryModel::initialiseBulkViscosity(const bool resume)
+{
+    // Reconstruct from the start fields before alpha or momentum advances.
+    const volScalarField packing(phase_.fluid().alfasMax());
+    updateContacts(packing);
+
+    // Legacy cases may contain friction fields from a different closure.
+    // Only resume them with matching solver history.
+    if (resume)
+    {
+        nuFric_ == volScalarField
+        (
+            IOobject
+            (
+                nuFric_.name(), mesh_.time().name(), mesh_,
+                IOobject::MUST_READ, IOobject::NO_WRITE, false
+            ),
+            mesh_
+        );
+        if (mesh_.time().controlDict().lookupOrDefault<scalar>("jjWallMu",0) > 0)
+        {
+            wallPf_ = frictionalStressModel_->frictionalPressure
+            (
+                phase_, continuousPhase(), phase_.fluid().alphaMinFriction(), packing
+            );
+        }
+    }
+    const volScalarField thetaRoot(sqrt(max(Theta_, dimensionedScalar(Theta_.dimensions(), 0))));
+    lambda_ = (4.0 / 3.0) * phase_.d() * sumAlphaGs0_ * (1 + e_)
+            * thetaRoot / sqrt(constant::mathematical::pi);
 }
 
 
 void Foam::RASModels::kineticTheoryModel::correct()
 {
     // Local references
-    const volScalarField alpha(max(alpha_, scalar(0)));
+    volScalarField alpha(max(alpha_, scalar(0)));
+    if (!equilibrium_)
+    {
+        // Keep the previous physical time level on the bounded local copy.
+        alpha.oldTimeRef() == max(alpha_.oldTime(), scalar(0));
+    }
     const phaseSystem& fluid = phase_.fluid();
-    const label& indexi = phase_.index();
 
     const phaseModel& continuousPhase = this->continuousPhase();
     const volScalarField& rho = phase_.rho();
@@ -414,19 +570,7 @@ void Foam::RASModels::kineticTheoryModel::correct()
     // Calculating the radial distribution function
 
     alphasMax_ = phase_.fluid().alfasMax();
-    PtrList<volScalarField> g0list_ = fluid.radial().g0(
-        phase_, continuousPhase, fluid.alphaMinFriction(), alphasMax_);
-    gs0_ = g0list_[indexi];
-    sumAlphaGs0_ = 0.0 * gs0_;
-    forAll(fluid.phases(), phaseIdx)
-    {
-        const phaseModel& phase = fluid.phases()[phaseIdx];
-
-        if (&phase != &continuousPhase)
-        {
-            sumAlphaGs0_ += max(residualAlpha_, phase) * g0list_[phaseIdx];
-        }
-    }
+    auto g0list_ = updateContacts(alphasMax_);
 
     const volScalarField alphas(1.0 - continuousPhase);
 
@@ -487,14 +631,16 @@ void Foam::RASModels::kineticTheoryModel::correct()
             // Limit viscosity
             nut_.min(maxNut_);
 
-            nuFric_ = min(frictionalStressModel_->nu(phase_,
-                                                     continuousPhase,
-                                                     fluid.alphaMinFriction(),
-                                                     alphasMax_,
-                                                     pf,
-                                                     rho,
-                                                     D),
-                          maxNut_ - nut_);
+            const volScalarField nuLimit(maxNut_ - nut_);
+            nuFric_ = min
+            (
+                frictionalStressModel_->nu
+                (
+                    phase_, continuousPhase, fluid.alphaMinFriction(),
+                    alphasMax_, pf, rho, D, nuLimit
+                ),
+                nuLimit
+            );
             nus_ = nut_ + nuFric_;
         }
         else
@@ -502,10 +648,17 @@ void Foam::RASModels::kineticTheoryModel::correct()
             nus_ = nut_;
         }
 
-        // Stress tensor, Definitions, Table 3.1, p. 43
-        const volSymmTensorField tau(
-            alpha * rho
-            * (2 * nus_ * D + (lambda_ - (2.0 / 3.0) * nus_) * tr(D) * I));
+        // D2: deviatoric shear remains cell based. For bulk work use
+        // the same phase-flux divergence as for granular pressure work.
+        const volScalarField dilatation(fvc::div(phi_));
+        const volScalarField stressWork
+        (
+            alpha*rho
+           *(
+                2*nus_*(dev(D) && D)
+              + lambda_*sqr(dilatation)
+            )
+        );
 
         // Dissipation (Eq. 3.24, p.50)
         const volScalarField gammaCoeff(
@@ -537,39 +690,51 @@ void Foam::RASModels::kineticTheoryModel::correct()
         // const volScalarField ktWeight(
         //     min(max(alpha / residualAlpha_, scalar(0)), scalar(1)));
 
-        // Construct the granular temperature equation (Eq. 3.20, p. 44)
-        // NB. note that there are two typos in Eq. 3.20:
-        //     Ps should be without grad
-        //     the laplacian has the wrong sign
-        fvScalarMatrix ThetaEqn(
-            1.5 * (fvm::ddt(alpha, rho, Theta_) + fvm::div(alphaRhoPhi, Theta_))
-                - 0.5
-                      * fvm::Sp(fvc::ddt(alpha, rho) + fvc::div(alphaRhoPhi),
-                                Theta_)
-                - fvm::laplacian(kappa_, Theta_, "laplacian(kappa,Theta)")
-            == -fvm::SuSp((PsCoeff * I) && gradU, Theta_) + (tau && gradU)
-                   + fvm::Sp(-gammaCoeff, Theta_) + fvm::Sp(-J1, Theta_)
-                   + fvm::Sp(J2 / (Theta_ + ThetaSmall), Theta_)
-                   + fvModels.source(alpha, rho, Theta_));
-        /*
-               == -fvm::SuSp(ktWeight*((PsCoeff * I) && gradU), Theta_)
-            +  ktWeight*(tau && gradU)
-            +  fvm::Sp(-ktWeight*gammaCoeff, Theta_)
-            +  fvm::Sp(-ktWeight*J1, Theta_)
-            +  fvm::Sp(ktWeight*J2/(Theta_ + ThetaSmall), Theta_)
-            +  fvModels.source(alpha, rho, Theta_));
-        */
+        {
+            // Frozen drag and slip. Differentiate the full regularised source
+            // S = J2*Theta/(Theta + ThetaSmall), including J2's sqrt factor.
+            const volScalarField J2Rate(J2/(Theta_ + ThetaSmall));
+            const volScalarField J2Slope
+            (
+                J2Rate
+               *(
+                    ThetaSmall/(Theta_ + ThetaSmall)
+                  - 0.5*ThetaSqrt/(ThetaSqrt + ThetaSmallSqrt)
+                )
+            );
 
-        ThetaEqn.relax();
-        fvConstraints.constrain(ThetaEqn);
-        ThetaEqn.solve();
+            fvScalarMatrix ThetaEqn
+            (
+                1.5*(fvm::ddt(alpha, rho, Theta_) + fvm::div(alphaRhoPhi, Theta_))
+              - 0.5*fvm::Sp
+                (
+                    fvc::ddt(alpha, rho) + fvc::div(alphaRhoPhi),
+                    Theta_
+                )
+              - fvm::laplacian(kappa_, Theta_, "laplacian(kappa,Theta)")
+             ==
+              - fvm::SuSp(PsCoeff*dilatation, Theta_)
+              + stressWork
+              + fvm::Sp(-gammaCoeff, Theta_)
+              + fvm::Sp(-J1, Theta_)
+              + fvm::Sp(min(J2Slope, 0*J2Rate), Theta_)
+              + (J2Rate - min(J2Slope, 0*J2Rate))*Theta_
+              + fvModels.source(alpha, rho, Theta_)
+            );
 
-        Info << phase_.name() << " theta: avg, min, max = "
-             << Theta_.weightedAverage(mesh_.Vsc()).value() << ' '
-             << min(Theta_).value() << ' ' << max(Theta_).value() << endl;
+            ThetaEqn.relax();
+            fvConstraints.constrain(ThetaEqn);
+            ThetaEqn.solve();
 
+            if (openPDACLogLevel(mesh_.time()) >= 2)
+            {
+                Info << phase_.name() << " theta: avg, min, max = "
+                     << Theta_.weightedAverage(mesh_.Vsc()).value() << ' '
+                     << min(Theta_).value() << ' ' << max(Theta_).value() << endl;
+            }
 
-        fvConstraints.constrain(Theta_);
+            fvConstraints.constrain(Theta_);
+        }
     }
     else
     {
@@ -639,14 +804,37 @@ void Foam::RASModels::kineticTheoryModel::correct()
         // Limit viscosity
         nut_.min(maxNut_);
 
-        nuFric_ = min(frictionalStressModel_->nu(phase_,
-                                                 continuousPhase,
-                                                 fluid.alphaMinFriction(),
-                                                 alphasMax_,
-                                                 pf,
-                                                 rho,
-                                                 D),
-                      maxNut_ - nut_);
+        const volScalarField nuLimit(maxNut_ - nut_);
+        nuFric_ = min
+        (
+            frictionalStressModel_->nu
+            (
+                phase_, continuousPhase, fluid.alphaMinFriction(),
+                alphasMax_, pf, rho, D, nuLimit
+            ),
+            nuLimit
+        );
+    }
+
+    if (mesh_.time().controlDict().lookupOrDefault<scalar>("jjWallMu",0) > 0)
+    {
+        if (equilibrium_ || frictInTheta_)
+        {
+            FatalErrorInFunction << "Use equilibrium off and frictInTheta off"
+                                 << exit(FatalError);
+        }
+        wallPf_ = frictionalStressModel_->frictionalPressure
+        (
+            phase_, continuousPhase, fluid.alphaMinFriction(), alphasMax_
+        );
+        // Extrapolate the limited bulk viscosity on JJ wall patches.
+        forAll(U_.boundaryField(), pi)
+        {
+            if (!isA<wallFvPatch>(mesh_.boundary()[pi])) continue;
+            if (U_.boundaryField()[pi].type() != "JohnsonJacksonParticleSlip") continue;
+            auto& nf = nuFric_.boundaryFieldRef()[pi];
+            nf == nf.patchInternalField();
+        }
     }
 
     if (debug)

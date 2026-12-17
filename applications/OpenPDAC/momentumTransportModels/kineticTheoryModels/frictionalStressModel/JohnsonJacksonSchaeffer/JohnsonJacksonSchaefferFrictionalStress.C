@@ -24,6 +24,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#include "SchaefferRate.H"
 #include "JohnsonJacksonSchaefferFrictionalStress.H"
 #include "addToRunTimeSelectionTable.H"
 #include "mathematicalConstants.H"
@@ -57,6 +58,7 @@ bool Foam::kineticTheoryModels::frictionalStressModels::
     p_.read(coeffDict);
 
     phi_.read(coeffDict);
+    gammaDot0_ = schaefferRate::readGammaDot0(coeffDict);
     phi_ *= constant::mathematical::pi / 180.0;
 
     alphaDeltaMin_.read(coeffDict);
@@ -73,6 +75,7 @@ Foam::kineticTheoryModels::frictionalStressModels::JohnsonJacksonSchaeffer::
   Fr_("Fr", dimensionSet(1, -1, -2, 0, 0), coeffDict),
   eta_("eta", dimless, coeffDict), p_("p", dimless, coeffDict),
   phi_("phi", dimless, coeffDict),
+  gammaDot0_(schaefferRate::readGammaDot0(coeffDict)),
   alphaDeltaMin_("alphaDeltaMin", dimless, coeffDict)
 {
     phi_ *= constant::mathematical::pi / 180.0;
@@ -89,149 +92,40 @@ Foam::kineticTheoryModels::frictionalStressModels::JohnsonJacksonSchaeffer::
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-// -------------------------------------------------------------------------
-// Split-invariance correction for frictional pressure
-//
-// Original behaviour:
-//   The frictional pressure law was evaluated from the total solid volume
-//   fraction alphaTot and the same pf value was returned for every solid phase.
-//
-// Problem:
-//   If one solid phase is artificially split into two identical phases,
-//   each phase receives the same total frictional pressure contribution,
-//   so the sum of the per-phase contributions is no longer consistent with
-//   the single-phase case.
-//
-// Correction introduced here:
-//   pf_s = (alpha_s / alphaTot) * pfTot(alphaTot)
-//
-// Rationale:
-//   This preserves the original model in the single-solid-phase limit
-//   (alpha_s = alphaTot), while distributing the total frictional pressure
-//   consistently among identical solid phases in split-phase simulations.
-//
-// Momentum uses the full face-normal gradient of the partitioned pressure.
-// The local derivative returned below contributes to pPrime() for the
-// optional implicit phase-pressure correction of the volume fractions.
-// -------------------------------------------------------------------------
-
-
+// The mixture law supplies the total frictional pressure. The base
+// model partitions it by class before the momentum update.
 Foam::tmp<Foam::volScalarField>
 Foam::kineticTheoryModels::frictionalStressModels::JohnsonJacksonSchaeffer::
-    frictionalPressure(const phaseModel& phase,
-                       const phaseModel& continuousPhase,
-                       const dimensionedScalar& alphaMinFriction,
-                       const volScalarField& alphasMax) const
+totalPressure
+(
+    const volScalarField& solids,
+    const dimensionedScalar& alphaMinFriction,
+    const volScalarField& packing
+) const
 {
-    // alpha    = volume fraction of the current solid phase "s"
-    // alphaTot = total solid volume fraction
-    //
-    // In the original implementation, the frictional pressure law
-    // was evaluated directly as a function of alphaTot, and the same pf value
-    // was returned for every solid phase.
-    //
-    // This creates an inconsistency when a single solid phase is artificially
-    // split into two identical phases:
-    //
-    //   case A: one solid phase      -> pf = pfTot(alphaTot)
-    //   case B: two identical phases -> pf1 = pf2 = pfTot(alphaTot)
-    //
-    // In that case, the sum of the frictional contributions of the two species
-    // does not reconstruct the contribution of the single-phase case.
-    //
-    // To avoid this problem, a per-species partition is introduced:
-    //
-    //   pf_s = (alpha_s / alphaTot) * pfTot(alphaTot)
-    //
-    // With this choice:
-    // - if only one solid phase exists, alpha_s = alphaTot and the original
-    //   formulation is exactly recovered;
-    // - if one phase is split into two identical phases, each phase receives
-    //   a fraction of the total frictional pressure proportional to its own
-    //   volume fraction.
-    const volScalarField& alpha = phase;
-    const volScalarField alphaTot(1.0 - continuousPhase);
-
-    // Numerical safeguard to avoid division by zero in nearly empty cells.
-    // This regularization does not affect the normal solid-present regime,
-    // but prevents singularities in the alpha/alphaTot ratio.
-    const dimensionedScalar alphaTotSmall("alphaTotSmall", dimless, SMALL);
-    const volScalarField alphaTotEff(max(alphaTot, alphaTotSmall));
-
-    // "Total" Johnson-Jackson/Schaeffer frictional pressure law:
-    // this is the original model, evaluated as a function of the total
-    // solid volume fraction.
-    const volScalarField alphaDiff(max(alphaTot - alphaMinFriction, scalar(0)));
-    const volScalarField gap(max(alphasMax - alphaTot, alphaDeltaMin_));
-
-    const volScalarField pfTot(
-        min(Fr_ * pow(alphaDiff, eta_) / pow(gap, p_),
-            dimensionedScalar("maxPress", Fr_.dimensions(), 1e9)));
-
-    // Per-species correction:
-    // only the alpha_s / alphaTot share of the total frictional pressure
-    // is assigned to the current solid phase.
-    return (alpha / alphaTotEff) * pfTot;
+    const volScalarField excess(max(solids - alphaMinFriction, scalar(0)));
+    const volScalarField gap(max(packing - solids, alphaDeltaMin_));
+    return min(Fr_*pow(excess, eta_)/pow(gap, p_), dimensionedScalar("maxPress", Fr_.dimensions(), 1e9));
 }
 
+
 Foam::tmp<Foam::volScalarField>
 Foam::kineticTheoryModels::frictionalStressModels::JohnsonJacksonSchaeffer::
-    frictionalPressurePrime(const phaseModel& phase,
-                            const phaseModel& continuousPhase,
-                            const dimensionedScalar& alphaMinFriction,
-                            const volScalarField& alphasMax) const
+totalPressureSlope
+(
+    const volScalarField& solids,
+    const dimensionedScalar& alphaMinFriction,
+    const volScalarField& packing
+) const
 {
-    // alpha    = volume fraction of the current solid phase "s"
-    // alphaTot = total solid volume fraction
-    const volScalarField& alpha = phase;
-    const volScalarField alphaTot(1.0 - continuousPhase);
-
-    // Numerical safeguard to avoid division by zero in alpha/alphaTot and
-    // in terms involving alphaTot^2 in the denominator.
-    const dimensionedScalar alphaTotSmall("alphaTotSmall", dimless, SMALL);
-    const volScalarField alphaTotEff(max(alphaTot, alphaTotSmall));
-
-    const volScalarField excess(max(alphaTot - alphaMinFriction, scalar(0)));
-    const volScalarField gap(max(alphasMax - alphaTot, alphaDeltaMin_));
-    const dimensionedScalar maxPress("maxPress", Fr_.dimensions(), 1e9);
+    const volScalarField excess(max(solids - alphaMinFriction, scalar(0)));
+    const volScalarField gap(max(packing - solids, alphaDeltaMin_));
     const volScalarField rawPressure(Fr_*pow(excess, eta_)/pow(gap, p_));
-    const volScalarField pfTot(min(rawPressure, maxPress));
-
-    // With x = max(alphaTot - alphaMinFriction, 0) and
-    // g = max(alphasMax - alphaTot, alphaDeltaMin), the uncapped law is
-    // Fr*x^eta/g^p. The numerator and gap derivatives use their active
-    // branches. At or above maxPress the total pressure slope is zero,
-    // but the phase partition can still contribute to the derivative.
-    const volScalarField pfTotPrime
-    (
-        pos(maxPress - rawPressure)*Fr_/pow(gap, p_)
+    return pos(dimensionedScalar("maxPress", Fr_.dimensions(), 1e9) - rawPressure)*Fr_/pow(gap, p_)
        *(
             eta_*pos(excess)*pow(excess + neg0(excess), eta_ - 1)
-          + p_*pow(excess, eta_)*pos(alphasMax - alphaTot - alphaDeltaMin_)/gap
-        )
-    );
-
-    // Differentiate the partition with the other solid fractions and maximum
-    // packing fixed, so d(alphaTot)/d(alpha_s) = 1. Define
-    //
-    //   A = max(alphaTot, SMALL), w_s = alpha_s/A,
-    //   pf_s = w_s * pfTot(alphaTot).
-    //
-    // The product rule gives
-    //
-    //   d(pf_s)/d(alpha_s)
-    //     = ((1 - w_s*dA/d(alpha_s))/A) * pfTot + w_s * pfTotPrime.
-    //
-    // dA/d(alpha_s) = 1 above the floor and 0 at or below it. Without the
-    // floor, the first coefficient is (alphaTot - alpha_s)/alphaTot^2.
-    //
-    // The momentum force uses snGrad(pf_s), which includes changes in the
-    // other solid fractions. This local partial derivative is used only
-    // by the optional implicit phase-pressure correction of the fractions.
-    const volScalarField fraction(alpha/alphaTotEff);
-    return
-        (scalar(1) - fraction*pos(alphaTot - alphaTotSmall))/alphaTotEff*pfTot
-      + fraction*pfTotPrime;
+          + p_*pow(excess, eta_)*pos(packing - solids - alphaDeltaMin_)/gap
+        );
 }
 
 
@@ -243,7 +137,8 @@ Foam::kineticTheoryModels::frictionalStressModels::JohnsonJacksonSchaeffer::nu(
     const volScalarField& alphasMax,
     const volScalarField& pf,
     const volScalarField& rho,
-    const volSymmTensorField& D) const
+    const volSymmTensorField& D,
+    const volScalarField& nuLimit) const
 {
     const volScalarField alphas(1.0 - continuousPhase);
 
@@ -311,11 +206,13 @@ Foam::kineticTheoryModels::frictionalStressModels::JohnsonJacksonSchaeffer::nu(
     {
         if (alphas[celli] > alphaMinFriction.value())
         {
-            nuf[celli] =
-                0.5 * pf[celli] / (rho[celli] * alpha[celli])
-                * sin(phi_.value())
-                / (sqrt((1.0 / 3.0) * sqr(tr(D[celli])) - invariantII(D[celli]))
-                   + small);
+            nuf[celli] = schaefferRate::boundedNu
+            (
+                0.5*pf[celli]/(rho[celli]*alpha[celli])*sin(phi_.value()),
+                schaefferRate::rate(D[celli]),
+                nuLimit[celli],
+                gammaDot0_
+            );
         }
     }
 
@@ -326,12 +223,18 @@ Foam::kineticTheoryModels::frictionalStressModels::JohnsonJacksonSchaeffer::nu(
     {
         if (!patches[patchi].coupled())
         {
-            nufBf[patchi] =
-                (pf.boundaryField()[patchi]
-                 / (rho.boundaryField()[patchi]
-                    * alpha.boundaryField()[patchi]))
-                * sin(phi_.value())
-                / (mag(phase.U()().boundaryField()[patchi].snGrad()) + small);
+            const scalarField g(mag(phase.U()().boundaryField()[patchi].snGrad()));
+            forAll(g, facei)
+            {
+                const scalar a =
+                    pf.boundaryField()[patchi][facei]*sin(phi_.value())
+                   /(rho.boundaryField()[patchi][facei]*alpha.boundaryField()[patchi][facei]);
+                nufBf[patchi][facei] = schaefferRate::boundedNu
+                (
+                    a, g[facei], nuLimit.boundaryField()[patchi][facei],
+                    gammaDot0_
+                );
+            }
         }
     }
 

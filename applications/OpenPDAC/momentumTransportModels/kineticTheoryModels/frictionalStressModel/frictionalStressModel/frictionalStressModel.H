@@ -94,17 +94,32 @@ public:
     //  of the given dictionary        
     bool read(const dictionary& dict);
 
-    virtual tmp<volScalarField>
+    //- Coefficients of the total pressure law (excluding shared mixture fields).
+    virtual scalarList pressureLawCoeffs() const { return {}; }
+
+    virtual tmp<volScalarField> totalPressure(
+        const volScalarField& solids,
+        const dimensionedScalar& alphaMinFriction,
+        const volScalarField& packing
+    ) const = 0;
+
+    virtual tmp<volScalarField> totalPressureSlope(
+        const volScalarField& solids,
+        const dimensionedScalar& alphaMinFriction,
+        const volScalarField& packing
+    ) const = 0;
+
+    tmp<volScalarField>
     frictionalPressure(const phaseModel& phase,
                        const phaseModel& continuousPhase,
                        const dimensionedScalar& alphaMinFriction,
-                       const volScalarField& alphasMax) const = 0;
+                       const volScalarField& alphasMax) const;
 
-    virtual tmp<volScalarField>
+    tmp<volScalarField>
     frictionalPressurePrime(const phaseModel& phase,
                             const phaseModel& continuousPhase,
                             const dimensionedScalar& alphaMinFriction,
-                            const volScalarField& alphasMax) const = 0;
+                            const volScalarField& alphasMax) const;
 
     virtual tmp<volScalarField> nu(const phaseModel& phase,
                                    const phaseModel& continuousPhase,
@@ -112,7 +127,8 @@ public:
                                    const volScalarField& alphasMax,
                                    const volScalarField& pf,
                                    const volScalarField& rho,
-                                   const volSymmTensorField& D) const = 0;
+                                   const volSymmTensorField& D,
+                                   const volScalarField& nuLimit) const = 0;
 
 
     // Member Operators

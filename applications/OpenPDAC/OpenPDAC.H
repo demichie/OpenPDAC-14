@@ -130,10 +130,20 @@ protected:
     scalar prevPimpleInitialResidual_;
 
     bool forceFinalPimpleIter_;
+    bool skipCurrentOuter_ = false;
 
     bool ratioFirstCheck;
 
     label pimpleIter;
+    autoPtr<volScalarField> massBalance_;
+    scalar massAbsTol_ = 0, massRelTol_ = 0, firstMassError_ = 0;
+    void configureMassBalance();
+    bool reportMassBalance(bool verify = false);
+    void finishMassBalance();
+    bool checkingFinal_ = false;
+    bool finalMassChecked_ = false;
+    scalar lastOuterMassError_ = 0;
+    label massMinOuter_ = 1;
 
     //- Temperature oscillation tracking
     List<scalar> minTempMin_;

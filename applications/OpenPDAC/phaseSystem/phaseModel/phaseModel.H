@@ -47,6 +47,25 @@ namespace Foam
 
 class phaseSystem;
 class diameterModel;
+namespace kineticTheoryModels
+{
+    class frictionalStressModel;
+}
+
+class phasePressureStabilizationModel
+{
+public:
+
+    virtual ~phasePressureStabilizationModel() = default;
+
+    virtual tmp<volScalarField> kineticPressureCoefficient
+    (
+        const volScalarField& packing
+    ) const = 0;
+
+    virtual const kineticTheoryModels::frictionalStressModel&
+        frictionalStress() const = 0;
+};
 
 
 //- Optional face-normal phase-pressure gradient supplied by a transport model.
@@ -411,6 +430,12 @@ public:
             //- Return the face-phase-pressure'
             // (derivative of phase-pressure w.r.t. phase-fraction)
             virtual tmp<surfaceScalarField> pPrimef() const = 0;
+
+            virtual const phasePressureStabilizationModel*
+            pressureStabilization() const
+            {
+                return nullptr;
+            }
 
             //- Face-normal phase-pressure gradient for the momentum force
             virtual tmp<surfaceScalarField> phasePressureGradient() const;

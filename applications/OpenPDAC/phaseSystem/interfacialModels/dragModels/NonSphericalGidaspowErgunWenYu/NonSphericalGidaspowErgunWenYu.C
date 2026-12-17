@@ -27,6 +27,7 @@ License
 #include "NonSphericalErgun.H"
 #include "NonSphericalWenYu.H"
 #include "addToRunTimeSelectionTable.H"
+#include "../HuilinGidaspow.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -36,6 +37,12 @@ namespace dragModels
 {
     defineTypeNameAndDebug(NonSphericalGidaspowErgunWenYu, 0);
     addToRunTimeSelectionTable(dragModel, NonSphericalGidaspowErgunWenYu, dictionary);
+    // Compatibility spelling for cases prepared with the research plugin.
+    addNamedToRunTimeSelectionTable
+    (
+        dragModel, NonSphericalGidaspowErgunWenYu, dictionary,
+        NonSphericalGidaspowErgunWenYuBlend
+    );
 }
 }
 
@@ -67,9 +74,9 @@ Foam::dragModels::NonSphericalGidaspowErgunWenYu::~NonSphericalGidaspowErgunWenY
 Foam::tmp<Foam::volScalarField>
 Foam::dragModels::NonSphericalGidaspowErgunWenYu::CdRe() const
 {
-    return
-        pos0(interface_.continuous() - 0.8)*NonSphericalWenYu_.CdRe()
-      + neg(interface_.continuous() - 0.8)*NonSphericalErgun_.CdRe();
+    const volScalarField w(wenYuWeight(interface_.continuous()));
+    return (scalar(1) - w)*NonSphericalErgun_.CdRe()
+         + w*NonSphericalWenYu_.CdRe();
 }
 
 

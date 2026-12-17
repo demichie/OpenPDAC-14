@@ -1,1 +1,0 @@
-../diameterModels/IATE/derivedFvFieldSources/interfacialGrowthInterfacialCurvature/interfacialGrowthInterfacialCurvatureFvScalarFieldSource.H

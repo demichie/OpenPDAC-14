@@ -23,6 +23,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#include "OpenPDACLog.H"
 #include "phaseSystem.H"
 #include "momentumTransferSystem.H"
 
@@ -42,6 +43,7 @@ License
 #include "upwind.H"
 
 #include "CMULES.H"
+#include <limits>
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
@@ -134,6 +136,39 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
     {
         alphaVoid -= stationaryPhases()[stationaryPhasei];
     }
+
+    // Sum the transported fractions before subtracting them from the
+    // available volume, especially when individual dilute fractions round
+    // away in successive subtractions from a nearly pure reference phase.
+    const auto reconstructReferenceAlpha = [&](volScalarField& referenceAlpha)
+    {
+        if (solvePhases.size() == 1)
+        {
+            referenceAlpha = alphaVoid - solvePhases[0];
+            return;
+        }
+
+        volScalarField solvedSum(0*alphaVoid);
+        forAll(solvePhases, solvePhasei)
+        {
+            solvedSum += solvePhases[solvePhasei];
+        }
+        referenceAlpha = alphaVoid - solvedSum;
+    };
+
+    const bool auditAlpha =
+        mesh_.time().controlDict().lookupOrDefault<Switch>
+        (
+            "auditFractionClosure", false
+        );
+    const auto auditSum = [&](const char* stage)
+    {
+        if (!auditAlpha) return;
+        scalarField err(mesh_.nCells(), -1);
+        forAll(phases(), i) err += phases()[i].primitiveField();
+        Info<< "FractionClosure " << mesh_.time().value() << ' '
+            << stage << ' ' << gMax(mag(err)) << nl;
+    };
 
     // Calculate the effective flux of the moving phases
     tmp<surfaceScalarField> tphiMoving(phi_);
@@ -374,6 +409,78 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
         alphas.set(phasei, &phases()[phasei]);
     }
 
+
+    // Keep the legacy sign limiter for physical imbalances and patch fluxes.
+    // On internal faces, let the reconstructed gas close a roundoff-sized
+    // residual rather than switching which class of corrections is reduced.
+    const bool roundoffFluxClosure =
+        referencePhasePtr
+     && referencePhasePtr->name() == continuousPhaseName()
+     && solvePhases.size() > 1
+     && stationaryPhases().size() == 0;
+    const auto limitPhaseFluxSum =
+        [&](PtrList<surfaceScalarField>& fluxes)
+        {
+            if (!roundoffFluxClosure)
+            {
+                MULES::limitSum(alphasMoving, fluxes, phiMoving);
+                return;
+            }
+
+            PtrList<surfaceScalarField> upwindFluxes(fluxes.size());
+            List<scalarField> originalFluxes(fluxes.size());
+            forAll(fluxes, phasei)
+            {
+                upwindFluxes.set
+                (
+                    phasei,
+                    upwind<scalar>(mesh_, phiMoving).flux(alphasMoving[phasei])
+                );
+                originalFluxes[phasei] = fluxes[phasei].primitiveField();
+            }
+
+            // The comparison is made on the actual operands of limitSum,
+            // including the large gas flux in the tiny-correction limit.
+            const scalar tolerance = 128*std::numeric_limits<scalar>::epsilon();
+            const scalarField& mixture = phiMoving.primitiveField();
+            MULES::limitSum(alphasMoving, upwindFluxes, fluxes, phiMoving);
+
+            forAll(mixture, facei)
+            {
+                scalar residual = 0;
+                scalar transportedFlux = 0;
+                scalar scale = mag(mixture[facei]);
+                forAll(fluxes, phasei)
+                {
+                    const scalar flux = originalFluxes[phasei][facei];
+                    const scalar baseline = upwindFluxes[phasei][facei];
+                    residual += flux - baseline;
+                    scale = max(scale, max(mag(flux), mag(baseline)));
+                    if (phasei != referenceMovingPhaseIndex)
+                    {
+                        transportedFlux += flux;
+                    }
+                }
+                const scalar referenceFlux = mixture[facei] - transportedFlux;
+                const scalar gasShift =
+                    referenceFlux - originalFluxes[referenceMovingPhaseIndex][facei];
+                const bool roundoff =
+                    mag(residual) <= tolerance*scale
+                 && mag(gasShift) <= tolerance*scale;
+
+                if (roundoff)
+                {
+                    forAll(fluxes, phasei)
+                    {
+                        fluxes[phasei].primitiveFieldRef()[facei] =
+                            phasei == referenceMovingPhaseIndex
+                          ? referenceFlux
+                          : originalFluxes[phasei][facei];
+                    }
+                }
+            }
+        };
+
     // Optional current phase-pressure diffusion fluxes
     PtrList<surfaceScalarField> alphaPhiDByA(movingPhases().size());
 
@@ -429,9 +536,12 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
                 alphaPhiPreds.set(solveMovingPhaseIndices[solvePhasei],
                                   alphaEqn.flux());
 
-                Info << phase.name() << " predicted fraction, min, max = "
-                     << phase.weightedAverage(mesh_.Vsc()).value() << ' '
-                     << min(phase).value() << ' ' << max(phase).value() << endl;
+                if (openPDACLogLevel(mesh_.time()) >= 2)
+                {
+                    Info << phase.name() << " predicted fraction, min, max = "
+                         << phase.weightedAverage(mesh_.Vsc()).value() << ' '
+                         << min(phase).value() << ' ' << max(phase).value() << endl;
+                }
             }
 
             // Calculate the optional reference phase fraction and flux
@@ -439,12 +549,7 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
             if (referencePhasePtr)
             {
                 volScalarField& referenceAlpha = *referencePhasePtr;
-                referenceAlpha = alphaVoid;
-
-                forAll(solvePhases, solvePhasei)
-                {
-                    referenceAlpha -= solvePhases[solvePhasei];
-                }
+                reconstructReferenceAlpha(referenceAlpha);
 
                 alphaPreds.set(referenceMovingPhaseIndex, referenceAlpha);
 
@@ -586,6 +691,7 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
                 }
             }
 
+
             if (alphaControls.MULESCorr)
             {
                 // Set local reference to the bounded or high-order phase-fluxes
@@ -657,11 +763,11 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
                                  false);
                 }
 
+
                 // Limit the flux of the phases
                 // to ensure the phase fractions sum to 1
-                MULES::limitSum(alphasMoving,
-                                boundedPredictor ? alphaPhiBDs : alphaPhis,
-                                phiMoving);
+                limitPhaseFluxSum(boundedPredictor ? alphaPhiBDs : alphaPhis);
+
 
                 forAll(solvePhases, solvePhasei)
                 {
@@ -681,23 +787,20 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
                 }
             }
 
+
             // Update the phase-fraction of the reference phase
             if (referencePhasePtr)
             {
                 volScalarField& referenceAlpha = *referencePhasePtr;
-                referenceAlpha = alphaVoid;
-
-                forAll(solvePhases, solvePhasei)
-                {
-                    referenceAlpha -= solvePhases[solvePhasei];
-                }
+                reconstructReferenceAlpha(referenceAlpha);
             }
+
 
             if (boundedPredictor)
             {
                 // Limit the high-order phase-fluxes
                 // to ensure the phase fractions sum to 1
-                MULES::limitSum(alphasMoving, alphaPhis, phiMoving);
+                limitPhaseFluxSum(alphaPhis);
 
                 // Calculate the phase-flux corrections
                 // with respect to the current prediction
@@ -740,6 +843,7 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
                 // to ensure the phase fractions sum to 1
                 MULES::limitSumCorr(alphasMoving, alphaPhis, phiMoving);
 
+
                 // Correct the phase-fractions from the phase-flux corrections
                 forAll(solvePhases, solvePhasei)
                 {
@@ -756,6 +860,8 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
                 }
             }
 
+
+            auditSum("beforeImplicit");
             // Add the optional implicit phase pressure contribution
             if (implicitPhasePressure() && rAs.size())
             {
@@ -782,14 +888,19 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
                 }
             }
 
+            auditSum("beforeClip");
+
             // Report the phase fractions and the phase fraction sum
             forAll(solvePhases, solvePhasei)
             {
                 const phaseModel& phase = solvePhases[solvePhasei];
 
-                Info << phase.name() << " fraction: avg, min, max = "
-                     << phase.weightedAverage(mesh_.Vsc()).value() << ' '
-                     << min(phase).value() << ' ' << max(phase).value() << endl;
+                if (openPDACLogLevel(mesh_.time()) >= 2)
+                {
+                    Info << phase.name() << " fraction: avg, min, max = "
+                         << phase.weightedAverage(mesh_.Vsc()).value() << ' '
+                         << min(phase).value() << ' ' << max(phase).value() << endl;
+                }
             }
 
             // Calculate the reference phase-fraction from the other phases
@@ -797,12 +908,7 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
             if (referencePhasePtr)
             {
                 volScalarField& referenceAlpha = *referencePhasePtr;
-                referenceAlpha = alphaVoid;
-
-                forAll(solvePhases, solvePhasei)
-                {
-                    referenceAlpha -= solvePhases[solvePhasei];
-                }
+                reconstructReferenceAlpha(referenceAlpha);
             }
             else
             {
@@ -828,13 +934,16 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
                     sumAlphaMoving += movingPhases()[movingPhasei];
                 }
 
-                Info << "Phase-sum volume fraction: avg, min, max = "
-                     << (sumAlphaMoving + 1 - alphaVoid())()
-                            .weightedAverage(mesh_.Vsc())
-                            .value()
-                     << ' ' << min(sumAlphaMoving + 1 - alphaVoid()).value()
-                     << ' ' << max(sumAlphaMoving + 1 - alphaVoid()).value()
-                     << endl;
+                if (openPDACLogLevel(mesh_.time()) >= 2)
+                {
+                    Info << "Phase-sum volume fraction: avg, min, max = "
+                         << (sumAlphaMoving + 1 - alphaVoid())()
+                                .weightedAverage(mesh_.Vsc())
+                                .value()
+                         << ' ' << min(sumAlphaMoving + 1 - alphaVoid()).value()
+                         << ' ' << max(sumAlphaMoving + 1 - alphaVoid()).value()
+                         << endl;
+                }
 
                 if (alphaControls.clip)
                 {
@@ -940,19 +1049,7 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
         }
     }
 
-    // --- DEBUG: Check packing proximity ---
-    volScalarField totalSolidAlpha(0.0 * movingPhases()[0]);
-
-    forAll(movingPhases(), i)
-    {
-        if (movingPhases()[i].name() != continuousPhaseName())
-        {
-            totalSolidAlpha += movingPhases()[i];
-        }
-    }
-
-    const volScalarField alphasMax(alfasMax());
-
+    // Packing enters constitutive laws. Do not rescale transported solids.
     forAll(solvePhases, solvePhasei)
     {
         phaseModel& phase = solvePhases[solvePhasei];
@@ -972,49 +1069,14 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
                 alpha = min(alpha, alphaVoid);
             }
 
-            // Upper clipping is handled on the solid sum to preserve
-            // split-phase invariance.
-            forAll(totalSolidAlpha, celli)
+            if (openPDACLogLevel(mesh_.time()) >= 2)
             {
-                const scalar sumAlpha = totalSolidAlpha[celli];
-                const scalar maxAlpha = alphasMax[celli];
-
-                if (sumAlpha > maxAlpha && sumAlpha > SMALL)
-                {
-                    const scalar scale = maxAlpha / sumAlpha;
-
-                    if (phase.name() != continuousPhaseName())
-                    {
-                        alpha[celli] *= scale;
-                    }
-                }
+                Info << phase.name() << " after clip fraction: avg, min, max = "
+                     << phase.weightedAverage(mesh_.Vsc()).value() << ' '
+                     << min(phase).value() << ' ' << max(phase).value() << endl;
             }
-
-            Info << phase.name() << " after clip fraction: avg, min, max = "
-                 << phase.weightedAverage(mesh_.Vsc()).value() << ' '
-                 << min(phase).value() << ' ' << max(phase).value() << endl;
         }
     }
-
-    totalSolidAlpha *= 0.0;
-
-    // --- DEBUG: Check packing proximity ---
-    forAll(movingPhases(), i)
-    {
-        if (movingPhases()[i].name() != continuousPhaseName())
-        {
-            totalSolidAlpha += movingPhases()[i];
-        }
-    }
-
-    volScalarField packingProximity(totalSolidAlpha - alfasMax());
-
-    Info << "Packing proximity (sum(alpha) - alfasMax): "
-         << "avg, min, max = "
-         << packingProximity.weightedAverage(mesh_.Vsc()).value() << ", "
-         << min(packingProximity).value() << ", "
-         << max(packingProximity).value() << endl;
-    // --- END DEBUG ---
 
     // Calculate the optional reference phase fraction and flux
     // from the sum of the other phases
@@ -1033,12 +1095,7 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
             fvc::interpolate(referencePhase.rho()) * referencePhase.alphaPhi();
 
         volScalarField& referenceAlpha = referencePhase;
-        referenceAlpha = alphaVoid;
-
-        forAll(solvePhases, solvePhasei)
-        {
-            referenceAlpha -= solvePhases[solvePhasei];
-        }
+        reconstructReferenceAlpha(referenceAlpha);
     }
 
     // ADDED 20260602
@@ -1050,6 +1107,7 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
         phases()[phasei].correctBoundaryConditions();
     }
     // END ADDED 20260602
+    auditSum("exit");
 }
 
 

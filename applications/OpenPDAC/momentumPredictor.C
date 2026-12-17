@@ -24,14 +24,19 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#include "OpenPDACLog.H"
 #include "OpenPDAC.H"
+#include "fvcDdt.H"
 #include "fvmSup.H"
 
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
 void Foam::solvers::OpenPDAC::cellMomentumPredictor()
 {
-    Info << "Constructing momentum equations" << endl;
+    if (openPDACLogLevel(mesh().time()) >= 2)
+    {
+        Info << "Constructing momentum equations" << endl;
+    }
 
     forAll(movingPhases, movingPhasei)
     {
@@ -45,6 +50,12 @@ void Foam::solvers::OpenPDAC::cellMomentumPredictor()
                   new fvVectorMatrix(phase.UEqn()
                                      == fvModels().source(alpha, rho, U)));
 
+        if (massBalance_.valid() && pimple.dict().lookupOrDefault<Switch>("logMassRelaxation",false))
+        {
+            Info<< "massRelax " << pimpleIter << " " << phase.name()
+                << " factor " << UEqns[phase.index()].relaxationFactor()
+                << " final " << pimple.finalIter() << endl;
+        }
         UEqns[phase.index()].relax();
         fvConstraints().constrain(UEqns[phase.index()]);
         U.correctBoundaryConditions();
@@ -55,7 +66,18 @@ void Foam::solvers::OpenPDAC::cellMomentumPredictor()
 
 void Foam::solvers::OpenPDAC::faceMomentumPredictor()
 {
-    Info << "Constructing face momentum equations" << endl;
+    if (openPDACLogLevel(mesh().time()) >= 2)
+    {
+        Info << "Constructing face momentum equations" << endl;
+    }
+
+
+    // Assemble the auxiliary cell diagonal only for fraction stabilization.
+    if (fluid.implicitPhasePressure())
+    {
+        rAs.clear();
+        rAs.setSize(phases.size());
+    }
 
     forAll(movingPhases, movingPhasei)
     {
@@ -69,6 +91,39 @@ void Foam::solvers::OpenPDAC::faceMomentumPredictor()
                   new fvVectorMatrix(phase.UfEqn()
                                      == fvModels().source(alpha, rho, U)));
 
+        if (fluid.implicitPhasePressure())
+        {
+            // Only the fraction stabilizer uses this diagonal. Preserve
+            // the face equation for the pressure and velocity correction.
+            fvVectorMatrix aux(UEqns[phase.index()]);
+            const volScalarField ce(phase.continuityError());
+            const dimensionedScalar zero(ce.dimensions(), 0);
+            const volScalarField change
+            (
+                max(-ce, zero) - max(fvc::ddt(alpha, rho) - ce, zero)
+            );
+            aux += fvm::Sp(change, U);
+            aux += fvm::Sp(byDt(alpha*rho), U);
+            aux.relax();
+            fvConstraints().constrain(aux);
+            volScalarField mobilityA(aux.A());
+            mobilityA += byDt(max(phase.residualAlpha() - alpha, scalar(0))*rho);
+            rAs.set
+            (
+                phase.index(),
+                new volScalarField
+                (
+                    IOobject::groupName("rA", phase.name()), 1/mobilityA
+                )
+            );
+        }
+
+        if (massBalance_.valid() && pimple.dict().lookupOrDefault<Switch>("logMassRelaxation",false))
+        {
+            Info<< "massRelax " << pimpleIter << " " << phase.name()
+                << " factor " << UEqns[phase.index()].relaxationFactor()
+                << " final " << pimple.finalIter() << endl;
+        }
         UEqns[phase.index()].relax();
         fvConstraints().constrain(UEqns[phase.index()]);
         U.correctBoundaryConditions();
@@ -84,7 +139,6 @@ void Foam::solvers::OpenPDAC::momentumPredictor()
 
     if (forceFinalPimpleIter_ && !pimple.finalIter())
     {
-        // Non fare nulla, la funzione è stata svuotata in questa iterazione.
         return;
     }
 

@@ -65,6 +65,7 @@ class JohnsonJacksonSchaeffer : public frictionalStressModel
 
     //- Angle of internal friction
     dimensionedScalar phi_;
+    dimensionedScalar gammaDot0_;
 
     //- Lower limit for (alphaMax - alpha1)
     dimensionedScalar alphaDeltaMin_;
@@ -77,6 +78,8 @@ class JohnsonJacksonSchaeffer : public frictionalStressModel
 
 
 public:
+    const dimensionedScalar& gammaDot0() const { return gammaDot0_; }
+    scalar frictionAngle() const { return phi_.value(); }
     //- Runtime type information
     TypeName("JohnsonJacksonSchaeffer");
 
@@ -93,17 +96,22 @@ public:
 
     // Member Functions
 
-    virtual tmp<volScalarField>
-    frictionalPressure(const phaseModel& phase,
-                       const phaseModel& continuousPhase,
-                       const dimensionedScalar& alphaMinFriction,
-                       const volScalarField& alphasMax) const;
+    scalarList pressureLawCoeffs() const override
+    {
+        return {Fr_.value(), eta_.value(), p_.value(), alphaDeltaMin_.value()};
+    }
 
-    virtual tmp<volScalarField>
-    frictionalPressurePrime(const phaseModel& phase,
-                            const phaseModel& continuousPhase,
-                            const dimensionedScalar& alphaMinFriction,
-                            const volScalarField& alphasMax) const;
+    tmp<volScalarField> totalPressure(
+        const volScalarField& solids,
+        const dimensionedScalar& alphaMinFriction,
+        const volScalarField& packing
+    ) const override;
+
+    tmp<volScalarField> totalPressureSlope(
+        const volScalarField& solids,
+        const dimensionedScalar& alphaMinFriction,
+        const volScalarField& packing
+    ) const override;
 
     virtual tmp<volScalarField> nu(const phaseModel& phase,
                                    const phaseModel& continuousPhase,
@@ -111,7 +119,8 @@ public:
                                    const volScalarField& alphasMax,
                                    const volScalarField& pf,
                                    const volScalarField& rho,
-                                   const volSymmTensorField& D) const;
+                                   const volSymmTensorField& D,
+                                   const volScalarField& nuLimit) const;
 };
 
 

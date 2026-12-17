@@ -24,6 +24,8 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "momentumTransferSystem.H"
+#include "frictionalStressModel.H"
+#include "linear.H"
 
 #include "dragModel.H"
 #include "virtualMassModel.H"
@@ -978,18 +980,157 @@ Foam::momentumTransferSystem::alphaDByAf
 {
     tmp<surfaceScalarField> alphaDByAf;
 
-    // Add the phase pressure
-    forAll(fluid_.movingPhases(), movingPhasei)
-    {
-        const phaseModel& phase = fluid_.movingPhases()[movingPhasei];
+    const word gasName(fluid_.continuousPhaseName());
+    const kineticTheoryModels::frictionalStressModel* commonLaw = nullptr;
 
-        addTmpField
+    forAll(fluid_.movingPhases(), i)
+    {
+        const phaseModel& phase = fluid_.movingPhases()[i];
+        const auto* model = phase.pressureStabilization();
+        if (phase.name() != gasName && model)
+        {
+            commonLaw = &model->frictionalStress();
+            break;
+        }
+    }
+
+    // Preserve independent legacy contributions and nonkinetic cases.
+    forAll(fluid_.movingPhases(), i)
+    {
+        const phaseModel& phase = fluid_.movingPhases()[i];
+        if (!commonLaw || phase.name() == gasName)
+        {
+            addTmpField
+            (
+                alphaDByAf,
+                fvc::interpolate(max(phase, scalar(0)))
+               *fvc::interpolate(rAs[phase.index()])
+               *phase.pPrimef()
+            );
+        }
+    }
+
+    if (commonLaw)
+    {
+        if (fluid_.includeG0primeInPPrime())
+        {
+            FatalErrorInFunction
+                << "The solid-pressure stabilizer requires "
+                << "includeG0primeInPPrime false."
+                << exit(FatalError);
+        }
+
+        const phaseModel& gas = fluid_.phases()[gasName];
+        const scalarList lawCoeffs(commonLaw->pressureLawCoeffs());
+
+        forAll(fluid_.phases(), i)
+        {
+            const phaseModel& phase = fluid_.phases()[i];
+            if (phase.name() == gasName)
+            {
+                continue;
+            }
+
+            const auto* model = phase.pressureStabilization();
+            if (!model || phase.stationary())
+            {
+                FatalErrorInFunction
+                    << "The solid-pressure stabilizer requires a supported "
+                    << "moving kinetic-theory model for solid " << phase.name()
+                    << exit(FatalError);
+            }
+
+            const auto& law = model->frictionalStress();
+            if
+            (
+                law.type() != commonLaw->type()
+             || law.pressureLawCoeffs() != lawCoeffs
+            )
+            {
+                FatalErrorInFunction
+                    << "Solid " << phase.name() << " has a different total "
+                    << "frictional pressure law or different coefficients."
+                    << exit(FatalError);
+            }
+        }
+
+        const volScalarField solids(1 - gas);
+        const volScalarField packing(fluid_.alfasMax());
+        const volScalarField denominator(max(solids, scalar(SMALL)));
+        const dimensionedScalar& onset = fluid_.alphaMinFriction();
+        const volScalarField frictionPressure
         (
-            alphaDByAf,
-            fvc::interpolate(max(phase, scalar(0)))
-           *fvc::interpolate(rAs[phase.index()])
-           *phase.pPrimef()
+            commonLaw->totalPressure(solids, onset, packing)
         );
+        const volScalarField frictionSlope
+        (
+            commonLaw->totalPressureSlope(solids, onset, packing)
+        );
+        const volScalarField cf(frictionPressure/denominator);
+
+        volScalarField transportedSolids(0*solids);
+        forAll(fluid_.movingPhases(), i)
+        {
+            const phaseModel& phase = fluid_.movingPhases()[i];
+            if (phase.name() != gasName)
+            {
+                transportedSolids += max(phase, scalar(0));
+            }
+        }
+        const volScalarField fraction(transportedSolids/denominator);
+        const volScalarField collectiveSlope
+        (
+            (1 - fraction*pos(solids - scalar(SMALL)))*frictionPressure/denominator
+          + fraction*frictionSlope
+        );
+
+        // Form the aggregate diagonal before interpolation. Keep the
+        // frictional relative-mode slope when the collective slope is lower.
+        const volScalarField commonSlope(max(cf, collectiveSlope));
+        const linear<scalar> interpolate(gas.mesh());
+        tmp<surfaceScalarField> maximum;
+        forAll(fluid_.movingPhases(), i)
+        {
+            const phaseModel& phase = fluid_.movingPhases()[i];
+            if (phase.name() == gasName)
+            {
+                continue;
+            }
+
+            const surfaceScalarField mobility
+            (
+                interpolate.interpolate(max(phase, scalar(0))*rAs[phase.index()])
+            );
+            const volScalarField kinetic
+            (
+                phase.pressureStabilization()->kineticPressureCoefficient(packing)
+            );
+
+            tmp<surfaceScalarField> term
+            (
+                mobility*interpolate.interpolate(kinetic + commonSlope)
+            );
+            if (maximum.valid())
+            {
+                maximum = max(maximum, term);
+            }
+            else
+            {
+                maximum = term;
+            }
+
+        }
+
+        tmp<surfaceScalarField> pressure(maximum);
+        auto& patches = pressure.ref().boundaryFieldRef();
+        forAll(patches, patchi)
+        {
+            if (!patches[patchi].coupled())
+            {
+                patches[patchi] == 0;
+            }
+        }
+        addTmpField(alphaDByAf, pressure);
     }
 
     // Add the turbulent dispersion

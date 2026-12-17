@@ -69,7 +69,6 @@ Foam::PtrList<Foam::volScalarField> Foam::radialModels::CarnahanStarling::g0(
 
     PtrList<volScalarField> g0_im(fluid.phases().size());
 
-    volScalarField alphas = alphai;
     volScalarField eta2(alphai / phasei.d());
 
     forAll(fluid.phases(), phaseIdx)
@@ -77,12 +76,11 @@ Foam::PtrList<Foam::volScalarField> Foam::radialModels::CarnahanStarling::g0(
         const phaseModel& phase = fluid.phases()[phaseIdx];
         if ((&phase != &continuousPhase) and !(phaseIdx == indexi))
         {
-            alphas += phase;
             eta2 += phase / phase.d();
         }
     }
 
-    const volScalarField denominatorTerm(1.0 - alphas);
+    const volScalarField& denominatorTerm = continuousPhase;
 
     forAll(g0_im, iter)
     {
@@ -155,8 +153,6 @@ Foam::radialModels::CarnahanStarling::g0prime(
 
     PtrList<volScalarField> g0prime_im(fluid.phases().size());
 
-    // Total solids volume fraction: alpha_s,tot = sum_j alpha_j
-    volScalarField alphas = phasei;
 
     // Mixture moment: eta2 = sum_j(alpha_j/d_j)
     volScalarField eta2(phasei / phasei.d());
@@ -167,13 +163,12 @@ Foam::radialModels::CarnahanStarling::g0prime(
 
         if ((&phase != &continuousPhase) && (phaseIdx != indexi))
         {
-            alphas += phase;
             eta2 += phase / phase.d();
         }
     }
 
-    // Denominator appearing in the Carnahan-Starling expression
-    const volScalarField denominatorTerm(1.0 - alphas);
+    // Gas fraction on the closure manifold, d(alpha_g)/d(alpha_i) = -1.
+    const volScalarField& denominatorTerm = continuousPhase;
 
     // Exact derivative of eta2 with respect to alpha_i:
     //

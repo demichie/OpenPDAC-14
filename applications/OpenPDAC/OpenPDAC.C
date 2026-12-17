@@ -24,7 +24,9 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#include "OpenPDACLog.H"
 #include "OpenPDAC.H"
+#include "kineticTheoryModel.H"
 #include "localEulerDdtScheme.H"
 #include "surfaceFields.H"
 #include "fvcDiv.H"
@@ -65,6 +67,19 @@ bool Foam::solvers::OpenPDAC::read()
 
     nEnergyCorrectors =
         pimple.dict().lookupOrDefault<int>("nEnergyCorrectors", 1);
+
+    const dictionary& settings = mesh.time().controlDict();
+    const label level = openPDACLogLevel(mesh.time());
+    if (level < 0 || level > 2)
+    {
+        FatalIOErrorInFunction(settings)
+            << "openPDACLogLevel must be 0, 1 or 2" << exit(FatalIOError);
+    }
+    if (settings.lookupOrDefault<scalar>("jjWallMu", 0) < 0)
+    {
+        FatalIOErrorInFunction(settings)
+            << "jjWallMu must be non-negative" << exit(FatalIOError);
+    }
 
     alphaControls.read(mesh.solution().solverDict("alpha"));
 
@@ -188,25 +203,26 @@ void Foam::solvers::OpenPDAC::correctCoNum()
              << endl;
     }
 
-    // Velocity diagnostics written next to the Courant diagnostic so they
-    // can be parsed as time-step-control quantities by the log-analysis tool.
-    const word& continuousPhaseName = fluid.continuousPhaseName();
-    const tmp<volVectorField> tUc(phases[continuousPhaseName].U());
-    const volVectorField& Uc = tUc();
-
-    forAll(movingPhases, movingPhasei)
+    if (openPDACLogLevel(mesh.time()) >= 2)
     {
-        const phaseModel& phase = movingPhases[movingPhasei];
-        const scalar maxMagU = max(mag(phase.U())).value();
+        const word& continuousPhaseName = fluid.continuousPhaseName();
+        const tmp<volVectorField> tUc(phases[continuousPhaseName].U());
+        const volVectorField& Uc = tUc();
 
-        Info << phase.name() << " velocity: maxMagU = " << maxMagU << endl;
-
-        if (phase.name() != continuousPhaseName)
+        forAll(movingPhases, movingPhasei)
         {
-            const scalar maxMagUr = max(mag(phase.U() - Uc)).value();
+            const phaseModel& phase = movingPhases[movingPhasei];
+            const scalar maxMagU = max(mag(phase.U())).value();
 
-            Info << phase.name() << " relativeVelocity: maxMagUr = " << maxMagUr
-                 << endl;
+            Info << phase.name() << " velocity: maxMagU = " << maxMagU << endl;
+
+            if (phase.name() != continuousPhaseName)
+            {
+                const scalar maxMagUr = max(mag(phase.U() - Uc)).value();
+
+                Info << phase.name() << " relativeVelocity: maxMagUr = " << maxMagUr
+                     << endl;
+            }
         }
     }
 }
@@ -376,6 +392,26 @@ Foam::solvers::OpenPDAC::OpenPDAC(fvMesh& mesh)
 
     // Correct mixture thermodynamics with new pressure
     fluid_.correctThermo();
+
+    // Pressure correction advances rho including its boundary values.
+    // Older checkpoints have no phase density and retain the thermo fallback.
+    forAll(movingPhases_, i)
+    {
+        phaseModel& phase = movingPhases_[i];
+        if (phase.incompressible()) continue;
+        typeIOobject<volScalarField> io
+        (
+            IOobject::groupName("restartRho", phase.name()),
+            mesh.time().name(), mesh, IOobject::READ_IF_PRESENT,
+            IOobject::NO_WRITE, false
+        );
+        if (io.headerOk())
+        {
+            const volScalarField saved(io, mesh);
+            phase.rho() == saved;
+            Info << "Restored " << io.name() << endl;
+        }
+    }
     rho = fluid_.rho();
 
     Info << "hRef " << buoyancy.hRef.value() << endl;
@@ -397,9 +433,6 @@ Foam::solvers::OpenPDAC::OpenPDAC(fvMesh& mesh)
          << endl;
 
     volScalarField alphasMax(fluid_.alfasMax());
-    Info << "min alphasMax " << min(alphasMax).value() << " max alphasMax "
-         << max(alphasMax).value() << endl;
-
     // Mixture viscosity
     volScalarField alphaS(1.0 - max(0.0, phases[continuousPhaseName]));
     volScalarField base(1.0
@@ -463,6 +496,58 @@ Foam::solvers::OpenPDAC::OpenPDAC(fvMesh& mesh)
         const_cast<Time&>(runTime).writeNow();
     }
 
+    // The first alpha solve uses the previous PIMPLE mobility.
+    if (fluid_.implicitPhasePressure())
+    {
+        PtrList<volScalarField> history(phases_.size());
+        label found = 0;
+        forAll(movingPhases_, i)
+        {
+            const phaseModel& phase = movingPhases_[i];
+            typeIOobject<volScalarField> io
+            (
+                IOobject::groupName("restartRA", phase.name()),
+                mesh.time().name(), mesh, IOobject::MUST_READ, IOobject::NO_WRITE, false
+            );
+            if (io.headerOk())
+            {
+                history.set(phase.index(), new volScalarField(io, mesh));
+                ++found;
+            }
+        }
+        if (found && found == movingPhases_.size())
+        {
+            rAs.transfer(history);
+            // The pressure-corrected flux differs from the interpolated sum.
+            phi_ == surfaceScalarField
+            (
+                IOobject("phi", mesh.time().name(), mesh, IOobject::MUST_READ,
+                         IOobject::NO_WRITE, false),
+                mesh
+            );
+            forAll(movingPhases_, i)
+            {
+                phaseModel& phase = movingPhases_[i];
+                typeIOobject<volScalarField> io
+                (
+                    IOobject::groupName("restartDivU", phase.name()),
+                    mesh.time().name(), mesh, IOobject::MUST_READ, IOobject::NO_WRITE, false
+                );
+                phase.divU(tmp<volScalarField>(new volScalarField(io, mesh)));
+            }
+        }
+        else if (found)
+        {
+            WarningInFunction << "Incomplete mobility history, using a fresh start" << endl;
+        }
+    }
+
+    // All phase models must exist before assembling pair contacts.
+    for (auto* model : mesh.lookupClass<RASModels::kineticTheoryModel>())
+    {
+        model->initialiseBulkViscosity(rAs.size() != 0);
+    }
+
     correctCoNum();
 }
 
@@ -503,6 +588,8 @@ void Foam::solvers::OpenPDAC::preSolve()
 
     correctCoNum();
 
+    finalMassChecked_ = false;
+    configureMassBalance();
     pimpleIter = 0;
     forceFinalPimpleIter_ = false;
     ratioFirstCheck = false;
@@ -531,12 +618,17 @@ void Foam::solvers::OpenPDAC::prePredictor()
 {
 
     pimpleIter++;
+    // A pressure decision takes effect only at the next outer iteration.
+    skipCurrentOuter_ = forceFinalPimpleIter_ && !pimple.finalIter();
 
-    if (forceFinalPimpleIter_ && !pimple.finalIter())
+    if (skipCurrentOuter_)
     {
-        Info << "PIMPLE iter: " << pimpleIter
-             << " -> Bypassing (waiting for final iteration)." << endl;
-        return; // Non fare nulla in questa iterazione
+        if (openPDACLogLevel(mesh.time()) >= 2)
+        {
+            Info << "PIMPLE iter: " << pimpleIter
+                 << " -> Bypassing (waiting for final iteration)." << endl;
+        }
+        return;
     }
 
     if (pimple.thermophysics() || pimple.flow())
@@ -594,9 +686,9 @@ void Foam::solvers::OpenPDAC::prePredictor()
 void Foam::solvers::OpenPDAC::momentumTransportPredictor()
 {
 
-    if (forceFinalPimpleIter_ && !pimple.finalIter())
+    if (skipCurrentOuter_)
     {
-        return; // Non fare nulla in questa iterazione
+        return;
     }
 
     fluid_.predictMomentumTransport();
@@ -613,29 +705,106 @@ void Foam::solvers::OpenPDAC::thermophysicalTransportPredictor()
 void Foam::solvers::OpenPDAC::momentumTransportCorrector()
 {
 
-    if (forceFinalPimpleIter_ && !pimple.finalIter())
+    if (skipCurrentOuter_)
     {
-        return; // Non fare nulla in questa iterazione
+        return;
     }
 
     fluid_.correctMomentumTransport();
+
 }
 
 
 void Foam::solvers::OpenPDAC::thermophysicalTransportCorrector()
 {
 
-    if (forceFinalPimpleIter_ && !pimple.finalIter())
+    if (skipCurrentOuter_)
     {
-        return; // Non fare nulla in questa iterazione
+        return;
     }
 
     fluid_.correctThermophysicalTransport();
+
 }
 
 
 void Foam::solvers::OpenPDAC::postSolve()
 {
+    if (massBalance_.valid() && !finalMassChecked_)
+    {
+        FatalErrorInFunction << "Missing final mass check" << exit(FatalError);
+    }
+    if (massBalance_.valid())
+    {
+        // Re-evaluate the actual state after both transport corrections.
+        fluid_.correctContinuityError(dmdts_);
+        reportMassBalance(true);
+        if (pimple.dict().lookupOrDefault<Switch>("logMassBalance", false))
+        {
+            Info<< "OpenPDAC accepted outer iterations = " << pimpleIter << endl;
+        }
+    }
+    if (mesh.time().writeTime())
+    {
+        forAll(movingPhases_, i)
+        {
+            const phaseModel& phase = movingPhases_[i];
+            if (phase.incompressible()) continue;
+            const volScalarField saved
+            (
+                IOobject
+                (
+                    IOobject::groupName("restartRho", phase.name()),
+                    mesh.time().name(), mesh,
+                    IOobject::NO_READ, IOobject::NO_WRITE, false
+                ),
+                phase.rho()
+            );
+            if (!saved.write())
+            {
+                FatalErrorInFunction << "Cannot write " << saved.name()
+                    << exit(FatalError);
+            }
+        }
+    }
+
+    if (mesh.time().writeTime() && rAs.size())
+    {
+        forAll(movingPhases_, i)
+        {
+            const phaseModel& phase = movingPhases_[i];
+            const volScalarField history
+            (
+                IOobject
+                (
+                    IOobject::groupName("restartRA", phase.name()),
+                    mesh.time().name(), mesh, IOobject::NO_READ, IOobject::NO_WRITE, false
+                ),
+                rAs[phase.index()]
+            );
+            if (!history.write())
+            {
+                FatalErrorInFunction << "Cannot write " << history.name() << exit(FatalError);
+            }
+            if (phase.divU().valid())
+            {
+                const volScalarField dilation
+                (
+                    IOobject
+                    (
+                        IOobject::groupName("restartDivU", phase.name()),
+                        mesh.time().name(), mesh, IOobject::NO_READ, IOobject::NO_WRITE, false
+                    ),
+                    phase.divU()()
+                );
+                if (!dilation.write())
+                {
+                    FatalErrorInFunction << "Cannot write " << dilation.name() << exit(FatalError);
+                }
+            }
+        }
+    }
+
     if (tempOscillationControl_)
     {
         // Reset for next timestep
@@ -655,10 +824,13 @@ void Foam::solvers::OpenPDAC::postSolve()
                 if (T_avg_min > ROOTVSMALL)
                 {
                     scalar oscillation = (T_max_min - T_min_min) / T_avg_min;
-                    Info << "Phase " << phase.name()
-                         << " minTemp oscillation: " << oscillation
-                         << " (min: " << T_min_min << ", max: " << T_max_min
-                         << ", avg: " << T_avg_min << ")" << endl;
+                    if (openPDACLogLevel(mesh.time()) >= 2)
+                    {
+                        Info << "Phase " << phase.name()
+                             << " minTemp oscillation: " << oscillation
+                             << " (min: " << T_min_min << ", max: " << T_max_min
+                             << ", avg: " << T_avg_min << ")" << endl;
+                    }
 
                     if (oscillation > maxTempOscillation_)
                     {
@@ -676,13 +848,35 @@ void Foam::solvers::OpenPDAC::postSolve()
 
     if (mesh.topoChanged())
     {
-        muMix.primitiveFieldRef() = 0.0; // Pulisce i valori vecchi
+        muMix.primitiveFieldRef() = 0.0;
     }
 
-    volScalarField alphasMax(
-        max(fluid_.alfasMax(), dimensionedScalar(dimless, 0.01)));
+    const volScalarField packing(fluid_.alfasMax());
     const word& continuousPhaseName = fluid.continuousPhaseName();
 
+    // Report the final internal fields once per step, after the PIMPLE loop.
+    // Use the physical packing limit before applying the viscosity floor.
+    if (openPDACLogLevel(mesh.time()) >= 1)
+    {
+        scalarField gap(-packing.primitiveField());
+        forAll(movingPhases, i)
+        {
+            if (movingPhases[i].name() != continuousPhaseName)
+            {
+                gap += movingPhases[i].primitiveField();
+            }
+        }
+
+        const scalarField& volumes = mesh.V();
+        const scalar avgGap = gSumProd(gap, volumes)/gSum(volumes);
+        Info<< "Packing proximity (alphasMax min, max = "
+            << gMin(packing.primitiveField()) << ", "
+            << gMax(packing.primitiveField())
+            << ") sum(alpha) - alfasMax avg, min, max = "
+            << avgGap << ", " << gMin(gap) << ", " << gMax(gap) << endl;
+    }
+
+    volScalarField alphasMax(max(packing, dimensionedScalar(dimless, 0.01)));
     volScalarField alphaS(1.0
                           - max(0.0, min(1.0, phases[continuousPhaseName])));
     volScalarField base(max(0.01, 1.0 - alphaS / alphasMax));

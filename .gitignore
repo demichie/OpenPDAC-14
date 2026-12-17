@@ -1,0 +1,13 @@
+# OpenFOAM creates these header links during compilation.
+lnInclude/
+
+# wmake builds under Make/$WM_OPTIONS. Keep Make/files and Make/options.
+**/Make/*/
+platforms/
+
+# Compiled objects, dependencies and libraries
+*.o
+*.dep
+*.so
+*.dylib
+*.a

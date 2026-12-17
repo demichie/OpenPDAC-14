@@ -234,6 +234,9 @@ public:
             // (derivative of phase-pressure w.r.t. phase-fraction)
             virtual tmp<surfaceScalarField> pPrimef() const;
 
+            const phasePressureStabilizationModel*
+                pressureStabilization() const override;
+
             virtual tmp<surfaceScalarField> phasePressureGradient() const override;
 };
 

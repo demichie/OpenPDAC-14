@@ -71,6 +71,11 @@ class JohnsonJacksonParticleSlipFvPatchVectorField
         //- Specularity coefficient
         const scalar specularityCoefficient_;
 
+        // Frozen collision mass flux and kinetic dynamic viscosity.
+        scalarField impacts_, muK_, contactWork_;
+        bool contactActive_ = false;
+
+
 
 public:
 
@@ -124,6 +129,14 @@ public:
 
 
     // Member Functions
+
+        scalar specularity() const { return specularityCoefficient_; }
+        const scalarField& impacts() const { return impacts_; }
+        scalar contactWork(label i) const
+        {
+            return contactActive_ ? contactWork_[i] : 0;
+        }
+        const scalarField& muK() const { return muK_; }
 
         //- Update the coefficients
         virtual void updateCoeffs();

@@ -25,7 +25,7 @@ Class
     Foam::dragModels::NonSphericalGidaspowErgunWenYu
 
 Description
-    Gidaspow, Ergun, Wen and Yu drag model
+    Huilin-Gidaspow continuous Ergun and Wen-Yu blend (262.5).
 
     Reference:
     \verbatim

@@ -87,140 +87,39 @@ Foam::kineticTheoryModels::frictionalStressModels::JohnsonJackson::
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-// -------------------------------------------------------------------------
-// Split-invariance correction for Johnson-Jackson frictional pressure
-//
-// Original behaviour:
-//   The frictional pressure law was evaluated from the total solid volume
-//   fraction alphaTot and the same pf value was returned for every solid phase.
-//
-// Problem:
-//   If one solid phase is artificially split into two identical phases,
-//   each phase receives the same total frictional pressure contribution,
-//   so the sum of the per-phase contributions is no longer consistent with
-//   the single-phase case.
-//
-// Correction introduced here:
-//   pf_s = (alpha_s / alphaTot) * pfTot(alphaTot)
-//
-// Rationale:
-//   This preserves the original model in the single-solid-phase limit
-//   (alpha_s = alphaTot), while distributing the total frictional pressure
-//   consistently among identical solid phases in split-phase simulations.
-//
-// Momentum uses the full face-normal gradient of the partitioned pressure.
-// The local derivative returned below contributes to pPrime() for the
-// optional implicit phase-pressure correction of the volume fractions.
-// -------------------------------------------------------------------------
-
+// The mixture law supplies the total frictional pressure. The base
+// model partitions it by class before the momentum update.
 Foam::tmp<Foam::volScalarField>
 Foam::kineticTheoryModels::frictionalStressModels::JohnsonJackson::
-    frictionalPressure(const phaseModel& phase,
-                       const phaseModel& continuousPhase,
-                       const dimensionedScalar& alphaMinFriction,
-                       const volScalarField& alphasMax) const
+totalPressure
+(
+    const volScalarField& solids,
+    const dimensionedScalar& alphaMinFriction,
+    const volScalarField& packing
+) const
 {
-    // alpha    = volume fraction of the current solid phase "s"
-    // alphaTot = total solid volume fraction
-    //
-    // Original behaviour:
-    //   the Johnson-Jackson frictional pressure law was evaluated as a
-    //   function of the total solids fraction alphaTot, and the same pf value
-    //   was returned for every solid phase.
-    //
-    // This is not consistent with a phase-splitting test:
-    //
-    //   case A: one solid phase      -> pf = pfTot(alphaTot)
-    //   case B: two identical phases -> pf1 = pf2 = pfTot(alphaTot)
-    //
-    // In case B, the sum of the per-phase frictional contributions no longer
-    // matches the single-phase result.
-    //
-    // To restore consistency, the total frictional pressure is first computed
-    // from alphaTot and then partitioned among the solid phases according to
-    // their relative volume fraction:
-    //
-    //   pf_s = (alpha_s / alphaTot) * pfTot(alphaTot)
-    //
-    // This guarantees that:
-    // - for a single solid phase, alpha_s = alphaTot and the original
-    //   formulation is recovered exactly;
-    // - for two identical split phases, each phase receives only its proper
-    //   share of the total frictional pressure.
-    const volScalarField& alpha = phase;
-    const volScalarField alphaTot(1.0 - continuousPhase);
-
-    // Numerical safeguard to avoid division by zero in nearly empty cells.
-    const dimensionedScalar alphaTotSmall("alphaTotSmall", dimless, SMALL);
-    const volScalarField alphaTotEff(max(alphaTot, alphaTotSmall));
-
-    // Original Johnson-Jackson total frictional pressure law, evaluated
-    // using the total solids fraction.
-    const volScalarField alphaDiff(max(alphaTot - alphaMinFriction, scalar(0)));
-    const volScalarField gap(max(alphasMax - alphaTot, alphaDeltaMin_));
-
-    const volScalarField pfTot(Fr_ * pow(alphaDiff, eta_) / pow(gap, p_));
-
-    // Per-species partition of the total frictional pressure.
-    return (alpha / alphaTotEff) * pfTot;
+    const volScalarField excess(max(solids - alphaMinFriction, scalar(0)));
+    const volScalarField gap(max(packing - solids, alphaDeltaMin_));
+    return Fr_*pow(excess, eta_)/pow(gap, p_);
 }
 
 
 Foam::tmp<Foam::volScalarField>
 Foam::kineticTheoryModels::frictionalStressModels::JohnsonJackson::
-    frictionalPressurePrime(const phaseModel& phase,
-                            const phaseModel& continuousPhase,
-                            const dimensionedScalar& alphaMinFriction,
-                            const volScalarField& alphasMax) const
+totalPressureSlope
+(
+    const volScalarField& solids,
+    const dimensionedScalar& alphaMinFriction,
+    const volScalarField& packing
+) const
 {
-    // alpha    = volume fraction of the current solid phase "s"
-    // alphaTot = total solid volume fraction
-    const volScalarField& alpha = phase;
-    const volScalarField alphaTot(1.0 - continuousPhase);
-
-    // Numerical safeguard to avoid division by zero in alpha/alphaTot and
-    // in terms involving alphaTot^2 in the denominator.
-    const dimensionedScalar alphaTotSmall("alphaTotSmall", dimless, SMALL);
-    const volScalarField alphaTotEff(max(alphaTot, alphaTotSmall));
-
-    const volScalarField excess(max(alphaTot - alphaMinFriction, scalar(0)));
-    const volScalarField gap(max(alphasMax - alphaTot, alphaDeltaMin_));
-    const volScalarField pfTot(Fr_*pow(excess, eta_)/pow(gap, p_));
-
-    // With x = max(alphaTot - alphaMinFriction, 0) and
-    // g = max(alphasMax - alphaTot, alphaDeltaMin), pfTot = Fr*x^eta/g^p.
-    // The numerator derivative is active only for x > 0. The contribution
-    // from differentiating g is active only above the gap's lower bound.
-    const volScalarField pfTotPrime
-    (
-        Fr_/pow(gap, p_)
+    const volScalarField excess(max(solids - alphaMinFriction, scalar(0)));
+    const volScalarField gap(max(packing - solids, alphaDeltaMin_));
+    return Fr_/pow(gap, p_)
        *(
             eta_*pos(excess)*pow(excess + neg0(excess), eta_ - 1)
-          + p_*pow(excess, eta_)*pos(alphasMax - alphaTot - alphaDeltaMin_)/gap
-        )
-    );
-
-    // Differentiate the partition with the other solid fractions and maximum
-    // packing fixed, so d(alphaTot)/d(alpha_s) = 1. Define
-    //
-    //   A = max(alphaTot, SMALL), w_s = alpha_s/A,
-    //   pf_s = w_s * pfTot(alphaTot).
-    //
-    // The product rule gives
-    //
-    //   d(pf_s)/d(alpha_s)
-    //     = ((1 - w_s*dA/d(alpha_s))/A) * pfTot + w_s * pfTotPrime.
-    //
-    // dA/d(alpha_s) = 1 above the floor and 0 at or below it. Without the
-    // floor, the first coefficient is (alphaTot - alpha_s)/alphaTot^2.
-    //
-    // The momentum force uses snGrad(pf_s), which includes changes in the
-    // other solid fractions. This local partial derivative is used only
-    // by the optional implicit phase-pressure correction of the fractions.
-    const volScalarField fraction(alpha/alphaTotEff);
-    return
-        (scalar(1) - fraction*pos(alphaTot - alphaTotSmall))/alphaTotEff*pfTot
-      + fraction*pfTotPrime;
+          + p_*pow(excess, eta_)*pos(packing - solids - alphaDeltaMin_)/gap
+        );
 }
 
 
@@ -232,7 +131,8 @@ Foam::kineticTheoryModels::frictionalStressModels::JohnsonJackson::nu(
     const volScalarField& alphasMax,
     const volScalarField& pf,
     const volScalarField& rho,
-    const volSymmTensorField& D) const
+    const volSymmTensorField& D,
+    const volScalarField& nuLimit) const
 {
     /*
         Johnson--Jackson frictional viscosity.

@@ -1,1 +1,0 @@
-../kineticTheoryModels/frictionalStressModel/Srivastava/SrivastavaFrictionalStress.C

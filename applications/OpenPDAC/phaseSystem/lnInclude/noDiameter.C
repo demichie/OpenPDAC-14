@@ -1,1 +1,0 @@
-../diameterModels/noDiameter/noDiameter.C

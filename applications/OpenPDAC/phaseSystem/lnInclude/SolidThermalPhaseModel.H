@@ -1,1 +1,0 @@
-../phaseModels/SolidThermalPhaseModel/SolidThermalPhaseModel.H

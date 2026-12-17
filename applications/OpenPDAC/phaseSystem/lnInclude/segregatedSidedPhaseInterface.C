@@ -1,1 +1,0 @@
-../phaseInterface/segregatedSidedPhaseInterface/segregatedSidedPhaseInterface.C

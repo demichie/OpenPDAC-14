@@ -26,6 +26,7 @@ License
 #include "JohnsonJacksonParticleThetaFvPatchScalarField.H"
 #include "addToRunTimeSelectionTable.H"
 #include "kineticTheoryModel.H"
+#include "JohnsonJacksonParticleSlipFvPatchVectorField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -106,66 +107,97 @@ void Foam::JohnsonJacksonParticleThetaFvPatchScalarField::updateCoeffs()
 
     const phaseModel& phase(fluid.phases()[internalField().group()]);
 
-    // lookup all the fields on this patch
-    const fvPatchScalarField& alpha(
-        patch().lookupPatchField<volScalarField, scalar>(
-            phase.volScalarField::name()));
-
-    const fvPatchVectorField& U(
-        patch().lookupPatchField<volVectorField, vector>(
-            IOobject::groupName("U", phase.name())));
-
-    // lookup the multi-solid crowding term
-    // Sigma_s = sum_j(alpha_j*g0_sj)
-    const fvPatchScalarField& sumAlphaGs0(
-        patch().lookupPatchField<volScalarField, scalar>(IOobject::groupName(
-            Foam::typedName<RASModels::kineticTheoryModel>("sumAlphaGs0"),
-            phase.name())));
-
-    const fvPatchScalarField& kappa(
-        patch().lookupPatchField<volScalarField, scalar>(IOobject::groupName(
-            Foam::typedName<RASModels::kineticTheoryModel>("kappa"),
-            phase.name())));
-
-    // compute the total maximum packing field for the solid mixture
-    const tmp<volScalarField> talfasMax(fluid.alfasMax());
-
-    // extract the patch field of the total maximum packing
-    const fvPatchScalarField& alfasMax(refCast<const fvPatchScalarField>(
-        talfasMax().boundaryField()[patch().index()]));
-
-    const scalarField Theta(patchInternalField());
-
-    // calculate the reference value and the value fraction
-    if (restitutionCoefficient_ != 1.0)
+    const auto& U = patch().lookupPatchField<volVectorField, vector>
+    (
+        IOobject::groupName("U", phase.name())
+    );
+    const auto& slip = refCast<const JohnsonJacksonParticleSlipFvPatchVectorField>(U);
+    if (mag(slip.specularity() - specularityCoefficient_) > small)
     {
-        this->refValue() = (2.0 / 3.0) * specularityCoefficient_ * magSqr(U)
-                         / (scalar(1) - sqr(restitutionCoefficient_));
-
-        this->refGrad() = 0.0;
-
-        scalarField c(constant::mathematical::pi * sumAlphaGs0
-                      * (scalar(1) - sqr(restitutionCoefficient_))
-                      * sqrt(3 * Theta) / max(4 * kappa * alfasMax, small));
-
-        this->valueFraction() = c / (c + patch().deltaCoeffs());
+        WarningInFunction
+            << "Using U specularity " << slip.specularity()
+            << " instead of Theta specularity " << specularityCoefficient_
+            << " for " << phase.name() << " on " << patch().name() << endl;
+        specularityCoefficient_ = slip.specularity();
     }
-
-    // for a restitution coefficient of 1, the boundary degenerates to a fixed
-    // gradient condition
-    else
+    const auto& kappa = patch().lookupPatchField<volScalarField, scalar>
+    (
+        IOobject::groupName
+        (
+            Foam::typedName<RASModels::kineticTheoryModel>("kappa"), phase.name()
+        )
+    );
+    const scalarField& delta = patch().deltaCoeffs();
+    const vectorField n(patch().nf());
+    const bool audit = db().time().controlDict().lookupOrDefault<Switch>
+    (
+        "auditJJWall", false
+    );
+    if (!audit && input_.size()) input_.clear();
+    if (audit)
     {
-        this->refValue() = 0.0;
-
-        this->refGrad() = pos0(alpha - small) * constant::mathematical::pi
-                        * specularityCoefficient_ * sumAlphaGs0
-                        * sqrt(3 * Theta) * magSqr(U)
-                        / max(6 * kappa * alfasMax, small);
-
-        this->valueFraction() = 0;
+        input_.setSize(size());
+        loss_.setSize(size());
+        mechanical_.setSize(size());
+        conductivity_ = kappa;
+    }
+    const vectorField Ui(U.patchInternalField());
+    forAll(U, f)
+    {
+        // Freeze the same R as the velocity law. Until velocity coefficients
+        // exist (field construction), leave the energy flux at zero.
+        const bool ready = slip.impacts().size() == size();
+        const scalar R = ready ? slip.impacts()[f] : 0;
+        const vector v = U[f] - n[f]*(n[f] & U[f]);
+        const scalar C = R*slip.specularity()*magSqr(v);
+        const scalar H = 1.5*R*(1 - sqr(restitutionCoefficient_));
+        const scalar K = kappa[f];
+        const scalar den = K*delta[f] + H;
+        // Mixed condition K*dTheta/dn = C - H*Theta_wall. Avoid C/H
+        // near the elastic limit by putting production in refGrad.
+        valueFraction()[f] = den > 0 ? H/den : 0;
+        refValue()[f] = 0;
+        refGrad()[f] = K > 0 ? C/K : 0;
+        if (K <= 0 && H > 0) refValue()[f] = C/H;
+        if (!audit && input_.size()) input_.clear();
+    if (audit)
+        {
+            input_[f] = C;
+            loss_[f] = H;
+            mechanical_[f] = ready
+                ? slip.muK()[f]*delta[f]*((Ui[f] - U[f]) & v) - slip.contactWork(f) : 0;
+        }
     }
 
     mixedFvPatchScalarField::updateCoeffs();
+}
+
+
+void Foam::JohnsonJacksonParticleThetaFvPatchScalarField::evaluate
+(
+    const Pstream::commsTypes comms
+)
+{
+    mixedFvPatchScalarField::evaluate(comms);
+    if (!input_.size() || input_.size() != size()) return;
+    const scalarField cell(patchInternalField());
+    const scalarField& delta = patch().deltaCoeffs();
+    const scalarField& area = patch().magSf();
+    scalar power=0, heat=0, sink=0, flux=0, maxHeat=0, maxWork=0;
+    forAll(cell, f)
+    {
+        const scalar D = loss_[f]*operator[](f);
+        const scalar q = conductivity_[f]*delta[f]*(operator[](f) - cell[f]);
+        power += area[f]*mechanical_[f];
+        heat += area[f]*input_[f];
+        sink += area[f]*D;
+        flux += area[f]*q;
+        maxHeat = max(maxHeat, mag(q + D - input_[f]));
+        maxWork = max(maxWork, mag(mechanical_[f] - input_[f]));
+    }
+    Pout << "JJbalance " << db().time().value() << ' ' << internalField().group()
+         << ' ' << patch().name() << ' ' << power << ' ' << heat << ' '
+         << sink << ' ' << flux << ' ' << maxHeat << ' ' << maxWork << endl;
 }
 
 

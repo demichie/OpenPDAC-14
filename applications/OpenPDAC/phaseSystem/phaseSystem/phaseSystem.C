@@ -553,9 +553,6 @@ Foam::tmp<Foam::volScalarField> Foam::phaseSystem::alfasMax() const
     alfasMax = pos0(alphas - alphasThreshold_) * polydisperseAlfasMax
              + neg(alphas - alphasThreshold_) * minSolidAlphaMax;
 
-    Info << "alphasMax, min, max = " << min(alfasMax).value() << " "
-         << max(alfasMax).value() << endl;
-
     return 1.0 * alfasMax;
 }
 

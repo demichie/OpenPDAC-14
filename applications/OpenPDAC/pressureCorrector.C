@@ -24,9 +24,239 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#include "OpenPDACLog.H"
 #include "OpenPDAC.H"
+#include "fvcDdt.H"
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
+
+// Scalar history consumed by Foundation's single-region PIMPLE controller.
+// The field carries the measured domain maximum, not a pressure residual.
+void Foam::solvers::OpenPDAC::configureMassBalance()
+{
+    const dictionary controls =
+        pimple.dict().subOrEmptyDict("outerCorrectorResidualControl");
+    if (!controls.found("massBalance", false, false))
+    {
+        massBalance_.clear();
+        return;
+    }
+    const dictionary& cfg = controls.subDict("massBalance");
+    massMinOuter_ = pimple.dict().lookupOrDefault<label>
+    (
+        "minOuterCorrectors", min(label(4), pimple.nCorr())
+    );
+    if (massMinOuter_ < 1 || massMinOuter_ > pimple.nCorr())
+    {
+        FatalIOErrorInFunction(cfg)
+            << "Require 1 <= minOuterCorrectors <= nOuterCorrectors"
+            << exit(FatalIOError);
+    }
+    massAbsTol_ = cfg.lookup<scalar>("tolerance");
+    massRelTol_ = cfg.lookup<scalar>("relTol");
+    if
+    (
+        !std::isfinite(massAbsTol_) || !std::isfinite(massRelTol_)
+     || massAbsTol_ < 0 || massRelTol_ < 0 || massRelTol_ > 1
+     || (massAbsTol_ == 0 && massRelTol_ == 0)
+    )
+    {
+        FatalIOErrorInFunction(cfg)
+            << "Require tolerance >= 0, relTol in [0,1] and one positive target"
+            << exit(FatalIOError);
+    }
+    if (!pimple.flow())
+    {
+        FatalIOErrorInFunction(cfg)
+            << "massBalance requires an active pressure corrector (flow yes)"
+            << exit(FatalIOError);
+    }
+    if (!massBalance_.valid())
+    {
+        massBalance_.reset(new volScalarField
+        (
+            IOobject("massBalance", mesh().time().name(), mesh(),
+                     IOobject::NO_READ, IOobject::NO_WRITE),
+            mesh(), dimensionedScalar(dimless, 0)
+        ));
+    }
+}
+
+bool Foam::solvers::OpenPDAC::reportMassBalance(bool verify)
+{
+    const fvMesh& m = mesh();
+    const bool logMass = pimple.dict().lookupOrDefault<Switch>("logMassBalance", false);
+    const scalarField& V = m.V();
+    const scalarField& V0 = m.moving() ? m.V0() : m.V();
+    const scalar dt = m.time().deltaTValue();
+    scalar worst = 0;
+    word limiting("none");
+    forAll(phases_, i)
+    {
+        const phaseModel& phase = phases_[i];
+        const volScalarField& a = phase;
+        const volScalarField& rhoPhase = phase.rho();
+        tmp<volScalarField> residual;
+        if (phase.stationary())
+        {
+            // Fixed phases have no advective flux or continuityError field.
+            residual = fvc::ddt(a, rhoPhase);
+            if (fvModels().addsSupToField(rhoPhase.name()))
+            {
+                residual.ref() -= (fvModels().source(a, rhoPhase) & rhoPhase);
+            }
+            if (dmdts_.set(i)) residual.ref().internalFieldRef() -= dmdts_[i];
+        }
+        else
+        {
+            residual = phase.continuityError();
+        }
+        const scalarField& R = residual().primitiveField();
+        const scalarField& a0 = a.oldTime().primitiveField();
+        const scalarField& r0 = rhoPhase.oldTime().primitiveField();
+        scalar norm = 0, mass = 0, floor = 0;
+        forAll(V, c)
+        {
+            norm += V[c]*mag(R[c]);
+            mass += V0[c]*a0[c]*r0[c];
+            floor += V0[c]*r0[c]*phase.residualAlpha().value();
+        }
+        reduce(norm, sumOp<scalar>());
+        reduce(mass, sumOp<scalar>());
+        reduce(floor, sumOp<scalar>());
+        const scalar ref = max(mass, floor);
+        const scalar error = ref > 0 ? dt*norm/ref : (norm > 0 ? GREAT : 0);
+        checkFiniteScalar(error, "phase mass balance", "reportMassBalance");
+        if (error > worst)
+        {
+            worst = error;
+            limiting = phase.name();
+        }
+        if (!verify && logMass && openPDACLogLevel(m.time()) >= 2)
+        {
+            Info<< "massBalance phase " << phase.name() << " L1 " << error
+                << " oldMass " << mass << " refMass " << ref << nl;
+        }
+    }
+    if (!verify && pimpleIter == 1) firstMassError_ = worst;
+    const scalar relative = worst/(firstMassError_ + ROOTVSMALL);
+    const bool passed = worst < massAbsTol_ || relative < massRelTol_;
+    if (verify)
+    {
+        if (logMass)
+        {
+            Info<< "massBalance verified " << worst << " relative " << relative
+                << " limiting " << limiting << " passed " << passed << endl;
+        }
+        // A failed mass target prevents early convergence only. Report
+        // both states once, even when transport changes the limiting error.
+        const scalar outerError = lastOuterMassError_;
+        const bool outerPassed =
+            outerError < massAbsTol_
+         || outerError/(firstMassError_ + ROOTVSMALL) < massRelTol_;
+        if (!outerPassed || !passed)
+        {
+            WarningInFunction
+                << "massBalance target missed at time " << m.time().name()
+                << " after " << pimpleIter << "/" << pimple.nCorr()
+                << " outer corrections. Before transport = " << outerError
+                << ", after transport = " << worst
+                << " (limiting phase " << limiting << ")"
+                << ", tolerance = " << massAbsTol_
+                << ", relTol = " << massRelTol_
+                << ". Continuing to the next time step." << endl;
+        }
+        return passed;
+    }
+    lastOuterMassError_ = worst;
+    massBalance_() = dimensionedScalar(dimless, worst);
+    Residuals<scalar>::append
+    (
+        m, SolverPerformance<scalar>
+        (
+            "continuity", "massBalance", worst, worst, 0, passed, false
+        )
+    );
+    if (logMass && openPDACLogLevel(mesh().time()) >= 2)
+    {
+        Info<< "massBalance outer " << pimpleIter << " max " << worst
+            << " relative " << relative << " limiting " << limiting
+            << " passed " << passed << " final " << pimple.finalIter() << endl;
+    }
+    return passed;
+}
+
+// foamRun has already scheduled its terminal pass. Complete any additional
+// coupled corrections here, before returning to the time/write loop. All
+// retries use the actual Final solver and relaxation settings.
+void Foam::solvers::OpenPDAC::finishMassBalance()
+{
+    if (checkingFinal_) return;
+    checkingFinal_ = true;
+    for (;;)
+    {
+        const bool massOK = reportMassBalance();
+        const bool enough = pimpleIter >= massMinOuter_;
+        const bool allOK = pimple.corrCriteriaSatisfied();
+        if (massOK && enough && allOK)
+        {
+            finalMassChecked_ = true;
+            break;
+        }
+        if (pimpleIter >= pimple.nCorr())
+        {
+            if (!enough)
+            {
+                FatalErrorInFunction
+                    << "Outer limit reached before minOuterCorrectors"
+                    << exit(FatalError);
+            }
+            if (massOK && !allOK)
+            {
+                WarningInFunction
+                    << "Mass target met at outer limit, another residual control "
+                    << "was not met" << endl;
+            }
+            // postSolve reports a mass miss after checking transport.
+            finalMassChecked_ = true;
+            break;
+        }
+        if (pimple.dict().lookupOrDefault<Switch>("logMassBalance", false) && openPDACLogLevel(mesh().time()) >= 2)
+        {
+            Info<< "OpenPDAC repeat final outer " << pimpleIter+1
+                << " massOK " << massOK << " minimumOK " << enough
+                << " allControlsOK " << allOK << endl;
+        }
+        // This was not the last outer correction. Follow the normal
+        // transport schedule. foamRun performs the accepted pass's hooks.
+        const dictionary& ctrl = pimple.dict();
+        const bool onlyFinal = ctrl.lookupOrDefaultBackwardsCompatible<bool>
+        (
+            {"transportCorrectionFinal", "turbOnFinalIterOnly"}, true
+        );
+        if (!onlyFinal)
+        {
+            momentumTransportCorrector();
+            if (pimple.thermophysics()) thermophysicalTransportCorrector();
+        }
+        pimple.updateCorrSolveIndex();
+        pimple.storePrevIterFields();
+        pimple.updateFinal(pimple.isFinal(true));
+        moveMesh();
+        motionCorrector();
+        if (pimple.models()) fvModels().correct();
+        prePredictor();
+        if (pimple.predictTransport())
+        {
+            momentumTransportPredictor();
+            if (pimple.thermophysics()) thermophysicalTransportPredictor();
+        }
+        momentumPredictor();
+        if (pimple.thermophysics()) thermophysicalPredictor();
+        pressureCorrector();
+    }
+    checkingFinal_ = false;
+}
 
 void Foam::solvers::OpenPDAC::pressureCorrector()
 {
@@ -36,8 +266,11 @@ void Foam::solvers::OpenPDAC::pressureCorrector()
 
     if (forceFinalPimpleIter_ && !pimple.finalIter())
     {
-        Info << "Bypass p_rgh residual history size before append = "
-             << Residuals<scalar>::field(mesh, "p_rgh").size() << endl;
+        if (openPDACLogLevel(mesh().time()) >= 2)
+        {
+            Info << "Bypass p_rgh residual history size before append = "
+                 << Residuals<scalar>::field(mesh, "p_rgh").size() << endl;
+        }
 
         // The current PIMPLE pressure correction is being bypassed because the
         // initial p_rgh residual has not decreased sufficiently over
@@ -58,13 +291,17 @@ void Foam::solvers::OpenPDAC::pressureCorrector()
                                       false,
                                       false));
 
-        Info << "Bypass p_rgh residual history size after append = "
-             << Residuals<scalar>::field(mesh, "p_rgh").size()
-             << ", copied initial residual = " << prevPimpleInitialResidual_
-             << endl;
+        if (openPDACLogLevel(mesh().time()) >= 2)
+        {
+            Info << "Bypass p_rgh residual history size after append = "
+                 << Residuals<scalar>::field(mesh, "p_rgh").size()
+                 << ", copied initial residual = " << prevPimpleInitialResidual_
+                 << endl;
+        }
 
         return;
     }
+
 
     if (faceMomentum)
     {
@@ -157,7 +394,14 @@ void Foam::solvers::OpenPDAC::pressureCorrector()
         }
     }
 
+    fluid_.correctContinuityError(dmdts_);
+
     fluid_.correctKinematics();
+    if (massBalance_.valid() && !checkingFinal_)
+    {
+        if (pimple.finalIter()) finishMassBalance();
+        else reportMassBalance();
+    }
 }
 
 

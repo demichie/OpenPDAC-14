@@ -93,17 +93,22 @@ public:
 
     // Member Functions
 
-    virtual tmp<volScalarField>
-    frictionalPressure(const phaseModel& phase,
-                       const phaseModel& continuousPhase,
-                       const dimensionedScalar& alphaMinFriction,
-                       const volScalarField& alphasMax) const;
+    scalarList pressureLawCoeffs() const override
+    {
+        return {Fr_.value(), eta_.value(), p_.value(), alphaDeltaMin_.value()};
+    }
 
-    virtual tmp<volScalarField>
-    frictionalPressurePrime(const phaseModel& phase,
-                            const phaseModel& continuousPhase,
-                            const dimensionedScalar& alphaMinFriction,
-                            const volScalarField& alphasMax) const;
+    tmp<volScalarField> totalPressure(
+        const volScalarField& solids,
+        const dimensionedScalar& alphaMinFriction,
+        const volScalarField& packing
+    ) const override;
+
+    tmp<volScalarField> totalPressureSlope(
+        const volScalarField& solids,
+        const dimensionedScalar& alphaMinFriction,
+        const volScalarField& packing
+    ) const override;
 
     virtual tmp<volScalarField> nu(const phaseModel& phase,
                                    const phaseModel& continuousPhase,
@@ -111,7 +116,8 @@ public:
                                    const volScalarField& alphasMax,
                                    const volScalarField& pf,
                                    const volScalarField& rho,
-                                   const volSymmTensorField& D) const;
+                                   const volSymmTensorField& D,
+                                   const volScalarField& nuLimit) const;
 };
 
 
