@@ -556,8 +556,10 @@ Foam::solvers::OpenPDAC::OpenPDAC(fvMesh& mesh)
     }
 
     // All phase models must exist before assembling pair contacts.
-    for (auto* model : mesh.lookupClass<RASModels::kineticTheoryModel>())
+    auto models = mesh.lookupClass<RASModels::kineticTheoryModel>();
+    for (auto iter = models.begin(); iter != models.end(); ++iter)
     {
+        auto* model = iter();
         model->initialiseBulkViscosity(rAs.size() != 0);
     }
 

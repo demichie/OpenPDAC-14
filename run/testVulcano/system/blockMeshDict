@@ -536,25 +536,17 @@ codeInclude
 
     // Compute the grading and vertical number of cells in first layer
     scalar dz_atm_min = dz_top_crater;
-    // Build the generated dictionary in a standard text stream.  OpenFOAM 14
-    // otherwise tokenises strings written directly to the codeStream output;
-    // formatted comment lines beginning with spaces then fail as words.
+    // Assemble complete lines as plain text. The codeStream output tokenises
+    // each fragment separately, including fragments of dictionary comments.
     std::ostringstream generated;
-    #define os generated
-    // Foam::endl/Foam::nl are not std::ostream manipulators.  When sent to
-    // std::ostringstream they are converted to the integer 1, producing a
-    // single invalid line such as "...;1vertices1(".  Use real ASCII line
-    // endings while assembling the generated include file.
-    #define endl '\n'
-    #define nl '\n'
 
-    os << "dz_atm_min " << dz_atm_min << ";" << endl;
-    Info << "dz_atm_min " << dz_atm_min << ";" << endl;
+    generated << "dz_atm_min " << dz_atm_min << ";" << '\n';
+    Info << "dz_atm_min " << dz_atm_min << ";" << '\n';
 
     scalar dz_atm_max = hor_cell_size_top_atm * atmCells_aspect_ratio_top[0]
         / pow(2, $n_vert_layers - 1);
-    os << "dz_atm_max " << dz_atm_max << ";" << endl;
-    Info << "dz_atm_max " << dz_atm_max << ";" << endl;
+    generated << "dz_atm_max " << dz_atm_max << ";" << '\n';
+    Info << "dz_atm_max " << dz_atm_max << ";" << '\n';
 
     scalar dz_bottom_layer($atm_top_z * layer_fraction[1]);
     Info << "dz_bottom_layer " << dz_bottom_layer << endl;
@@ -564,24 +556,24 @@ codeInclude
     calculateGradingCells(
         dz_bottom_layer, dz_atm_min, dz_atm_max, nz_out, z_out_grading);
     Info << "Calculated nz_out = " << nz_out
-         << ", z_out_grading = " << z_out_grading << endl;
+         << ", z_out_grading = " << z_out_grading << '\n';
 
-    os << "nz_out " << nz_out << ";" << endl;
-    os << "z_out_grading " << z_out_grading << ";" << endl;
+    generated << "nz_out " << nz_out << ";" << '\n';
+    generated << "z_out_grading " << z_out_grading << ";" << '\n';
 
     // --- REVISED Vertex Generation (N=0, CCW) ---
     Info << "Revised Vertex Generation (N=0, CCW)" << endl;
-    os << "vertices" << endl;
-    os << "(" << endl;
+    generated << "vertices" << '\n';
+    generated << "(" << '\n';
     label vertexCount = 0;
     List<vector> points; // Store points
 
     // Helper function
     auto addVertex = [&](const vector& pt, const string& comment) {
-        os << "(" << pt.x() << " " << pt.y() << " " << pt.z() << ") // "
-           << vertexCount << " " << comment << endl;
+        generated << "(" << pt.x() << " " << pt.y() << " " << pt.z() << ") // "
+           << vertexCount << " " << comment << '\n';
         // Info << "(" << pt.x() << " " << pt.y() << " " << pt.z() << ") // " <<
-        // vertexCount << " " << comment << endl;
+        // vertexCount << " " << comment << '\n';
         points.append(pt);
         vertexCount++;
         return vertexCount - 1; // Return the index
@@ -698,7 +690,7 @@ codeInclude
                  "Outer"); // Circle points
         Info << "vertexCount " << vertexCount << endl;
         Info << "crater base indexes " << L_crBase_center << L_crBase_oct_Start
-             << L_crBase_outer_Start << endl;
+             << L_crBase_outer_Start << '\n';
     }
 
     // List to store the calculated optimal grading for each layer.
@@ -723,12 +715,12 @@ codeInclude
         if (Foam::mag(dMax0 - dMin0) > 1e-6*Foam::max(1.0, dTarget0))
         {
             Info << "Warning: bottom BlockIn target cell sizes are not identical: "
-                 << dN << " " << dW << " " << dS << " " << dE << endl;
+                 << dN << " " << dW << " " << dS << " " << dE << '\n';
         }
 
         storedGradings[0] = dTarget0/actual_crater_top_size;
         Info << "Bottom radial grading retargeted to BlockIn cell size "
-             << dTarget0 << ", grading " << storedGradings[0] << endl;
+             << dTarget0 << ", grading " << storedGradings[0] << '\n';
     }
 
     // --- External far-field split positions for horizontal layer interfaces ---
@@ -758,7 +750,7 @@ codeInclude
     if (outerSplitStrategy < 1 || outerSplitStrategy > 3)
     {
         Info << "Warning: invalid outerSplitStrategy=" << outerSplitStrategy
-             << ". Falling back to 3 (weighted average)." << endl;
+             << ". Falling back to 3 (weighted average)." << '\n';
         outerSplitStrategy = 3;
     }
 
@@ -843,7 +835,7 @@ codeInclude
     }
 
     Info << "outerSplitStrategy " << outerSplitStrategy
-         << ", outerSplitWeight " << outerSplitWeight << endl;
+         << ", outerSplitWeight " << outerSplitWeight << '\n';
     Info << "farSplit_xp " << farSplit_xp << endl;
     Info << "farSplit_xn " << farSplit_xn << endl;
     Info << "farSplit_yp " << farSplit_yp << endl;
@@ -996,7 +988,7 @@ codeInclude
 
         Info << "Generating vertices for Bottom of Layer " << layer
              << " (z=" << z_level << ", List Index " << listIdxBottom << ")"
-             << endl;
+             << '\n';
 
         // --- Generate/reuse Bottom vertices for Layer 'layer' ---
         // For layer 1, the bottom is the terrain level z=0 and must be
@@ -1129,7 +1121,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
 
         Info << "Generating vertices for top of Layer " << layer
              << " (z=" << z_level << ", List Index " << listIdxTop << ")"
-             << endl;
+             << '\n';
 
         // --- Generate TOP vertices for Layer 'layer' ---
         L_center_Start[listIdxTop] = addVertex(
@@ -1179,7 +1171,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
         label N_in_outer = Foam::max(1, (int)round(nOuterEdgeInnerFine / (double)div_factor));
 
         Info << "N_xp " << N_xp  << " N_yp " << N_yp  << "N_xn " << N_xn  << "N_yn " << N_yn
-             << " N_in_outer " << N_in_outer << endl;
+             << " N_in_outer " << N_in_outer << '\n';
 
         // ------------------------------------------------------------------
         // 3. Solve ring parameters for the 4 cardinal directions (Asymmetry)
@@ -1212,7 +1204,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
         storedRadiusCyl[layer] = r_icyl;
 
         Info << "Layer " << layer << " Optimization: r_cr_top=" << r_cr_top 
-             << " -> r_icyl=" << r_icyl << " (Grading=" << calculated_grading << ")" << endl;
+             << " -> r_icyl=" << r_icyl << " (Grading=" << calculated_grading << ")" << '\n';
 
 
 
@@ -1281,13 +1273,13 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
 
     } // End layer loop
 
-    os << ");" << endl; // End vertices section
+    generated << ");" << '\n'; // End vertices section
 
     // --- Block, Edge, Boundary, Merge Sections Omitted ---
     // ... These sections need to be generated using the new vertex indices ...
 
-    os << "blocks " << endl;
-    os << "(" << endl;
+    generated << "blocks " << '\n';
+    generated << "(" << '\n';
 
     // Helper to get vertex index (can be defined again locally)
     auto vIdx = [&](label groupStart, int offset) {
@@ -1308,53 +1300,53 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
             int far_idx_next0 = (4 * i + 4) % 16;
             int cBase = 3*i;
 
-            os << "            (" << vIdx(icylStart, icyl_idx_prev) << " "
+            generated << "            (" << vIdx(icylStart, icyl_idx_prev) << " "
                << vIdx(midStart, far_idx_prev0) << " "
                << vIdx(midStart, far_idx_prev1) << " "
                << vIdx(icylStart, icyl_idx_corn) << ") // " << commentPrefix
-               << " Edge " << i << ".1In" << endl;
+               << " Edge " << i << ".1In" << '\n';
 
-            os << "            (" << vIdx(midStart, far_idx_prev0) << " "
+            generated << "            (" << vIdx(midStart, far_idx_prev0) << " "
                << vIdx(farStart, far_idx_prev0) << " "
                << vIdx(farStart, far_idx_prev1) << " "
                << vIdx(midStart, far_idx_prev1) << ") // " << commentPrefix
-               << " Edge " << i << ".1Out" << endl;
+               << " Edge " << i << ".1Out" << '\n';
 
-            os << "            (" << vIdx(icylStart, icyl_idx_corn) << " "
+            generated << "            (" << vIdx(icylStart, icyl_idx_corn) << " "
                << vIdx(midStart, far_idx_prev1) << " "
                << vIdx(cornerStart, cBase + 2) << " "
                << vIdx(midStart, far_idx_next1) << ") // " << commentPrefix
-               << " Corner " << i << ".In" << endl;
+               << " Corner " << i << ".In" << '\n';
 
-            os << "            (" << vIdx(midStart, far_idx_prev1) << " "
+            generated << "            (" << vIdx(midStart, far_idx_prev1) << " "
                << vIdx(farStart, far_idx_prev1) << " "
                << vIdx(cornerStart, cBase + 0) << " "
                << vIdx(cornerStart, cBase + 2) << ") // " << commentPrefix
-               << " Corner " << i << ".PrevOut" << endl;
+               << " Corner " << i << ".PrevOut" << '\n';
 
-            os << "            (" << vIdx(cornerStart, cBase + 2) << " "
+            generated << "            (" << vIdx(cornerStart, cBase + 2) << " "
                << vIdx(cornerStart, cBase + 0) << " "
                << vIdx(farStart, far_idx_corn) << " "
                << vIdx(cornerStart, cBase + 1) << ") // " << commentPrefix
-               << " Corner " << i << ".FarOut" << endl;
+               << " Corner " << i << ".FarOut" << '\n';
 
-            os << "            (" << vIdx(midStart, far_idx_next1) << " "
+            generated << "            (" << vIdx(midStart, far_idx_next1) << " "
                << vIdx(cornerStart, cBase + 2) << " "
                << vIdx(cornerStart, cBase + 1) << " "
                << vIdx(farStart, far_idx_next1) << ") // " << commentPrefix
-               << " Corner " << i << ".NextOut" << endl;
+               << " Corner " << i << ".NextOut" << '\n';
 
-            os << "            (" << vIdx(icylStart, icyl_idx_corn) << " "
+            generated << "            (" << vIdx(icylStart, icyl_idx_corn) << " "
                << vIdx(midStart, far_idx_next1) << " "
                << vIdx(midStart, far_idx_next0) << " "
                << vIdx(icylStart, icyl_idx_next) << ") // " << commentPrefix
-               << " Edge " << i << ".2In" << endl;
+               << " Edge " << i << ".2In" << '\n';
 
-            os << "            (" << vIdx(midStart, far_idx_next1) << " "
+            generated << "            (" << vIdx(midStart, far_idx_next1) << " "
                << vIdx(farStart, far_idx_next1) << " "
                << vIdx(farStart, far_idx_next0) << " "
                << vIdx(midStart, far_idx_next0) << ") // " << commentPrefix
-               << " Edge " << i << ".2Out" << endl;
+               << " Edge " << i << ".2Out" << '\n';
         }
     };
 
@@ -1371,8 +1363,8 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
     {
         auto writeVFace = [&](label b0, label b1, label t0, label t1, const string& comment)
         {
-            os << "            (" << b0 << " " << b1 << " " << t1 << " " << t0
-               << ") // " << comment << endl;
+            generated << "            (" << b0 << " " << b1 << " " << t1 << " " << t0
+               << ") // " << comment << '\n';
         };
 
         for (int i = 0; i < 4; ++i)
@@ -1426,7 +1418,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
 // --- Conduit Blocks (Connect Base:Conduit -> Top:CraterBase) ---
     if ($h_conduit > 0)
     {
-        os << "    // --- Conduit Blocks ---" << endl;
+        generated << "    // --- Conduit Blocks ---" << '\n';
         label nz = nz_conduit; // Già calcolato sopra
         scalar grading = 1.0; // O un valore calcolato se necessario
 
@@ -1440,7 +1432,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
             int oct_idx1 = (q * 2 + 1) % 8;
             int oct_idx2 = (q * 2 + 2) % 8;
 
-            os << "    hex ("
+            generated << "    hex ("
                // Base Face (z=conduit_base_z) - CCW Winding
                << L_condBase_center  << " "
                << vIdx(L_condBase_oct_Start, oct_idx0) << " "
@@ -1455,7 +1447,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                << ") "
                << "( " << na_c << " " << na_c << " " << nz
                << ") simpleGrading (1 1 " << grading
-               << ") // Conduit Ctr Quadrant " << q << endl;
+               << ") // Conduit Ctr Quadrant " << q << '\n';
         }
 
         // Conduit Outer Blocks (8 blocks)
@@ -1463,7 +1455,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
         {
             int i_plus_1 = (i + 1) % 8;
 
-            os << "    hex ("
+            generated << "    hex ("
                // Base Face (z=conduit_base_z) - CCW Winding
                << vIdx(L_condBase_oct_Start, i) << " "
                << vIdx(L_condBase_outer_Start, i) << " "
@@ -1478,12 +1470,12 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                << ") "
                << "( " << na_c << " " << nr_c << " " << nz
                << ") simpleGrading (1 1 " << grading
-               << ") // Conduit Outer Segment " << i << endl;
+               << ") // Conduit Outer Segment " << i << '\n';
         }
     }
 
     // --- Crater Blocks (Connect Base:Crater -> Top:z=0) ---
-    os << "    // --- Crater Blocks ---" << endl;
+    generated << "    // --- Crater Blocks ---" << '\n';
     { // Create a scope for crater-specific variables
         label nz = nz_crater;
         scalar grading = z_crater_grading;
@@ -1492,7 +1484,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
         int na_c = n_crater;
 
         // Crater Center Blocks (4 blocks) - User Defined Topology
-        os << "    // Crater Center Blocks (Base: Crater, Top: z=0)" << endl;
+        generated << "    // Crater Center Blocks (Base: Crater, Top: z=0)" << '\n';
         for (int q = 0; q < 4; ++q) // Loop through NW, SW, SE, NE quadrants
         {
             // Define octagon vertex indices for the quadrant's base face (CCW
@@ -1503,7 +1495,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
             int oct_idx1 = (q * 2 + 1) % 8;
             int oct_idx2 = (q * 2 + 2) % 8;
 
-            os << "    hex ("
+            generated << "    hex ("
                // Base Face (z=crater_base_z) - CCW Winding: Ctr, V0, V1, V2
                << L_crBase_center << " " // v0 (Center)
                << vIdx(L_crBase_oct_Start, oct_idx0) << " " // v1
@@ -1522,20 +1514,20 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                // na is along the Oct arc segment for the quadrant
                << "( " << na_c << " " << na_c << " " << nz
                << ") simpleGrading (1 1 " << grading
-               << ") // Crater Ctr Quadrant " << q << endl;
+               << ") // Crater Ctr Quadrant " << q << '\n';
         }
 
         // Crater Outer Blocks (8 blocks) - Connecting CrBase(Oct/Outer) to
         // z=0(Oct/Inr)
-        os << "    // Crater Outer Blocks (Base: CrOct/CrOuter -> Top: "
+        generated << "    // Crater Outer Blocks (Base: CrOct/CrOuter -> Top: "
               "z0Oct/z0Inr)"
-           << endl;
+           << '\n';
         for (int i = 0; i < 8;
              ++i) // Loop through the 8 segments (N->NW, NW->W, ...)
         {
             int i_plus_1 = (i + 1) % 8; // Index of the next vertex CCW
 
-            os << "    hex ("
+            generated << "    hex ("
                // Base Face (z=crater_base_z) - CCW Winding: Oct[i], Outer[i],
                // Outer[i+1], Oct[i+1]
                << vIdx(L_crBase_oct_Start, i) << " " // v0
@@ -1554,7 +1546,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                // Oct->Outer/Inr
                << "( " << na_c << " " << nr_c << " " << nz
                << ") simpleGrading (1 1 " << grading
-               << ") // Crater Outer Segment " << i << endl;
+               << ") // Crater Outer Segment " << i << '\n';
         }
 
     } // End Crater Blocks scope
@@ -1562,7 +1554,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
     // --- Atmospheric Layers ---
     for (label layer = 1; layer <= $n_vert_layers; ++layer)
     {
-        os << "    // --- Layer " << layer << " Blocks ---" << endl;
+        generated << "    // --- Layer " << layer << " Blocks ---" << '\n';
 
         // --- Determine layer properties ---
         int h_factor = Foam::max(0, layer - 1);
@@ -1601,11 +1593,11 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
             calculateGradingCells(
                 layer_z, dz_atm_min, dz_atm_max, nz_layer, grading_layer);
             Info << atmCells_aspect_ratio_bottom[layer - 1]
-                 << atmCells_aspect_ratio_top[layer - 1] << endl;
+                 << atmCells_aspect_ratio_top[layer - 1] << '\n';
             Info << " dz_atm_min = " << dz_atm_min
-                 << ", dz_atm_max = " << dz_atm_max << endl;
+                 << ", dz_atm_max = " << dz_atm_max << '\n';
             Info << "Calculated nz_layer = " << nz_layer
-                 << ", grading_layer = " << grading_layer << endl;
+                 << ", grading_layer = " << grading_layer << '\n';
         }
 
         // Get Vertex Start Indices
@@ -1638,16 +1630,16 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
             current_na_ctr = n_crater;
 
             Info << "layer " << layer << " current_na_ctr " << current_na_ctr
-                 << endl;
+                 << '\n';
 
-            os << "    // L" << layer << " Center Blocks (Ctr->Oct)" << endl;
+            generated << "    // L" << layer << " Center Blocks (Ctr->Oct)" << '\n';
             for (int q = 0; q < 4; ++q) // Loop through NW, SW, SE, NE quadrants
             {
                 int oct_idx0 = (q * 2 + 0) % 8; // N, W, S, E
                 int oct_idx1 = (q * 2 + 1) % 8; // NW, SW, SE, NE
                 int oct_idx2 = (q * 2 + 2) % 8; // W, S, E, N
 
-                os << "    hex ("
+                generated << "    hex ("
                    // Base Face (z=Lower) - CCW Winding: Ctr, V0, V1, V2
                    << L_btm_center << " " // v0 (Center @ bottom)
                    << vIdx(L_btm_oct, oct_idx0) << " " // v1
@@ -1664,19 +1656,19 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                    // counts
                    << "( " << current_na_ctr << " " << current_na_ctr << " "
                    << nz_layer << ") simpleGrading (1 1 " << grading_layer
-                   << ") // L" << layer << " Ctr Quadrant " << q << endl;
+                   << ") // L" << layer << " Ctr Quadrant " << q << '\n';
             }
 
             // --- Atmospheric Inner Blocks (Octagon -> Inner Circle) ---
             // Angular count (along octagon) must match center blocks.
             // Radial count scales based on coarse count.
 
-            os << "    // L" << layer << " Inner Blocks (Oct->Inr)" << endl;
+            generated << "    // L" << layer << " Inner Blocks (Oct->Inr)" << '\n';
             for (int i = 0; i < 8; ++i) // Loop through the 8 segments
             {
                 int i_plus_1 = (i + 1) % 8; // Index of the next vertex CCW
 
-                os << "    hex ("
+                generated << "    hex ("
                    // Base Face (z=Lower) - CCW Order: Oct[i], Oct[i+1],
                    // Inr[i+1], Inr[i]
                    << vIdx(L_btm_oct, i) << " " // v0
@@ -1695,7 +1687,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                    // radial
                    << "( " << n_crater << " " << n_crater << " " << nz_layer
                    << ") simpleGrading (1 1 " << grading_layer << ") // L"
-                   << layer << " Inner Segment " << i << endl;
+                   << layer << " Inner Segment " << i << '\n';
             }
 
             // --- Atmospheric Radial Interface Blocks (Inner Circle ->
@@ -1710,13 +1702,13 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
             scalar g_vert = grading_layer; // O calculated grading verticale
             scalar g_ang = 1.0;       // Angolare uniforme
 
-            os << "    // L" << layer
-               << " Radial Interface Blocks (Inr[Dup?]->Icyl)" << endl;
+            generated << "    // L" << layer
+               << " Radial Interface Blocks (Inr[Dup?]->Icyl)" << '\n';
             for (int i = 0; i < 8; ++i) // Loop through the 8 segments
             {
                 int i_plus_1 = (i + 1) % 8; // Index of the next vertex CCW
 
-                os << "    hex ("
+                generated << "    hex ("
                    // Base Face (z=Lower) - CCW Order: Inr[i], Icyl[i],
                    // Icyl[i+1], Inr[i+1] L_radial_base_inner correctly points
                    // to InrDup for L1 base, or Inr for L>1 base
@@ -1738,13 +1730,13 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                    /*
                    << "simpleGrading (" << rad_gr_val << " 1 "
                    << grading_layer << ") // L" << layer
-                   << " Interface Segment " << i << endl;
+                   << " Interface Segment " << i << '\n';
                    */
                    << "edgeGrading ("
                    << g_bot << " " << g_bot << " " << g_top << " " << g_top << " "  // Dir Radiale (X)
                    << g_ang << " " << g_ang << " " << g_ang << " " << g_ang << " "  // Dir Angolare (Y)
                    << g_vert << " " << g_vert << " " << g_vert << " " << g_vert     // Dir Verticale (Z)
-                   << ") " << endl;                   
+                   << ") " << '\n';
             }
 
             // --- Atmospheric Outer Blocks (Icyl -> Far) - Single Loop Strategy
@@ -1754,7 +1746,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
             int current_ny_p = ny_pos_out_mult / j;
             int current_ny_n = ny_neg_out_mult / j;
 
-            os << "    // L" << layer << " Outer Blocks (Icyl->Far)" << endl;
+            generated << "    // L" << layer << " Outer Blocks (Icyl->Far)" << '\n';
             for (int i = 0; i < 4;
                  ++i) // Loop through 4 quadrants (i=0:N, i=1:W, i=2:S, i=3:E)
             {
@@ -1803,7 +1795,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                 label n1_out = Foam::max(1, n1_cor - nIn);
 
                 // Block 1In: Previous Edge, inner curved-to-straight part
-                os << "    hex ("
+                generated << "    hex ("
                    << vIdx(L_btm_icyl, icyl_idx_prev) << " "
                    << vIdx(L_btm_mid, far_idx_prev0) << " "
                    << vIdx(L_btm_mid, far_idx_prev1) << " "
@@ -1814,10 +1806,10 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                    << vIdx(L_top_icyl, icyl_idx_corn) << ") "
                    << "( " << nIn << " " << n_crater << " " << nz_layer
                    << ") simpleGrading (1 1 " << grading_layer << ") // L"
-                   << layer << " Outer Edge " << i << ".1In" << endl;
+                   << layer << " Outer Edge " << i << ".1In" << '\n';
 
                 // Block 1Out: Previous Edge, outer straight-to-far part
-                os << "    hex ("
+                generated << "    hex ("
                    << vIdx(L_btm_mid, far_idx_prev0) << " "
                    << vIdx(L_btm_far, far_idx_prev0) << " "
                    << vIdx(L_btm_far, far_idx_prev1) << " "
@@ -1828,7 +1820,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                    << vIdx(L_top_mid, far_idx_prev1) << ") "
                    << "( " << n2_out << " " << n_crater << " " << nz_layer
                    << ") simpleGrading (1 1 " << grading_layer << ") // L"
-                   << layer << " Outer Edge " << i << ".1Out" << endl;
+                   << layer << " Outer Edge " << i << ".1Out" << '\n';
 
                 // Block 2 corner is split into four conformal sub-blocks.
                 // This avoids a one-face-to-two-faces mismatch against the
@@ -1836,7 +1828,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                 int cBase = 3*i;
 
                 // Block 2In: inner corner next to Icyl
-                os << "    hex ("
+                generated << "    hex ("
                    << vIdx(L_btm_icyl, icyl_idx_corn) << " "
                    << vIdx(L_btm_mid, far_idx_prev1) << " "
                    << vIdx(L_btm_corner, cBase + 2) << " "
@@ -1847,10 +1839,10 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                    << vIdx(L_top_mid, far_idx_next1) << ") "
                    << "( " << nIn << " " << nIn << " " << nz_layer
                    << ") simpleGrading (1 1 " << grading_layer << ") // L"
-                   << layer << " Outer Corner " << i << ".In" << endl;
+                   << layer << " Outer Corner " << i << ".In" << '\n';
 
                 // Block 2PrevOut: outer part adjacent to Block1Out
-                os << "    hex ("
+                generated << "    hex ("
                    << vIdx(L_btm_mid, far_idx_prev1) << " "
                    << vIdx(L_btm_far, far_idx_prev1) << " "
                    << vIdx(L_btm_corner, cBase + 0) << " "
@@ -1861,10 +1853,10 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                    << vIdx(L_top_corner, cBase + 2) << ") "
                    << "( " << n2_out << " " << nIn << " " << nz_layer
                    << ") simpleGrading (1 1 " << grading_layer << ") // L"
-                   << layer << " Outer Corner " << i << ".PrevOut" << endl;
+                   << layer << " Outer Corner " << i << ".PrevOut" << '\n';
 
                 // Block 2FarOut: far corner part
-                os << "    hex ("
+                generated << "    hex ("
                    << vIdx(L_btm_corner, cBase + 2) << " "
                    << vIdx(L_btm_corner, cBase + 0) << " "
                    << vIdx(L_btm_far, far_idx_corn) << " "
@@ -1875,10 +1867,10 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                    << vIdx(L_top_corner, cBase + 1) << ") "
                    << "( " << n2_out << " " << n1_out << " " << nz_layer
                    << ") simpleGrading (1 1 " << grading_layer << ") // L"
-                   << layer << " Outer Corner " << i << ".FarOut" << endl;
+                   << layer << " Outer Corner " << i << ".FarOut" << '\n';
 
                 // Block 2NextOut: outer part adjacent to Block3Out
-                os << "    hex ("
+                generated << "    hex ("
                    << vIdx(L_btm_mid, far_idx_next1) << " "
                    << vIdx(L_btm_corner, cBase + 2) << " "
                    << vIdx(L_btm_corner, cBase + 1) << " "
@@ -1889,10 +1881,10 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                    << vIdx(L_top_far, far_idx_next1) << ") "
                    << "( " << nIn << " " << n1_out << " " << nz_layer
                    << ") simpleGrading (1 1 " << grading_layer << ") // L"
-                   << layer << " Outer Corner " << i << ".NextOut" << endl;
+                   << layer << " Outer Corner " << i << ".NextOut" << '\n';
 
                 // Block 3In: Next Edge, inner curved-to-straight part
-                os << "    hex ("
+                generated << "    hex ("
                    << vIdx(L_btm_icyl, icyl_idx_corn) << " "
                    << vIdx(L_btm_mid, far_idx_next1) << " "
                    << vIdx(L_btm_mid, far_idx_next0) << " "
@@ -1903,10 +1895,10 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                    << vIdx(L_top_icyl, icyl_idx_next) << ") "
                    << "( " << nIn << " " << n_crater << " " << nz_layer
                    << ") simpleGrading (1 1 " << grading_layer << ") // L"
-                   << layer << " Outer Edge " << i << ".2In" << endl;
+                   << layer << " Outer Edge " << i << ".2In" << '\n';
 
                 // Block 3Out: Next Edge, outer straight-to-far part
-                os << "    hex ("
+                generated << "    hex ("
                    << vIdx(L_btm_mid, far_idx_next1) << " "
                    << vIdx(L_btm_far, far_idx_next1) << " "
                    << vIdx(L_btm_far, far_idx_next0) << " "
@@ -1917,19 +1909,19 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                    << vIdx(L_top_mid, far_idx_next0) << ") "
                    << "( " << n1_out << " " << n_crater << " " << nz_layer
                    << ") simpleGrading (1 1 " << grading_layer << ") // L"
-                   << layer << " Outer Edge " << i << ".2Out" << endl;
+                   << layer << " Outer Edge " << i << ".2Out" << '\n';
 
             } // End quadrant loop i
 
         } // End if (nz_layer > 0)
     } // End layer loop
 
-    os << ");" << endl;
+    generated << ");" << '\n';
 
     // --- Edges Definition ---
     Info << "edges" << endl;
-    os << "edges" << endl;
-    os << "(" << endl;
+    generated << "edges" << '\n';
+    generated << "(" << '\n';
 
     // Helper function to generate 8 arcs for a ring (N=0, CCW) using a loop
     auto makeArcs = [&](label ringStartIdx,
@@ -1966,12 +1958,12 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
             scalar yArc = dy + r * sin(angle_mid_rad);
 
             // Define the arc edge
-            os << "    arc " << v_start << " " << v_end << " (" << xArc << " "
+            generated << "    arc " << v_start << " " << v_end << " (" << xArc << " "
                << yArc << " " << z << ") // " << commentPrefix << " " << i
-               << endl;
+               << '\n';
             Info << "    arc " << v_start << " " << v_end << " (" << xArc << " "
                  << yArc << " " << z << ") // " << commentPrefix << " " << i
-                 << endl;
+                 << '\n';
         }
     };
 
@@ -2081,19 +2073,19 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
 
     */
 
-    os << ");" << endl; // End edges section
+    generated << ");" << '\n'; // End edges section
 
     // --- Edges Definition ---
-    os << "boundary" << endl;
-    os << "(" << endl;
+    generated << "boundary" << '\n';
+    generated << "(" << '\n';
 
     // --- terrain_in (Crater Interior Surface - No Conduit Case) ---
-    os << "    terrain_in // Crater Internal Surface (Base + Walls)" << endl;
-    os << "    {" << endl;
-    os << "        type wall;" << endl;
-    os << "        inGroups (terrain);" << endl;
-    os << "        faces" << endl;
-    os << "        (" << endl;
+    generated << "    terrain_in // Crater Internal Surface (Base + Walls)" << '\n';
+    generated << "    {" << '\n';
+    generated << "        type wall;" << '\n';
+    generated << "        inGroups (terrain);" << '\n';
+    generated << "        faces" << '\n';
+    generated << "        (" << '\n';
 
     // --- Conduit Patches (ONLY IF CONDUIT EXISTS) ---
     if ($h_conduit > 0)
@@ -2104,38 +2096,38 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
             int oct_idx0 = (q * 2 + 0) % 8;
             int oct_idx1 = (q * 2 + 1) % 8;
             int oct_idx2 = (q * 2 + 2) % 8;
-            os << "            (" << L_condBase_center << " "
+            generated << "            (" << L_condBase_center << " "
                << vIdx(L_condBase_oct_Start, oct_idx0) << " "
                << vIdx(L_condBase_oct_Start, oct_idx1) << " "
-               << vIdx(L_condBase_oct_Start, oct_idx2) << ") // Conduit Inlet Ctr " << q << endl;
+               << vIdx(L_condBase_oct_Start, oct_idx2) << ") // Conduit Inlet Ctr " << q << '\n';
         }
 
         // Base faces of the 8 Outer Conduit blocks
         for (int i = 0; i < 8; ++i)
         {
             int i_plus_1 = (i + 1) % 8;
-            os << "            (" << vIdx(L_condBase_oct_Start, i) << " "
+            generated << "            (" << vIdx(L_condBase_oct_Start, i) << " "
                << vIdx(L_condBase_outer_Start, i) << " "
                << vIdx(L_condBase_outer_Start, i_plus_1) << " "
-               << vIdx(L_condBase_oct_Start, i_plus_1) << ") // Conduit Inlet Outer " << i << endl;
+               << vIdx(L_condBase_oct_Start, i_plus_1) << ") // Conduit Inlet Outer " << i << '\n';
         }
 
         for (int i = 0; i < 8; ++i)
         {
             int i_plus_1 = (i + 1) % 8;
             // Face vertices: CondOuter[i], CrOuter[i], CrOuter[i+1], CondOuter[i+1]
-            os << "            (" << vIdx(L_condBase_outer_Start, i) << " "
+            generated << "            (" << vIdx(L_condBase_outer_Start, i) << " "
                << vIdx(L_crBase_outer_Start, i) << " "
                << vIdx(L_crBase_outer_Start, i_plus_1) << " "
-               << vIdx(L_condBase_outer_Start, i_plus_1) << ") // Conduit Wall " << i << endl;
+               << vIdx(L_condBase_outer_Start, i_plus_1) << ") // Conduit Wall " << i << '\n';
         }
     }
 
     // --- Crater Base Faces ---
     if ($h_conduit == 0)
     {
-        os << "            // Crater Base Faces (Center Blocks + Outer Blocks)"
-           << endl;
+        generated << "            // Crater Base Faces (Center Blocks + Outer Blocks)"
+           << '\n';
         // Base faces of the 4 Center Crater blocks
         for (int q = 0; q < 4; ++q)
         {
@@ -2143,30 +2135,30 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
             int oct_idx1 = (q * 2 + 1) % 8;
             int oct_idx2 = (q * 2 + 2) % 8;
             // Base Face vertices: Ctr, Oct[idx0], Oct[idx1], Oct[idx2]
-            os << "            (" << L_crBase_center << " "
+            generated << "            (" << L_crBase_center << " "
                << vIdx(L_crBase_oct_Start, oct_idx0) << " "
                << vIdx(L_crBase_oct_Start, oct_idx1) << " "
                << vIdx(L_crBase_oct_Start, oct_idx2) << ") // Cr Base Ctr Quad "
-               << q << endl;
+               << q << '\n';
         }
         // Base faces of the 8 Outer Crater blocks
         for (int i = 0; i < 8; ++i)
         {
             int i_plus_1 = (i + 1) % 8;
             // Base Face vertices: CrOct[i], CrOuter[i], CrOuter[i+1], CrOct[i+1]
-            os << "            (" << vIdx(L_crBase_oct_Start, i) << " "
+            generated << "            (" << vIdx(L_crBase_oct_Start, i) << " "
                << vIdx(L_crBase_outer_Start, i) << " "
                << vIdx(L_crBase_outer_Start, i_plus_1) << " "
                << vIdx(L_crBase_oct_Start, i_plus_1) << ") // Cr Base Outer Seg "
-               << i << endl;
+               << i << '\n';
         }
     }    
 
     // --- Crater Wall Faces ---
     // These are the outermost vertical faces of the 8 Outer Crater blocks.
     // They connect the CrBase Outer Ring to the z=0 Inner Circle Ring.
-    os << "            // Crater Wall Faces (Outer faces of Outer Blocks)"
-       << endl;
+    generated << "            // Crater Wall Faces (Outer faces of Outer Blocks)"
+       << '\n';
     for (int i = 0; i < 8; ++i)
     {
         int i_plus_1 = (i + 1) % 8;
@@ -2175,26 +2167,26 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
         // block) Order should be: BottomLeft -> TopLeft -> TopRight ->
         // BottomRight v1(CrOuter[i]) -> v5(z0Inr[i]) -> v6(z0Inr[i+1]) ->
         // v2(CrOuter[i+1])
-        os << "            (" << vIdx(L_crBase_outer_Start, i) << " "
+        generated << "            (" << vIdx(L_crBase_outer_Start, i) << " "
            << vIdx(L_bottom_inr_Start[1], i) << " "
            << vIdx(L_bottom_inr_Start[1], i_plus_1) << " "
            << vIdx(L_crBase_outer_Start, i_plus_1) << ") // Cr Wall Seg " << i
-           << endl;
+           << '\n';
     }
 
-    os << "        );" << endl;
-    os << "    }" << endl; // End terrain_in
+    generated << "        );" << '\n';
+    generated << "    }" << '\n'; // End terrain_in
 
     // --- terrain_out (Outer Ground Surface at z=0) ---
     // Uses the vertices defined as the BOTTOM of Layer 1, accessed via index 1
     // in the L_bottom_*_Start lists.
     Info << "    terrain_out // Outer Ground Surface (z=0)" << endl;
-    os << "    terrain_out // Outer Ground Surface (z=0)" << endl;
-    os << "    {" << endl;
-    os << "        type wall;" << endl;
-    os << "        inGroups (terrain);" << endl;
-    os << "        faces" << endl;
-    os << "        (" << endl;
+    generated << "    terrain_out // Outer Ground Surface (z=0)" << '\n';
+    generated << "    {" << '\n';
+    generated << "        type wall;" << '\n';
+    generated << "        inGroups (terrain);" << '\n';
+    generated << "        faces" << '\n';
+    generated << "        (" << '\n';
 
     // Get Vertex Start Indices for Bottom of Layer 1 (list index 1)
     label L1_btm_inrDup =
@@ -2210,46 +2202,46 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
     {
         Info << "Error generating terrain_out: Vertex indices for bottom of "
                 "Layer 1 not found."
-             << endl;
+             << '\n';
     }
     else
     {
 
         // --- Base faces of Layer 1 Radial Interface blocks (InrDup -> Icyl)
         // ---
-        os << "            // L1 Radial Interface Blocks Base Faces" << endl;
+        generated << "            // L1 Radial Interface Blocks Base Faces" << '\n';
         for (int i = 0; i < 8; ++i)
         {
             int i_plus_1 = (i + 1) % 8;
             // Base Face (CCW): InrDup[i], InrDup[i+1], Icyl[i+1], Icyl[i]
-            os << "            (" << vIdx(L1_btm_inrDup, i) << " "
+            generated << "            (" << vIdx(L1_btm_inrDup, i) << " "
                << vIdx(L1_btm_inrDup, i_plus_1) << " "
                << vIdx(L1_btm_icyl, i_plus_1) << " " << vIdx(L1_btm_icyl, i)
-               << ") // L1 Interface Base " << i << endl;
+               << ") // L1 Interface Base " << i << '\n';
         }
 
         // --- Base faces of Layer 1 Outer blocks (Icyl -> Mid -> Far) ---
-        os << "            // L1 Outer Blocks Base Faces" << endl;
+        generated << "            // L1 Outer Blocks Base Faces" << '\n';
         writeOuterSplitPatchFaces(L1_btm_icyl, L1_btm_mid, L1_btm_corner, L1_btm_far, "L1 Outer Base");
     } // End else (indices valid)
 
-    os << "        );" << endl;
-    os << "    }" << endl << endl; // End terrain_out
+    generated << "        );" << '\n';
+    generated << "    }" << '\n' << '\n'; // End terrain_out
 
     // --- atm (Outer Atmospheric Boundary) ---
     Info << "    atm" << endl;
-    os << "    atm" << endl;
-    os << "    {" << endl;
+    generated << "    atm" << '\n';
+    generated << "    {" << '\n';
     // Choose appropriate type based on your simulation needs
     // e.g., patch, pressureInletOutletVelocity, atmosphere, etc.
-    os << "        type patch;" << endl;
-    os << "        faces" << endl;
-    os << "        (" << endl;
+    generated << "        type patch;" << '\n';
+    generated << "        faces" << '\n';
+    generated << "        (" << '\n';
 
     // Outer loop: Iterate through each atmospheric layer
     for (label layer = 1; layer <= $n_vert_layers; ++layer)
     {
-        os << "            // Faces for Layer " << layer << endl;
+        generated << "            // Faces for Layer " << layer << '\n';
 
         // Get Vertex Start Indices for the Far Field ring at the
         // BOTTOM and TOP of the current layer 'layer'
@@ -2263,7 +2255,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
         if (btmFarStart < 0 || topFarStart < 0)
         {
             Info << "Error generating atm patch: Vertex indices for layer "
-                 << layer << " not found." << endl;
+                 << layer << " not found." << '\n';
             continue; // Skip to next layer if indices are bad
         }
 
@@ -2273,7 +2265,7 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
         if (btmCornerStart < 0 || topCornerStart < 0)
         {
             Info << "Error generating atm patch: corner split vertex indices for layer "
-                 << layer << " not found." << endl;
+                 << layer << " not found." << '\n';
             continue;
         }
 
@@ -2284,18 +2276,18 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
                                         "L" + Foam::name(layer) + " Atm");
     } // End layer loop
 
-    os << "        );" << endl;
-    os << "    }" << endl << endl; // End atm patch
+    generated << "        );" << '\n';
+    generated << "    }" << '\n' << '\n'; // End atm patch
 
     // --- top (Top Atmospheric Boundary) ---
     Info << "    top" << endl;
-    os << "    top" << endl;
-    os << "    {" << endl;
+    generated << "    top" << '\n';
+    generated << "    {" << '\n';
     // Choose appropriate type: patch, atmosphere, symmetryPlane (if
     // applicable), etc.
-    os << "        type patch;" << endl;
-    os << "        faces" << endl;
-    os << "        (" << endl;
+    generated << "        type patch;" << '\n';
+    generated << "        faces" << '\n';
+    generated << "        (" << '\n';
 
     // Get Vertex Start Indices for the TOP of the FINAL layer (layer = N)
     label N = $n_vert_layers; // Index for the lists holding top vertex indices
@@ -2313,60 +2305,60 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
     if (topCenter < 0 || topOct < 0 || topInr < 0 || topIcyl < 0 || topFar < 0 || topMid < 0 || topCorner < 0)
     {
         Info << "Error generating top patch: Vertex indices for top layer ("
-             << N << ") not found." << endl;
+             << N << ") not found." << '\n';
     }
     else
     {
 
-        os << "            // Top Faces of Layer " << N << " Blocks" << endl;
+        generated << "            // Top Faces of Layer " << N << " Blocks" << '\n';
 
         // --- Top Faces of Center Blocks (Layer N) ---
-        os << "            // Top Faces: Center Blocks (Ctr->Oct)" << endl;
+        generated << "            // Top Faces: Center Blocks (Ctr->Oct)" << '\n';
         for (int q = 0; q < 4; ++q) // Loop through NW, SW, SE, NE quadrants
         {
             int oct_idx0 = (q * 2 + 0) % 8; // N, W, S, E
             int oct_idx1 = (q * 2 + 1) % 8; // NW, SW, SE, NE
             int oct_idx2 = (q * 2 + 2) % 8; // W, S, E, N
             // Top Face (CCW Winding): Ctr, V0, V1, V2
-            os << "            (" << topCenter << " " // v4 (Center @ top)
+            generated << "            (" << topCenter << " " // v4 (Center @ top)
                << vIdx(topOct, oct_idx0) << " " // v5
                << vIdx(topOct, oct_idx1) << " " // v6
-               << vIdx(topOct, oct_idx2) << ") // Top Ctr Quad " << q << endl;
+               << vIdx(topOct, oct_idx2) << ") // Top Ctr Quad " << q << '\n';
         }
 
         // --- Top Faces of Inner Blocks (Layer N) ---
-        os << "            // Top Faces: Inner Blocks (Oct->Inr)" << endl;
+        generated << "            // Top Faces: Inner Blocks (Oct->Inr)" << '\n';
         for (int i = 0; i < 8; ++i) // Loop through the 8 segments
         {
             int i_plus_1 = (i + 1) % 8;
             // Top Face (CCW Order): Oct[i], Oct[i+1], Inr[i+1], Inr[i]
-            os << "            (" << vIdx(topOct, i) << " " // v4
+            generated << "            (" << vIdx(topOct, i) << " " // v4
                << vIdx(topOct, i_plus_1) << " " // v5
                << vIdx(topInr, i_plus_1) << " " // v6
-               << vIdx(topInr, i) << ") // Top Inner Seg " << i << endl;
+               << vIdx(topInr, i) << ") // Top Inner Seg " << i << '\n';
         }
 
         // --- Top Faces of Radial Interface Blocks (Layer N) ---
-        os << "            // Top Faces: Radial Interface Blocks (Inr->Icyl)"
-           << endl;
+        generated << "            // Top Faces: Radial Interface Blocks (Inr->Icyl)"
+           << '\n';
         for (int i = 0; i < 8; ++i) // Loop through the 8 segments
         {
             int i_plus_1 = (i + 1) % 8;
             // Top Face (CCW Order): Inr[i], Inr[i+1], Icyl[i+1], Icyl[i]
-            os << "            (" << vIdx(topInrDup, i) << " " // v4
+            generated << "            (" << vIdx(topInrDup, i) << " " // v4
                << vIdx(topInrDup, i_plus_1) << " " // v5
                << vIdx(topIcyl, i_plus_1) << " " // v6
-               << vIdx(topIcyl, i) << ") // Top Interface Seg " << i << endl;
+               << vIdx(topIcyl, i) << ") // Top Interface Seg " << i << '\n';
         }
 
         // --- Top Faces of Outer Blocks (Layer N) ---
-        os << "            // Top Faces: Outer Blocks (Icyl->Mid->Far)" << endl;
+        generated << "            // Top Faces: Outer Blocks (Icyl->Mid->Far)" << '\n';
         writeOuterSplitPatchFaces(topIcyl, topMid, topCorner, topFar, "Top Outer");
 
     } // End else (indices valid)
 
-    os << "        );" << endl;
-    os << "    }" << endl << endl; // End top patch
+    generated << "        );" << '\n';
+    generated << "    }" << '\n' << '\n'; // End top patch
 
     // --- Vertical outer-block interface patches (for mergePatchPairs) ---
     // Only the 12 faces belonging to the outer blocks are duplicated and
@@ -2378,16 +2370,16 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
         label L = layer;
         label Lp1 = layer + 1;
 
-        os << "        // --- Outer interface between Layer " << L << " and Layer "
-           << Lp1 << " ---" << endl;
+        generated << "        // --- Outer interface between Layer " << L << " and Layer "
+           << Lp1 << " ---" << '\n';
 
         // --- Define top_outer_layer{L} patch ---
         Info << "    top_outer_layer" << L << endl;
-        os << "    top_outer_layer" << L << endl;
-        os << "    {" << endl;
-        os << "        type patch;" << endl;
-        os << "        faces" << endl;
-        os << "        (" << endl;
+        generated << "    top_outer_layer" << L << '\n';
+        generated << "    {" << '\n';
+        generated << "        type patch;" << '\n';
+        generated << "        faces" << '\n';
+        generated << "        (" << '\n';
 
         label topIcyl = L_icyl_Start[L];
         label topFar = L_far_Start[L];
@@ -2397,23 +2389,23 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
         if (topIcyl < 0 || topFar < 0 || topMid < 0 || topCorner < 0)
         {
             Info << "Error generating top_outer_layer" << L
-                 << ": Vertex indices not found." << endl;
+                 << ": Vertex indices not found." << '\n';
         }
         else
         {
             writeOuterSplitPatchFaces(topIcyl, topMid, topCorner, topFar, "Top Outer L" + Foam::name(L));
         }
 
-        os << "        );" << endl;
-        os << "    }" << endl << endl;
+        generated << "        );" << '\n';
+        generated << "    }" << '\n' << '\n';
 
         // --- Define bottom_outer_layer{L+1} patch ---
         Info << "    bottom_outer_layer" << Lp1 << endl;
-        os << "    bottom_outer_layer" << Lp1 << endl;
-        os << "    {" << endl;
-        os << "        type patch;" << endl;
-        os << "        faces" << endl;
-        os << "        (" << endl;
+        generated << "    bottom_outer_layer" << Lp1 << '\n';
+        generated << "    {" << '\n';
+        generated << "        type patch;" << '\n';
+        generated << "        faces" << '\n';
+        generated << "        (" << '\n';
 
         label btmIcyl = L_bottom_icyl_Start[Lp1];
         label btmFar = L_bottom_far_Start[Lp1];
@@ -2423,41 +2415,37 @@ addVertex(vector(icylExt_xp, $atm_y_pos, z_level),
         if (btmIcyl < 0 || btmFar < 0 || btmMid < 0 || btmCorner < 0)
         {
             Info << "Error generating bottom_outer_layer" << Lp1
-                 << ": Vertex indices not found." << endl;
+                 << ": Vertex indices not found." << '\n';
         }
         else
         {
             writeOuterSplitPatchFaces(btmIcyl, btmMid, btmCorner, btmFar, "Bottom Outer L" + Foam::name(Lp1));
         }
 
-        os << "        );" << endl;
-        os << "    }" << endl << endl;
+        generated << "        );" << '\n';
+        generated << "    }" << '\n' << '\n';
     }
 
     // No radial interface patches are needed: inner and radial-interface
     // blocks now share the same vertices within each layer.
 
-    os << ");" << endl;
+    generated << ");" << '\n';
 
     // --- Merge Patch Pairs Definition ---
-    os << "mergePatchPairs" << endl;
-    os << "(" << endl;
+    generated << "mergePatchPairs" << '\n';
+    generated << "(" << '\n';
 
     // Outer-block vertical layer merges only
-    os << "    // Outer-block vertical layer merges" << endl;
+    generated << "    // Outer-block vertical layer merges" << '\n';
     for (label layer = 1; layer < $n_vert_layers;
          ++layer)
     {
         label L = layer;
         label Lp1 = layer + 1;
-        os << "    (top_outer_layer" << L << " bottom_outer_layer" << Lp1 << ")" << endl;
+        generated << "    (top_outer_layer" << L << " bottom_outer_layer" << Lp1 << ")" << '\n';
     }
 
-    os << ");" << endl; // End mergePatchPairs section
-
-    #undef nl
-    #undef endl
-    #undef os
+    generated << ");" << '\n'; // End mergePatchPairs section
 
     const char* generatedPath = "system/blockMeshDict.generated";
     std::ofstream generatedFile(generatedPath);
