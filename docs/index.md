@@ -72,6 +72,12 @@ The repository also includes workflows for hydrostatic atmospheric
 initialization, DEM-based mesh generation, adaptive mesh refinement, ensemble
 generation, log analysis, and scientific post-processing.
 
+## High-performance computing
+
+[GPU acceleration with NVIDIA AmgX](hpc/gpu-amgx.md) describes the experimental
+single-GPU workflow for selected pressure and energy solves, including MPI
+limitations and numerical validation.
+
 ## OpenFOAM compatibility
 
 This branch is developed for **OpenFOAM 14** and has been tested with:

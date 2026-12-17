@@ -37,6 +37,12 @@ OpenPDAC includes:
   workflows;
 - tools for ensemble generation, log analysis, and post-processing.
 
+## Optional GPU acceleration
+
+The [NVIDIA AmgX guide](docs/hpc/gpu-amgx.md) explains how to offload selected
+linear solves to one GPU on Linux, configure the external adapter and compare
+CPU and GPU results. This integration is experimental.
+
 ## Eulerian and Lagrangian phases
 
 The carrier flow and the main particulate components are represented using an

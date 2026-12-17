@@ -53,6 +53,8 @@ nav:
   - Utilities:
       - topoGrid: utilities/topogrid.md
   - Tutorials: tutorials/index.md
+  - High-performance computing:
+      - GPU acceleration with NVIDIA AmgX: hpc/gpu-amgx.md
   - Development:
       - Repository and build: development/index.md
       - Testing and CI: development/testing.md

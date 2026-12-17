@@ -62,6 +62,11 @@ conda activate OpenPDACconda
 The environment is not required to compile the solver, but is used by several
 tutorial workflows.
 
+## Optional GPU acceleration
+
+After verifying the CPU installation, see [GPU acceleration with NVIDIA AmgX](../hpc/gpu-amgx.md)
+for the optional Linux adapter, single-GPU requirements and validation steps.
+
 ## Run the solver
 
 OpenPDAC is selected through a case's `controlDict` and run as a modular solver:
