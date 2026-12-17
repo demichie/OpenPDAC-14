@@ -24,6 +24,8 @@ ______________________________________________________________________
 
 Load OpenFOAM 14 and the OpenPDAC solver libraries. Run the commands from `run/fluidisedBed` with six MPI processes available. Save any results you want to keep before starting because `Allrun` calls `Allclean` first.
 
+The log analysis requires Python 3 with Pandas and Matplotlib. Both packages are included in the repository’s `OpenPDACconda` environment.
+
 ### Automated Execution
 
 ```bash
@@ -36,10 +38,13 @@ chmod +x Allrun Allclean
 1. `decomposePar` divides the mesh into six subdomains along the horizontal direction.
 1. `runParallel` launches `foamRun` with the `OpenPDAC` solver. Follow the iterations in `log.foamRun`.
 1. `reconstructPar` assembles the fields for visualization.
+1. `analyzeLog.py` reads the main simulation log (`log.foamRun`) and writes `log_analysis/log_diagnostics.csv` and the available diagnostic plots in PNG and PDF format. To repeat the analysis independently, run `python3 analyzeLog.py log.foamRun`.
 
 ______________________________________________________________________
 
 ## 4. Cleaning the Case
+
+Save any diagnostics you want to keep. `Allclean` removes the generated `log_analysis/` directory.
 
 Run the following command from the case directory to remove the generated mesh, processor directories, output times and logs.
 

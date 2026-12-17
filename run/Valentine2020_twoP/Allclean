@@ -14,6 +14,7 @@ cd "${0%/*}" || exit 1
 # Use the standard OpenFOAM utility to remove logs, time steps, etc.
 . "$WM_PROJECT_DIR/bin/tools/CleanFunctions"
 cleanCase
+rm -rf ./log_analysis
 
 # Explicitly remove the '0' directory
 rm -rf 0

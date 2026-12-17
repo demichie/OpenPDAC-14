@@ -24,6 +24,8 @@ ______________________________________________________________________
 
 Load OpenFOAM 14 and the OpenPDAC solver libraries. Run the commands from `run/Valentine2020_twoP`. Both stages run in serial. Save any results you want to keep before starting because `Allrun` calls `Allclean` first.
 
+The log analysis requires Python 3 with Pandas and Matplotlib. Both packages are included in the repository’s `OpenPDACconda` environment.
+
 ### Automated Execution
 
 ```bash
@@ -34,10 +36,13 @@ chmod +x Allrun Allclean
 1. **Mesh preparation** — `blockMesh` creates the domain, `checkMesh` checks its quality and `changeDictionary` assigns the boundary groups.
 1. **Hydrostatic initialization** — The script copies `org.0/` to `0/` and selects the `.init` dictionaries and fields. OpenPDAC initializes the atmosphere at time zero with no inlet flow. Check `log.foamRun0` for this stage.
 1. **Column collapse** — The script selects the `.run` dictionaries and loads the inlet conditions from the `alpha`, `T` and `U` field templates for all three phases. The main simulation starts from the initialized pressure field. Follow its progress in `log.foamRun`.
+1. `analyzeLog.py` reads the main simulation log (`log.foamRun`) and writes `log_analysis/log_diagnostics.csv` and the available diagnostic plots in PNG and PDF format. To repeat the analysis independently, run `python3 analyzeLog.py log.foamRun`.
 
 ______________________________________________________________________
 
 ## 4. Cleaning the Case
+
+Save any diagnostics you want to keep. `Allclean` removes the generated `log_analysis/` directory.
 
 Run the following command from the case directory to remove the generated mesh, output times, logs, working `0/` directory and active copies of `system/controlDict` and `system/fvSolution`. The templates in `org.0/` and the stage-specific dictionaries are retained.
 

@@ -45,14 +45,17 @@ runApplication decomposePar
 
 echo "--> Starting the fluidized bed simulation in parallel..."
 # getApplication reads the solver name (e.g., OpenPDAC) from system/controlDict
-runParallel $(getApplication)
+runParallel "$(getApplication)" || exit 1
 
 
 # --- POST-PROCESSING ---
 
 echo "--> Reconstructing the case results for visualization..."
 # This merges the processor* directories into the main time directories.
-runApplication reconstructPar
+runApplication reconstructPar || exit 1
+
+echo "--> Analyzing the main simulation log..."
+MPLBACKEND=Agg python3 analyzeLog.py log.foamRun || exit 1
 
 # -----------------------------------------------------------------------------
 echo

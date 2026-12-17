@@ -64,7 +64,7 @@ for particle in particles1 particles2; do
 done
 
 echo "--> Starting the initialization run (foamRun0)..."
-runApplication $(getApplication)
+runApplication "$(getApplication)" || exit 1
 mv log.foamRun log.foamRun0
 
 # --- PHASE 2: MAIN SIMULATION RUN ---
@@ -90,7 +90,10 @@ for particle in particles1 particles2; do
 done
 
 echo "--> Starting the main simulation (foamRun1)..."
-runApplication $(getApplication)
+runApplication "$(getApplication)" || exit 1
+
+echo "--> Analyzing the main simulation log..."
+MPLBACKEND=Agg python3 analyzeLog.py log.foamRun || exit 1
 
 # -----------------------------------------------------------------------------
 echo

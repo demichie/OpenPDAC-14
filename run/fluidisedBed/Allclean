@@ -15,5 +15,6 @@ cd "${0%/*}" || exit 1
 # processor directories, etc.
 . "$WM_PROJECT_DIR/bin/tools/CleanFunctions"
 cleanCase
+rm -rf ./log_analysis
 
 echo "Clean-up complete."
