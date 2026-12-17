@@ -32,6 +32,9 @@ divSchemes
     div(phir,alpha)           Gauss vanLeer;
 
     div(alphaRhoPhi,U)      Gauss limitedLinearV 1;
+    // Defer only the solid momentum correction. Keep the gas scheme direct.
+    div(alphaRhoPhi.particles1,U.particles1) Gauss deferred limitedLinearV 1;
+    div(alphaRhoPhi.particles2,U.particles2) Gauss deferred limitedLinearV 1;
     div(phi,U)              Gauss limitedLinearV 1;
 
     "div\(alphaRhoPhi,(h|e)\)"  Gauss limitedLinear 1;

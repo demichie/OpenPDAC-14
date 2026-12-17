@@ -51,12 +51,6 @@ solvers
     p_rghFinal
     {
         $p_rgh;
-        relTol          0;
-    }
-
-    p_rghFinal
-    {
-        $p_rgh;
         tolerance           1e-6;
         relTol              0;
     };
@@ -128,7 +122,7 @@ solvers
 
 PIMPLE
 {
-    nOuterCorrectors    10;
+    nOuterCorrectors    15;
     outerCorrectorResidualControl
     {
         p_rgh

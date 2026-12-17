@@ -28,7 +28,7 @@ boundaryField
     top
     {
         type            inletOutlet;
-        phi             phi.particles1;
+        phi             phi.particles2;
         inletValue      uniform 1e-4;
         value           uniform 1e-4;
     }

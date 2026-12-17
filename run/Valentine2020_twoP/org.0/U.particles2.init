@@ -48,7 +48,8 @@ boundaryField
     }
     groundAndWall
     {
-        type            fixedValue;
+        type            JohnsonJacksonParticleSlip;
+        specularityCoefficient 0.01;
         value           uniform (0 0 0);
     }
     nozzel

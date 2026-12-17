@@ -44,6 +44,7 @@ RAS
             p                       3;
             phi                     28.0;
             alphaDeltaMin           1e-2;
+            gammaDot0               [0 0 -1 0 0 0 0] 1e-6;
         }
     }
 

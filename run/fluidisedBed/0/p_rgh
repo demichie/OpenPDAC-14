@@ -22,7 +22,7 @@ boundaryField
 {
     inlet
     {
-        type            fixedFluxPressure;
+        type            fixedFluxExtrapolatedPressure;
         gradient        uniform 0;
         value           uniform 101325;
     }

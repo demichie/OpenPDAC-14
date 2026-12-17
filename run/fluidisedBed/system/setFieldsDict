@@ -14,26 +14,27 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-defaultFieldValues
-(
-    volScalarFieldValue alpha.air 1
-    volScalarFieldValue alpha.particles1 0
-    volScalarFieldValue alpha.particles2 0
-);
+defaultValues
+{
+    alpha.air         1;
+    alpha.particles1  0;
+    alpha.particles2  0;
+}
 
-regions
-(
-    boxToCell
+zones
+{
+    bed
     {
+        type box;
         box (0 0 -0.1) (0.57 0.15 0.1);
-        fieldValues
-        (
-            volScalarFieldValue alpha.air 0.42
-            volScalarFieldValue alpha.particles1 0.29
-            volScalarFieldValue alpha.particles2 0.29
-        );
-    }
-);
 
+        values
+        {
+            alpha.air         0.42;
+            alpha.particles1  0.29;
+            alpha.particles2  0.29;
+        }
+    }
+}
 
 // ************************************************************************* //

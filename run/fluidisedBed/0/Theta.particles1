@@ -33,7 +33,7 @@ boundaryField
     {
         type            JohnsonJacksonParticleTheta;
         restitutionCoefficient 0.97;
-        specularityCoefficient 0.1;
+        specularityCoefficient 0.01;
         value           uniform 0.0001;
     }
     frontAndBackPlanes
