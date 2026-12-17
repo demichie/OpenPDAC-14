@@ -67,7 +67,6 @@ subModels
         {
             type            patchInjection;
             uniformParcelSize nParticle;
-            parcelBasisType fixed;
             patchName       inlet;
             U0              (10 0 0);
             nParticle       1;
@@ -81,7 +80,6 @@ subModels
                 mu			500e-6; 
                 sigma		300e-6;
             }
-            flowRateProfile constant 1;
             SOI 0;
             duration 60;
         }

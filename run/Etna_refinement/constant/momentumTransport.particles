@@ -27,7 +27,6 @@ RAS
     kineticTheoryCoeffs
     {
         continuousPhase         gas;
-        multiParticles          off;
         equilibrium             off;
         e                       0.8;
         residualAlpha           1e-9;
@@ -37,11 +36,6 @@ RAS
         granularPressureModel   Lun;
         frictionalStressModel   JohnsonJacksonSchaeffer;
         
-        GidaspowCoeffs
-        {
-            alfa                    1.6;
-        }
-
         JohnsonJacksonSchaefferCoeffs
         {
             Fr                      0.05;

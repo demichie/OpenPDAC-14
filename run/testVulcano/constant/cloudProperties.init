@@ -71,7 +71,6 @@ subModels
             uniformParcelSize nParticle;
             cellZone crater; // Name of cellZone
             SOI 0.0; // Start Of Injection
-            parcelBasisType fixed; // How are the number of particles calculated
             nParticle 1;
             numberDensity 1e-1; // numberDensity multiplied by cellZoneVolume gives the number of particles to be injected
             duration 5e-5; //cellZoneInjection through this manner is a one time injection, i.e., all the particles will be injected at once
@@ -101,7 +100,6 @@ subModels
             uniformParcelSize nParticle;
             cellZone crater; // Name of cellZone
             SOI 0.0; // Start Of Injection
-            parcelBasisType fixed; // How are the number of particles calculated
             nParticle 1;
             numberDensity 1e-1; // numberDensity multiplied by cellZoneVolume gives the number of particles to be injected
             duration 5e-5; //cellZoneInjection through this manner is a one time injection, i.e., all the particles will be injected at once

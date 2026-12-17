@@ -19,8 +19,6 @@ phases (particles gas);
 
 continuousPhase gas;
 
-pMin 10000;
-
 particles
 {
     type          purePhaseModel;
@@ -66,18 +64,6 @@ kineticProperties
     alphaMinFriction    0.5;
     alphasThreshold     1e-3;
 }
-
-phaseTransfer
-{}
-
-lift
-{}
-
-wallLubrication
-{}
-
-turbulentDispersion
-{}
 
 interfaceCompression
 {}
