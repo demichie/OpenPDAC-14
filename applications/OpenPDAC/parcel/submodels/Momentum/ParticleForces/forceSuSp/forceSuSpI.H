@@ -25,17 +25,13 @@ License
 
 // * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * * //
 
-inline Foam::forceSuSp::forceSuSp()
-{}
+inline Foam::forceSuSp::forceSuSp() {}
 
 
-inline Foam::forceSuSp::forceSuSp
-(
-    const Tuple2<vector, scalar>& fs
-)
-:
-    Tuple2<vector, scalar>(fs)
-{}
+inline Foam::forceSuSp::forceSuSp(const Tuple2<vector, scalar>& fs)
+: Tuple2<vector, scalar>(fs)
+{
+}
 
 
 inline Foam::forceSuSp::forceSuSp(const vector& Su, const scalar Sp)
@@ -45,36 +41,21 @@ inline Foam::forceSuSp::forceSuSp(const vector& Su, const scalar Sp)
 }
 
 
-inline Foam::forceSuSp::forceSuSp(Istream& is)
-:
-    Tuple2<vector, scalar>(is)
-{}
+inline Foam::forceSuSp::forceSuSp(Istream& is) : Tuple2<vector, scalar>(is) {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-inline const Foam::vector& Foam::forceSuSp::Su() const
-{
-    return first();
-}
+inline const Foam::vector& Foam::forceSuSp::Su() const { return first(); }
 
 
-inline Foam::scalar Foam::forceSuSp::Sp() const
-{
-    return second();
-}
+inline Foam::scalar Foam::forceSuSp::Sp() const { return second(); }
 
 
-inline Foam::vector& Foam::forceSuSp::Su()
-{
-    return first();
-}
+inline Foam::vector& Foam::forceSuSp::Su() { return first(); }
 
 
-inline Foam::scalar& Foam::forceSuSp::Sp()
-{
-    return second();
-}
+inline Foam::scalar& Foam::forceSuSp::Sp() { return second(); }
 
 
 // * * * * * * * * * * * * * * * Operators * * * * * * * * * * * * * * * * * //
@@ -95,27 +76,17 @@ inline void Foam::forceSuSp::operator-=(const forceSuSp& susp)
 
 // * * * * * * * * * * * * * * * Friend Operators  * * * * * * * * * * * * * //
 
-inline Foam::forceSuSp Foam::operator+
-(
-    const forceSuSp& susp1,
-    const forceSuSp& susp2
-)
+inline Foam::forceSuSp Foam::operator+(const forceSuSp& susp1,
+                                       const forceSuSp& susp2)
 {
-    return forceSuSp
-    (
-        susp1.first() + susp2.first(),
-        susp1.second() + susp2.second()
-    );
+    return forceSuSp(susp1.first() + susp2.first(),
+                     susp1.second() + susp2.second());
 }
 
 
-inline Foam::forceSuSp Foam::operator*
-(
-    const scalar s,
-    const forceSuSp& susp
-)
+inline Foam::forceSuSp Foam::operator*(const scalar s, const forceSuSp& susp)
 {
-    return forceSuSp(susp.first()*s, susp.second()*s);
+    return forceSuSp(susp.first() * s, susp.second() * s);
 }
 
 

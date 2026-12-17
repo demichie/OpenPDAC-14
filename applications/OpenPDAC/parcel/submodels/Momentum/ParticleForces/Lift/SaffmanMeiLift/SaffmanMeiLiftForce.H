@@ -47,53 +47,41 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class SaffmanMeiLiftForce
-:
-    public LiftForce<CloudType>
+class SaffmanMeiLiftForce : public LiftForce<CloudType>
 {
 protected:
-
     // Protected Member Functions
 
-        //- Calculate the lift coefficient
-        virtual scalar Cl
-        (
-            const typename CloudType::parcelType& p,
-            const typename CloudType::parcelType::trackingData& td,
-            const vector& curlUc,
-            const scalar Re,
-            const scalar muc
-        ) const;
+    //- Calculate the lift coefficient
+    virtual scalar Cl(const typename CloudType::parcelType& p,
+                      const typename CloudType::parcelType::trackingData& td,
+                      const vector& curlUc,
+                      const scalar Re,
+                      const scalar muc) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("SaffmanMeiLiftForce");
 
 
     // Constructors
 
-        //- Construct from mesh
-        SaffmanMeiLiftForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict,
-            const word& forceType = typeName
-        );
+    //- Construct from mesh
+    SaffmanMeiLiftForce(CloudType& owner,
+                        const fvMesh& mesh,
+                        const dictionary& dict,
+                        const word& forceType = typeName);
 
-        //- Construct copy
-        SaffmanMeiLiftForce(const SaffmanMeiLiftForce& lf);
+    //- Construct copy
+    SaffmanMeiLiftForce(const SaffmanMeiLiftForce& lf);
 
-        //- Construct and return a clone
-        virtual autoPtr<ParticleForce<CloudType>> clone() const
-        {
-            return autoPtr<ParticleForce<CloudType>>
-            (
-                new SaffmanMeiLiftForce<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<ParticleForce<CloudType>> clone() const
+    {
+        return autoPtr<ParticleForce<CloudType>>(
+            new SaffmanMeiLiftForce<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -108,7 +96,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "SaffmanMeiLiftForce.C"
+#include "SaffmanMeiLiftForce.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

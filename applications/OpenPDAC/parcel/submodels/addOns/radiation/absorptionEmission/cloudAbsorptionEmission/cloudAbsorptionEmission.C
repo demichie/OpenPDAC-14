@@ -35,14 +35,9 @@ namespace radiationModels
 {
 namespace absorptionEmissionModels
 {
-    defineTypeNameAndDebug(cloud, 0);
+defineTypeNameAndDebug(cloud, 0);
 
-    addToRunTimeSelectionTable
-    (
-        absorptionEmissionModel,
-        cloud,
-        dictionary
-    );
+addToRunTimeSelectionTable(absorptionEmissionModel, cloud, dictionary);
 }
 }
 }
@@ -50,21 +45,16 @@ namespace absorptionEmissionModels
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::radiationModels::absorptionEmissionModels::cloud::cloud
-(
-    const dictionary& dict,
-    const fvMesh& mesh
-)
-:
-    absorptionEmissionModel(mesh),
-    cloudNames_(dict.lookup("cloudNames"))
-{}
+Foam::radiationModels::absorptionEmissionModels::cloud::cloud(
+    const dictionary& dict, const fvMesh& mesh)
+: absorptionEmissionModel(mesh), cloudNames_(dict.lookup("cloudNames"))
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::radiationModels::absorptionEmissionModels::cloud::~cloud()
-{}
+Foam::radiationModels::absorptionEmissionModels::cloud::~cloud() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -72,15 +62,8 @@ Foam::radiationModels::absorptionEmissionModels::cloud::~cloud()
 Foam::tmp<Foam::volScalarField>
 Foam::radiationModels::absorptionEmissionModels::cloud::aDisp(const label) const
 {
-    tmp<volScalarField> ta
-    (
-        volScalarField::New
-        (
-            "a",
-            mesh_,
-            dimensionedScalar(dimless/dimLength, 0)
-        )
-    );
+    tmp<volScalarField> ta(volScalarField::New(
+        "a", mesh_, dimensionedScalar(dimless / dimLength, 0)));
 
     forAll(cloudNames_, i)
     {
@@ -95,40 +78,22 @@ Foam::radiationModels::absorptionEmissionModels::cloud::aDisp(const label) const
 
 
 Foam::tmp<Foam::volScalarField>
-Foam::radiationModels::absorptionEmissionModels::cloud::eDisp
-(
-    const label bandI
-) const
+Foam::radiationModels::absorptionEmissionModels::cloud::eDisp(
+    const label bandI) const
 {
-    tmp<volScalarField> te
-    (
-        volScalarField::New
-        (
-            "e",
-            mesh_,
-            dimensionedScalar(dimless/dimLength, 0)
-        )
-    );
+    tmp<volScalarField> te(volScalarField::New(
+        "e", mesh_, dimensionedScalar(dimless / dimLength, 0)));
 
     return te;
 }
 
 
 Foam::tmp<Foam::volScalarField>
-Foam::radiationModels::absorptionEmissionModels::cloud::EDisp
-(
-    const label bandI
-) const
+Foam::radiationModels::absorptionEmissionModels::cloud::EDisp(
+    const label bandI) const
 {
-    tmp<volScalarField> tE
-    (
-        volScalarField::New
-        (
-            "E",
-            mesh_,
-            dimensionedScalar(dimMass/dimLength/pow3(dimTime), 0)
-        )
-    );
+    tmp<volScalarField> tE(volScalarField::New(
+        "E", mesh_, dimensionedScalar(dimMass / dimLength / pow3(dimTime), 0)));
 
     forAll(cloudNames_, i)
     {
@@ -139,7 +104,7 @@ Foam::radiationModels::absorptionEmissionModels::cloud::EDisp
     }
 
     // Total emission is 4 times the projected emission
-    return 4*tE;
+    return 4 * tE;
 }
 
 

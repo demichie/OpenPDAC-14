@@ -44,33 +44,28 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class NoDevolatilisation
-:
-    public DevolatilisationModel<CloudType>
+class NoDevolatilisation : public DevolatilisationModel<CloudType>
 {
 
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        NoDevolatilisation(const dictionary&, CloudType& owner);
+    //- Construct from dictionary
+    NoDevolatilisation(const dictionary&, CloudType& owner);
 
-        //- Construct copy
-        NoDevolatilisation(const NoDevolatilisation<CloudType>& dm);
+    //- Construct copy
+    NoDevolatilisation(const NoDevolatilisation<CloudType>& dm);
 
-        //- Construct and return a clone
-        virtual autoPtr<DevolatilisationModel<CloudType>> clone() const
-        {
-            return autoPtr<DevolatilisationModel<CloudType>>
-            (
-                new NoDevolatilisation<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<DevolatilisationModel<CloudType>> clone() const
+    {
+        return autoPtr<DevolatilisationModel<CloudType>>(
+            new NoDevolatilisation<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -79,27 +74,25 @@ public:
 
     // Member Functions
 
-        //- Update model
-        virtual void calculate
-        (
-            const typename CloudType::parcelType& p,
-            const typename CloudType::parcelType::trackingData& td,
-            const scalar dt,
-            const scalar mass0,
-            const scalar mass,
-            const scalar T,
-            const scalarField& YGasEff,
-            const scalarField& YLiquidEff,
-            const scalarField& YSolidEff,
-            label& canReact,
-            scalarField& dMassDV
-        ) const;
+    //- Update model
+    virtual void
+    calculate(const typename CloudType::parcelType& p,
+              const typename CloudType::parcelType::trackingData& td,
+              const scalar dt,
+              const scalar mass0,
+              const scalar mass,
+              const scalar T,
+              const scalarField& YGasEff,
+              const scalarField& YLiquidEff,
+              const scalarField& YSolidEff,
+              label& canReact,
+              scalarField& dMassDV) const;
 
 
-        // I-O
+    // I-O
 
-            //- Write injection info to stream
-            virtual void info(Ostream& os);
+    //- Write injection info to stream
+    virtual void info(Ostream& os);
 };
 
 
@@ -110,7 +103,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "NoDevolatilisation.C"
+#include "NoDevolatilisation.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

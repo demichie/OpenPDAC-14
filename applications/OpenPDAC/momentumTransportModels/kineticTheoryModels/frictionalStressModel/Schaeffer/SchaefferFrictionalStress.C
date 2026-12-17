@@ -79,30 +79,24 @@ Foam::kineticTheoryModels::frictionalStressModels::Schaeffer::~Schaeffer() {}
 // The mixture law supplies the total frictional pressure. The base
 // model partitions it by class before the momentum update.
 Foam::tmp<Foam::volScalarField>
-Foam::kineticTheoryModels::frictionalStressModels::Schaeffer::
-totalPressure
-(
+Foam::kineticTheoryModels::frictionalStressModels::Schaeffer::totalPressure(
     const volScalarField& solids,
     const dimensionedScalar&,
-    const volScalarField& packing
-) const
+    const volScalarField& packing) const
 {
     return dimensionedScalar(dimPressure, 1e24)
-        *pow(max(solids - packing, scalar(0)), 10.0);
+         * pow(max(solids - packing, scalar(0)), 10.0);
 }
 
 
 Foam::tmp<Foam::volScalarField>
 Foam::kineticTheoryModels::frictionalStressModels::Schaeffer::
-totalPressureSlope
-(
-    const volScalarField& solids,
-    const dimensionedScalar&,
-    const volScalarField& packing
-) const
+    totalPressureSlope(const volScalarField& solids,
+                       const dimensionedScalar&,
+                       const volScalarField& packing) const
 {
     return dimensionedScalar(dimPressure, 1e25)
-        *pow(max(solids - packing, scalar(0)), 9.0);
+         * pow(max(solids - packing, scalar(0)), 9.0);
 }
 
 
@@ -179,13 +173,12 @@ Foam::kineticTheoryModels::frictionalStressModels::Schaeffer::nu(
     {
         if (alphas[celli] > alphaMinFriction.value())
         {
-            nuf[celli] = schaefferRate::boundedNu
-            (
-                0.5*pf[celli]/(rho[celli]*alpha[celli])*sin(phi_.value()),
+            nuf[celli] = schaefferRate::boundedNu(
+                0.5 * pf[celli] / (rho[celli] * alpha[celli])
+                    * sin(phi_.value()),
                 schaefferRate::rate(D[celli]),
                 nuLimit[celli],
-                gammaDot0_
-            );
+                gammaDot0_);
         }
     }
 
@@ -196,17 +189,19 @@ Foam::kineticTheoryModels::frictionalStressModels::Schaeffer::nu(
     {
         if (!patches[patchi].coupled())
         {
-            const scalarField g(mag(phase.U()().boundaryField()[patchi].snGrad()));
+            const scalarField g(
+                mag(phase.U()().boundaryField()[patchi].snGrad()));
             forAll(g, facei)
             {
-                const scalar a =
-                    pf.boundaryField()[patchi][facei]*sin(phi_.value())
-                   /(rho.boundaryField()[patchi][facei]*alpha.boundaryField()[patchi][facei]);
-                nufBf[patchi][facei] = schaefferRate::boundedNu
-                (
-                    a, g[facei], nuLimit.boundaryField()[patchi][facei],
-                    gammaDot0_
-                );
+                const scalar a = pf.boundaryField()[patchi][facei]
+                               * sin(phi_.value())
+                               / (rho.boundaryField()[patchi][facei]
+                                  * alpha.boundaryField()[patchi][facei]);
+                nufBf[patchi][facei] = schaefferRate::boundedNu(
+                    a,
+                    g[facei],
+                    nuLimit.boundaryField()[patchi][facei],
+                    gammaDot0_);
             }
         }
     }

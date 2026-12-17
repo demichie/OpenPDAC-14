@@ -47,68 +47,59 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class PatchPostProcessing
-:
-    public CloudFunctionObject<CloudType>
+class PatchPostProcessing : public CloudFunctionObject<CloudType>
 {
     // Private Data
 
-        typedef typename CloudType::particleType parcelType;
+    typedef typename CloudType::particleType parcelType;
 
-        //- Maximum number of parcels to store - set as a scalar for I/O
-        scalar maxStoredParcels_;
+    //- Maximum number of parcels to store - set as a scalar for I/O
+    scalar maxStoredParcels_;
 
-        //- List of patch indices to post-process
-        labelList patchIndices_;
+    //- List of patch indices to post-process
+    labelList patchIndices_;
 
-        //- List of time for each data record
-        List<DynamicList<scalar>> times_;
+    //- List of time for each data record
+    List<DynamicList<scalar>> times_;
 
-        //- List of output data per patch
-        List<DynamicList<string>> patchData_;
+    //- List of output data per patch
+    List<DynamicList<string>> patchData_;
 
 
     // Private Member Functions
 
-        //- Returns local patchi if patch is in patchIds_ list
-        label applyToPatch(const label globalPatchi) const;
+    //- Returns local patchi if patch is in patchIds_ list
+    label applyToPatch(const label globalPatchi) const;
 
 
 protected:
-
     // Protected Member Functions
 
-        //- Write post-processing info
-        void write();
+    //- Write post-processing info
+    void write();
 
 
 public:
-
     //- Runtime type information
     TypeName("patchPostProcessing");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        PatchPostProcessing
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& modelName
-        );
+    //- Construct from dictionary
+    PatchPostProcessing(const dictionary& dict,
+                        CloudType& owner,
+                        const word& modelName);
 
-        //- Construct copy
-        PatchPostProcessing(const PatchPostProcessing<CloudType>& ppm);
+    //- Construct copy
+    PatchPostProcessing(const PatchPostProcessing<CloudType>& ppm);
 
-        //- Construct and return a clone
-        virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
-        {
-            return autoPtr<CloudFunctionObject<CloudType>>
-            (
-                new PatchPostProcessing<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
+    {
+        return autoPtr<CloudFunctionObject<CloudType>>(
+            new PatchPostProcessing<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -117,19 +108,19 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return maximum number of parcels to store per patch
-            inline label maxStoredParcels() const;
+    //- Return maximum number of parcels to store per patch
+    inline label maxStoredParcels() const;
 
-            //- Return const mapping from local to global patch ids
-            inline const labelList& patchIndices() const;
+    //- Return const mapping from local to global patch ids
+    inline const labelList& patchIndices() const;
 
 
-        // Evaluation
+    // Evaluation
 
-            //- Post-patch hook
-            virtual void postPatch(const parcelType& p, const polyPatch& pp);
+    //- Post-patch hook
+    virtual void postPatch(const parcelType& p, const polyPatch& pp);
 };
 
 
@@ -144,7 +135,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "PatchPostProcessing.C"
+#include "PatchPostProcessing.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

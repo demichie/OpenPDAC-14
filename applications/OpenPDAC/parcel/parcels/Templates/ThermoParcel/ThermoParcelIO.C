@@ -33,21 +33,15 @@ Foam::string Foam::ThermoParcel<ParcelType>::propertyList_ =
     Foam::ThermoParcel<ParcelType>::propertyList();
 
 template<class ParcelType>
-const std::size_t Foam::ThermoParcel<ParcelType>::sizeofFields_
-(
-    sizeof(ThermoParcel<ParcelType>)
-  - offsetof(ThermoParcel<ParcelType>, T_)
-);
+const std::size_t Foam::ThermoParcel<ParcelType>::sizeofFields_(
+    sizeof(ThermoParcel<ParcelType>) - offsetof(ThermoParcel<ParcelType>, T_));
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
 Foam::ThermoParcel<ParcelType>::ThermoParcel(Istream& is, bool readFields)
-:
-    ParcelType(is, readFields),
-    T_(0.0),
-    Cp_(0.0)
+: ParcelType(is, readFields), T_(0.0), Cp_(0.0)
 {
     if (readFields)
     {
@@ -63,10 +57,7 @@ Foam::ThermoParcel<ParcelType>::ThermoParcel(Istream& is, bool readFields)
     }
 
     // Check state of Istream
-    is.check
-    (
-        "ThermoParcel::ThermoParcel(const polyMesh&, Istream&, bool)"
-    );
+    is.check("ThermoParcel::ThermoParcel(const polyMesh&, Istream&, bool)");
 }
 
 
@@ -125,11 +116,8 @@ void Foam::ThermoParcel<ParcelType>::writeFields(const CloudType& c)
 
 template<class ParcelType>
 template<class CloudType, class CompositionType>
-void Foam::ThermoParcel<ParcelType>::writeFields
-(
-    const CloudType& c,
-    const CompositionType& compModel
-)
+void Foam::ThermoParcel<ParcelType>::writeFields(
+    const CloudType& c, const CompositionType& compModel)
 {
     ThermoParcel<ParcelType>::writeFields(c);
 }
@@ -138,33 +126,22 @@ void Foam::ThermoParcel<ParcelType>::writeFields
 // * * * * * * * * * * * * * * * IOstream Operators  * * * * * * * * * * * * //
 
 template<class ParcelType>
-Foam::Ostream& Foam::operator<<
-(
-    Ostream& os,
-    const ThermoParcel<ParcelType>& p
-)
+Foam::Ostream& Foam::operator<<(Ostream& os, const ThermoParcel<ParcelType>& p)
 {
     if (os.format() == IOstream::ASCII)
     {
-        os  << static_cast<const ParcelType&>(p)
-            << token::SPACE << p.T()
-            << token::SPACE << p.Cp();
+        os << static_cast<const ParcelType&>(p) << token::SPACE << p.T()
+           << token::SPACE << p.Cp();
     }
     else
     {
-        os  << static_cast<const ParcelType&>(p);
-        os.write
-        (
-            reinterpret_cast<const char*>(&p.T_),
-            ThermoParcel<ParcelType>::sizeofFields_
-        );
+        os << static_cast<const ParcelType&>(p);
+        os.write(reinterpret_cast<const char*>(&p.T_),
+                 ThermoParcel<ParcelType>::sizeofFields_);
     }
 
     // Check state of Ostream
-    os.check
-    (
-        "Ostream& operator<<(Ostream&, const ThermoParcel<ParcelType>&)"
-    );
+    os.check("Ostream& operator<<(Ostream&, const ThermoParcel<ParcelType>&)");
 
     return os;
 }

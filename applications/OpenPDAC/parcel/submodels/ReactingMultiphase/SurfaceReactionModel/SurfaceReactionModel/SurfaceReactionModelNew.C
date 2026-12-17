@@ -29,16 +29,13 @@ License
 
 template<class CloudType>
 Foam::autoPtr<Foam::SurfaceReactionModel<CloudType>>
-Foam::SurfaceReactionModel<CloudType>::New
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::SurfaceReactionModel<CloudType>::New(const dictionary& dict,
+                                           CloudType& owner)
 {
     const word modelType(dict.lookup("surfaceReactionModel"));
 
-    Info<< indentOrNl
-        << "Selecting surface reaction model " << modelType << endl;
+    Info << indentOrNl << "Selecting surface reaction model " << modelType
+         << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(modelType);
@@ -46,11 +43,9 @@ Foam::SurfaceReactionModel<CloudType>::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalErrorInFunction
-            << "Unknown surface reaction model type "
-            << modelType << nl << nl
+            << "Unknown surface reaction model type " << modelType << nl << nl
             << "Valid surface reaction model types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+            << dictionaryConstructorTablePtr_->sortedToc() << exit(FatalError);
     }
 
     return autoPtr<SurfaceReactionModel<CloudType>>(cstrIter()(dict, owner));

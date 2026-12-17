@@ -55,8 +55,7 @@ Foam::radialModel::~radialModel() {}
 
 bool Foam::radialModel::read(const dictionary& dict)
 {
-    const dictionary& coeffDict =
-        dict.optionalTypeDict(type());
+    const dictionary& coeffDict = dict.optionalTypeDict(type());
     return readCoeffs(coeffDict);
 }
 

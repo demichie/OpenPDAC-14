@@ -81,28 +81,22 @@ inline bool Foam::phaseInterface::contains(const phaseModel& phase) const
 }
 
 
-inline bool Foam::phaseInterface::operator==
-(
-    const phaseInterface& interface
-) const
+inline bool
+Foam::phaseInterface::operator==(const phaseInterface& interface) const
 {
     return same(interface, true);
 }
 
 
-inline bool Foam::phaseInterface::operator!=
-(
-    const phaseInterface& interface
-) const
+inline bool
+Foam::phaseInterface::operator!=(const phaseInterface& interface) const
 {
     return !same(interface, true);
 }
 
 
-inline const Foam::phaseModel& Foam::phaseInterface::otherPhase
-(
-    const phaseModel& phase
-) const
+inline const Foam::phaseModel&
+Foam::phaseInterface::otherPhase(const phaseModel& phase) const
 {
     if (&phase1_ == &phase)
     {
@@ -114,9 +108,8 @@ inline const Foam::phaseModel& Foam::phaseInterface::otherPhase
     }
     else
     {
-        FatalErrorInFunction
-            << "this phaseInterface does not contain phase " << phase.name()
-            << exit(FatalError);
+        FatalErrorInFunction << "this phaseInterface does not contain phase "
+                             << phase.name() << exit(FatalError);
 
         return phase;
     }
@@ -135,30 +128,27 @@ inline Foam::label Foam::phaseInterface::index(const phaseModel& phase) const
     }
     else
     {
-        FatalErrorInFunction
-            << "this phaseInterface does not contain phase " << phase.name()
-            << exit(FatalError);
+        FatalErrorInFunction << "this phaseInterface does not contain phase "
+                             << phase.name() << exit(FatalError);
 
         return -1;
     }
 }
 
 
-inline const Foam::phaseModel& Foam::phaseInterface::operator[]
-(
-    const label index
-) const
+inline const Foam::phaseModel&
+Foam::phaseInterface::operator[](const label index) const
 {
     switch (index)
     {
-        case 0:
-            return phase1_;
-        case 1:
-            return phase2_;
-        default:
-            FatalErrorInFunction
-                << "index out of range 0 ... 1" << exit(FatalError);
-            return NullObjectRef<phaseModel>();
+    case 0:
+        return phase1_;
+    case 1:
+        return phase2_;
+    default:
+        FatalErrorInFunction << "index out of range 0 ... 1"
+                             << exit(FatalError);
+        return NullObjectRef<phaseModel>();
     }
 }
 
@@ -177,24 +167,18 @@ inline const Foam::fvMesh& Foam::phaseInterface::mesh() const
 
 // * * * * * * * * * * * * * * * * Iterators * * * * * * * * * * * * * * * * //
 
-inline Foam::phaseInterface::const_iterator::const_iterator
-(
-    const phaseInterface& interface,
-    const label index
-)
-:
-    interface_(interface),
-    index_(index)
-{}
+inline Foam::phaseInterface::const_iterator::const_iterator(
+    const phaseInterface& interface, const label index)
+: interface_(interface), index_(index)
+{
+}
 
 
-inline Foam::phaseInterface::const_iterator::const_iterator
-(
-    const phaseInterface& interface
-)
-:
-    const_iterator(interface, 0)
-{}
+inline Foam::phaseInterface::const_iterator::const_iterator(
+    const phaseInterface& interface)
+: const_iterator(interface, 0)
+{
+}
 
 
 inline Foam::label Foam::phaseInterface::const_iterator::index() const
@@ -203,19 +187,15 @@ inline Foam::label Foam::phaseInterface::const_iterator::index() const
 }
 
 
-inline bool Foam::phaseInterface::const_iterator::operator==
-(
-    const const_iterator& iter
-) const
+inline bool Foam::phaseInterface::const_iterator::operator==(
+    const const_iterator& iter) const
 {
     return (this->index_ == iter.index_);
 }
 
 
-inline bool Foam::phaseInterface::const_iterator::operator!=
-(
-    const const_iterator& iter
-) const
+inline bool Foam::phaseInterface::const_iterator::operator!=(
+    const const_iterator& iter) const
 {
     return !(this->operator==(iter));
 }

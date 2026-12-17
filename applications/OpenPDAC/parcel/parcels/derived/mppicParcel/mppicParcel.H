@@ -44,13 +44,13 @@ SourceFiles
 
 namespace Foam
 {
-    typedef MPPICParcel<MomentumParcel<particle>> mppicParcel;
+typedef MPPICParcel<MomentumParcel<particle>> mppicParcel;
 
-    template<>
-    inline bool contiguous<mppicParcel>()
-    {
-        return true;
-    }
+template<>
+inline bool contiguous<mppicParcel>()
+{
+    return true;
+}
 }
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -49,34 +49,28 @@ namespace heatTransferModels
                    Class constantNuHeatTransfer Declaration
 \*---------------------------------------------------------------------------*/
 
-class constantNuHeatTransfer
-:
-    public heatTransferModel
+class constantNuHeatTransfer : public heatTransferModel
 {
     // Private Data
 
-        //- Interface
-        const dispersedPhaseInterface interface_;
+    //- Interface
+    const dispersedPhaseInterface interface_;
 
-        //- Nusselt number
-        dimensionedScalar Nu_;
+    //- Nusselt number
+    dimensionedScalar Nu_;
 
 
 public:
-
     //- Runtime type information
     TypeName("constantNu");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        constantNuHeatTransfer
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    //- Construct from a dictionary and an interface
+    constantNuHeatTransfer(const dictionary& dict,
+                           const phaseInterface& interface,
+                           const bool registerObject);
 
 
     //- Destructor
@@ -85,8 +79,8 @@ public:
 
     // Member Functions
 
-        //- The heat transfer function K used in the enthalpy equation
-        tmp<volScalarField> K(const scalar residualAlpha) const;
+    //- The heat transfer function K used in the enthalpy equation
+    tmp<volScalarField> K(const scalar residualAlpha) const;
 };
 
 

@@ -77,160 +77,139 @@ TemplateName(ThermoCloud);
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class ThermoCloud
-:
-    public CloudType,
-    public ThermoCloudName
+class ThermoCloud : public CloudType, public ThermoCloudName
 {
 public:
-
     // Public Typedefs
 
-        //- Type of cloud this cloud was instantiated for
-        typedef CloudType cloudType;
+    //- Type of cloud this cloud was instantiated for
+    typedef CloudType cloudType;
 
-        //- Type of parcel the cloud was instantiated for
-        typedef typename CloudType::particleType parcelType;
+    //- Type of parcel the cloud was instantiated for
+    typedef typename CloudType::particleType parcelType;
 
-        //- Convenience typedef for this cloud type
-        typedef ThermoCloud<CloudType> thermoCloudType;
+    //- Convenience typedef for this cloud type
+    typedef ThermoCloud<CloudType> thermoCloudType;
 
 
 private:
-
     // Private Data
 
-        //- Cloud copy pointer
-        autoPtr<ThermoCloud<CloudType>> cloudCopyPtr_;
+    //- Cloud copy pointer
+    autoPtr<ThermoCloud<CloudType>> cloudCopyPtr_;
 
 
 protected:
-
     // Protected data
 
-        //- Thermo parcel constant properties
-        typename parcelType::constantProperties constProps_;
+    //- Thermo parcel constant properties
+    typename parcelType::constantProperties constProps_;
 
 
-        // References to the carrier gas fields
+    // References to the carrier gas fields
 
-            //- Thermophysical properties of the carrier fluid
-            const fluidThermo& carrierThermo_;
+    //- Thermophysical properties of the carrier fluid
+    const fluidThermo& carrierThermo_;
 
-            //- SLG thermodynamics package
-            const parcelThermo thermo_;
+    //- SLG thermodynamics package
+    const parcelThermo thermo_;
 
-            //- Temperature [K]
-            const volScalarField& T_;
+    //- Temperature [K]
+    const volScalarField& T_;
 
-            //- Pressure [Pa]
-            const volScalarField& p_;
-
-
-        // References to the cloud sub-models
-
-            //- Heat transfer model
-            autoPtr<HeatTransferModel<ThermoCloud<CloudType>>>
-                heatTransferModel_;
-
-            //- Reacting composition model
-            autoPtr<CompositionModel<ThermoCloud<CloudType>>>
-                compositionModel_;
+    //- Pressure [Pa]
+    const volScalarField& p_;
 
 
-        // Reference to the particle integration schemes
+    // References to the cloud sub-models
 
-            //- Temperature integration
-            autoPtr<integrationScheme> TIntegrator_;
+    //- Heat transfer model
+    autoPtr<HeatTransferModel<ThermoCloud<CloudType>>> heatTransferModel_;
 
-
-        // Modelling options
-
-            //- Include radiation
-            Switch radiation_;
-
-            //- Radiation sum of parcel projected areas
-            autoPtr<volScalarField::Internal> radAreaP_;
-
-            //- Radiation sum of parcel temperature^4
-            autoPtr<volScalarField::Internal> radT4_;
-
-            //- Radiation sum of parcel projected areas * temperature^4
-            autoPtr<volScalarField::Internal> radAreaPT4_;
+    //- Reacting composition model
+    autoPtr<CompositionModel<ThermoCloud<CloudType>>> compositionModel_;
 
 
-        // Sources
+    // Reference to the particle integration schemes
 
-            //- Sensible enthalpy transfer [J/kg]
-            autoPtr<volScalarField::Internal> hsTrans_;
+    //- Temperature integration
+    autoPtr<integrationScheme> TIntegrator_;
 
-            //- Coefficient for carrier phase hs equation [W/K]
-            autoPtr<volScalarField::Internal> hsCoeff_;
+
+    // Modelling options
+
+    //- Include radiation
+    Switch radiation_;
+
+    //- Radiation sum of parcel projected areas
+    autoPtr<volScalarField::Internal> radAreaP_;
+
+    //- Radiation sum of parcel temperature^4
+    autoPtr<volScalarField::Internal> radT4_;
+
+    //- Radiation sum of parcel projected areas * temperature^4
+    autoPtr<volScalarField::Internal> radAreaPT4_;
+
+
+    // Sources
+
+    //- Sensible enthalpy transfer [J/kg]
+    autoPtr<volScalarField::Internal> hsTrans_;
+
+    //- Coefficient for carrier phase hs equation [W/K]
+    autoPtr<volScalarField::Internal> hsCoeff_;
 
 
     // Protected Member Functions
 
-         // Initialisation
+    // Initialisation
 
-            //- Set cloud sub-models
-            void setModels();
+    //- Set cloud sub-models
+    void setModels();
 
 
-        // Cloud evolution functions
+    // Cloud evolution functions
 
-            //- Reset state of cloud
-            void cloudReset(ThermoCloud<CloudType>& c);
+    //- Reset state of cloud
+    void cloudReset(ThermoCloud<CloudType>& c);
 
 
 public:
-
     // Constructors
 
-        //- Construct given carrier fields and thermo
-        ThermoCloud
-        (
-            const word& cloudName,
-            const volScalarField& rho,
-            const volVectorField& U,
-            const dimensionedVector& g,
-            const fluidThermo& carrierThermo,
-            const bool readFields = true
-        );
+    //- Construct given carrier fields and thermo
+    ThermoCloud(const word& cloudName,
+                const volScalarField& rho,
+                const volVectorField& U,
+                const dimensionedVector& g,
+                const fluidThermo& carrierThermo,
+                const bool readFields = true);
 
-        //- Copy constructor with new name
-        ThermoCloud(ThermoCloud<CloudType>& c, const word& name);
+    //- Copy constructor with new name
+    ThermoCloud(ThermoCloud<CloudType>& c, const word& name);
 
-        //- Copy constructor with new name - creates bare cloud
-        ThermoCloud
-        (
-            const fvMesh& mesh,
-            const word& name,
-            const ThermoCloud<CloudType>& c
-        );
+    //- Copy constructor with new name - creates bare cloud
+    ThermoCloud(const fvMesh& mesh,
+                const word& name,
+                const ThermoCloud<CloudType>& c);
 
-        //- Disallow default bitwise copy construction
-        ThermoCloud(const ThermoCloud&) = delete;
+    //- Disallow default bitwise copy construction
+    ThermoCloud(const ThermoCloud&) = delete;
 
-        //- Construct and return clone based on (this) with new name
-        virtual autoPtr<lagrangian::Cloud<parcelType>> clone(const word& name)
-        {
-            return autoPtr<lagrangian::Cloud<parcelType>>
-            (
-                new ThermoCloud(*this, name)
-            );
-        }
+    //- Construct and return clone based on (this) with new name
+    virtual autoPtr<lagrangian::Cloud<parcelType>> clone(const word& name)
+    {
+        return autoPtr<lagrangian::Cloud<parcelType>>(
+            new ThermoCloud(*this, name));
+    }
 
-        //- Construct and return bare clone based on (this) with new name
-        virtual autoPtr<lagrangian::Cloud<parcelType>> cloneBare
-        (
-            const word& name
-        ) const
-        {
-            return autoPtr<lagrangian::Cloud<parcelType>>
-            (
-                new ThermoCloud(this->mesh(), name, *this)
-            );
-        }
+    //- Construct and return bare clone based on (this) with new name
+    virtual autoPtr<lagrangian::Cloud<parcelType>>
+    cloneBare(const word& name) const
+    {
+        return autoPtr<lagrangian::Cloud<parcelType>>(
+            new ThermoCloud(this->mesh(), name, *this));
+    }
 
 
     //- Destructor
@@ -239,165 +218,154 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return a reference to the cloud copy
-            inline const ThermoCloud& cloudCopy() const;
+    //- Return a reference to the cloud copy
+    inline const ThermoCloud& cloudCopy() const;
 
-            //- Return the constant properties
-            inline const typename parcelType::constantProperties&
-                constProps() const;
+    //- Return the constant properties
+    inline const typename parcelType::constantProperties& constProps() const;
 
-            //- Return access to the constant properties
-            inline typename parcelType::constantProperties& constProps();
+    //- Return access to the constant properties
+    inline typename parcelType::constantProperties& constProps();
 
-            //- Return const access to carrier thermo package
-            inline const fluidThermo& carrierThermo() const;
+    //- Return const access to carrier thermo package
+    inline const fluidThermo& carrierThermo() const;
 
-            //- Return const access to thermo package
-            inline const parcelThermo& thermo() const;
+    //- Return const access to thermo package
+    inline const parcelThermo& thermo() const;
 
-            //- Return const access to the carrier temperature field
-            inline const volScalarField& T() const;
+    //- Return const access to the carrier temperature field
+    inline const volScalarField& T() const;
 
-            //- Return const access to the carrier pressure field
-            inline const volScalarField& p() const;
-
-
-            // Sub-models
-
-                //- Return reference to heat transfer model
-                inline const HeatTransferModel<ThermoCloud<CloudType>>&
-                    heatTransfer() const;
-
-                //- Return const access to reacting composition model
-                inline const CompositionModel<ThermoCloud<CloudType>>&
-                    composition() const;
+    //- Return const access to the carrier pressure field
+    inline const volScalarField& p() const;
 
 
-            // Integration schemes
+    // Sub-models
 
-                //-Return reference to velocity integration
-                inline const integrationScheme& TIntegrator() const;
+    //- Return reference to heat transfer model
+    inline const HeatTransferModel<ThermoCloud<CloudType>>&
+    heatTransfer() const;
 
-
-            // Modelling options
-
-                 //- Radiation flag
-                inline bool radiation() const;
-
-                //- Radiation sum of parcel projected areas [m^2]
-                inline volScalarField::Internal& radAreaP();
-
-                //- Radiation sum of parcel projected areas [m^2]
-                inline const volScalarField::Internal&
-                    radAreaP() const;
-
-                //- Radiation sum of parcel temperature^4 [K4]
-                inline volScalarField::Internal& radT4();
-
-                //- Radiation sum of parcel temperature^4 [K4]
-                inline const volScalarField::Internal& radT4() const;
-
-                //- Radiation sum of parcel projected area*temperature^4 [m2K4]
-                inline volScalarField::Internal& radAreaPT4();
-
-                //- Radiation sum of parcel temperature^4 [m2K4]
-                inline const volScalarField::Internal&
-                    radAreaPT4() const;
+    //- Return const access to reacting composition model
+    inline const CompositionModel<ThermoCloud<CloudType>>& composition() const;
 
 
-            // Sources
+    // Integration schemes
 
-                // Enthalpy
-
-                    //- Return sensible enthalpy transfer [J/kg]
-                    inline tmp<volScalarField::Internal> hsTrans() const;
-
-                    //- Access sensible enthalpy transfer [J/kg]
-                    inline volScalarField::Internal& hsTransRef();
-
-                    //- Return coefficient for carrier phase hs equation
-                    inline tmp<volScalarField::Internal> hsCoeff() const;
-
-                    //- Access coefficient for carrier phase hs equation
-                    inline volScalarField::Internal& hsCoeffRef();
-
-                    //- Return sensible enthalpy source term [J/kg/m^3/s]
-                    inline tmp<fvScalarMatrix> Sh
-                    (
-                        const volScalarField& hs
-                    ) const;
+    //-Return reference to velocity integration
+    inline const integrationScheme& TIntegrator() const;
 
 
-                // Radiation - overrides thermoCloud virtual abstract members
+    // Modelling options
 
-                    //- Return tmp equivalent particulate emission
-                    inline tmp<volScalarField> Ep() const;
+    //- Radiation flag
+    inline bool radiation() const;
 
-                    //- Return tmp equivalent particulate absorption
-                    inline tmp<volScalarField> ap() const;
+    //- Radiation sum of parcel projected areas [m^2]
+    inline volScalarField::Internal& radAreaP();
 
-                    //- Return tmp equivalent particulate scattering factor
-                    inline tmp<volScalarField> sigmap() const;
+    //- Radiation sum of parcel projected areas [m^2]
+    inline const volScalarField::Internal& radAreaP() const;
 
+    //- Radiation sum of parcel temperature^4 [K4]
+    inline volScalarField::Internal& radT4();
 
-        // Check
+    //- Radiation sum of parcel temperature^4 [K4]
+    inline const volScalarField::Internal& radT4() const;
 
-            //- Maximum temperature
-            inline scalar Tmax() const;
+    //- Radiation sum of parcel projected area*temperature^4 [m2K4]
+    inline volScalarField::Internal& radAreaPT4();
 
-            //- Minimum temperature
-            inline scalar Tmin() const;
-
-
-        // Cloud evolution functions
-
-            //- Set parcel thermo properties
-            void setParcelThermoProperties(parcelType& parcel);
-
-            //- Check parcel properties
-            void checkParcelProperties
-            (
-                parcelType& parcel,
-                const label injectori
-            );
-
-            //- Store the current cloud state
-            void storeState();
-
-            //- Reset the current cloud to the previously stored state
-            void restoreState();
-
-            //- Reset the cloud source terms
-            void resetSourceTerms();
-
-            //- Apply relaxation to (steady state) cloud sources
-            void relaxSources(const ThermoCloud<CloudType>& cloudOldTime);
-
-            //- Apply scaling to (transient) cloud sources
-            void scaleSources();
-
-            //- Pre-evolve
-            void preEvolve();
-
-            //- Evolve the cloud
-            void evolve();
+    //- Radiation sum of parcel temperature^4 [m2K4]
+    inline const volScalarField::Internal& radAreaPT4() const;
 
 
-        // I-O
+    // Sources
 
-            //- Print cloud information
-            void info();
+    // Enthalpy
 
-            //- Write the field data for the cloud
-            virtual void writeFields() const;
+    //- Return sensible enthalpy transfer [J/kg]
+    inline tmp<volScalarField::Internal> hsTrans() const;
+
+    //- Access sensible enthalpy transfer [J/kg]
+    inline volScalarField::Internal& hsTransRef();
+
+    //- Return coefficient for carrier phase hs equation
+    inline tmp<volScalarField::Internal> hsCoeff() const;
+
+    //- Access coefficient for carrier phase hs equation
+    inline volScalarField::Internal& hsCoeffRef();
+
+    //- Return sensible enthalpy source term [J/kg/m^3/s]
+    inline tmp<fvScalarMatrix> Sh(const volScalarField& hs) const;
+
+
+    // Radiation - overrides thermoCloud virtual abstract members
+
+    //- Return tmp equivalent particulate emission
+    inline tmp<volScalarField> Ep() const;
+
+    //- Return tmp equivalent particulate absorption
+    inline tmp<volScalarField> ap() const;
+
+    //- Return tmp equivalent particulate scattering factor
+    inline tmp<volScalarField> sigmap() const;
+
+
+    // Check
+
+    //- Maximum temperature
+    inline scalar Tmax() const;
+
+    //- Minimum temperature
+    inline scalar Tmin() const;
+
+
+    // Cloud evolution functions
+
+    //- Set parcel thermo properties
+    void setParcelThermoProperties(parcelType& parcel);
+
+    //- Check parcel properties
+    void checkParcelProperties(parcelType& parcel, const label injectori);
+
+    //- Store the current cloud state
+    void storeState();
+
+    //- Reset the current cloud to the previously stored state
+    void restoreState();
+
+    //- Reset the cloud source terms
+    void resetSourceTerms();
+
+    //- Apply relaxation to (steady state) cloud sources
+    void relaxSources(const ThermoCloud<CloudType>& cloudOldTime);
+
+    //- Apply scaling to (transient) cloud sources
+    void scaleSources();
+
+    //- Pre-evolve
+    void preEvolve();
+
+    //- Evolve the cloud
+    void evolve();
+
+
+    // I-O
+
+    //- Print cloud information
+    void info();
+
+    //- Write the field data for the cloud
+    virtual void writeFields() const;
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const ThermoCloud&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const ThermoCloud&) = delete;
 };
 
 
@@ -412,7 +380,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ThermoCloud.C"
+#include "ThermoCloud.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

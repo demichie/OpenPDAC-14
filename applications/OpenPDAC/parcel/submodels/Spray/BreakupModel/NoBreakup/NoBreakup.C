@@ -28,59 +28,52 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::NoBreakup<CloudType>::NoBreakup
-(
-    const dictionary&,
-    CloudType& owner
-)
-:
-    BreakupModel<CloudType>(owner)
-{}
-
+Foam::NoBreakup<CloudType>::NoBreakup(const dictionary&, CloudType& owner)
+: BreakupModel<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
 Foam::NoBreakup<CloudType>::NoBreakup(const NoBreakup<CloudType>& bum)
-:
-    BreakupModel<CloudType>(bum)
-{}
+: BreakupModel<CloudType>(bum)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::NoBreakup<CloudType>::~NoBreakup()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-bool Foam::NoBreakup<CloudType>::update
-(
-    const scalar dt,
-    const vector& g,
-    scalar& d,
-    scalar& tc,
-    scalar& ms,
-    scalar& nParticle,
-    scalar& KHindex,
-    scalar& y,
-    scalar& yDot,
-    const scalar d0,
-    const scalar rho,
-    const scalar mu,
-    const scalar sigma,
-    const vector& U,
-    const scalar rhoc,
-    const scalar muc,
-    const vector& Urel,
-    const scalar Urmag,
-    const scalar tMom,
-    const label injectori,
-    scalar& dChild,
-    scalar& massChild
-)
+bool Foam::NoBreakup<CloudType>::update(const scalar dt,
+                                        const vector& g,
+                                        scalar& d,
+                                        scalar& tc,
+                                        scalar& ms,
+                                        scalar& nParticle,
+                                        scalar& KHindex,
+                                        scalar& y,
+                                        scalar& yDot,
+                                        const scalar d0,
+                                        const scalar rho,
+                                        const scalar mu,
+                                        const scalar sigma,
+                                        const vector& U,
+                                        const scalar rhoc,
+                                        const scalar muc,
+                                        const vector& Urel,
+                                        const scalar Urmag,
+                                        const scalar tMom,
+                                        const label injectori,
+                                        scalar& dChild,
+                                        scalar& massChild)
 {
     return false;
 }

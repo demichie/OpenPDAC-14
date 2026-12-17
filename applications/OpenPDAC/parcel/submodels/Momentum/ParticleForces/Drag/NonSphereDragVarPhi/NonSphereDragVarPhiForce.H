@@ -62,41 +62,32 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class NonSphereDragVarPhiForce
-:
-    public ParticleForce<CloudType>
+class NonSphereDragVarPhiForce : public ParticleForce<CloudType>
 {
 protected:
-
     // Protected Data
 
 public:
-
     //- Runtime type information
     TypeName("NonSphereDragVarPhi");
 
 
     // Constructors
 
-        //- Construct from mesh
-        NonSphereDragVarPhiForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict
-        );
+    //- Construct from mesh
+    NonSphereDragVarPhiForce(CloudType& owner,
+                             const fvMesh& mesh,
+                             const dictionary& dict);
 
-        //- Construct copy
-        NonSphereDragVarPhiForce(const NonSphereDragVarPhiForce<CloudType>& df);
+    //- Construct copy
+    NonSphereDragVarPhiForce(const NonSphereDragVarPhiForce<CloudType>& df);
 
-        //- Construct and return a clone
-        virtual autoPtr<ParticleForce<CloudType>> clone() const
-        {
-            return autoPtr<ParticleForce<CloudType>>
-            (
-                new NonSphereDragVarPhiForce<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<ParticleForce<CloudType>> clone() const
+    {
+        return autoPtr<ParticleForce<CloudType>>(
+            new NonSphereDragVarPhiForce<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -105,18 +96,16 @@ public:
 
     // Member Functions
 
-        // Evaluation
+    // Evaluation
 
-            //- Calculate the non-coupled force
-            virtual forceSuSp calcCoupled
-            (
-                const typename CloudType::parcelType& p,
+    //- Calculate the non-coupled force
+    virtual forceSuSp
+    calcCoupled(const typename CloudType::parcelType& p,
                 const typename CloudType::parcelType::trackingData& td,
                 const scalar dt,
                 const scalar mass,
                 const scalar Re,
-                const scalar muc
-            ) const;
+                const scalar muc) const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -126,7 +115,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "NonSphereDragVarPhiForce.C"
+#include "NonSphereDragVarPhiForce.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

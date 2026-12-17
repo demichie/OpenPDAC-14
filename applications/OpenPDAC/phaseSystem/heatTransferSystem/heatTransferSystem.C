@@ -36,28 +36,22 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(heatTransferSystem, 0);
+defineTypeNameAndDebug(heatTransferSystem, 0);
 }
 
 
-const Foam::word Foam::heatTransferSystem::propertiesName
-(
-    "heatTransfer"
-);
+const Foam::word Foam::heatTransferSystem::propertiesName("heatTransfer");
 
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
 Foam::IOobject Foam::heatTransferSystem::io(const phaseSystem& fluid)
 {
-    typeIOobject<IOdictionary> result
-    (
-        propertiesName,
-        fluid.mesh().time().constant(),
-        fluid.mesh(),
-        IOobject::MUST_READ_IF_MODIFIED,
-        IOobject::NO_WRITE
-    );
+    typeIOobject<IOdictionary> result(propertiesName,
+                                      fluid.mesh().time().constant(),
+                                      fluid.mesh(),
+                                      IOobject::MUST_READ_IF_MODIFIED,
+                                      IOobject::NO_WRITE);
 
     // Check for and warn about heat transfer models being in the old
     // location in constant/phaseProperties
@@ -65,30 +59,27 @@ Foam::IOobject Foam::heatTransferSystem::io(const phaseSystem& fluid)
     {
         result.readOpt() = IOobject::NO_READ;
 
-        if
-        (
-            fluid.found(modelName<heatTransferModel>())
-         || !fluid.thermalPhases().empty()
-        )
+        if (fluid.found(modelName<heatTransferModel>())
+            || !fluid.thermalPhases().empty())
         {
-            WarningInFunction
-                << "Specifying a heat transfer model entry - "
-                << modelName<heatTransferModel>() << " - in "
-                << fluid.relativeObjectPath() << " is deprecated. The contents "
-                << "of this entry should now be specified in "
-                << result.relativeObjectPath() << "." << endl;
+            WarningInFunction << "Specifying a heat transfer model entry - "
+                              << modelName<heatTransferModel>() << " - in "
+                              << fluid.relativeObjectPath()
+                              << " is deprecated. The contents "
+                              << "of this entry should now be specified in "
+                              << result.relativeObjectPath() << "." << endl;
         }
     }
     else
     {
         if (fluid.found(modelName<heatTransferModel>()))
         {
-            WarningInFunction
-                << "Heat transfer model entry - "
-                << modelName<heatTransferModel>() << " - in "
-                << fluid.relativeObjectPath() << " is no longer used. The "
-                << "contents of this entry are now read from "
-                << result.relativeObjectPath() << "." << endl;
+            WarningInFunction << "Heat transfer model entry - "
+                              << modelName<heatTransferModel>() << " - in "
+                              << fluid.relativeObjectPath()
+                              << " is no longer used. The "
+                              << "contents of this entry are now read from "
+                              << result.relativeObjectPath() << "." << endl;
         }
     }
 
@@ -100,32 +91,20 @@ const Foam::dictionary& Foam::heatTransferSystem::modelsDict() const
 {
     const word key = modelName<heatTransferModel>();
 
-    return
-        readOpt() == IOobject::NO_READ && fluid_.found(key)
-      ? fluid_.subDict(key)
-      : *this;
+    return readOpt() == IOobject::NO_READ && fluid_.found(key)
+             ? fluid_.subDict(key)
+             : *this;
 }
 
 
 void Foam::heatTransferSystem::readModels()
 {
-    models_ =
-        generateBlendedInterfacialModels<blendedHeatTransferModel>
-        (
-            fluid_,
-            modelsDict(),
-            wordHashSet(),
-            true
-        );
+    models_ = generateBlendedInterfacialModels<blendedHeatTransferModel>(
+        fluid_, modelsDict(), wordHashSet(), true);
 
     sidedModels_ =
-        generateBlendedInterfacialModels<blendedSidedHeatTransferModel>
-        (
-            fluid_,
-            modelsDict(),
-            wordHashSet(),
-            true
-        );
+        generateBlendedInterfacialModels<blendedSidedHeatTransferModel>(
+            fluid_, modelsDict(), wordHashSet(), true);
 
     forAllConstIter(modelsTable, models_, modelIter)
     {
@@ -135,20 +114,15 @@ void Foam::heatTransferSystem::readModels()
 
             FatalIOErrorInFunction(modelsDict())
                 << "One-resistance and two-resistance heat transfer models "
-                << "both specified between phases "
-                << interface.phase1().name() << " and "
-                << interface.phase2().name() << exit(FatalIOError);
+                << "both specified between phases " << interface.phase1().name()
+                << " and " << interface.phase2().name() << exit(FatalIOError);
         }
     }
 }
 
-template<class ... Args>
-Foam::Pair<Foam::tmp<Foam::volScalarField>> Foam::heatTransferSystem::Hs
-(
-    const phaseModel& phase1,
-    const phaseModel& phase2,
-    Args ... args
-) const
+template<class... Args>
+Foam::Pair<Foam::tmp<Foam::volScalarField>> Foam::heatTransferSystem::Hs(
+    const phaseModel& phase1, const phaseModel& phase2, Args... args) const
 {
     auto error = [&](const word& why)
     {
@@ -166,14 +140,8 @@ Foam::Pair<Foam::tmp<Foam::volScalarField>> Foam::heatTransferSystem::Hs
 
     if (iter != sidedModels_.end())
     {
-        HsPtr.set
-        (
-            new Pair<tmp<volScalarField>>
-            (
-                iter()->KinThe(phase1, args ...),
-                iter()->KinThe(phase2, args ...)
-            )
-        );
+        HsPtr.set(new Pair<tmp<volScalarField>>(
+            iter()->KinThe(phase1, args...), iter()->KinThe(phase2, args...)));
     }
 
     const Foam::fvModels& fvModels = Foam::fvModels::New(fluid_.mesh());
@@ -186,7 +154,7 @@ Foam::Pair<Foam::tmp<Foam::volScalarField>> Foam::heatTransferSystem::Hs
             refCast<const fv::twoResistanceHeatTransfer>(fvModels[i]);
 
         Pair<tmp<volScalarField>> Hs =
-            heatTransferFvModel.Ks(phase1, phase2, args ...);
+            heatTransferFvModel.Ks(phase1, phase2, args...);
 
         if (!Hs.first().valid() || !Hs.second().valid()) continue;
 
@@ -203,28 +171,19 @@ Foam::Pair<Foam::tmp<Foam::volScalarField>> Foam::heatTransferSystem::Hs
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::heatTransferSystem::heatTransferSystem
-(
-    const phaseSystem& fluid
-)
-:
-    IOdictionary(io(fluid)),
-    fluid_(fluid),
-    models_(),
-    sidedModels_()
+Foam::heatTransferSystem::heatTransferSystem(const phaseSystem& fluid)
+: IOdictionary(io(fluid)), fluid_(fluid), models_(), sidedModels_()
 {
     // If we have no entries and there are no thermal phases then this case
     // does not need any heat transfer modelling and we can just quit without
     // trying to construct anything
-    if
-    (
-        readOpt() == IOobject::NO_READ
-     && !fluid_.found(modelName<heatTransferModel>())
-     && fluid.thermalPhases().empty()
-    ) return;
+    if (readOpt() == IOobject::NO_READ
+        && !fluid_.found(modelName<heatTransferModel>())
+        && fluid.thermalPhases().empty())
+        return;
 
-    Info<< indentOrNl << "Constructing " << typeName << " from "
-        << relativeObjectPath().c_str() << endl;
+    Info << indentOrNl << "Constructing " << typeName << " from "
+         << relativeObjectPath().c_str() << endl;
 
     printDictionary print(*this);
 
@@ -234,28 +193,23 @@ Foam::heatTransferSystem::heatTransferSystem
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::heatTransferSystem::~heatTransferSystem()
-{}
+Foam::heatTransferSystem::~heatTransferSystem() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
-Foam::Pair<Foam::tmp<Foam::volScalarField>> Foam::heatTransferSystem::Hs
-(
-    const phaseModel& phase1,
-    const phaseModel& phase2
-) const
+Foam::Pair<Foam::tmp<Foam::volScalarField>>
+Foam::heatTransferSystem::Hs(const phaseModel& phase1,
+                             const phaseModel& phase2) const
 {
     return Hs<>(phase1, phase2);
 }
 
 
-Foam::Pair<Foam::tmp<Foam::volScalarField>> Foam::heatTransferSystem::Hs
-(
-    const phaseModel& phase1,
-    const phaseModel& phase2,
-    const scalar residualAlpha
-) const
+Foam::Pair<Foam::tmp<Foam::volScalarField>>
+Foam::heatTransferSystem::Hs(const phaseModel& phase1,
+                             const phaseModel& phase2,
+                             const scalar residualAlpha) const
 {
     return Hs<scalar>(phase1, phase2, residualAlpha);
 }
@@ -264,21 +218,17 @@ Foam::Pair<Foam::tmp<Foam::volScalarField>> Foam::heatTransferSystem::Hs
 Foam::autoPtr<Foam::HashPtrTable<Foam::fvScalarMatrix>>
 Foam::heatTransferSystem::heatTransfer() const
 {
-    autoPtr<HashPtrTable<fvScalarMatrix>> eqnsPtr
-    (
-        new HashPtrTable<fvScalarMatrix>()
-    );
+    autoPtr<HashPtrTable<fvScalarMatrix>> eqnsPtr(
+        new HashPtrTable<fvScalarMatrix>());
     HashPtrTable<fvScalarMatrix>& eqns = eqnsPtr();
 
     forAll(fluid_.phases(), phasei)
     {
         const phaseModel& phase = fluid_.phases()[phasei];
 
-        eqns.insert
-        (
+        eqns.insert(
             phase.name(),
-            new fvScalarMatrix(phase.thermo().he(), dimEnergy/dimTime)
-        );
+            new fvScalarMatrix(phase.thermo().he(), dimEnergy / dimTime));
     }
 
     forAllConstIter(modelsTable, models_, modelIter)
@@ -295,16 +245,14 @@ Foam::heatTransferSystem::heatTransfer() const
             const volScalarField& he = phase.thermo().he();
             const volScalarField::Internal& Cpv(phase.thermo().Cpv());
 
-            const volScalarField::Internal Hstabilised
-            (
+            const volScalarField::Internal Hstabilised(
                 iter.otherPhase()()
-               /max(iter.otherPhase()(), iter.otherPhase().residualAlpha())
-               *H
-            );
+                / max(iter.otherPhase()(), iter.otherPhase().residualAlpha())
+                * H);
 
             eqns[phase.name()] +=
-                Hstabilised*(otherPhase.thermo().T()() - phase.thermo().T()())
-              + Hstabilised/Cpv*he - fvm::Sp(Hstabilised/Cpv, he);
+                Hstabilised * (otherPhase.thermo().T()() - phase.thermo().T()())
+                + Hstabilised / Cpv * he - fvm::Sp(Hstabilised / Cpv, he);
         }
     }
 
@@ -312,16 +260,11 @@ Foam::heatTransferSystem::heatTransfer() const
     {
         const phaseInterface interface(fluid_, sidedModelIter.key());
 
-        Pair<volScalarField> Hs
-        (
-            sidedModelIter()->KinThe(interface.phase1()),
-            sidedModelIter()->KinThe(interface.phase2())
-        );
+        Pair<volScalarField> Hs(sidedModelIter()->KinThe(interface.phase1()),
+                                sidedModelIter()->KinThe(interface.phase2()));
 
-        const volScalarField::Internal HEff
-        (
-            Hs.first()()*Hs.second()()/(Hs.first()() + Hs.second()())
-        );
+        const volScalarField::Internal HEff(Hs.first()() * Hs.second()()
+                                            / (Hs.first()() + Hs.second()()));
 
         forAllConstIter(phaseInterface, interface, iter)
         {
@@ -334,8 +277,8 @@ Foam::heatTransferSystem::heatTransfer() const
             const volScalarField::Internal& H = Hs[iter.index()];
 
             eqns[phase.name()] +=
-                HEff*(otherPhase.thermo().T()() - phase.thermo().T()())
-              + H/Cpv*he - fvm::Sp(H/Cpv, he);
+                HEff * (otherPhase.thermo().T()() - phase.thermo().T()())
+                + H / Cpv * he - fvm::Sp(H / Cpv, he);
         }
     }
 

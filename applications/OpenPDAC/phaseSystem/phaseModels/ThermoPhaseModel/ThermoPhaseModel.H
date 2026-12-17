@@ -54,33 +54,25 @@ class rhoFluidThermo;
 \*---------------------------------------------------------------------------*/
 
 template<class BasePhaseModel, class ThermoModel>
-class ThermoPhaseModel
-:
-    public BasePhaseModel,
-    public viscosity
+class ThermoPhaseModel : public BasePhaseModel, public viscosity
 {
 protected:
-
     // Protected data
 
-        //- Thermophysical model
-        autoPtr<ThermoModel> thermo_;
+    //- Thermophysical model
+    autoPtr<ThermoModel> thermo_;
 
 
 public:
-
     typedef ThermoModel thermoModel;
 
 
     // Constructors
 
-        ThermoPhaseModel
-        (
-            const phaseSystem& fluid,
-            const word& phaseName,
-            const bool referencePhase,
-            const label index
-        );
+    ThermoPhaseModel(const phaseSystem& fluid,
+                     const word& phaseName,
+                     const bool referencePhase,
+                     const label index);
 
 
     //- Destructor
@@ -89,46 +81,46 @@ public:
 
     // Member Functions
 
-        // Thermo
+    // Thermo
 
-            //- Return whether the phase is incompressible
-            virtual bool incompressible() const;
+    //- Return whether the phase is incompressible
+    virtual bool incompressible() const;
 
-            //- Return whether the phase is constant density
-            virtual bool isochoric() const;
+    //- Return whether the phase is constant density
+    virtual bool isochoric() const;
 
-            //- Return the thermophysical model
-            virtual const rhoThermo& thermo() const;
+    //- Return the thermophysical model
+    virtual const rhoThermo& thermo() const;
 
-            //- Access the thermophysical model
-            virtual rhoThermo& thermo();
+    //- Access the thermophysical model
+    virtual rhoThermo& thermo();
 
-            //- Return the thermophysical model
-            virtual const rhoFluidThermo& fluidThermo() const;
+    //- Return the thermophysical model
+    virtual const rhoFluidThermo& fluidThermo() const;
 
-            //- Access the thermophysical model
-            virtual rhoFluidThermo& fluidThermo();
+    //- Access the thermophysical model
+    virtual rhoFluidThermo& fluidThermo();
 
-            //- Return the density field
-            virtual const volScalarField& rho() const;
+    //- Return the density field
+    virtual const volScalarField& rho() const;
 
-            //- Access the the density field
-            virtual volScalarField& rho();
+    //- Access the the density field
+    virtual volScalarField& rho();
 
 
-        // Transport
+    // Transport
 
-            //- Return the laminar dynamic viscosity
-            virtual tmp<volScalarField> mu() const;
+    //- Return the laminar dynamic viscosity
+    virtual tmp<volScalarField> mu() const;
 
-            //- Return the laminar dynamic viscosity on a patch
-            virtual tmp<scalarField> mu(const label patchi) const;
+    //- Return the laminar dynamic viscosity on a patch
+    virtual tmp<scalarField> mu(const label patchi) const;
 
-            //- Return the laminar kinematic viscosity
-            virtual tmp<volScalarField> nu() const;
+    //- Return the laminar kinematic viscosity
+    virtual tmp<volScalarField> nu() const;
 
-            //- Return the laminar kinematic viscosity on a patch
-            virtual tmp<scalarField> nu(const label patchi) const;
+    //- Return the laminar kinematic viscosity on a patch
+    virtual tmp<scalarField> nu(const label patchi) const;
 };
 
 
@@ -139,7 +131,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ThermoPhaseModel.C"
+#include "ThermoPhaseModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

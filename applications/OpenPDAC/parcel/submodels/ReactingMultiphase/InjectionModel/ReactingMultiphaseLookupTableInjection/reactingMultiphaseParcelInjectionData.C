@@ -29,38 +29,31 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(reactingMultiphaseParcelInjectionData, 0);
+defineTypeNameAndDebug(reactingMultiphaseParcelInjectionData, 0);
 }
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::reactingMultiphaseParcelInjectionData::
-reactingMultiphaseParcelInjectionData()
-:
-    reactingParcelInjectionData(),
-    YGas_(),
-    YLiquid_(),
-    YSolid_()
-{}
+    reactingMultiphaseParcelInjectionData()
+: reactingParcelInjectionData(), YGas_(), YLiquid_(), YSolid_()
+{
+}
 
 
 Foam::reactingMultiphaseParcelInjectionData::
-reactingMultiphaseParcelInjectionData
-(
-    const dictionary& dict
-)
-:
-    reactingParcelInjectionData(dict),
-    YGas_(dict.lookup("YGas")),
-    YLiquid_(dict.lookup("YLiquid")),
-    YSolid_(dict.lookup("YSolid"))
-{}
+    reactingMultiphaseParcelInjectionData(const dictionary& dict)
+: reactingParcelInjectionData(dict), YGas_(dict.lookup("YGas")),
+  YLiquid_(dict.lookup("YLiquid")), YSolid_(dict.lookup("YSolid"))
+{
+}
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 Foam::reactingMultiphaseParcelInjectionData::
-~reactingMultiphaseParcelInjectionData()
-{}
+    ~reactingMultiphaseParcelInjectionData()
+{
+}
 
 
 // ************************************************************************* //

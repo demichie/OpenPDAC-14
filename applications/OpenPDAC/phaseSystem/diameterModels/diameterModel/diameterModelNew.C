@@ -27,11 +27,8 @@ License
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-Foam::autoPtr<Foam::diameterModel> Foam::diameterModel::New
-(
-    const dictionary& dict,
-    const phaseModel& phase
-)
+Foam::autoPtr<Foam::diameterModel>
+Foam::diameterModel::New(const dictionary& dict, const phaseModel& phase)
 {
     const bool haveModelDict = dict.isDict(typeName);
 
@@ -49,7 +46,7 @@ Foam::autoPtr<Foam::diameterModel> Foam::diameterModel::New
     }
     const dictionary& modelDict = *modelDictPtr;
 
-    Info<< indentOrNl << "Selecting " << typeName << ' ' << modelType << endl;
+    Info << indentOrNl << "Selecting " << typeName << ' ' << modelType << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(modelType);
@@ -57,11 +54,11 @@ Foam::autoPtr<Foam::diameterModel> Foam::diameterModel::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalIOErrorInFunction(dict)
-           << "Unknown " << typeName << " type "
-           << modelType << endl << endl
-           << "Valid " << typeName << " types are : " << endl
-           << dictionaryConstructorTablePtr_->sortedToc()
-           << exit(FatalIOError);
+            << "Unknown " << typeName << " type " << modelType << endl
+            << endl
+            << "Valid " << typeName << " types are : " << endl
+            << dictionaryConstructorTablePtr_->sortedToc()
+            << exit(FatalIOError);
     }
 
     printDictionary print(modelDict);

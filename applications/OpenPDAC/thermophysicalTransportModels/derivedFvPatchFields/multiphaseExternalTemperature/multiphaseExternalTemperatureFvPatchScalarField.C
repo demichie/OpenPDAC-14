@@ -29,14 +29,12 @@ License
 
 // * * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * //
 
-void Foam::multiphaseExternalTemperatureFvPatchScalarField::getKappa
-(
+void Foam::multiphaseExternalTemperatureFvPatchScalarField::getKappa(
     scalarField& kappa,
     tmp<scalarField>& sumKappaTcByDelta,
     tmp<scalarField>& sumKappaByDelta,
     tmp<scalarField>& T,
-    tmp<scalarField>& sumq
-) const
+    tmp<scalarField>& sumq) const
 {
     const phaseSystem& fluid =
         db().lookupObject<phaseSystem>(phaseSystem::propertiesName);
@@ -47,7 +45,7 @@ void Foam::multiphaseExternalTemperatureFvPatchScalarField::getKappa
 
     // Get alpha and kappa for this phase
     const scalarField& alpha = thisPhase.boundaryField()[patchi];
-    const scalarField alphaKappaEff(alpha*thisPhase.kappaEff(patchi));
+    const scalarField alphaKappaEff(alpha * thisPhase.kappaEff(patchi));
 
     // Get alpha and kappa sums for all other phases
     scalarField sumKappa(size(), scalar(0));
@@ -60,14 +58,14 @@ void Foam::multiphaseExternalTemperatureFvPatchScalarField::getKappa
         if (&phase != &thisPhase)
         {
             const scalarField& alpha = phase.boundaryField()[patchi];
-            const scalarField alphaKappaEff(alpha*phase.kappaEff(patchi));
+            const scalarField alphaKappaEff(alpha * phase.kappaEff(patchi));
 
             const fvPatchScalarField& T =
                 phase.thermo().T().boundaryField()[patchi];
 
             sumKappa += alphaKappaEff;
-            sumKappaTc += alphaKappaEff*T.patchInternalField();
-            sumKappaT += alphaKappaEff*T;
+            sumKappaTc += alphaKappaEff * T.patchInternalField();
+            sumKappaT += alphaKappaEff * T;
         }
     }
 
@@ -75,61 +73,52 @@ void Foam::multiphaseExternalTemperatureFvPatchScalarField::getKappa
 
     if (fluid.phases().size() > 1)
     {
-        sumKappaByDelta = sumKappa*patch().deltaCoeffs();
-        sumKappaTcByDelta = sumKappaTc*patch().deltaCoeffs();
+        sumKappaByDelta = sumKappa * patch().deltaCoeffs();
+        sumKappaTcByDelta = sumKappaTc * patch().deltaCoeffs();
     }
 
-    T = (sumKappaT + alphaKappaEff*(*this))/(sumKappa + alphaKappaEff);
+    T = (sumKappaT + alphaKappaEff * (*this)) / (sumKappa + alphaKappaEff);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::multiphaseExternalTemperatureFvPatchScalarField::
-multiphaseExternalTemperatureFvPatchScalarField
-(
-    const fvPatch& p,
-    const DimensionedField<scalar, fvMesh>& iF,
-    const dictionary& dict
-)
-:
-    externalTemperatureFvPatchScalarField(p, iF, dict)
-{}
+    multiphaseExternalTemperatureFvPatchScalarField(
+        const fvPatch& p,
+        const DimensionedField<scalar, fvMesh>& iF,
+        const dictionary& dict)
+: externalTemperatureFvPatchScalarField(p, iF, dict)
+{
+}
 
 
 Foam::multiphaseExternalTemperatureFvPatchScalarField::
-multiphaseExternalTemperatureFvPatchScalarField
-(
-    const multiphaseExternalTemperatureFvPatchScalarField& psf,
-    const fvPatch& p,
-    const DimensionedField<scalar, fvMesh>& iF,
-    const fieldMapper& mapper
-)
-:
-    externalTemperatureFvPatchScalarField(psf, p, iF, mapper)
-{}
+    multiphaseExternalTemperatureFvPatchScalarField(
+        const multiphaseExternalTemperatureFvPatchScalarField& psf,
+        const fvPatch& p,
+        const DimensionedField<scalar, fvMesh>& iF,
+        const fieldMapper& mapper)
+: externalTemperatureFvPatchScalarField(psf, p, iF, mapper)
+{
+}
 
 
 Foam::multiphaseExternalTemperatureFvPatchScalarField::
-multiphaseExternalTemperatureFvPatchScalarField
-(
-    const multiphaseExternalTemperatureFvPatchScalarField& psf,
-    const DimensionedField<scalar, fvMesh>& iF
-)
-:
-    externalTemperatureFvPatchScalarField(psf, iF)
-{}
+    multiphaseExternalTemperatureFvPatchScalarField(
+        const multiphaseExternalTemperatureFvPatchScalarField& psf,
+        const DimensionedField<scalar, fvMesh>& iF)
+: externalTemperatureFvPatchScalarField(psf, iF)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
 {
-    makePatchTypeField
-    (
-        fvPatchScalarField,
-        multiphaseExternalTemperatureFvPatchScalarField
-    );
+makePatchTypeField(fvPatchScalarField,
+                   multiphaseExternalTemperatureFvPatchScalarField);
 }
 
 

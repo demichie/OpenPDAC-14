@@ -56,24 +56,17 @@ namespace aspectRatioModels
                       Class VakhrushevEfremov Declaration
 \*---------------------------------------------------------------------------*/
 
-class VakhrushevEfremov
-:
-    public aspectRatioModel
+class VakhrushevEfremov : public aspectRatioModel
 {
 public:
-
     //- Runtime type information
     TypeName("VakhrushevEfremov");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        VakhrushevEfremov
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    VakhrushevEfremov(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -82,8 +75,8 @@ public:
 
     // Member Functions
 
-        //- Aspect ratio
-        virtual tmp<volScalarField> E() const;
+    //- Aspect ratio
+    virtual tmp<volScalarField> E() const;
 };
 
 

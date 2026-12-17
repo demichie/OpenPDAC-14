@@ -34,8 +34,8 @@ Foam::radialModel::New(const dictionary& dict, const phaseSystem& fluid)
     const word radialModelType(
         dict.lookupOrDefault<word>("radialModel", "SinclairJackson"));
 
-    Info<< indentOrNl << "Selecting " << typeName << ' '
-        << radialModelType << endl;
+    Info << indentOrNl << "Selecting " << typeName << ' ' << radialModelType
+         << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(radialModelType);
@@ -50,8 +50,7 @@ Foam::radialModel::New(const dictionary& dict, const phaseSystem& fluid)
             << exit(FatalIOError);
     }
 
-    const dictionary& coeffDict =
-        dict.optionalTypeDict(radialModelType);
+    const dictionary& coeffDict = dict.optionalTypeDict(radialModelType);
 
     printDictionary print(coeffDict);
 

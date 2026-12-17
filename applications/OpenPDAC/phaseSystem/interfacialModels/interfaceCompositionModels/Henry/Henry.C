@@ -32,47 +32,34 @@ namespace Foam
 {
 namespace interfaceCompositionModels
 {
-    defineTypeNameAndDebug(Henry, 0);
-    addToRunTimeSelectionTable(interfaceCompositionModel, Henry, dictionary);
+defineTypeNameAndDebug(Henry, 0);
+addToRunTimeSelectionTable(interfaceCompositionModel, Henry, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::interfaceCompositionModels::Henry::Henry
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    interfaceCompositionModel(dict, interface),
-    k_(dict.lookup("k")),
-    YSolvent_
-    (
-        IOobject
-        (
-            IOobject::groupName("YSolvent", this->interface().name()),
-            interface.mesh().time().name(),
-            interface.mesh()
-        ),
-        interface.mesh(),
-        dimensionedScalar(dimless, 1)
-    )
+Foam::interfaceCompositionModels::Henry::Henry(const dictionary& dict,
+                                               const phaseInterface& interface)
+: interfaceCompositionModel(dict, interface), k_(dict.lookup("k")),
+  YSolvent_(IOobject(IOobject::groupName("YSolvent", this->interface().name()),
+                     interface.mesh().time().name(),
+                     interface.mesh()),
+            interface.mesh(),
+            dimensionedScalar(dimless, 1))
 {
     if (k_.size() != species().size())
     {
-        FatalErrorInFunction
-            << "Differing number of species and solubilities"
-            << exit(FatalError);
+        FatalErrorInFunction << "Differing number of species and solubilities"
+                             << exit(FatalError);
     }
 }
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::interfaceCompositionModels::Henry::~Henry()
-{}
+Foam::interfaceCompositionModels::Henry::~Henry() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
@@ -88,40 +75,32 @@ void Foam::interfaceCompositionModels::Henry::update(const volScalarField& Tf)
 }
 
 
-Foam::tmp<Foam::volScalarField> Foam::interfaceCompositionModels::Henry::Yf
-(
-    const word& speciesName,
-    const volScalarField& Tf
-) const
+Foam::tmp<Foam::volScalarField>
+Foam::interfaceCompositionModels::Henry::Yf(const word& speciesName,
+                                            const volScalarField& Tf) const
 {
     if (species().found(speciesName))
     {
         const label index = species()[speciesName];
 
-        return
-            k_[index]
-           *otherMulticomponentThermo().Y(speciesName)
-           *otherThermo().rho()/thermo().rho();
+        return k_[index] * otherMulticomponentThermo().Y(speciesName)
+             * otherThermo().rho() / thermo().rho();
     }
     else
     {
-        return YSolvent_*thermo().Y(speciesName);
+        return YSolvent_ * thermo().Y(speciesName);
     }
 }
 
 
-Foam::tmp<Foam::volScalarField> Foam::interfaceCompositionModels::Henry::YfPrime
-(
-    const word& speciesName,
-    const volScalarField& Tf
-) const
+Foam::tmp<Foam::volScalarField>
+Foam::interfaceCompositionModels::Henry::YfPrime(const word& speciesName,
+                                                 const volScalarField& Tf) const
 {
-    return volScalarField::New
-    (
+    return volScalarField::New(
         IOobject::groupName("YfPrime", interface().name()),
         interface().mesh(),
-        dimensionedScalar(dimless/dimTemperature, 0)
-    );
+        dimensionedScalar(dimless / dimTemperature, 0));
 }
 
 

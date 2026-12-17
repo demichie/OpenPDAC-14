@@ -33,20 +33,17 @@ License
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::FacePostProcessing<CloudType>::makeLogFile
-(
-    const word& zoneName,
-    const label zoneI,
-    const label nFaces,
-    const scalar totArea
-)
+void Foam::FacePostProcessing<CloudType>::makeLogFile(const word& zoneName,
+                                                      const label zoneI,
+                                                      const label nFaces,
+                                                      const scalar totArea)
 {
     // Create the output file if not already created
     if (log_)
     {
         if (debug)
         {
-            Info<< "Creating output file." << endl;
+            Info << "Creating output file." << endl;
         }
 
         if (Pstream::master())
@@ -55,21 +52,17 @@ void Foam::FacePostProcessing<CloudType>::makeLogFile
             mkDir(this->writeTimeDir());
 
             // Open new file at start up
-            outputFilePtr_.set
-            (
+            outputFilePtr_.set(
                 zoneI,
-                new OFstream
-                (
-                    this->writeTimeDir()/(type() + '_' + zoneName + ".dat")
-                )
-            );
+                new OFstream(this->writeTimeDir()
+                             / (type() + '_' + zoneName + ".dat")));
 
-            outputFilePtr_[zoneI]
-                << "# Source    : " << type() << nl
-                << "# Face zone : " << zoneName << nl
-                << "# Faces     : " << nFaces << nl
-                << "# Area      : " << totArea << nl
-                << "# Time" << tab << "mass" << tab << "massFlowRate" << endl;
+            outputFilePtr_[zoneI] << "# Source    : " << type() << nl
+                                  << "# Face zone : " << zoneName << nl
+                                  << "# Faces     : " << nFaces << nl
+                                  << "# Area      : " << totArea << nl
+                                  << "# Time" << tab << "mass" << tab
+                                  << "massFlowRate" << endl;
         }
     }
 }
@@ -88,19 +81,19 @@ void Foam::FacePostProcessing<CloudType>::write()
 
     totalTime_ += timeElapsed;
 
-    const scalar alpha = (totalTime_ - timeElapsed)/totalTime_;
-    const scalar beta = timeElapsed/totalTime_;
+    const scalar alpha = (totalTime_ - timeElapsed) / totalTime_;
+    const scalar beta = timeElapsed / totalTime_;
 
     forAll(faceZoneIndices_, zoneI)
     {
         massFlowRate_[zoneI] =
-            alpha*massFlowRate_[zoneI] + beta*mass_[zoneI]/timeElapsed;
+            alpha * massFlowRate_[zoneI] + beta * mass_[zoneI] / timeElapsed;
         massTotal_[zoneI] += mass_[zoneI];
     }
 
     const label proci = Pstream::myProcNo();
 
-    Info<< type() << " output:" << nl;
+    Info << type() << " output:" << nl;
 
     List<scalarField> zoneMassTotal(mass_.size());
     List<scalarField> zoneMassFlowRate(massFlowRate_.size());
@@ -111,37 +104,29 @@ void Foam::FacePostProcessing<CloudType>::write()
         scalarListList allProcMass(Pstream::nProcs());
         allProcMass[proci] = massTotal_[zoneI];
         Pstream::gatherList(allProcMass);
-        zoneMassTotal[zoneI] =
-            ListListOps::combine<scalarList>
-            (
-                allProcMass, accessOp<scalarList>()
-            );
+        zoneMassTotal[zoneI] = ListListOps::combine<scalarList>(
+            allProcMass, accessOp<scalarList>());
         const scalar sumMassTotal = sum(zoneMassTotal[zoneI]);
 
         scalarListList allProcMassFlowRate(Pstream::nProcs());
         allProcMassFlowRate[proci] = massFlowRate_[zoneI];
         Pstream::gatherList(allProcMassFlowRate);
-        zoneMassFlowRate[zoneI] =
-            ListListOps::combine<scalarList>
-            (
-                allProcMassFlowRate, accessOp<scalarList>()
-            );
+        zoneMassFlowRate[zoneI] = ListListOps::combine<scalarList>(
+            allProcMassFlowRate, accessOp<scalarList>());
         const scalar sumMassFlowRate = sum(zoneMassFlowRate[zoneI]);
 
-        Info<< "    " << zoneName
-            << ": total mass = " << sumMassTotal
-            << "; average mass flow rate = " << sumMassFlowRate
-            << nl;
+        Info << "    " << zoneName << ": total mass = " << sumMassTotal
+             << "; average mass flow rate = " << sumMassFlowRate << nl;
 
         if (outputFilePtr_.set(zoneI))
         {
             OFstream& os = outputFilePtr_[zoneI];
-            os  << time.name() << token::TAB << sumMassTotal << token::TAB
-                << sumMassFlowRate<< endl;
+            os << time.name() << token::TAB << sumMassTotal << token::TAB
+               << sumMassFlowRate << endl;
         }
     }
 
-    Info<< endl;
+    Info << endl;
 
 
     if (surfaceFormat_ != "none")
@@ -153,13 +138,10 @@ void Foam::FacePostProcessing<CloudType>::write()
             labelList pointToGlobal;
             labelList uniqueMeshPointLabels;
             autoPtr<globalIndex> globalPointsPtr =
-                mesh.globalData().mergePoints
-                (
-                    fZone.patch().meshPoints(),
-                    fZone.patch().meshPointMap(),
-                    pointToGlobal,
-                    uniqueMeshPointLabels
-                );
+                mesh.globalData().mergePoints(fZone.patch().meshPoints(),
+                                              fZone.patch().meshPointMap(),
+                                              pointToGlobal,
+                                              uniqueMeshPointLabels);
 
             pointField uniquePoints(mesh.points(), uniqueMeshPointLabels);
             List<pointField> allProcPoints(Pstream::nProcs());
@@ -177,39 +159,24 @@ void Foam::FacePostProcessing<CloudType>::write()
 
             if (Pstream::master())
             {
-                pointField allPoints
-                (
-                    ListListOps::combine<pointField>
-                    (
-                        allProcPoints, accessOp<pointField>()
-                    )
-                );
+                pointField allPoints(ListListOps::combine<pointField>(
+                    allProcPoints, accessOp<pointField>()));
 
-                faceList allFaces
-                (
-                    ListListOps::combine<faceList>
-                    (
-                        allProcFaces, accessOp<faceList>()
-                    )
-                );
+                faceList allFaces(ListListOps::combine<faceList>(
+                    allProcFaces, accessOp<faceList>()));
 
-                autoPtr<surfaceWriter> writer
-                (
-                    surfaceWriter::New(surfaceFormat_, this->typeDict())
-                );
+                autoPtr<surfaceWriter> writer(
+                    surfaceWriter::New(surfaceFormat_, this->typeDict()));
 
-                writer->write
-                (
-                    this->writeTimeDir(),
-                    fZone.name(),
-                    allPoints,
-                    allFaces,
-                    false,
-                    "massTotal",
-                    zoneMassTotal[zoneI],
-                    "massFlowRate",
-                    zoneMassFlowRate[zoneI]
-                );
+                writer->write(this->writeTimeDir(),
+                              fZone.name(),
+                              allPoints,
+                              allFaces,
+                              false,
+                              "massTotal",
+                              zoneMassTotal[zoneI],
+                              "massFlowRate",
+                              zoneMassFlowRate[zoneI]);
             }
         }
     }
@@ -237,24 +204,14 @@ void Foam::FacePostProcessing<CloudType>::write()
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::FacePostProcessing<CloudType>::FacePostProcessing
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
-    faceZoneIndices_(),
-    surfaceFormat_(this->typeDict().lookup("surfaceFormat")),
-    resetOnWrite_(this->typeDict().lookup("resetOnWrite")),
-    totalTime_(0.0),
-    mass_(),
-    massTotal_(),
-    massFlowRate_(),
-    log_(this->typeDict().lookup("log")),
-    outputFilePtr_(),
-    timeOld_(owner.mesh().time().value())
+Foam::FacePostProcessing<CloudType>::FacePostProcessing(const dictionary& dict,
+                                                        CloudType& owner,
+                                                        const word& modelName)
+: CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
+  faceZoneIndices_(), surfaceFormat_(this->typeDict().lookup("surfaceFormat")),
+  resetOnWrite_(this->typeDict().lookup("resetOnWrite")), totalTime_(0.0),
+  mass_(), massTotal_(), massFlowRate_(), log_(this->typeDict().lookup("log")),
+  outputFilePtr_(), timeOld_(owner.mesh().time().value())
 {
     wordList faceZoneNames(this->typeDict().lookup("faceZones"));
     mass_.setSize(faceZoneNames.size());
@@ -280,7 +237,7 @@ Foam::FacePostProcessing<CloudType>::FacePostProcessing
             massFlowRate_[i].setSize(fz.size(), 0.0);
 
             label nFaces = returnReduce(fz.size(), sumOp<label>());
-            Info<< "        " << zoneName << " faces: " << nFaces << nl;
+            Info << "        " << zoneName << " faces: " << nFaces << nl;
 
             scalar totArea = 0.0;
             forAll(fz, j)
@@ -296,11 +253,8 @@ Foam::FacePostProcessing<CloudType>::FacePostProcessing
                     label patchi = pbm.patchIndices()[bFacei];
                     const polyPatch& pp = pbm[patchi];
 
-                    if
-                    (
-                        !magSf.boundaryField()[patchi].coupled()
-                     || refCast<const coupledPolyPatch>(pp).owner()
-                    )
+                    if (!magSf.boundaryField()[patchi].coupled()
+                        || refCast<const coupledPolyPatch>(pp).owner())
                     {
                         label localFacei = pp.whichFace(facei);
                         totArea += magSf.boundaryField()[patchi][localFacei];
@@ -320,30 +274,23 @@ Foam::FacePostProcessing<CloudType>::FacePostProcessing
 
 
 template<class CloudType>
-Foam::FacePostProcessing<CloudType>::FacePostProcessing
-(
-    const FacePostProcessing<CloudType>& pff
-)
-:
-    CloudFunctionObject<CloudType>(pff),
-    faceZoneIndices_(pff.faceZoneIndices_),
-    surfaceFormat_(pff.surfaceFormat_),
-    resetOnWrite_(pff.resetOnWrite_),
-    totalTime_(pff.totalTime_),
-    mass_(pff.mass_),
-    massTotal_(pff.massTotal_),
-    massFlowRate_(pff.massFlowRate_),
-    log_(pff.log_),
-    outputFilePtr_(),
-    timeOld_(0.0)
-{}
+Foam::FacePostProcessing<CloudType>::FacePostProcessing(
+    const FacePostProcessing<CloudType>& pff)
+: CloudFunctionObject<CloudType>(pff), faceZoneIndices_(pff.faceZoneIndices_),
+  surfaceFormat_(pff.surfaceFormat_), resetOnWrite_(pff.resetOnWrite_),
+  totalTime_(pff.totalTime_), mass_(pff.mass_), massTotal_(pff.massTotal_),
+  massFlowRate_(pff.massFlowRate_), log_(pff.log_), outputFilePtr_(),
+  timeOld_(0.0)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::FacePostProcessing<CloudType>::~FacePostProcessing()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -351,11 +298,8 @@ Foam::FacePostProcessing<CloudType>::~FacePostProcessing()
 template<class CloudType>
 void Foam::FacePostProcessing<CloudType>::preFace(const parcelType& p)
 {
-    if
-    (
-        this->owner().solution().output()
-     || this->owner().solution().transient()
-    )
+    if (this->owner().solution().output()
+        || this->owner().solution().transient())
     {
         const faceZoneList& mfz = this->owner().mesh().faceZones();
 
@@ -375,7 +319,7 @@ void Foam::FacePostProcessing<CloudType>::preFace(const parcelType& p)
 
             if (faceId != -1)
             {
-                mass_[i][faceId] += p.mass()*p.nParticle();
+                mass_[i][faceId] += p.mass() * p.nParticle();
             }
         }
     }
@@ -383,11 +327,8 @@ void Foam::FacePostProcessing<CloudType>::preFace(const parcelType& p)
 
 
 template<class CloudType>
-void Foam::FacePostProcessing<CloudType>::postPatch
-(
-    const parcelType& p,
-    const polyPatch& pp
-)
+void Foam::FacePostProcessing<CloudType>::postPatch(const parcelType& p,
+                                                    const polyPatch& pp)
 {
     if (pp.coupled())
     {

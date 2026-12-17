@@ -33,10 +33,7 @@ inline const Foam::scalarList& Foam::reactingParcelInjectionData::Y() const
 }
 
 
-inline Foam::scalarList& Foam::reactingParcelInjectionData::Y()
-{
-    return Y_;
-}
+inline Foam::scalarList& Foam::reactingParcelInjectionData::Y() { return Y_; }
 
 
 // ************************************************************************* //

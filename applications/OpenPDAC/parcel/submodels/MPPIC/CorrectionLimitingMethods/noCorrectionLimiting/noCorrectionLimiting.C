@@ -30,52 +30,42 @@ namespace Foam
 {
 namespace CorrectionLimitingMethods
 {
-    defineTypeNameAndDebug(noCorrectionLimiting, 0);
+defineTypeNameAndDebug(noCorrectionLimiting, 0);
 
-    addToRunTimeSelectionTable
-    (
-        CorrectionLimitingMethod,
-        noCorrectionLimiting,
-        dictionary
-    );
+addToRunTimeSelectionTable(CorrectionLimitingMethod,
+                           noCorrectionLimiting,
+                           dictionary);
 }
 }
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::CorrectionLimitingMethods::noCorrectionLimiting::noCorrectionLimiting
-(
-    const dictionary& dict
-)
-:
-    CorrectionLimitingMethod(dict)
-{}
+Foam::CorrectionLimitingMethods::noCorrectionLimiting::noCorrectionLimiting(
+    const dictionary& dict)
+: CorrectionLimitingMethod(dict)
+{
+}
 
 
-Foam::CorrectionLimitingMethods::noCorrectionLimiting::noCorrectionLimiting
-(
-    const noCorrectionLimiting& cl
-)
-:
-    CorrectionLimitingMethod(cl)
-{}
+Foam::CorrectionLimitingMethods::noCorrectionLimiting::noCorrectionLimiting(
+    const noCorrectionLimiting& cl)
+: CorrectionLimitingMethod(cl)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 Foam::CorrectionLimitingMethods::noCorrectionLimiting::~noCorrectionLimiting()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
 Foam::vector
-Foam::CorrectionLimitingMethods::noCorrectionLimiting::limitedVelocity
-(
-    const vector uP,
-    const vector dU,
-    const vector uMean
-) const
+Foam::CorrectionLimitingMethods::noCorrectionLimiting::limitedVelocity(
+    const vector uP, const vector dU, const vector uMean) const
 {
     return dU;
 }

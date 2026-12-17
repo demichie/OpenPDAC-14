@@ -32,20 +32,18 @@ namespace Foam
 {
 namespace blendingMethods
 {
-    defineTypeNameAndDebug(segregated, 0);
-    addToRunTimeSelectionTable(blendingMethod, segregated, dictionary);
+defineTypeNameAndDebug(segregated, 0);
+addToRunTimeSelectionTable(blendingMethod, segregated, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField> Foam::blendingMethods::segregated::fContinuous
-(
+Foam::tmp<Foam::volScalarField> Foam::blendingMethods::segregated::fContinuous(
     const UPtrList<const volScalarField>& alphas,
     const label phaseSet,
-    const label systemSet
-) const
+    const label systemSet) const
 {
     return constant(alphas, 0);
 }
@@ -53,20 +51,16 @@ Foam::tmp<Foam::volScalarField> Foam::blendingMethods::segregated::fContinuous
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::blendingMethods::segregated::segregated
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    blendingMethod(dict, interface)
-{}
+Foam::blendingMethods::segregated::segregated(const dictionary& dict,
+                                              const phaseInterface& interface)
+: blendingMethod(dict, interface)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::blendingMethods::segregated::~segregated()
-{}
+Foam::blendingMethods::segregated::~segregated() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
@@ -77,10 +71,7 @@ bool Foam::blendingMethods::segregated::canBeContinuous(const label index) const
 }
 
 
-bool Foam::blendingMethods::segregated::canSegregate() const
-{
-    return true;
-}
+bool Foam::blendingMethods::segregated::canSegregate() const { return true; }
 
 
 // ************************************************************************* //

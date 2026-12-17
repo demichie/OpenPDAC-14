@@ -43,40 +43,34 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class NoStochasticCollision
-:
-    public StochasticCollisionModel<CloudType>
+class NoStochasticCollision : public StochasticCollisionModel<CloudType>
 {
 protected:
-
     // Protected Member Functions
 
-        //- Update the model
-        virtual void collide(typename CloudType::parcelType::trackingData& td);
+    //- Update the model
+    virtual void collide(typename CloudType::parcelType::trackingData& td);
 
 
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        NoStochasticCollision(const dictionary& dict, CloudType& owner);
+    //- Construct from dictionary
+    NoStochasticCollision(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        NoStochasticCollision(const NoStochasticCollision<CloudType>& cm);
+    //- Construct copy
+    NoStochasticCollision(const NoStochasticCollision<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<StochasticCollisionModel<CloudType>> clone() const
-        {
-            return autoPtr<StochasticCollisionModel<CloudType>>
-            (
-                new NoStochasticCollision<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<StochasticCollisionModel<CloudType>> clone() const
+    {
+        return autoPtr<StochasticCollisionModel<CloudType>>(
+            new NoStochasticCollision<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -91,7 +85,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "NoStochasticCollision.C"
+#include "NoStochasticCollision.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

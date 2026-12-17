@@ -44,62 +44,53 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class TrajectoryCollision
-:
-    public ORourkeCollision<CloudType>
+class TrajectoryCollision : public ORourkeCollision<CloudType>
 {
 protected:
-
     // Protected Data
 
-        //- Convenience typedef to the cloud's parcel type
-        typedef typename CloudType::parcelType parcelType;
+    //- Convenience typedef to the cloud's parcel type
+    typedef typename CloudType::parcelType parcelType;
 
-        //- Space coefficient
-        scalar cSpace_;
+    //- Space coefficient
+    scalar cSpace_;
 
-        //- Time coefficient
-        scalar cTime_;
+    //- Time coefficient
+    scalar cTime_;
 
 
     // Protected Member Functions
 
-        //- Main collision routine
-        virtual void collide(typename CloudType::parcelType::trackingData& td);
+    //- Main collision routine
+    virtual void collide(typename CloudType::parcelType::trackingData& td);
 
-        //- Collide parcels and return true if mass has changed
-        virtual bool collideParcels
-        (
-            const scalar dt,
-            parcelType& p1,
-            parcelType& p2,
-            scalar& m1,
-            scalar& m2
-        );
+    //- Collide parcels and return true if mass has changed
+    virtual bool collideParcels(const scalar dt,
+                                parcelType& p1,
+                                parcelType& p2,
+                                scalar& m1,
+                                scalar& m2);
 
 
 public:
-
     //- Runtime type information
     TypeName("trajectory");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        TrajectoryCollision(const dictionary& dict, CloudType& cloud);
+    //- Construct from dictionary
+    TrajectoryCollision(const dictionary& dict, CloudType& cloud);
 
-        //- Construct copy
-        TrajectoryCollision(const TrajectoryCollision<CloudType>& cm);
+    //- Construct copy
+    TrajectoryCollision(const TrajectoryCollision<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<StochasticCollisionModel<CloudType>> clone() const
-        {
-            return autoPtr<StochasticCollisionModel<CloudType>>
-            (
-                new TrajectoryCollision<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<StochasticCollisionModel<CloudType>> clone() const
+    {
+        return autoPtr<StochasticCollisionModel<CloudType>>(
+            new TrajectoryCollision<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -114,7 +105,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "TrajectoryCollision.C"
+#include "TrajectoryCollision.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

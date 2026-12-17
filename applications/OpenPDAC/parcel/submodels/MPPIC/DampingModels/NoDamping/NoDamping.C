@@ -28,40 +28,33 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::DampingModels::NoDamping<CloudType>::NoDamping
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    DampingModel<CloudType>(owner)
-{}
+Foam::DampingModels::NoDamping<CloudType>::NoDamping(const dictionary& dict,
+                                                     CloudType& owner)
+: DampingModel<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::DampingModels::NoDamping<CloudType>::NoDamping
-(
-    const NoDamping<CloudType>& cm
-)
-:
-    DampingModel<CloudType>(cm)
-{}
+Foam::DampingModels::NoDamping<CloudType>::NoDamping(
+    const NoDamping<CloudType>& cm)
+: DampingModel<CloudType>(cm)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::DampingModels::NoDamping<CloudType>::~NoDamping()
-{}
+{
+}
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::vector Foam::DampingModels::NoDamping<CloudType>::velocityCorrection
-(
-    typename CloudType::parcelType& p,
-    const scalar deltaT
-) const
+Foam::vector Foam::DampingModels::NoDamping<CloudType>::velocityCorrection(
+    typename CloudType::parcelType& p, const scalar deltaT) const
 {
     return Zero;
 }

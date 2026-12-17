@@ -53,33 +53,26 @@ namespace interfaceCompositionModels
                             Class Henry Declaration
 \*---------------------------------------------------------------------------*/
 
-class Henry
-:
-    public interfaceCompositionModel
+class Henry : public interfaceCompositionModel
 {
     // Private Data
 
-        //- Dimensionless solubility coefficients
-        const scalarList k_;
+    //- Dimensionless solubility coefficients
+    const scalarList k_;
 
-        //- The remaining solvent species fraction
-        volScalarField YSolvent_;
+    //- The remaining solvent species fraction
+    volScalarField YSolvent_;
 
 
 public:
-
     //- Runtime type information
     TypeName("Henry");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        Henry
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    Henry(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -88,22 +81,16 @@ public:
 
     // Member Functions
 
-        //- Update the composition
-        virtual void update(const volScalarField& Tf);
+    //- Update the composition
+    virtual void update(const volScalarField& Tf);
 
-        //- The interface species fraction
-        virtual tmp<volScalarField> Yf
-        (
-            const word& speciesName,
-            const volScalarField& Tf
-        ) const;
+    //- The interface species fraction
+    virtual tmp<volScalarField> Yf(const word& speciesName,
+                                   const volScalarField& Tf) const;
 
-        //- The interface species fraction derivative w.r.t. temperature
-        virtual tmp<volScalarField> YfPrime
-        (
-            const word& speciesName,
-            const volScalarField& Tf
-        ) const;
+    //- The interface species fraction derivative w.r.t. temperature
+    virtual tmp<volScalarField> YfPrime(const word& speciesName,
+                                        const volScalarField& Tf) const;
 };
 
 

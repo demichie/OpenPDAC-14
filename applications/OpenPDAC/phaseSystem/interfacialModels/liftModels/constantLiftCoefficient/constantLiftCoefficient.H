@@ -48,30 +48,24 @@ namespace liftModels
                    Class constantLiftCoefficient Declaration
 \*---------------------------------------------------------------------------*/
 
-class constantLiftCoefficient
-:
-    public dispersedLiftModel
+class constantLiftCoefficient : public dispersedLiftModel
 {
     // Private Data
 
-        //- Constant lift coefficient
-        const dimensionedScalar Cl_;
+    //- Constant lift coefficient
+    const dimensionedScalar Cl_;
 
 
 public:
-
     //- Runtime type information
     TypeName("constantCoefficient");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        constantLiftCoefficient
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    constantLiftCoefficient(const dictionary& dict,
+                            const phaseInterface& interface);
 
 
     //- Destructor
@@ -80,8 +74,8 @@ public:
 
     // Member Functions
 
-        //- Lift coefficient
-        virtual tmp<volScalarField> Cl() const;
+    //- Lift coefficient
+    virtual tmp<volScalarField> Cl() const;
 };
 
 

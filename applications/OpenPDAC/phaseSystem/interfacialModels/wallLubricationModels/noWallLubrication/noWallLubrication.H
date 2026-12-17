@@ -47,32 +47,24 @@ namespace wallLubricationModels
                       Class noWallLubrication Declaration
 \*---------------------------------------------------------------------------*/
 
-class noWallLubrication
-:
-    public wallLubricationModel
+class noWallLubrication : public wallLubricationModel
 {
 protected:
-
     // Protected data
 
-        //- Interface
-        const phaseInterface interface_;
+    //- Interface
+    const phaseInterface interface_;
 
 
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        noWallLubrication
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    noWallLubrication(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -81,11 +73,11 @@ public:
 
     // Member Functions
 
-        //- Return wall lubrication force
-        virtual tmp<volVectorField> F() const;
+    //- Return wall lubrication force
+    virtual tmp<volVectorField> F() const;
 
-        //- Return face wall lubrication force
-        virtual tmp<surfaceScalarField> Ff() const;
+    //- Return face wall lubrication force
+    virtual tmp<surfaceScalarField> Ff() const;
 };
 
 

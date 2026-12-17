@@ -48,51 +48,42 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class VolumeFraction
-:
-    public CloudFunctionObject<CloudType>
+class VolumeFraction : public CloudFunctionObject<CloudType>
 {
 protected:
-
     // Private Data
 
-        //- Volume fraction field
-        volScalarField alpha_;
+    //- Volume fraction field
+    volScalarField alpha_;
 
 
     // Protected Member Functions
 
-        //- Write post-processing info
-        virtual void write();
+    //- Write post-processing info
+    virtual void write();
 
 
 public:
-
     //- Runtime type information
     TypeName("volumeFraction");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        VolumeFraction
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& modelName
-        );
+    //- Construct from dictionary
+    VolumeFraction(const dictionary& dict,
+                   CloudType& owner,
+                   const word& modelName);
 
-        //- Construct copy
-        VolumeFraction(const VolumeFraction<CloudType>& vf);
+    //- Construct copy
+    VolumeFraction(const VolumeFraction<CloudType>& vf);
 
-        //- Construct and return a clone
-        virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
-        {
-            return autoPtr<CloudFunctionObject<CloudType>>
-            (
-                new VolumeFraction<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
+    {
+        return autoPtr<CloudFunctionObject<CloudType>>(
+            new VolumeFraction<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -101,10 +92,10 @@ public:
 
     // Member Functions
 
-        // Evaluation
+    // Evaluation
 
-            //- Post-evolve hook
-            virtual void postEvolve();
+    //- Post-evolve hook
+    virtual void postEvolve();
 };
 
 
@@ -115,7 +106,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "VolumeFraction.C"
+#include "VolumeFraction.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

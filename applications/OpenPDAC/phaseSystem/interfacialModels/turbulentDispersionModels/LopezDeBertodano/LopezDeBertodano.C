@@ -32,34 +32,26 @@ namespace Foam
 {
 namespace turbulentDispersionModels
 {
-    defineTypeNameAndDebug(LopezDeBertodano, 0);
-    addToRunTimeSelectionTable
-    (
-        turbulentDispersionModel,
-        LopezDeBertodano,
-        dictionary
-    );
+defineTypeNameAndDebug(LopezDeBertodano, 0);
+addToRunTimeSelectionTable(turbulentDispersionModel,
+                           LopezDeBertodano,
+                           dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::turbulentDispersionModels::LopezDeBertodano::LopezDeBertodano
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    dispersedTurbulentDispersionModel(dict, interface),
-    Ctd_("Ctd", dimless, dict)
-{}
+Foam::turbulentDispersionModels::LopezDeBertodano::LopezDeBertodano(
+    const dictionary& dict, const phaseInterface& interface)
+: dispersedTurbulentDispersionModel(dict, interface), Ctd_("Ctd", dimless, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::turbulentDispersionModels::LopezDeBertodano::~LopezDeBertodano()
-{}
+Foam::turbulentDispersionModels::LopezDeBertodano::~LopezDeBertodano() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -67,10 +59,7 @@ Foam::turbulentDispersionModels::LopezDeBertodano::~LopezDeBertodano()
 Foam::tmp<Foam::volScalarField>
 Foam::turbulentDispersionModels::LopezDeBertodano::D() const
 {
-    return
-        Ctd_
-       *interface_.continuous().rho()
-       *continuousTurbulence().k();
+    return Ctd_ * interface_.continuous().rho() * continuousTurbulence().k();
 }
 
 

@@ -48,21 +48,15 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class BasePhaseModel>
-class InertPhaseModel
-:
-    public BasePhaseModel
+class InertPhaseModel : public BasePhaseModel
 {
 public:
-
     // Constructors
 
-        InertPhaseModel
-        (
-            const phaseSystem& fluid,
-            const word& phaseName,
-            const bool referencePhase,
-            const label index
-        );
+    InertPhaseModel(const phaseSystem& fluid,
+                    const word& phaseName,
+                    const bool referencePhase,
+                    const label index);
 
 
     //- Destructor
@@ -71,17 +65,17 @@ public:
 
     // Member Functions
 
-        //- Return whether the phase is inert (i.e., not reacting)
-        virtual bool inert() const;
+    //- Return whether the phase is inert (i.e., not reacting)
+    virtual bool inert() const;
 
-        //- Return the consumption rate for a specie
-        virtual tmp<volScalarField::Internal> R(const label speciei) const;
+    //- Return the consumption rate for a specie
+    virtual tmp<volScalarField::Internal> R(const label speciei) const;
 
-        //- Return consumption rate matrix for a specie
-        virtual tmp<fvScalarMatrix> R(volScalarField& Yi) const;
+    //- Return consumption rate matrix for a specie
+    virtual tmp<fvScalarMatrix> R(volScalarField& Yi) const;
 
-        //- Return the heat release rate
-        virtual tmp<volScalarField> Qdot() const;
+    //- Return the heat release rate
+    virtual tmp<volScalarField> Qdot() const;
 };
 
 
@@ -92,7 +86,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "InertPhaseModel.C"
+#include "InertPhaseModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

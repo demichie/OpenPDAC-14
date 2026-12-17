@@ -89,40 +89,29 @@ namespace Foam
 class integrationScheme
 {
 public:
-
     //- Runtime type information
     TypeName("integrationScheme");
 
 
     //- Declare runtime constructor selection table
 
-         declareRunTimeSelectionTable
-         (
-             autoPtr,
-             integrationScheme,
-             word,
-             (),
-             ()
-         );
+    declareRunTimeSelectionTable(autoPtr, integrationScheme, word, (), ());
 
 
     // Constructors
 
-        //- Construct
-        integrationScheme();
+    //- Construct
+    integrationScheme();
 
-        //- Construct and return clone
-        virtual autoPtr<integrationScheme> clone() const = 0;
+    //- Construct and return clone
+    virtual autoPtr<integrationScheme> clone() const = 0;
 
 
     // Selectors
 
-        //- Select an integration scheme
-        static autoPtr<integrationScheme> New
-        (
-            const word& phiName,
-            const dictionary& dict
-        );
+    //- Select an integration scheme
+    static autoPtr<integrationScheme> New(const word& phiName,
+                                          const dictionary& dict);
 
 
     //- Destructor
@@ -131,43 +120,34 @@ public:
 
     // Member Functions
 
-        //- Perform the integration explicitly
-        template<class Type>
-        static Type explicitDelta
-        (
-            const Type& phi,
-            const scalar dtEff,
-            const Type& Alpha,
-            const scalar Beta
-        );
+    //- Perform the integration explicitly
+    template<class Type>
+    static Type explicitDelta(const Type& phi,
+                              const scalar dtEff,
+                              const Type& Alpha,
+                              const scalar Beta);
 
-        //- Perform the integration
-        template<class Type>
-        Type delta
-        (
-            const Type& phi,
-            const scalar dt,
-            const Type& Alpha,
-            const scalar Beta
-        ) const;
+    //- Perform the integration
+    template<class Type>
+    Type delta(const Type& phi,
+               const scalar dt,
+               const Type& Alpha,
+               const scalar Beta) const;
 
-        //- Perform a part of the integration
-        template<class Type>
-        Type partialDelta
-        (
-            const Type& phi,
-            const scalar dt,
-            const Type& Alpha,
-            const scalar Beta,
-            const Type& alphai,
-            const scalar betai
-        ) const;
+    //- Perform a part of the integration
+    template<class Type>
+    Type partialDelta(const Type& phi,
+                      const scalar dt,
+                      const Type& Alpha,
+                      const scalar Beta,
+                      const Type& alphai,
+                      const scalar betai) const;
 
-        //- Return the integration effective time step
-        virtual scalar dtEff(const scalar dt, const scalar Beta) const = 0;
+    //- Return the integration effective time step
+    virtual scalar dtEff(const scalar dt, const scalar Beta) const = 0;
 
-        //- Return the integral of the effective time step
-        virtual scalar sumDtEff(const scalar dt, const scalar Beta) const = 0;
+    //- Return the integral of the effective time step
+    virtual scalar sumDtEff(const scalar dt, const scalar Beta) const = 0;
 };
 
 
@@ -178,7 +158,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "integrationSchemeTemplates.C"
+#include "integrationSchemeTemplates.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

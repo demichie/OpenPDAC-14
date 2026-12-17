@@ -66,10 +66,8 @@ Foam::dragModels::NonSphericalWenYu::CdRe() const
     const volScalarField Res(alpha2 * interface_.Re());
 
     // Join the two branches where they agree, without a jump at 1000.
-    const volScalarField CdsRes
-    (
-        max(24*(1.0 + 0.15*pow(Res, 0.687)), 0.44*Res)
-    );
+    const volScalarField CdsRes(
+        max(24 * (1.0 + 0.15 * pow(Res, 0.687)), 0.44 * Res));
 
     return CdsRes / sphericity_ * pow(alpha2, -3.65)
          * max(interface_.continuous(),

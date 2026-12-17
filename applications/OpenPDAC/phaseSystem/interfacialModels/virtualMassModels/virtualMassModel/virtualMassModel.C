@@ -29,9 +29,9 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(virtualMassModel, 0);
-    defineBlendedInterfacialModelTypeNameAndDebug(virtualMassModel, 0);
-    defineRunTimeSelectionTable(virtualMassModel, dictionary);
+defineTypeNameAndDebug(virtualMassModel, 0);
+defineBlendedInterfacialModelTypeNameAndDebug(virtualMassModel, 0);
+defineRunTimeSelectionTable(virtualMassModel, dictionary);
 }
 
 const Foam::dimensionSet Foam::virtualMassModel::dimK(dimDensity);
@@ -39,40 +39,27 @@ const Foam::dimensionSet Foam::virtualMassModel::dimK(dimDensity);
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::virtualMassModel::virtualMassModel
-(
-    const dictionary& dict,
-    const phaseInterface& interface,
-    const bool registerObject
-)
-:
-    regIOobject
-    (
-        IOobject
-        (
-            IOobject::groupName(typeName, interface.name()),
-            interface.mesh().time().name(),
-            interface.mesh(),
-            IOobject::NO_READ,
-            IOobject::NO_WRITE,
-            registerObject
-        )
-    )
-{}
+Foam::virtualMassModel::virtualMassModel(const dictionary& dict,
+                                         const phaseInterface& interface,
+                                         const bool registerObject)
+: regIOobject(IOobject(IOobject::groupName(typeName, interface.name()),
+                       interface.mesh().time().name(),
+                       interface.mesh(),
+                       IOobject::NO_READ,
+                       IOobject::NO_WRITE,
+                       registerObject))
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::virtualMassModel::~virtualMassModel()
-{}
+Foam::virtualMassModel::~virtualMassModel() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-bool Foam::virtualMassModel::writeData(Ostream& os) const
-{
-    return os.good();
-}
+bool Foam::virtualMassModel::writeData(Ostream& os) const { return os.good(); }
 
 
 Foam::tmp<Foam::volScalarField> Foam::blendedVirtualMassModel::K() const

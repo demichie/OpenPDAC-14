@@ -53,40 +53,30 @@ namespace Foam
 class liftModel
 {
 public:
-
     //- Runtime type information
     TypeName("liftModel");
 
 
     // Declare runtime construction
 
-        declareRunTimeSelectionTable
-        (
-            autoPtr,
-            liftModel,
-            dictionary,
-            (
-                const dictionary& dict,
-                const phaseInterface& interface
-            ),
-            (dict, interface)
-        );
+    declareRunTimeSelectionTable(autoPtr,
+                                 liftModel,
+                                 dictionary,
+                                 (const dictionary& dict,
+                                  const phaseInterface& interface),
+                                 (dict, interface));
 
 
     // Static Data Members
 
-        //- Force dimensions
-        static const dimensionSet dimF;
+    //- Force dimensions
+    static const dimensionSet dimF;
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        liftModel
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    liftModel(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -95,27 +85,21 @@ public:
 
     // Selectors
 
-        static autoPtr<liftModel> New
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool outer = false
-        );
+    static autoPtr<liftModel> New(const dictionary& dict,
+                                  const phaseInterface& interface,
+                                  const bool outer = false);
 
-        static autoPtr<liftModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface
-        );
+    static autoPtr<liftModel> New(const UPtrList<const dictionary>& subDicts,
+                                  const phaseInterface& interface);
 
 
     // Member Functions
 
-        //- Return lift force
-        virtual tmp<volVectorField> F() const = 0;
+    //- Return lift force
+    virtual tmp<volVectorField> F() const = 0;
 
-        //- Return face lift force
-        virtual tmp<surfaceScalarField> Ff() const = 0;
+    //- Return face lift force
+    virtual tmp<surfaceScalarField> Ff() const = 0;
 };
 
 
@@ -123,43 +107,35 @@ public:
                       Class blendedLiftModel Declaration
 \*---------------------------------------------------------------------------*/
 
-class blendedLiftModel
-:
-    public BlendedInterfacialModel<liftModel>
+class blendedLiftModel : public BlendedInterfacialModel<liftModel>
 {
 public:
-
     // Constructors
 
-        //- Inherit base class constructors
-        using BlendedInterfacialModel<liftModel>::BlendedInterfacialModel;
+    //- Inherit base class constructors
+    using BlendedInterfacialModel<liftModel>::BlendedInterfacialModel;
 
 
     // Selectors
 
-        inline static autoPtr<blendedLiftModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface,
-            const dictionary& blendingDict
-        )
-        {
-            return autoPtr<blendedLiftModel>
-            (
-                new blendedLiftModel(subDicts, interface, blendingDict)
-            );
-        }
+    inline static autoPtr<blendedLiftModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface,
+        const dictionary& blendingDict)
+    {
+        return autoPtr<blendedLiftModel>(
+            new blendedLiftModel(subDicts, interface, blendingDict));
+    }
 
 
     // Member Functions
 
-        //- Return lift force
-        tmp<volVectorField> F() const;
+    //- Return lift force
+    tmp<volVectorField> F() const;
 
-        //- Return face lift force
-        tmp<surfaceScalarField> Ff() const;
+    //- Return face lift force
+    tmp<surfaceScalarField> Ff() const;
 };
-
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

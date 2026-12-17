@@ -61,40 +61,35 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class ReitzDiwakar
-:
-    public BreakupModel<CloudType>
+class ReitzDiwakar : public BreakupModel<CloudType>
 {
     // Private Data
 
-        scalar Cbag_;
-        scalar Cb_;
-        scalar Cstrip_;
-        scalar Cs_;
+    scalar Cbag_;
+    scalar Cb_;
+    scalar Cstrip_;
+    scalar Cs_;
 
 
 public:
-
     //- Runtime type information
     TypeName("ReitzDiwakar");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        ReitzDiwakar(const dictionary&, CloudType&);
+    //- Construct from dictionary
+    ReitzDiwakar(const dictionary&, CloudType&);
 
-        //- Construct copy
-        ReitzDiwakar(const ReitzDiwakar<CloudType>& bum);
+    //- Construct copy
+    ReitzDiwakar(const ReitzDiwakar<CloudType>& bum);
 
-        //- Construct and return a clone
-        virtual autoPtr<BreakupModel<CloudType>> clone() const
-        {
-            return autoPtr<BreakupModel<CloudType>>
-            (
-                new ReitzDiwakar<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<BreakupModel<CloudType>> clone() const
+    {
+        return autoPtr<BreakupModel<CloudType>>(
+            new ReitzDiwakar<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -103,32 +98,29 @@ public:
 
     // Member Functions
 
-        //- Update the parcel properties
-        virtual bool update
-        (
-            const scalar dt,
-            const vector& g,
-            scalar& d,
-            scalar& tc,
-            scalar& ms,
-            scalar& nParticle,
-            scalar& KHindex,
-            scalar& y,
-            scalar& yDot,
-            const scalar d0,
-            const scalar rho,
-            const scalar mu,
-            const scalar sigma,
-            const vector& U,
-            const scalar rhoc,
-            const scalar muc,
-            const vector& Urel,
-            const scalar Urmag,
-            const scalar tMom,
-            const label injectori,
-            scalar& dChild,
-            scalar& massChild
-        );
+    //- Update the parcel properties
+    virtual bool update(const scalar dt,
+                        const vector& g,
+                        scalar& d,
+                        scalar& tc,
+                        scalar& ms,
+                        scalar& nParticle,
+                        scalar& KHindex,
+                        scalar& y,
+                        scalar& yDot,
+                        const scalar d0,
+                        const scalar rho,
+                        const scalar mu,
+                        const scalar sigma,
+                        const vector& U,
+                        const scalar rhoc,
+                        const scalar muc,
+                        const vector& Urel,
+                        const scalar Urmag,
+                        const scalar tMom,
+                        const label injectori,
+                        scalar& dChild,
+                        scalar& massChild);
 };
 
 
@@ -139,7 +131,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ReitzDiwakar.C"
+#include "ReitzDiwakar.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

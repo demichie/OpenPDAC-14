@@ -29,15 +29,11 @@ License
 
 template<class CloudType>
 Foam::autoPtr<Foam::PhaseChangeModel<CloudType>>
-Foam::PhaseChangeModel<CloudType>::New
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::PhaseChangeModel<CloudType>::New(const dictionary& dict, CloudType& owner)
 {
     const word modelType(dict.lookup("phaseChangeModel"));
 
-    Info<< indentOrNl << "Selecting phase change model " << modelType << endl;
+    Info << indentOrNl << "Selecting phase change model " << modelType << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(modelType);
@@ -45,11 +41,9 @@ Foam::PhaseChangeModel<CloudType>::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalErrorInFunction
-            << "Unknown phase change model type "
-            << modelType << nl << nl
+            << "Unknown phase change model type " << modelType << nl << nl
             << "Valid phase change model types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+            << dictionaryConstructorTablePtr_->sortedToc() << exit(FatalError);
     }
 
     return autoPtr<PhaseChangeModel<CloudType>>(cstrIter()(dict, owner));

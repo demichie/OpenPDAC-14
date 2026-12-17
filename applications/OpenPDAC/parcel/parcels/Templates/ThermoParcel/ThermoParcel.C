@@ -33,11 +33,8 @@ using namespace Foam::constant;
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::ThermoParcel<ParcelType>::setCellValues
-(
-    TrackCloudType& cloud,
-    trackingData& td
-)
+void Foam::ThermoParcel<ParcelType>::setCellValues(TrackCloudType& cloud,
+                                                   trackingData& td)
 {
     ParcelType::setCellValues(cloud, td);
 
@@ -51,9 +48,9 @@ void Foam::ThermoParcel<ParcelType>::setCellValues
     {
         if (debug)
         {
-            WarningInFunction
-                << "Limiting observed temperature in cell " << this->cell()
-                << " to " << cloud.constProps().TMin() <<  nl << endl;
+            WarningInFunction << "Limiting observed temperature in cell "
+                              << this->cell() << " to "
+                              << cloud.constProps().TMin() << nl << endl;
         }
 
         td.Tc() = cloud.constProps().TMin();
@@ -63,25 +60,21 @@ void Foam::ThermoParcel<ParcelType>::setCellValues
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::ThermoParcel<ParcelType>::cellValueSourceCorrection
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar dt
-)
+void Foam::ThermoParcel<ParcelType>::cellValueSourceCorrection(
+    TrackCloudType& cloud, trackingData& td, const scalar dt)
 {
-    td.Uc() += cloud.UTransRef()[this->cell()]/this->massCell(td);
+    td.Uc() += cloud.UTransRef()[this->cell()] / this->massCell(td);
 
     const scalar CpMean = td.CpInterp().psi()[this->cell()];
-    td.Tc() += cloud.hsTransRef()[this->cell()]/(CpMean*this->massCell(td));
+    td.Tc() += cloud.hsTransRef()[this->cell()] / (CpMean * this->massCell(td));
 
     if (td.Tc() < cloud.constProps().TMin())
     {
         if (debug)
         {
-            WarningInFunction
-                << "Limiting observed temperature in cell " << this->cell()
-                << " to " << cloud.constProps().TMin() <<  nl << endl;
+            WarningInFunction << "Limiting observed temperature in cell "
+                              << this->cell() << " to "
+                              << cloud.constProps().TMin() << nl << endl;
         }
 
         td.Tc() = cloud.constProps().TMin();
@@ -91,8 +84,7 @@ void Foam::ThermoParcel<ParcelType>::cellValueSourceCorrection
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::ThermoParcel<ParcelType>::calcSurfaceValues
-(
+void Foam::ThermoParcel<ParcelType>::calcSurfaceValues(
     const TrackCloudType& cloud,
     const trackingData& td,
     const scalar T,
@@ -100,46 +92,41 @@ void Foam::ThermoParcel<ParcelType>::calcSurfaceValues
     scalar& rhos,
     scalar& mus,
     scalar& Pr,
-    scalar& kappas
-) const
+    scalar& kappas) const
 {
     // Surface temperature using two thirds rule
-    Ts = (2.0*T + td.Tc())/3.0;
+    Ts = (2.0 * T + td.Tc()) / 3.0;
 
     if (Ts < cloud.constProps().TMin())
     {
         if (debug)
         {
-            WarningInFunction
-                << "Limiting parcel surface temperature to "
-                << cloud.constProps().TMin() <<  nl << endl;
+            WarningInFunction << "Limiting parcel surface temperature to "
+                              << cloud.constProps().TMin() << nl << endl;
         }
 
         Ts = cloud.constProps().TMin();
     }
 
     // Assuming thermo props vary linearly with T for small d(T)
-    const scalar TRatio = td.Tc()/Ts;
+    const scalar TRatio = td.Tc() / Ts;
 
-    rhos = td.rhoc()*TRatio;
+    rhos = td.rhoc() * TRatio;
 
     tetIndices tetIs = this->currentTetIndices(td.mesh);
-    mus = td.muInterp().interpolate(this->coordinates(), tetIs)/TRatio;
-    kappas = td.kappaInterp().interpolate(this->coordinates(), tetIs)/TRatio;
+    mus = td.muInterp().interpolate(this->coordinates(), tetIs) / TRatio;
+    kappas = td.kappaInterp().interpolate(this->coordinates(), tetIs) / TRatio;
 
-    Pr = td.Cpc()*mus/kappas;
+    Pr = td.Cpc() * mus / kappas;
     Pr = max(rootVSmall, Pr);
 }
 
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::ThermoParcel<ParcelType>::calc
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar dt
-)
+void Foam::ThermoParcel<ParcelType>::calc(TrackCloudType& cloud,
+                                          trackingData& td,
+                                          const scalar dt)
 {
     // Define local properties at beginning of time step
     // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -188,20 +175,8 @@ void Foam::ThermoParcel<ParcelType>::calc
     scalar NCpW = 0.0;
 
     // Calculate new particle temperature
-    this->T_ =
-        this->calcHeatTransfer
-        (
-            cloud,
-            td,
-            dt,
-            Re,
-            Pr,
-            kappas,
-            NCpW,
-            Sh,
-            dhsTrans,
-            Sph
-        );
+    this->T_ = this->calcHeatTransfer(
+        cloud, td, dt, Re, Pr, kappas, NCpW, Sh, dhsTrans, Sph);
 
     // Update the heat capacity
     static const scalarField Y(1, 1);
@@ -221,25 +196,25 @@ void Foam::ThermoParcel<ParcelType>::calc
     if (cloud.solution().coupled())
     {
         // Update momentum transfer
-        cloud.UTransRef()[this->cell()] += np0*dUTrans;
+        cloud.UTransRef()[this->cell()] += np0 * dUTrans;
 
         // Update momentum transfer coefficient
-        cloud.UCoeffRef()[this->cell()] += np0*Spu;
+        cloud.UCoeffRef()[this->cell()] += np0 * Spu;
 
         // Update sensible enthalpy transfer
-        cloud.hsTransRef()[this->cell()] += np0*dhsTrans;
+        cloud.hsTransRef()[this->cell()] += np0 * dhsTrans;
 
         // Update sensible enthalpy coefficient
-        cloud.hsCoeffRef()[this->cell()] += np0*Sph;
+        cloud.hsCoeffRef()[this->cell()] += np0 * Sph;
 
         // Update radiation fields
         if (cloud.radiation())
         {
             const scalar ap = this->areaP();
             const scalar T4 = pow4(T0);
-            cloud.radAreaP()[this->cell()] += dt*np0*ap;
-            cloud.radT4()[this->cell()] += dt*np0*T4;
-            cloud.radAreaPT4()[this->cell()] += dt*np0*ap*T4;
+            cloud.radAreaP()[this->cell()] += dt * np0 * ap;
+            cloud.radT4()[this->cell()] += dt * np0 * T4;
+            cloud.radAreaPT4()[this->cell()] += dt * np0 * ap * T4;
         }
     }
 }
@@ -247,27 +222,20 @@ void Foam::ThermoParcel<ParcelType>::calc
 
 template<class ParcelType>
 template<class TrackCloudType>
-Foam::scalar Foam::ThermoParcel<ParcelType>::calcHeatTransfer
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar dt,
-    const scalar Re,
-    const scalar Pr,
-    const scalar kappa,
-    const scalar NCpW,
-    const scalar Sh,
-    scalar& dhsTrans,
-    scalar& Sph
-)
+Foam::scalar
+Foam::ThermoParcel<ParcelType>::calcHeatTransfer(TrackCloudType& cloud,
+                                                 trackingData& td,
+                                                 const scalar dt,
+                                                 const scalar Re,
+                                                 const scalar Pr,
+                                                 const scalar kappa,
+                                                 const scalar NCpW,
+                                                 const scalar Sh,
+                                                 scalar& dhsTrans,
+                                                 scalar& Sph)
 {
-    if
-    (
-        isType<NoHeatTransfer<typename TrackCloudType::thermoCloudType>>
-        (
-            cloud.heatTransfer()
-        )
-    )
+    if (isType<NoHeatTransfer<typename TrackCloudType::thermoCloudType>>(
+            cloud.heatTransfer()))
     {
         return T_;
     }
@@ -276,14 +244,14 @@ Foam::scalar Foam::ThermoParcel<ParcelType>::calcHeatTransfer
     const scalar rho = this->rho();
     const scalar As = this->areaS(d);
     const scalar V = this->volume(d);
-    const scalar m = rho*V;
+    const scalar m = rho * V;
 
     // Calc heat transfer coefficient
     scalar htc = cloud.heatTransfer().htc(d, Re, Pr, kappa, NCpW);
 
     // Calculate the integration coefficients
-    const scalar bcp = htc*As/(m*Cp_);
-    const scalar acp = bcp*td.Tc();
+    const scalar bcp = htc * As / (m * Cp_);
+    const scalar acp = bcp * td.Tc();
     scalar ancp = Sh;
     if (cloud.radiation())
     {
@@ -292,22 +260,22 @@ Foam::scalar Foam::ThermoParcel<ParcelType>::calcHeatTransfer
         const scalar sigma = physicoChemical::sigma.value();
         const scalar epsilon = cloud.constProps().epsilon0();
 
-        ancp += As*epsilon*(Gc/4.0 - sigma*pow4(T_));
+        ancp += As * epsilon * (Gc / 4.0 - sigma * pow4(T_));
     }
-    ancp /= m*Cp_;
+    ancp /= m * Cp_;
 
     // Integrate to find the new parcel temperature
     const scalar deltaT = cloud.TIntegrator().delta(T_, dt, acp + ancp, bcp);
-    const scalar deltaTncp = ancp*dt;
+    const scalar deltaTncp = ancp * dt;
     const scalar deltaTcp = deltaT - deltaTncp;
 
     // Calculate the new temperature and the enthalpy transfer terms
     scalar Tnew = T_ + deltaT;
     Tnew = min(max(Tnew, cloud.constProps().TMin()), cloud.constProps().TMax());
 
-    dhsTrans -= m*Cp_*deltaTcp;
+    dhsTrans -= m * Cp_ * deltaTcp;
 
-    Sph = dt*m*Cp_*bcp;
+    Sph = dt * m * Cp_ * bcp;
 
     return Tnew;
 }
@@ -316,15 +284,10 @@ Foam::scalar Foam::ThermoParcel<ParcelType>::calcHeatTransfer
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
-Foam::ThermoParcel<ParcelType>::ThermoParcel
-(
-    const ThermoParcel<ParcelType>& p
-)
-:
-    ParcelType(p),
-    T_(p.T_),
-    Cp_(p.Cp_)
-{}
+Foam::ThermoParcel<ParcelType>::ThermoParcel(const ThermoParcel<ParcelType>& p)
+: ParcelType(p), T_(p.T_), Cp_(p.Cp_)
+{
+}
 
 
 // * * * * * * * * * * * * * * IOStream operators  * * * * * * * * * * * * * //

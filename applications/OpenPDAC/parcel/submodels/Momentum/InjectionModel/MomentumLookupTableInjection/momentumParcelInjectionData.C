@@ -29,37 +29,29 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(momentumParcelInjectionData, 0);
+defineTypeNameAndDebug(momentumParcelInjectionData, 0);
 }
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::momentumParcelInjectionData::momentumParcelInjectionData()
-:
-    x_(point::zero),
-    U_(Zero),
-    d_(0.0),
-    rho_(0.0),
-    mDot_(0.0)
-{}
+: x_(point::zero), U_(Zero), d_(0.0), rho_(0.0), mDot_(0.0)
+{
+}
 
 
-Foam::momentumParcelInjectionData::momentumParcelInjectionData
-(
-    const dictionary& dict
-)
-:
-    x_(dict.lookup("x")),
-    U_(dict.lookup("U")),
-    d_(dict.template lookup<scalar>("d")),
-    rho_(dict.template lookup<scalar>("rho")),
-    mDot_(dict.template lookup<scalar>("mDot"))
-{}
+Foam::momentumParcelInjectionData::momentumParcelInjectionData(
+    const dictionary& dict)
+: x_(dict.lookup("x")), U_(dict.lookup("U")),
+  d_(dict.template lookup<scalar>("d")),
+  rho_(dict.template lookup<scalar>("rho")),
+  mDot_(dict.template lookup<scalar>("mDot"))
+{
+}
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::momentumParcelInjectionData::~momentumParcelInjectionData()
-{}
+Foam::momentumParcelInjectionData::~momentumParcelInjectionData() {}
 
 
 // ************************************************************************* //

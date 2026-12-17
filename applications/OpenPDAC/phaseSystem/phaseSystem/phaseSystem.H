@@ -197,8 +197,7 @@ protected:
     Switch includeG0primeInPPrime_;
 
     //- Surface tension models
-        surfaceTensionCoefficientModelTable
-            surfaceTensionCoefficientModels_;
+    surfaceTensionCoefficientModelTable surfaceTensionCoefficientModels_;
 
 
     // Protected Member Functions

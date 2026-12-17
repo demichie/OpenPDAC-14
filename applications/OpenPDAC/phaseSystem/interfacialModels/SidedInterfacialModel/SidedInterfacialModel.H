@@ -49,34 +49,31 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class ModelType>
-class SidedInterfacialModel
-:
-    public regIOobject
+class SidedInterfacialModel : public regIOobject
 {
     // Private Data
 
-        //- The interface
-        const phaseInterface interface_;
+    //- The interface
+    const phaseInterface interface_;
 
-        //- Model for within phase 1
-        autoPtr<ModelType> modelInPhase1_;
+    //- Model for within phase 1
+    autoPtr<ModelType> modelInPhase1_;
 
-        //- Model for within phase 2
-        autoPtr<ModelType> modelInPhase2_;
+    //- Model for within phase 2
+    autoPtr<ModelType> modelInPhase2_;
 
 
 public:
-
     //- Public Type Definitions
 
-        //- The underlying model type
-        typedef ModelType modelType;
+    //- The underlying model type
+    typedef ModelType modelType;
 
-        //- Required phase interface types
-        typedef TypeSet<sidedPhaseInterface> requiredPhaseInterfaces;
+    //- Required phase interface types
+    typedef TypeSet<sidedPhaseInterface> requiredPhaseInterfaces;
 
-        //- Allowed phase interface types
-        typedef TypeSet<sidedPhaseInterface> allowedPhaseInterfaces;
+    //- Allowed phase interface types
+    typedef TypeSet<sidedPhaseInterface> allowedPhaseInterfaces;
 
 
     //- Runtime type information
@@ -85,20 +82,14 @@ public:
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        template<class ... Args>
-        SidedInterfacialModel
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface,
-            const Args& ... args
-        );
+    //- Construct from a dictionary and an interface
+    template<class... Args>
+    SidedInterfacialModel(const UPtrList<const dictionary>& subDicts,
+                          const phaseInterface& interface,
+                          const Args&... args);
 
-        //- Disallow default bitwise copy construction
-        SidedInterfacialModel
-        (
-            const SidedInterfacialModel<ModelType>&
-        ) = delete;
+    //- Disallow default bitwise copy construction
+    SidedInterfacialModel(const SidedInterfacialModel<ModelType>&) = delete;
 
 
     //- Destructor
@@ -107,26 +98,26 @@ public:
 
     // Member Functions
 
-        //- Access the interface
-        const phaseInterface& interface() const;
+    //- Access the interface
+    const phaseInterface& interface() const;
 
-        //- Does a model exist in the given phase?
-        bool haveModelInThe(const phaseModel& phase) const;
+    //- Does a model exist in the given phase?
+    bool haveModelInThe(const phaseModel& phase) const;
 
-        //- Access the model within the given phase
-        const ModelType& modelInThe(const phaseModel& phase) const;
+    //- Access the model within the given phase
+    const ModelType& modelInThe(const phaseModel& phase) const;
 
-        //- Access the model within the given phase
-        ModelType& modelInThe(const phaseModel& phase);
+    //- Access the model within the given phase
+    ModelType& modelInThe(const phaseModel& phase);
 
-        //- Dummy write for regIOobject
-        bool writeData(Ostream& os) const;
+    //- Dummy write for regIOobject
+    bool writeData(Ostream& os) const;
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const SidedInterfacialModel<ModelType>&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const SidedInterfacialModel<ModelType>&) = delete;
 };
 
 
@@ -134,15 +125,12 @@ public:
 
 #define defineSidedInterfacialModelTypeNameAndDebug(ModelType, DebugSwitch)    \
                                                                                \
-    defineTemplateTypeNameAndDebugWithName                                     \
-    (                                                                          \
+    defineTemplateTypeNameAndDebugWithName(                                    \
         SidedInterfacialModel<ModelType>,                                      \
-        (                                                                      \
-            word(SidedInterfacialModel<ModelType>::typeName_()) + "<"          \
-          + ModelType::typeName + ">"                                          \
-        ).c_str(),                                                             \
-        DebugSwitch                                                            \
-    );
+        (word(SidedInterfacialModel<ModelType>::typeName_()) + "<"             \
+         + ModelType::typeName + ">")                                          \
+            .c_str(),                                                          \
+        DebugSwitch);
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -152,7 +140,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "SidedInterfacialModel.C"
+#include "SidedInterfacialModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

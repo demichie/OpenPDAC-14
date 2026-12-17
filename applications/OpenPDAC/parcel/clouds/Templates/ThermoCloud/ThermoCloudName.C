@@ -29,7 +29,7 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(ThermoCloudName, 0);
+defineTypeNameAndDebug(ThermoCloudName, 0);
 }
 
 

@@ -43,13 +43,13 @@ SourceFiles
 
 namespace Foam
 {
-    typedef MomentumParcel<particle> momentumParcel;
+typedef MomentumParcel<particle> momentumParcel;
 
-    template<>
-    inline bool contiguous<momentumParcel>()
-    {
-        return true;
-    }
+template<>
+inline bool contiguous<momentumParcel>()
+{
+    return true;
+}
 }
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

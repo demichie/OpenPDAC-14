@@ -35,14 +35,9 @@ namespace radiationModels
 {
 namespace scatterModels
 {
-    defineTypeNameAndDebug(cloud, 0);
+defineTypeNameAndDebug(cloud, 0);
 
-    addToRunTimeSelectionTable
-    (
-        scatterModel,
-        cloud,
-        dictionary
-    );
+addToRunTimeSelectionTable(scatterModel, cloud, dictionary);
 }
 }
 }
@@ -50,21 +45,16 @@ namespace scatterModels
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::radiationModels::scatterModels::cloud::cloud
-(
-    const dictionary& dict,
-    const fvMesh& mesh
-)
-:
-    scatterModel(mesh),
-    cloudNames_(dict.lookup("cloudNames"))
-{}
+Foam::radiationModels::scatterModels::cloud::cloud(const dictionary& dict,
+                                                   const fvMesh& mesh)
+: scatterModel(mesh), cloudNames_(dict.lookup("cloudNames"))
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::radiationModels::scatterModels::cloud::~cloud()
-{}
+Foam::radiationModels::scatterModels::cloud::~cloud() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -72,15 +62,8 @@ Foam::radiationModels::scatterModels::cloud::~cloud()
 Foam::tmp<Foam::volScalarField>
 Foam::radiationModels::scatterModels::cloud::sigmaEff() const
 {
-    tmp<volScalarField> tsigma
-    (
-        volScalarField::New
-        (
-            "sigma",
-            mesh_,
-            dimensionedScalar(dimless/dimLength, 0)
-        )
-    );
+    tmp<volScalarField> tsigma(volScalarField::New(
+        "sigma", mesh_, dimensionedScalar(dimless / dimLength, 0)));
 
     forAll(cloudNames_, i)
     {
@@ -90,7 +73,7 @@ Foam::radiationModels::scatterModels::cloud::sigmaEff() const
         tsigma.ref() += tc.sigmap();
     }
 
-    return 3.0*tsigma;
+    return 3.0 * tsigma;
 }
 
 

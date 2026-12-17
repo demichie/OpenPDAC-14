@@ -27,50 +27,43 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(CorrectionLimitingMethod, 0);
-    defineRunTimeSelectionTable(CorrectionLimitingMethod, dictionary);
+defineTypeNameAndDebug(CorrectionLimitingMethod, 0);
+defineRunTimeSelectionTable(CorrectionLimitingMethod, dictionary);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::CorrectionLimitingMethod::CorrectionLimitingMethod
-(
-    const dictionary& dict
-)
-{}
+Foam::CorrectionLimitingMethod::CorrectionLimitingMethod(const dictionary& dict)
+{
+}
 
 
-Foam::CorrectionLimitingMethod::CorrectionLimitingMethod
-(
-    const CorrectionLimitingMethod& cl
-)
-{}
+Foam::CorrectionLimitingMethod::CorrectionLimitingMethod(
+    const CorrectionLimitingMethod& cl)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * * //
 
 Foam::autoPtr<Foam::CorrectionLimitingMethod>
-Foam::CorrectionLimitingMethod::New
-(
-    const dictionary& dict
-)
+Foam::CorrectionLimitingMethod::New(const dictionary& dict)
 {
     word modelType(dict.lookup("type"));
 
-    Info<< indentOrNl << "Selecting correction limiter " << modelType << endl;
+    Info << indentOrNl << "Selecting correction limiter " << modelType << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(modelType);
 
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
-        FatalErrorInFunction
-            << "Unknown correction limiter type " << modelType
-            << ", constructor not in hash table" << nl << nl
-            << "    Valid correction limiter types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << abort(FatalError);
+        FatalErrorInFunction << "Unknown correction limiter type " << modelType
+                             << ", constructor not in hash table" << nl << nl
+                             << "    Valid correction limiter types are:" << nl
+                             << dictionaryConstructorTablePtr_->sortedToc()
+                             << abort(FatalError);
     }
 
     return autoPtr<CorrectionLimitingMethod>(cstrIter()(dict));
@@ -79,8 +72,7 @@ Foam::CorrectionLimitingMethod::New
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::CorrectionLimitingMethod::~CorrectionLimitingMethod()
-{}
+Foam::CorrectionLimitingMethod::~CorrectionLimitingMethod() {}
 
 
 // ************************************************************************* //

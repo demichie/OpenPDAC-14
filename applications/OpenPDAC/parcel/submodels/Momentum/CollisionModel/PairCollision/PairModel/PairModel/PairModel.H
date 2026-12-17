@@ -54,44 +54,32 @@ class PairModel
 {
     // Private Data
 
-        //- The CollisionModel dictionary
-        const dictionary& dict_;
+    //- The CollisionModel dictionary
+    const dictionary& dict_;
 
-        //- Reference to the owner cloud class
-        CloudType& owner_;
+    //- Reference to the owner cloud class
+    CloudType& owner_;
 
-        //- The coefficients dictionary
-        const dictionary coeffDict_;
+    //- The coefficients dictionary
+    const dictionary coeffDict_;
 
 
 public:
-
     //- Runtime type information
     TypeName("pairModel");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        PairModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            CloudType& owner
-        ),
-        (dict, owner)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 PairModel,
+                                 dictionary,
+                                 (const dictionary& dict, CloudType& owner),
+                                 (dict, owner));
 
 
     // Constructors
 
-        //- Construct from components
-        PairModel
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& type
-        );
+    //- Construct from components
+    PairModel(const dictionary& dict, CloudType& owner, const word& type);
 
 
     //- Destructor
@@ -99,42 +87,36 @@ public:
 
 
     //- Selector
-    static autoPtr<PairModel<CloudType>> New
-    (
-        const dictionary& dict,
-        CloudType& owner
-    );
+    static autoPtr<PairModel<CloudType>> New(const dictionary& dict,
+                                             CloudType& owner);
 
 
     // Access
 
-        //- Return the owner cloud object
-        const CloudType& owner() const;
+    //- Return the owner cloud object
+    const CloudType& owner() const;
 
-        //- Return the dictionary
-        const dictionary& dict() const;
+    //- Return the dictionary
+    const dictionary& dict() const;
 
-        //- Return the coefficients dictionary
-        const dictionary& typeDict() const;
+    //- Return the coefficients dictionary
+    const dictionary& typeDict() const;
 
 
     // Member Functions
 
-        //- Whether the PairModel has a timestep limit that will
-        //  require subCycling
-        virtual bool controlsTimestep() const = 0;
+    //- Whether the PairModel has a timestep limit that will
+    //  require subCycling
+    virtual bool controlsTimestep() const = 0;
 
-        //- For PairModels that control the timestep, calculate the
-        //  number of subCycles needed to satisfy the minimum
-        //  allowable timestep
-        virtual label nSubCycles() const = 0;
+    //- For PairModels that control the timestep, calculate the
+    //  number of subCycles needed to satisfy the minimum
+    //  allowable timestep
+    virtual label nSubCycles() const = 0;
 
-        //- Calculate the pair interaction between parcels
-        virtual void evaluatePair
-        (
-            typename CloudType::parcelType& pA,
-            typename CloudType::parcelType& pB
-        ) const = 0;
+    //- Calculate the pair interaction between parcels
+    virtual void evaluatePair(typename CloudType::parcelType& pA,
+                              typename CloudType::parcelType& pB) const = 0;
 };
 
 
@@ -148,19 +130,13 @@ public:
                                                                                \
     typedef Foam::CloudType::collidingCloudType collidingCloudType;            \
                                                                                \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::PairModel<collidingCloudType>,                                   \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(Foam::PairModel<collidingCloudType>,   \
+                                        0);                                    \
                                                                                \
     namespace Foam                                                             \
     {                                                                          \
-        defineTemplateRunTimeSelectionTable                                    \
-        (                                                                      \
-            PairModel<collidingCloudType>,                                     \
-            dictionary                                                         \
-        );                                                                     \
+    defineTemplateRunTimeSelectionTable(PairModel<collidingCloudType>,         \
+                                        dictionary);                           \
     }
 
 
@@ -170,15 +146,15 @@ public:
                                                                                \
     defineNamedTemplateTypeNameAndDebug(Foam::SS<collidingCloudType>, 0);      \
                                                                                \
-    Foam::PairModel<collidingCloudType>::                                      \
-        adddictionaryConstructorToTable<Foam::SS<collidingCloudType>>          \
+    Foam::PairModel<collidingCloudType>::adddictionaryConstructorToTable<      \
+        Foam::SS<collidingCloudType>>                                          \
         add##SS##CloudType##ConstructorToTable_;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "PairModel.C"
+#include "PairModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

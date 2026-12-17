@@ -56,44 +56,32 @@ class WallModel
 {
     // Private Data
 
-        //- The CollisionModel dictionary
-        const dictionary& dict_;
+    //- The CollisionModel dictionary
+    const dictionary& dict_;
 
-        //- Reference to the owner cloud class
-        CloudType& owner_;
+    //- Reference to the owner cloud class
+    CloudType& owner_;
 
-        //- The coefficients dictionary
-        const dictionary coeffDict_;
+    //- The coefficients dictionary
+    const dictionary coeffDict_;
 
 
 public:
-
     //- Runtime type information
     TypeName("wallModel");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        WallModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            CloudType& owner
-        ),
-        (dict, owner)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 WallModel,
+                                 dictionary,
+                                 (const dictionary& dict, CloudType& owner),
+                                 (dict, owner));
 
 
     // Constructors
 
-        //- Construct from components
-        WallModel
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& type
-        );
+    //- Construct from components
+    WallModel(const dictionary& dict, CloudType& owner, const word& type);
 
 
     //- Destructor
@@ -101,51 +89,46 @@ public:
 
 
     //- Selector
-    static autoPtr<WallModel<CloudType>> New
-    (
-        const dictionary& dict,
-        CloudType& owner
-    );
+    static autoPtr<WallModel<CloudType>> New(const dictionary& dict,
+                                             CloudType& owner);
 
 
     // Access
 
-        //- Return the owner cloud object
-        const CloudType& owner() const;
+    //- Return the owner cloud object
+    const CloudType& owner() const;
 
-        //- Return non-const access to the owner cloud object
-        CloudType& owner();
+    //- Return non-const access to the owner cloud object
+    CloudType& owner();
 
-        //- Return the dictionary
-        const dictionary& dict() const;
+    //- Return the dictionary
+    const dictionary& dict() const;
 
-        //- Return the coefficients dictionary
-        const dictionary& typeDict() const;
+    //- Return the coefficients dictionary
+    const dictionary& typeDict() const;
 
 
     // Member Functions
 
-        //- Return the effective radius for a particle for the model
-        virtual scalar pREff(const typename CloudType::parcelType& p) const = 0;
+    //- Return the effective radius for a particle for the model
+    virtual scalar pREff(const typename CloudType::parcelType& p) const = 0;
 
-        //- Whether the WallModel has a timestep limit that will
-        //  require subCycling
-        virtual bool controlsTimestep() const = 0;
+    //- Whether the WallModel has a timestep limit that will
+    //  require subCycling
+    virtual bool controlsTimestep() const = 0;
 
-        //- For WallModels that control the timestep, calculate the
-        //  number of subCycles needed to satisfy the minimum
-        //  allowable timestep
-        virtual label nSubCycles() const = 0;
+    //- For WallModels that control the timestep, calculate the
+    //  number of subCycles needed to satisfy the minimum
+    //  allowable timestep
+    virtual label nSubCycles() const = 0;
 
-        //- Calculate the wall interaction for a parcel
-        virtual void evaluateWall
-        (
-            typename CloudType::parcelType& p,
-            const List<point>& flatSitePoints,
-            const List<WallSiteData<vector>>& flatSiteData,
-            const List<point>& sharpSitePoints,
-            const List<WallSiteData<vector>>& sharpSiteData
-        ) const = 0;
+    //- Calculate the wall interaction for a parcel
+    virtual void
+    evaluateWall(typename CloudType::parcelType& p,
+                 const List<point>& flatSitePoints,
+                 const List<WallSiteData<vector>>& flatSiteData,
+                 const List<point>& sharpSitePoints,
+                 const List<WallSiteData<vector>>& sharpSiteData) const = 0;
 };
 
 
@@ -159,19 +142,13 @@ public:
                                                                                \
     typedef Foam::CloudType::collidingCloudType collidingCloudType;            \
                                                                                \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::WallModel<collidingCloudType>,                                   \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(Foam::WallModel<collidingCloudType>,   \
+                                        0);                                    \
                                                                                \
     namespace Foam                                                             \
     {                                                                          \
-        defineTemplateRunTimeSelectionTable                                    \
-        (                                                                      \
-            WallModel<collidingCloudType>,                                     \
-            dictionary                                                         \
-        );                                                                     \
+    defineTemplateRunTimeSelectionTable(WallModel<collidingCloudType>,         \
+                                        dictionary);                           \
     }
 
 
@@ -181,15 +158,15 @@ public:
                                                                                \
     defineNamedTemplateTypeNameAndDebug(Foam::SS<collidingCloudType>, 0);      \
                                                                                \
-    Foam::WallModel<collidingCloudType>::                                      \
-        adddictionaryConstructorToTable<Foam::SS<collidingCloudType>>          \
+    Foam::WallModel<collidingCloudType>::adddictionaryConstructorToTable<      \
+        Foam::SS<collidingCloudType>>                                          \
         add##SS##CloudType##ConstructorToTable_;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "WallModel.C"
+#include "WallModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

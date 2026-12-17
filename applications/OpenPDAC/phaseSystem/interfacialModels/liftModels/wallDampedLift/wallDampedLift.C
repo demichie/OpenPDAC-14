@@ -32,26 +32,20 @@ namespace Foam
 {
 namespace liftModels
 {
-    defineTypeNameAndDebug(wallDamped, 0);
-    addToRunTimeSelectionTable(liftModel, wallDamped, dictionary);
+defineTypeNameAndDebug(wallDamped, 0);
+addToRunTimeSelectionTable(liftModel, wallDamped, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::liftModels::wallDamped::wallDamped
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    dispersedLiftModel(dict, interface),
-    liftModel_(liftModel::New(dict.subDict("lift"), interface)),
-    wallDampingModel_
-    (
-        wallDampingModel::New(dict.subDict("wallDamping"), interface)
-    )
+Foam::liftModels::wallDamped::wallDamped(const dictionary& dict,
+                                         const phaseInterface& interface)
+: dispersedLiftModel(dict, interface),
+  liftModel_(liftModel::New(dict.subDict("lift"), interface)),
+  wallDampingModel_(
+      wallDampingModel::New(dict.subDict("wallDamping"), interface))
 {
     if (!isA<dispersedLiftModel>(liftModel_()))
     {
@@ -65,37 +59,34 @@ Foam::liftModels::wallDamped::wallDamped
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::liftModels::wallDamped::~wallDamped()
-{}
+Foam::liftModels::wallDamped::~wallDamped() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::volScalarField> Foam::liftModels::wallDamped::Cl() const
 {
-    return
-        wallDampingModel_->damping()
-       *refCast<const dispersedLiftModel>(liftModel_()).Cl();
+    return wallDampingModel_->damping()
+         * refCast<const dispersedLiftModel>(liftModel_()).Cl();
 }
 
 
 Foam::tmp<Foam::volVectorField> Foam::liftModels::wallDamped::Fi() const
 {
-    return
-        wallDampingModel_->damping()
-       *refCast<const dispersedLiftModel>(liftModel_()).Fi();
+    return wallDampingModel_->damping()
+         * refCast<const dispersedLiftModel>(liftModel_()).Fi();
 }
 
 
 Foam::tmp<Foam::volVectorField> Foam::liftModels::wallDamped::F() const
 {
-    return wallDampingModel_->damping()*liftModel_->F();
+    return wallDampingModel_->damping() * liftModel_->F();
 }
 
 
 Foam::tmp<Foam::surfaceScalarField> Foam::liftModels::wallDamped::Ff() const
 {
-    return wallDampingModel_->dampingf()*liftModel_->Ff();
+    return wallDampingModel_->dampingf() * liftModel_->Ff();
 }
 
 

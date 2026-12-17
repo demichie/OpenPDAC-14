@@ -29,22 +29,20 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(parcelCloud, 0);
-    defineRunTimeSelectionTable(parcelCloud, viscosity);
-    defineRunTimeSelectionTable(parcelCloud, thermo);
+defineTypeNameAndDebug(parcelCloud, 0);
+defineRunTimeSelectionTable(parcelCloud, viscosity);
+defineRunTimeSelectionTable(parcelCloud, thermo);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::parcelCloud::parcelCloud()
-{}
+Foam::parcelCloud::parcelCloud() {}
 
 
 // * * * * * * * * * * * * * * * *  Destructor   * * * * * * * * * * * * * * //
 
-Foam::parcelCloud::~parcelCloud()
-{}
+Foam::parcelCloud::~parcelCloud() {}
 
 
 // ************************************************************************* //

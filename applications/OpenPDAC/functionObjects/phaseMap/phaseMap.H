@@ -71,28 +71,20 @@ namespace functionObjects
                           Class phaseMap Declaration
 \*---------------------------------------------------------------------------*/
 
-class phaseMap
-:
-    public fvMeshFunctionObject
+class phaseMap : public fvMeshFunctionObject
 {
 public:
-
     //- Runtime type information
     TypeName("phaseMap");
 
 
     // Constructors
 
-        //- Construct from Time and dictionary
-        phaseMap
-        (
-            const word& name,
-            const Time& runTime,
-            const dictionary&
-        );
+    //- Construct from Time and dictionary
+    phaseMap(const word& name, const Time& runTime, const dictionary&);
 
-        //- Disallow default bitwise copy construction
-        phaseMap(const phaseMap&) = delete;
+    //- Disallow default bitwise copy construction
+    phaseMap(const phaseMap&) = delete;
 
 
     //- Destructor
@@ -101,23 +93,20 @@ public:
 
     // Member Functions
 
-        //- Return the list of fields required
-        virtual wordList fields() const
-        {
-            return wordList::null();
-        }
+    //- Return the list of fields required
+    virtual wordList fields() const { return wordList::null(); }
 
-        //- Calculate the force fields
-        virtual bool execute();
+    //- Calculate the force fields
+    virtual bool execute();
 
-        //- Write the force fields
-        virtual bool write();
+    //- Write the force fields
+    virtual bool write();
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const phaseMap&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const phaseMap&) = delete;
 };
 
 

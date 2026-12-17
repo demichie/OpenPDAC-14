@@ -101,143 +101,120 @@ namespace fv
                         Class clouds Declaration
 \*---------------------------------------------------------------------------*/
 
-class clouds
-:
-    public fvModel
+class clouds : public fvModel
 {
     // Private Data
 
-        //- Optional acceleration due to gravity
-        const uniformDimensionedVectorField g_;
+    //- Optional acceleration due to gravity
+    const uniformDimensionedVectorField g_;
 
-        //- Flag to indicate whether a thermo model is available for the
-        //  carrier
-        const bool carrierHasThermo_;
+    //- Flag to indicate whether a thermo model is available for the
+    //  carrier
+    const bool carrierHasThermo_;
 
-        //- Reference to the carrier phase thermo. Valid only if the carrier
-        //  has thermo.
-        const tmpNrc<fluidThermo> tCarrierThermo_;
+    //- Reference to the carrier phase thermo. Valid only if the carrier
+    //  has thermo.
+    const tmpNrc<fluidThermo> tCarrierThermo_;
 
-        //- Reference to the carrier viscosity model. Valid only if the carrier
-        //  does not have thermo.
-        const tmpNrc<viscosityModel> tCarrierViscosity_;
+    //- Reference to the carrier viscosity model. Valid only if the carrier
+    //  does not have thermo.
+    const tmpNrc<viscosityModel> tCarrierViscosity_;
 
-        //- Density field. Valid only if the carrier does not have thermo.
-        const tmp<volScalarField> tRho_;
+    //- Density field. Valid only if the carrier does not have thermo.
+    const tmp<volScalarField> tRho_;
 
-        //- Viscosity field. Valid only if the carrier does not have thermo.
-        tmp<volScalarField> tMu_;
+    //- Viscosity field. Valid only if the carrier does not have thermo.
+    tmp<volScalarField> tMu_;
 
-        //- Names of the clouds
-        const wordList cloudNames_;
+    //- Names of the clouds
+    const wordList cloudNames_;
 
-        //- Name of the density field
-        const word rhoName_;
+    //- Name of the density field
+    const word rhoName_;
 
-        //- Name of the velocity field
-        const word UName_;
+    //- Name of the velocity field
+    const word UName_;
 
-        //- The Lagrangian cloud list
-        mutable autoPtr<parcelCloudList> cloudsPtr_;
+    //- The Lagrangian cloud list
+    mutable autoPtr<parcelCloudList> cloudsPtr_;
 
-        //- Current time index (used for updating)
-        mutable label curTimeIndex_;
+    //- Current time index (used for updating)
+    mutable label curTimeIndex_;
 
 
 public:
-
     //- Runtime type information
     TypeName("clouds");
 
 
     // Constructors
 
-        //- Construct from explicit source name and mesh
-        clouds
-        (
-            const word& sourceName,
-            const word& modelType,
-            const fvMesh& mesh,
-            const dictionary& dict
-        );
+    //- Construct from explicit source name and mesh
+    clouds(const word& sourceName,
+           const word& modelType,
+           const fvMesh& mesh,
+           const dictionary& dict);
 
-        //- Disallow default bitwise copy construction
-        clouds
-        (
-            const clouds&
-        ) = delete;
+    //- Disallow default bitwise copy construction
+    clouds(const clouds&) = delete;
 
 
     // Member Functions
 
-        // Checks
+    // Checks
 
-            //- Return the list of fields for which the option adds source term
-            //  to the transport equation
-            virtual wordList addSupFields() const;
-
-
-        // Correct
-
-            //- Solve the Lagrangian clouds and update the sources
-            virtual void correct();
+    //- Return the list of fields for which the option adds source term
+    //  to the transport equation
+    virtual wordList addSupFields() const;
 
 
-        // Add explicit and implicit contributions to compressible equation
+    // Correct
 
-            //- Add source to continuity equation
-            virtual void addSup
-            (
-                const volScalarField& rho,
-                fvMatrix<scalar>& eqn
-            ) const;
-
-            //- Add source to enthalpy or species equation
-            virtual void addSup
-            (
-                const volScalarField& rho,
-                const volScalarField& field,
-                fvMatrix<scalar>& eqn
-            ) const;
-
-            //- Add source to incompressible momentum equation
-            virtual void addSup
-            (
-                const volVectorField& U,
-                fvMatrix<vector>& eqn
-            ) const;
-
-            //- Add source to compressible momentum equation
-            virtual void addSup
-            (
-                const volScalarField& rho,
-                const volVectorField& U,
-                fvMatrix<vector>& eqn
-            ) const;
+    //- Solve the Lagrangian clouds and update the sources
+    virtual void correct();
 
 
-        // Mesh changes
+    // Add explicit and implicit contributions to compressible equation
 
-            //- Prepare for mesh update
-            virtual void preUpdateMesh();
+    //- Add source to continuity equation
+    virtual void addSup(const volScalarField& rho, fvMatrix<scalar>& eqn) const;
 
-            //- Update topology using the given map
-            virtual void topoChange(const polyTopoChangeMap&);
+    //- Add source to enthalpy or species equation
+    virtual void addSup(const volScalarField& rho,
+                        const volScalarField& field,
+                        fvMatrix<scalar>& eqn) const;
 
-            //- Update from another mesh using the given map
-            virtual void mapMesh(const polyMeshMap&);
+    //- Add source to incompressible momentum equation
+    virtual void addSup(const volVectorField& U, fvMatrix<vector>& eqn) const;
 
-            //- Redistribute or update using the given distribution map
-            virtual void distribute(const polyDistributionMap&);
+    //- Add source to compressible momentum equation
+    virtual void addSup(const volScalarField& rho,
+                        const volVectorField& U,
+                        fvMatrix<vector>& eqn) const;
 
-            //- Update for mesh motion
-            virtual bool movePoints();
+
+    // Mesh changes
+
+    //- Prepare for mesh update
+    virtual void preUpdateMesh();
+
+    //- Update topology using the given map
+    virtual void topoChange(const polyTopoChangeMap&);
+
+    //- Update from another mesh using the given map
+    virtual void mapMesh(const polyMeshMap&);
+
+    //- Redistribute or update using the given distribution map
+    virtual void distribute(const polyDistributionMap&);
+
+    //- Update for mesh motion
+    virtual bool movePoints();
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const clouds&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const clouds&) = delete;
 };
 
 

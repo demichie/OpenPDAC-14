@@ -55,31 +55,19 @@ makeThermoParcelForces(reactingMultiphaseCloud);
 makeParcelDispersionModels(reactingMultiphaseCloud);
 makeReactingMultiphaseParcelInjectionModels(reactingMultiphaseCloud);
 makeParcelPatchInteractionModels(reactingMultiphaseCloud);
-makeReactingMultiphaseParcelStochasticCollisionModels
-(
-    reactingMultiphaseCloud
-);
+makeReactingMultiphaseParcelStochasticCollisionModels(reactingMultiphaseCloud);
 makeParcelSurfaceFilmModels(reactingMultiphaseCloud);
 
 // Thermo sub-models
 makeParcelHeatTransferModels(reactingMultiphaseCloud);
 
 // Reacting sub-models
-makeReactingMultiphaseParcelCompositionModels
-(
-    reactingMultiphaseCloud
-);
+makeReactingMultiphaseParcelCompositionModels(reactingMultiphaseCloud);
 makeReactingParcelPhaseChangeModels(reactingMultiphaseCloud);
 
 // Reacting multiphase sub-models
-makeReactingMultiphaseParcelDevolatilisationModels
-(
-    reactingMultiphaseCloud
-);
-makeReactingMultiphaseParcelSurfaceReactionModels
-(
-    reactingMultiphaseCloud
-);
+makeReactingMultiphaseParcelDevolatilisationModels(reactingMultiphaseCloud);
+makeReactingMultiphaseParcelSurfaceReactionModels(reactingMultiphaseCloud);
 
 
 // ************************************************************************* //

@@ -32,13 +32,10 @@ namespace Foam
 {
 namespace virtualMassModels
 {
-    defineTypeNameAndDebug(constantVirtualMassCoefficient, 0);
-    addToRunTimeSelectionTable
-    (
-        virtualMassModel,
-        constantVirtualMassCoefficient,
-        dictionary
-    );
+defineTypeNameAndDebug(constantVirtualMassCoefficient, 0);
+addToRunTimeSelectionTable(virtualMassModel,
+                           constantVirtualMassCoefficient,
+                           dictionary);
 }
 }
 
@@ -46,23 +43,21 @@ namespace virtualMassModels
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::virtualMassModels::constantVirtualMassCoefficient::
-constantVirtualMassCoefficient
-(
-    const dictionary& dict,
-    const phaseInterface& interface,
-    const bool registerObject
-)
-:
-    dispersedVirtualMassModel(dict, interface, registerObject),
-    Cvm_("Cvm", dimless, dict)
-{}
+    constantVirtualMassCoefficient(const dictionary& dict,
+                                   const phaseInterface& interface,
+                                   const bool registerObject)
+: dispersedVirtualMassModel(dict, interface, registerObject),
+  Cvm_("Cvm", dimless, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 Foam::virtualMassModels::constantVirtualMassCoefficient::
-~constantVirtualMassCoefficient()
-{}
+    ~constantVirtualMassCoefficient()
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -70,12 +65,7 @@ Foam::virtualMassModels::constantVirtualMassCoefficient::
 Foam::tmp<Foam::volScalarField>
 Foam::virtualMassModels::constantVirtualMassCoefficient::Cvm() const
 {
-    return volScalarField::New
-    (
-        "Cvm",
-        interface_.mesh(),
-        Cvm_
-    );
+    return volScalarField::New("Cvm", interface_.mesh(), Cvm_);
 }
 
 

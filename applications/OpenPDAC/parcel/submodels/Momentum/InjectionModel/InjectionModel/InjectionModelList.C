@@ -29,23 +29,19 @@ License
 
 template<class CloudType>
 Foam::InjectionModelList<CloudType>::InjectionModelList(CloudType& owner)
-:
-    PtrList<InjectionModel<CloudType>>()
-{}
+: PtrList<InjectionModel<CloudType>>()
+{
+}
 
 
 template<class CloudType>
-Foam::InjectionModelList<CloudType>::InjectionModelList
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    PtrList<InjectionModel<CloudType>>()
+Foam::InjectionModelList<CloudType>::InjectionModelList(const dictionary& dict,
+                                                        CloudType& owner)
+: PtrList<InjectionModel<CloudType>>()
 {
     wordList modelNames(dict.toc());
 
-    Info<< "Constructing particle injection models" << endl;
+    Info << "Constructing particle injection models" << endl;
 
     if (modelNames.size() > 0)
     {
@@ -55,56 +51,38 @@ Foam::InjectionModelList<CloudType>::InjectionModelList
         forAllConstIter(IDLList<entry>, dict, iter)
         {
             const word& model = iter().keyword();
-            Info<< "Creating injector: " << model << endl;
+            Info << "Creating injector: " << model << endl;
             const dictionary& props = iter().dict();
 
-            this->set
-            (
-                i++,
-                InjectionModel<CloudType>::New
-                (
-                    props,
-                    model,
-                    props.lookup("type"),
-                    owner
-                )
-            );
+            this->set(i++,
+                      InjectionModel<CloudType>::New(
+                          props, model, props.lookup("type"), owner));
         }
     }
     else
     {
         this->setSize(1);
 
-        this->set
-        (
-            0,
-            InjectionModel<CloudType>::New
-            (
-                dict,
-                "none",
-                "none",
-                owner
-            )
-        );
+        this->set(0,
+                  InjectionModel<CloudType>::New(dict, "none", "none", owner));
     }
 }
 
 
 template<class CloudType>
-Foam::InjectionModelList<CloudType>::InjectionModelList
-(
-    const InjectionModelList<CloudType>& iml
-)
-:
-    PtrList<InjectionModel<CloudType>>(iml)
-{}
+Foam::InjectionModelList<CloudType>::InjectionModelList(
+    const InjectionModelList<CloudType>& iml)
+: PtrList<InjectionModel<CloudType>>(iml)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::InjectionModelList<CloudType>::~InjectionModelList()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -147,11 +125,8 @@ void Foam::InjectionModelList<CloudType>::topoChange()
 
 template<class CloudType>
 template<class TrackCloudType>
-void Foam::InjectionModelList<CloudType>::inject
-(
-    TrackCloudType& cloud,
-    typename CloudType::parcelType::trackingData& td
-)
+void Foam::InjectionModelList<CloudType>::inject(
+    TrackCloudType& cloud, typename CloudType::parcelType::trackingData& td)
 {
     forAll(*this, i)
     {
@@ -162,11 +137,8 @@ void Foam::InjectionModelList<CloudType>::inject
 
 template<class CloudType>
 template<class TrackCloudType>
-void Foam::InjectionModelList<CloudType>::injectSteadyState
-(
-    TrackCloudType& cloud,
-    typename CloudType::parcelType::trackingData& td
-)
+void Foam::InjectionModelList<CloudType>::injectSteadyState(
+    TrackCloudType& cloud, typename CloudType::parcelType::trackingData& td)
 {
     forAll(*this, i)
     {

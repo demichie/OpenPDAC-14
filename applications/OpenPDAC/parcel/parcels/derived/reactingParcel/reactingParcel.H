@@ -45,14 +45,13 @@ SourceFiles
 
 namespace Foam
 {
-    typedef ReactingParcel<ThermoParcel<MomentumParcel<particle>>>
-        reactingParcel;
+typedef ReactingParcel<ThermoParcel<MomentumParcel<particle>>> reactingParcel;
 
-    template<>
-    inline bool contiguous<reactingParcel>()
-    {
-        return false;
-    }
+template<>
+inline bool contiguous<reactingParcel>()
+{
+    return false;
+}
 }
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -32,13 +32,10 @@ namespace Foam
 {
 namespace diffusiveMassTransferModels
 {
-    defineTypeNameAndDebug(sphericalDiffusiveMassTransfer, 0);
-    addToRunTimeSelectionTable
-    (
-        diffusiveMassTransferModel,
-        sphericalDiffusiveMassTransfer,
-        dictionary
-    );
+defineTypeNameAndDebug(sphericalDiffusiveMassTransfer, 0);
+addToRunTimeSelectionTable(diffusiveMassTransferModel,
+                           sphericalDiffusiveMassTransfer,
+                           dictionary);
 }
 }
 
@@ -46,29 +43,21 @@ namespace diffusiveMassTransferModels
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::diffusiveMassTransferModels::sphericalDiffusiveMassTransfer::
-sphericalDiffusiveMassTransfer
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    diffusiveMassTransferModel(dict, interface),
-    interface_
-    (
-        interface.modelCast
-        <
-            diffusiveMassTransferModel,
-            dispersedPhaseInterface
-        >()
-    )
-{}
+    sphericalDiffusiveMassTransfer(const dictionary& dict,
+                                   const phaseInterface& interface)
+: diffusiveMassTransferModel(dict, interface),
+  interface_(interface.modelCast<diffusiveMassTransferModel,
+                                 dispersedPhaseInterface>())
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 Foam::diffusiveMassTransferModels::sphericalDiffusiveMassTransfer::
-~sphericalDiffusiveMassTransfer()
-{}
+    ~sphericalDiffusiveMassTransfer()
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -76,7 +65,7 @@ Foam::diffusiveMassTransferModels::sphericalDiffusiveMassTransfer::
 Foam::tmp<Foam::volScalarField>
 Foam::diffusiveMassTransferModels::sphericalDiffusiveMassTransfer::K() const
 {
-    return 60*interface_.dispersed()/sqr(interface_.dispersed().d());
+    return 60 * interface_.dispersed() / sqr(interface_.dispersed().d());
 }
 
 

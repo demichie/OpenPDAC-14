@@ -28,62 +28,49 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ErgunWenYuDragForce<CloudType>::ErgunWenYuDragForce
-(
-    CloudType& owner,
-    const fvMesh& mesh,
-    const dictionary& dict
-)
-:
-    WenYuDragForce<CloudType>(owner, mesh, dict, typeName)
-{}
+Foam::ErgunWenYuDragForce<CloudType>::ErgunWenYuDragForce(
+    CloudType& owner, const fvMesh& mesh, const dictionary& dict)
+: WenYuDragForce<CloudType>(owner, mesh, dict, typeName)
+{
+}
 
 
 template<class CloudType>
-Foam::ErgunWenYuDragForce<CloudType>::ErgunWenYuDragForce
-(
-    const ErgunWenYuDragForce<CloudType>& df
-)
-:
-    WenYuDragForce<CloudType>(df)
-{}
+Foam::ErgunWenYuDragForce<CloudType>::ErgunWenYuDragForce(
+    const ErgunWenYuDragForce<CloudType>& df)
+: WenYuDragForce<CloudType>(df)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ErgunWenYuDragForce<CloudType>::~ErgunWenYuDragForce()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::forceSuSp Foam::ErgunWenYuDragForce<CloudType>::calcCoupled
-(
+Foam::forceSuSp Foam::ErgunWenYuDragForce<CloudType>::calcCoupled(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
     const scalar mass,
     const scalar Re,
-    const scalar muc
-) const
+    const scalar muc) const
 {
-    const scalar alphac =
-        this->alphacInterp().interpolate
-        (
-            p.coordinates(),
-            p.currentTetIndices(td.mesh)
-        );
+    const scalar alphac = this->alphacInterp().interpolate(
+        p.coordinates(), p.currentTetIndices(td.mesh));
 
     if (alphac < 0.8)
     {
-        return forceSuSp
-        (
-            Zero,
-            mass/p.rho()*(150*(1 - alphac)/alphac + 1.75*Re)
-           *muc/(alphac*sqr(p.d()))
-        );
+        return forceSuSp(Zero,
+                         mass / p.rho()
+                             * (150 * (1 - alphac) / alphac + 1.75 * Re) * muc
+                             / (alphac * sqr(p.d())));
     }
     else
     {

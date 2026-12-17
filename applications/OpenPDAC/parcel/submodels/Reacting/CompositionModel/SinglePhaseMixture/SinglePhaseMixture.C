@@ -32,37 +32,35 @@ void Foam::SinglePhaseMixture<CloudType>::constructIds()
 {
     if (this->phaseProps().size() == 0)
     {
-        FatalErrorInFunction
-            << "Phase list is empty" << exit(FatalError);
+        FatalErrorInFunction << "Phase list is empty" << exit(FatalError);
     }
     else if (this->phaseProps().size() > 1)
     {
-        FatalErrorInFunction
-            << "Only one phase permitted" << exit(FatalError);
+        FatalErrorInFunction << "Only one phase permitted" << exit(FatalError);
     }
 
     switch (this->phaseProps()[0].phase())
     {
-        case phaseProperties::GAS:
-        {
-            idGas_ = 0;
-            break;
-        }
-        case phaseProperties::LIQUID:
-        {
-            idLiquid_ = 0;
-            break;
-        }
-        case phaseProperties::SOLID:
-        {
-            idSolid_ = 0;
-            break;
-        }
-        default:
-        {
-            FatalErrorInFunction
-                << "Unknown phase enumeration" << abort(FatalError);
-        }
+    case phaseProperties::GAS:
+    {
+        idGas_ = 0;
+        break;
+    }
+    case phaseProperties::LIQUID:
+    {
+        idLiquid_ = 0;
+        break;
+    }
+    case phaseProperties::SOLID:
+    {
+        idSolid_ = 0;
+        break;
+    }
+    default:
+    {
+        FatalErrorInFunction << "Unknown phase enumeration"
+                             << abort(FatalError);
+    }
     }
 }
 
@@ -70,46 +68,36 @@ void Foam::SinglePhaseMixture<CloudType>::constructIds()
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::SinglePhaseMixture<CloudType>::SinglePhaseMixture
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    CompositionModel<CloudType>(dict, owner, typeName),
-    idGas_(-1),
-    idLiquid_(-1),
-    idSolid_(-1)
+Foam::SinglePhaseMixture<CloudType>::SinglePhaseMixture(const dictionary& dict,
+                                                        CloudType& owner)
+: CompositionModel<CloudType>(dict, owner, typeName), idGas_(-1), idLiquid_(-1),
+  idSolid_(-1)
 {
     constructIds();
 }
 
 
 template<class CloudType>
-Foam::SinglePhaseMixture<CloudType>::SinglePhaseMixture
-(
-    const SinglePhaseMixture<CloudType>& cm
-)
-:
-    CompositionModel<CloudType>(cm),
-    idGas_(cm.idGas_),
-    idLiquid_(cm.idLiquid_),
-    idSolid_(cm.idSolid_)
-{}
+Foam::SinglePhaseMixture<CloudType>::SinglePhaseMixture(
+    const SinglePhaseMixture<CloudType>& cm)
+: CompositionModel<CloudType>(cm), idGas_(cm.idGas_), idLiquid_(cm.idLiquid_),
+  idSolid_(cm.idSolid_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::SinglePhaseMixture<CloudType>::~SinglePhaseMixture()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-const Foam::scalarField&
-Foam::SinglePhaseMixture<CloudType>::YMixture0() const
+const Foam::scalarField& Foam::SinglePhaseMixture<CloudType>::YMixture0() const
 {
     return this->phaseProps()[0].Y();
 }

@@ -28,28 +28,23 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::SingleKineticRateDevolatilisation<CloudType>::
-SingleKineticRateDevolatilisation
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    DevolatilisationModel<CloudType>(dict, owner, typeName),
-    volatileData_(this->typeDict().lookup("volatileData")),
-    YVolatile0_(volatileData_.size()),
-    volatileToGasMap_(volatileData_.size()),
-    residualCoeff_(this->typeDict().template lookup<scalar>("residualCoeff"))
+Foam::SingleKineticRateDevolatilisation<
+    CloudType>::SingleKineticRateDevolatilisation(const dictionary& dict,
+                                                  CloudType& owner)
+: DevolatilisationModel<CloudType>(dict, owner, typeName),
+  volatileData_(this->typeDict().lookup("volatileData")),
+  YVolatile0_(volatileData_.size()), volatileToGasMap_(volatileData_.size()),
+  residualCoeff_(this->typeDict().template lookup<scalar>("residualCoeff"))
 {
     if (volatileData_.empty())
     {
         WarningInFunction
-            << "Devolatilisation model selected, but no volatiles defined"
-            << nl << endl;
+            << "Devolatilisation model selected, but no volatiles defined" << nl
+            << endl;
     }
     else
     {
-        Info<< "Participating volatile species:" << endl;
+        Info << "Participating volatile species:" << endl;
 
         // Determine mapping between active volatiles and cloud gas components
         const label idGas = owner.composition().idGas();
@@ -60,10 +55,10 @@ SingleKineticRateDevolatilisation
             const word& specieName = volatileData_[i].name();
             const label id = owner.composition().localId(idGas, specieName);
             volatileToGasMap_[i] = id;
-            YVolatile0_[i] = YGasTot*YGas[id];
+            YVolatile0_[i] = YGasTot * YGas[id];
 
-            Info<< "    " << specieName << ": particle mass fraction = "
-                << YVolatile0_[i] << endl;
+            Info << "    " << specieName
+                 << ": particle mass fraction = " << YVolatile0_[i] << endl;
         }
     }
 }
@@ -72,16 +67,16 @@ SingleKineticRateDevolatilisation
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::SingleKineticRateDevolatilisation<CloudType>::
-~SingleKineticRateDevolatilisation()
-{}
+Foam::SingleKineticRateDevolatilisation<
+    CloudType>::~SingleKineticRateDevolatilisation()
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::SingleKineticRateDevolatilisation<CloudType>::calculate
-(
+void Foam::SingleKineticRateDevolatilisation<CloudType>::calculate(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
@@ -92,28 +87,27 @@ void Foam::SingleKineticRateDevolatilisation<CloudType>::calculate
     const scalarField& YLiquidEff,
     const scalarField& YSolidEff,
     label& canReact,
-    scalarField& dMassDV
-) const
+    scalarField& dMassDV) const
 {
     bool done = true;
     forAll(volatileData_, i)
     {
         const label id = volatileToGasMap_[i];
-        const scalar massVolatile0 = mass0*YVolatile0_[i];
-        const scalar massVolatile = mass*YGasEff[id];
+        const scalar massVolatile0 = mass0 * YVolatile0_[i];
+        const scalar massVolatile = mass * YGasEff[id];
 
         // Reaction allowed once all volatile components evolved
-        done = done && (massVolatile <= residualCoeff_*massVolatile0);
+        done = done && (massVolatile <= residualCoeff_ * massVolatile0);
 
         // Model coefficients
         const scalar A1 = volatileData_[i].A1();
         const scalar E = volatileData_[i].E();
 
         // Kinetic rate
-        const scalar kappa = A1*exp(-E/(RR*T));
+        const scalar kappa = A1 * exp(-E / (RR * T));
 
         // Mass transferred from particle to carrier gas phase
-        dMassDV[id] = min(dt*kappa*massVolatile, massVolatile);
+        dMassDV[id] = min(dt * kappa * massVolatile, massVolatile);
     }
 
     if (done && canReact != -1)

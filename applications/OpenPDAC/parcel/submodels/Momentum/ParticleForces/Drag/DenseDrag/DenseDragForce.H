@@ -42,39 +42,32 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class DenseDragForce
-:
-    public ParticleForce<CloudType>
+class DenseDragForce : public ParticleForce<CloudType>
 {
 protected:
-
     // Protected Data
 
-        //- Name of the carrier volume fraction field
-        const word alphacName_;
+    //- Name of the carrier volume fraction field
+    const word alphacName_;
 
-        //- The carrier volume fraction field
-        autoPtr<volScalarField> alphacPtr_;
+    //- The carrier volume fraction field
+    autoPtr<volScalarField> alphacPtr_;
 
-        //- Interpolation for the carrier volume fraction field
-        autoPtr<interpolation<scalar>> alphacInterpPtr_;
+    //- Interpolation for the carrier volume fraction field
+    autoPtr<interpolation<scalar>> alphacInterpPtr_;
 
 
 public:
-
     // Constructors
 
-        //- Construct from mesh
-        DenseDragForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict,
-            const word& typeName
-        );
+    //- Construct from mesh
+    DenseDragForce(CloudType& owner,
+                   const fvMesh& mesh,
+                   const dictionary& dict,
+                   const word& typeName);
 
-        //- Construct copy
-        DenseDragForce(const DenseDragForce<CloudType>& df);
+    //- Construct copy
+    DenseDragForce(const DenseDragForce<CloudType>& df);
 
 
     //- Destructor
@@ -83,15 +76,15 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return the volume fraction interpolation
-            const interpolation<scalar>& alphacInterp() const;
+    //- Return the volume fraction interpolation
+    const interpolation<scalar>& alphacInterp() const;
 
-        // Evaluation
+    // Evaluation
 
-            //- Cache fields
-            virtual void cacheFields(const bool store);
+    //- Cache fields
+    virtual void cacheFields(const bool store);
 };
 
 
@@ -102,7 +95,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "DenseDragForce.C"
+#include "DenseDragForce.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

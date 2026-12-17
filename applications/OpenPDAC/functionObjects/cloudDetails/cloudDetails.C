@@ -44,14 +44,9 @@ namespace Foam
 {
 namespace functionObjects
 {
-    defineTypeNameAndDebug(cloudDetails, 0);
+defineTypeNameAndDebug(cloudDetails, 0);
 
-    addToRunTimeSelectionTable
-    (
-        functionObject,
-        cloudDetails,
-        dictionary
-    );
+addToRunTimeSelectionTable(functionObject, cloudDetails, dictionary);
 }
 }
 
@@ -70,7 +65,8 @@ void Foam::functionObjects::cloudDetails::writeFileHeader(const label i)
     else
     {
         WarningIn("Foam::functionObjects::cloudDetails::writeFileHeader")
-            << "Stream for file index " << i << " (cloud: " << logFiles::names()[i]
+            << "Stream for file index " << i << " (cloud: " <<
+    logFiles::names()[i]
             << ") is not good. Header not written." << endl;
     }
     */
@@ -78,15 +74,10 @@ void Foam::functionObjects::cloudDetails::writeFileHeader(const label i)
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::functionObjects::cloudDetails::cloudDetails
-(
-    const word& name,
-    const Time& runTime,
-    const dictionary& dict
-)
-:
-    regionFunctionObject(name, runTime, dict),
-    logFiles(obr_, name)
+Foam::functionObjects::cloudDetails::cloudDetails(const word& name,
+                                                  const Time& runTime,
+                                                  const dictionary& dict)
+: regionFunctionObject(name, runTime, dict), logFiles(obr_, name)
 {
     read(dict);
 }
@@ -94,18 +85,20 @@ Foam::functionObjects::cloudDetails::cloudDetails
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::functionObjects::cloudDetails::~cloudDetails()
-{}
+Foam::functionObjects::cloudDetails::~cloudDetails() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 
-bool Foam::functionObjects::cloudDetails::gatherScalarData(const Foam::List<Foam::scalar>& localData, Foam::List<Foam::scalar>& gatheredData)
+bool Foam::functionObjects::cloudDetails::gatherScalarData(
+    const Foam::List<Foam::scalar>& localData,
+    Foam::List<Foam::scalar>& gatheredData)
 {
     const Foam::label nProcs = Foam::Pstream::nProcs();
 
-    // Lista di liste: ogni processo ha una lista locale, quindi creiamo la struttura per raccoglierle tutte
+    // Lista di liste: ogni processo ha una lista locale, quindi creiamo la
+    // struttura per raccoglierle tutte
     Foam::List<Foam::List<Foam::scalar>> allData(nProcs);
 
     // Ogni processo mette la propria lista nella posizione corrispondente
@@ -125,14 +118,14 @@ bool Foam::functionObjects::cloudDetails::gatherScalarData(const Foam::List<Foam
         }
 
         gatheredData.setSize(totalSize);
-        
+
         // Copia i dati uno dopo l'altro
         Foam::label pos = 0;
         for (Foam::label procI = 0; procI < nProcs; ++procI)
         {
             forAll(allData[procI], i)
             {
-                gatheredData[pos++] = allData[procI][i];                
+                gatheredData[pos++] = allData[procI][i];
             }
         }
     }
@@ -149,19 +142,19 @@ bool Foam::functionObjects::cloudDetails::read(const dictionary& dict)
 {
     regionFunctionObject::read(dict);
 
-    Info<< type() << " " << name() << ": ";
+    Info << type() << " " << name() << ": ";
     if (names().size())
     {
-        Info<< "applying to clouds:" << nl;
+        Info << "applying to clouds:" << nl;
         forAll(names(), i)
         {
-            Info<< "    " << names()[i] << nl;
+            Info << "    " << names()[i] << nl;
         }
-        Info<< endl;
+        Info << endl;
     }
     else
     {
-        Info<< "no clouds to be processed" << nl << endl;
+        Info << "no clouds to be processed" << nl << endl;
     }
 
     resetNames(dict.lookup("clouds"));
@@ -170,10 +163,7 @@ bool Foam::functionObjects::cloudDetails::read(const dictionary& dict)
 }
 
 
-bool Foam::functionObjects::cloudDetails::execute()
-{
-    return true;
-}
+bool Foam::functionObjects::cloudDetails::execute() { return true; }
 
 
 bool Foam::functionObjects::cloudDetails::write()
@@ -182,9 +172,7 @@ bool Foam::functionObjects::cloudDetails::write()
 
     const fvMesh& pMesh_ = refCast<const fvMesh>(obr_);
 
- 
 
-    
     forAll(names(), i)
     {
         const word& cloudName = names()[i];
@@ -193,12 +181,13 @@ bool Foam::functionObjects::cloudDetails::write()
 
         label nParcels = returnReduce(cloud.nParcels(), sumOp<label>());
 
-        const collidingCloud* momCloud = dynamic_cast<const collidingCloud*>(&cloud);
-        
+        const collidingCloud* momCloud =
+            dynamic_cast<const collidingCloud*>(&cloud);
+
         if (momCloud)
         {
-        
-            Foam::List<Foam::scalar> localData(cloud.nParcels()*10);
+
+            Foam::List<Foam::scalar> localData(cloud.nParcels() * 10);
 
             Info << "Writing cloud with " << nParcels << " nParcels" << endl;
             label j = 0;
@@ -211,7 +200,7 @@ bool Foam::functionObjects::cloudDetails::write()
                 scalar d = p.d();
                 label origProc = p.origProc();
                 label origId = p.origId();
-                
+
                 label base = j * 10;
 
                 localData[base + 0] = scalar(origProc);
@@ -229,35 +218,34 @@ bool Foam::functionObjects::cloudDetails::write()
 
             Foam::List<Foam::scalar> allData;
             gatherScalarData(localData, allData);
-            
+
             if (Pstream::master())
             {
-            
+
                 const scalar currentTime = time_.value();
                 Info << "current time " << currentTime << endl;
-    
-                fileName outputDir = "postProcessing"
-                         / this->name()
-                         / Foam::word(Foam::name(currentTime));
-                         
-                Foam::fileName outputFile = outputDir / "output.csv";                 
-                         
-                Info << outputFile << endl;                 
+
+                fileName outputDir = "postProcessing" / this->name()
+                                   / Foam::word(Foam::name(currentTime));
+
+                Foam::fileName outputFile = outputDir / "output.csv";
+
+                Info << outputFile << endl;
                 if (!isDir(outputDir))
                 {
                     Foam::mkDir(outputDir);
                 }
-            
+
                 Foam::OFstream ofs(outputFile);
 
                 // writeTime(ofs);
 
-                ofs << "origProc,origId,x,y,z,Ux,Uy,Uz,rho,d\n" ;
-        
+                ofs << "origProc,origId,x,y,z,Ux,Uy,Uz,rho,d\n";
+
 
                 for (label h = 0; h < allData.size(); h++)
                 {
-                    if ((h% 10 == 0) or (h% 10 == 1)) 
+                    if ((h % 10 == 0) or (h % 10 == 1))
                     {
                         ofs << label(allData[h]);
                     }
@@ -265,10 +253,10 @@ bool Foam::functionObjects::cloudDetails::write()
                     {
                         ofs << allData[h];
                     }
-                    
+
                     if ((h + 1) % 10 == 0)
                     {
-                        ofs << "\n";  // fine riga
+                        ofs << "\n"; // fine riga
                     }
                     else
                     {
@@ -279,9 +267,9 @@ bool Foam::functionObjects::cloudDetails::write()
         }
         else
         {
-            FatalErrorInFunction << "Cloud is not a collidingCloud!" << exit(FatalError);
-        }        
-        
+            FatalErrorInFunction << "Cloud is not a collidingCloud!"
+                                 << exit(FatalError);
+        }
     }
 
     return true;

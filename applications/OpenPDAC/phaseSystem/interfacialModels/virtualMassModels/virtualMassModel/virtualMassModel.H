@@ -50,47 +50,36 @@ namespace Foam
                       Class virtualMassModel Declaration
 \*---------------------------------------------------------------------------*/
 
-class virtualMassModel
-:
-    public regIOobject
+class virtualMassModel : public regIOobject
 {
 public:
-
     //- Runtime type information
     TypeName("virtualMassModel");
 
 
     // Declare runtime construction
 
-        declareRunTimeSelectionTable
-        (
-            autoPtr,
-            virtualMassModel,
-            dictionary,
-            (
-                const dictionary& dict,
-                const phaseInterface& interface,
-                const bool registerObject
-            ),
-            (dict, interface, registerObject)
-        );
+    declareRunTimeSelectionTable(autoPtr,
+                                 virtualMassModel,
+                                 dictionary,
+                                 (const dictionary& dict,
+                                  const phaseInterface& interface,
+                                  const bool registerObject),
+                                 (dict, interface, registerObject));
 
 
     // Static Data Members
 
-        //- Coefficient dimensions
-        static const dimensionSet dimK;
+    //- Coefficient dimensions
+    static const dimensionSet dimK;
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        virtualMassModel
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    //- Construct from a dictionary and an interface
+    virtualMassModel(const dictionary& dict,
+                     const phaseInterface& interface,
+                     const bool registerObject);
 
 
     //- Destructor
@@ -99,30 +88,25 @@ public:
 
     // Selectors
 
-        static autoPtr<virtualMassModel> New
-        (
-            const dictionary& subDicts,
-            const phaseInterface& interface,
-            const bool registerObject = false
-        );
+    static autoPtr<virtualMassModel> New(const dictionary& subDicts,
+                                         const phaseInterface& interface,
+                                         const bool registerObject = false);
 
-        static autoPtr<virtualMassModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface
-        );
+    static autoPtr<virtualMassModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface);
 
 
     // Member Functions
 
-        //- Return the virtual mass coefficient K
-        //  used in the momentum equation
-        //    ddt(alpha1*rho1*U1) + ... = ... K*(DU1_Dt - DU2_Dt)
-        //    ddt(alpha2*rho2*U2) + ... = ... K*(DU1_Dt - DU2_Dt)
-        virtual tmp<volScalarField> K() const = 0;
+    //- Return the virtual mass coefficient K
+    //  used in the momentum equation
+    //    ddt(alpha1*rho1*U1) + ... = ... K*(DU1_Dt - DU2_Dt)
+    //    ddt(alpha2*rho2*U2) + ... = ... K*(DU1_Dt - DU2_Dt)
+    virtual tmp<volScalarField> K() const = 0;
 
-        // Dummy write for regIOobject
-        bool writeData(Ostream& os) const;
+    // Dummy write for regIOobject
+    bool writeData(Ostream& os) const;
 };
 
 
@@ -130,46 +114,31 @@ public:
                       Class blendedVirtualMassModel Declaration
 \*---------------------------------------------------------------------------*/
 
-class blendedVirtualMassModel
-:
-    public BlendedInterfacialModel<virtualMassModel>
+class blendedVirtualMassModel : public BlendedInterfacialModel<virtualMassModel>
 {
 public:
-
     // Constructors
 
-        //- Inherit base class constructors
-        using
-            BlendedInterfacialModel<virtualMassModel>
-          ::BlendedInterfacialModel;
+    //- Inherit base class constructors
+    using BlendedInterfacialModel<virtualMassModel>::BlendedInterfacialModel;
 
 
     // Selectors
 
-        inline static autoPtr<blendedVirtualMassModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface,
-            const dictionary& blendingDict
-        )
-        {
-            return
-                autoPtr<blendedVirtualMassModel>
-                (
-                    new blendedVirtualMassModel
-                    (
-                        subDicts,
-                        interface,
-                        blendingDict
-                    )
-                );
-        }
+    inline static autoPtr<blendedVirtualMassModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface,
+        const dictionary& blendingDict)
+    {
+        return autoPtr<blendedVirtualMassModel>(
+            new blendedVirtualMassModel(subDicts, interface, blendingDict));
+    }
 
 
     // Member Functions
 
-        //- Return the virtual mass coefficient K
-        tmp<volScalarField> K() const;
+    //- Return the virtual mass coefficient K
+    tmp<volScalarField> K() const;
 };
 
 

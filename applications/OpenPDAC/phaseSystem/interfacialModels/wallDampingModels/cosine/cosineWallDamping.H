@@ -47,32 +47,24 @@ namespace wallDampingModels
                            Class cosine Declaration
 \*---------------------------------------------------------------------------*/
 
-class cosine
-:
-    public wallDampingModel
+class cosine : public wallDampingModel
 {
 protected:
-
     // Protected Member Functions
 
-        //- Return the force limiter field
-        virtual tmp<volScalarField> limiter() const;
+    //- Return the force limiter field
+    virtual tmp<volScalarField> limiter() const;
 
 
 public:
-
     //- Runtime type information
     TypeName("cosine");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        cosine
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    cosine(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor

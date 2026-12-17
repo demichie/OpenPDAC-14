@@ -26,10 +26,8 @@ License
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class Type>
-inline void Foam::AveragingMethod<Type>::operator=
-(
-    const AveragingMethod<Type>& x
-)
+inline void
+Foam::AveragingMethod<Type>::operator=(const AveragingMethod<Type>& x)
 {
     FieldField<Field, Type>::operator=(x);
     updateGrad();
@@ -37,10 +35,7 @@ inline void Foam::AveragingMethod<Type>::operator=
 
 
 template<class Type>
-inline void Foam::AveragingMethod<Type>::operator=
-(
-    const Type& x
-)
+inline void Foam::AveragingMethod<Type>::operator=(const Type& x)
 {
     FieldField<Field, Type>::operator=(x);
     updateGrad();
@@ -48,10 +43,8 @@ inline void Foam::AveragingMethod<Type>::operator=
 
 
 template<class Type>
-inline void Foam::AveragingMethod<Type>::operator=
-(
-    tmp<FieldField<Field, Type>> x
-)
+inline void
+Foam::AveragingMethod<Type>::operator=(tmp<FieldField<Field, Type>> x)
 {
     FieldField<Field, Type>::operator=(x());
     updateGrad();
@@ -59,10 +52,8 @@ inline void Foam::AveragingMethod<Type>::operator=
 
 
 template<class Type>
-inline void Foam::AveragingMethod<Type>::operator+=
-(
-    tmp<FieldField<Field, Type>> x
-)
+inline void
+Foam::AveragingMethod<Type>::operator+=(tmp<FieldField<Field, Type>> x)
 {
     FieldField<Field, Type>::operator+=(x());
     updateGrad();
@@ -70,10 +61,8 @@ inline void Foam::AveragingMethod<Type>::operator+=
 
 
 template<class Type>
-inline void Foam::AveragingMethod<Type>::operator*=
-(
-    tmp<FieldField<Field, Type>> x
-)
+inline void
+Foam::AveragingMethod<Type>::operator*=(tmp<FieldField<Field, Type>> x)
 {
     FieldField<Field, Type>::operator*=(x());
     updateGrad();
@@ -81,10 +70,8 @@ inline void Foam::AveragingMethod<Type>::operator*=
 
 
 template<class Type>
-inline void Foam::AveragingMethod<Type>::operator/=
-(
-    tmp<FieldField<Field, scalar>> x
-)
+inline void
+Foam::AveragingMethod<Type>::operator/=(tmp<FieldField<Field, scalar>> x)
 {
     FieldField<Field, Type>::operator/=(x());
     updateGrad();

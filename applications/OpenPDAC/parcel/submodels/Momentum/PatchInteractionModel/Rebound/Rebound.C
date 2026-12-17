@@ -28,41 +28,34 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::Rebound<CloudType>::Rebound
-(
-    const dictionary& dict,
-    CloudType& cloud
-)
-:
-    PatchInteractionModel<CloudType>(dict, cloud, typeName),
-    UFactor_(this->typeDict().template lookup<scalar>("UFactor"))
-{}
+Foam::Rebound<CloudType>::Rebound(const dictionary& dict, CloudType& cloud)
+: PatchInteractionModel<CloudType>(dict, cloud, typeName),
+  UFactor_(this->typeDict().template lookup<scalar>("UFactor"))
+{
+}
 
 
 template<class CloudType>
 Foam::Rebound<CloudType>::Rebound(const Rebound<CloudType>& pim)
-:
-    PatchInteractionModel<CloudType>(pim),
-    UFactor_(pim.UFactor_)
-{}
+: PatchInteractionModel<CloudType>(pim), UFactor_(pim.UFactor_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::Rebound<CloudType>::~Rebound()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-bool Foam::Rebound<CloudType>::correct
-(
-    typename CloudType::parcelType& p,
-    const polyPatch& pp,
-    bool& keepParticle
-)
+bool Foam::Rebound<CloudType>::correct(typename CloudType::parcelType& p,
+                                       const polyPatch& pp,
+                                       bool& keepParticle)
 {
     vector& U = p.U();
 
@@ -81,7 +74,7 @@ bool Foam::Rebound<CloudType>::correct
 
     if (Un > 0.0)
     {
-        U -= UFactor_*2.0*Un*nw;
+        U -= UFactor_ * 2.0 * Un * nw;
     }
 
     // Return velocity to global space

@@ -29,10 +29,8 @@ License
 // * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::PatchInjection<CloudType>::preInject
-(
-    typename CloudType::parcelType::trackingData& td
-)
+void Foam::PatchInjection<CloudType>::preInject(
+    typename CloudType::parcelType::trackingData& td)
 {
     InjectionModel<CloudType>::preInject(td);
 
@@ -46,29 +44,21 @@ void Foam::PatchInjection<CloudType>::preInject
     }
     else
     {
-        U0InterpPtr_ =
-            tmpNrc<interpolation<vector>>
-            (
-                interpolation<vector>::New
-                (
-                    this->owner().solution().interpolationSchemes(),
-                    this->owner().mesh().template lookupObject<volVectorField>
-                    (
-                        U0Name_
-                    )
-                ).ptr()
-            );
+        U0InterpPtr_ = tmpNrc<interpolation<vector>>(
+            interpolation<vector>::New(
+                this->owner().solution().interpolationSchemes(),
+                this->owner().mesh().template lookupObject<volVectorField>(
+                    U0Name_))
+                .ptr());
     }
 }
 
 
 template<class CloudType>
-void Foam::PatchInjection<CloudType>::postInject
-(
+void Foam::PatchInjection<CloudType>::postInject(
     const label parcelsAdded,
     const scalar massAdded,
-    typename CloudType::parcelType::trackingData& td
-)
+    typename CloudType::parcelType::trackingData& td)
 {
     InjectionModel<CloudType>::postInject(parcelsAdded, massAdded, td);
 
@@ -79,31 +69,20 @@ void Foam::PatchInjection<CloudType>::postInject
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::PatchInjection<CloudType>::PatchInjection
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    InjectionModel<CloudType>(dict, owner, modelName, typeName),
-    patchInjectionBase(owner.mesh(), this->typeDict().lookup("patchName")),
-    duration_(this->readDuration(dict, owner)),
-    massFlowRate_(this->readMassFlowRate(dict, owner, duration_)),
-    parcelsPerSecond_(this->readParcelsPerSecond(dict, owner)),
-    U0_(vector::uniform(NaN)),
-    U0Name_(word::null),
-    U0InterpPtr_(nullptr),
-    sizeDistribution_
-    (
-        distribution::New
-        (
-            dimLength,
-            this->typeDict().subDict("sizeDistribution"),
-            this->sizeSampleQ(),
-            owner.rndGen().generator()
-        )
-    )
+Foam::PatchInjection<CloudType>::PatchInjection(const dictionary& dict,
+                                                CloudType& owner,
+                                                const word& modelName)
+: InjectionModel<CloudType>(dict, owner, modelName, typeName),
+  patchInjectionBase(owner.mesh(), this->typeDict().lookup("patchName")),
+  duration_(this->readDuration(dict, owner)),
+  massFlowRate_(this->readMassFlowRate(dict, owner, duration_)),
+  parcelsPerSecond_(this->readParcelsPerSecond(dict, owner)),
+  U0_(vector::uniform(NaN)), U0Name_(word::null), U0InterpPtr_(nullptr),
+  sizeDistribution_(
+      distribution::New(dimLength,
+                        this->typeDict().subDict("sizeDistribution"),
+                        this->sizeSampleQ(),
+                        owner.rndGen().generator()))
 {
     ITstream& is = this->typeDict().lookup("U0");
 
@@ -122,28 +101,23 @@ Foam::PatchInjection<CloudType>::PatchInjection
 
 
 template<class CloudType>
-Foam::PatchInjection<CloudType>::PatchInjection
-(
-    const PatchInjection<CloudType>& im
-)
-:
-    InjectionModel<CloudType>(im),
-    patchInjectionBase(im),
-    duration_(im.duration_),
-    massFlowRate_(im.massFlowRate_, false),
-    parcelsPerSecond_(im.parcelsPerSecond_, false),
-    U0_(im.U0_),
-    U0Name_(word::null),
-    U0InterpPtr_(nullptr),
-    sizeDistribution_(im.sizeDistribution_, false)
-{}
+Foam::PatchInjection<CloudType>::PatchInjection(
+    const PatchInjection<CloudType>& im)
+: InjectionModel<CloudType>(im), patchInjectionBase(im),
+  duration_(im.duration_), massFlowRate_(im.massFlowRate_, false),
+  parcelsPerSecond_(im.parcelsPerSecond_, false), U0_(im.U0_),
+  U0Name_(word::null), U0InterpPtr_(nullptr),
+  sizeDistribution_(im.sizeDistribution_, false)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::PatchInjection<CloudType>::~PatchInjection()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -163,11 +137,8 @@ Foam::scalar Foam::PatchInjection<CloudType>::timeEnd() const
 
 
 template<class CloudType>
-Foam::scalar Foam::PatchInjection<CloudType>::nParcelsToInject
-(
-    const scalar t0,
-    const scalar t1
-)
+Foam::scalar Foam::PatchInjection<CloudType>::nParcelsToInject(const scalar t0,
+                                                               const scalar t1)
 {
     if (t1 >= 0 && t0 < duration_)
     {
@@ -181,11 +152,8 @@ Foam::scalar Foam::PatchInjection<CloudType>::nParcelsToInject
 
 
 template<class CloudType>
-Foam::scalar Foam::PatchInjection<CloudType>::massToInject
-(
-    const scalar t0,
-    const scalar t1
-)
+Foam::scalar Foam::PatchInjection<CloudType>::massToInject(const scalar t0,
+                                                           const scalar t1)
 {
     if (t1 >= 0 && t0 < duration_)
     {
@@ -199,8 +167,7 @@ Foam::scalar Foam::PatchInjection<CloudType>::massToInject
 
 
 template<class CloudType>
-void Foam::PatchInjection<CloudType>::setPositionAndCell
-(
+void Foam::PatchInjection<CloudType>::setPositionAndCell(
     const meshSearch&,
     const label,
     const label,
@@ -209,41 +176,32 @@ void Foam::PatchInjection<CloudType>::setPositionAndCell
     label& celli,
     label& tetFacei,
     label& tetPti,
-    label& facei
-)
+    label& facei)
 {
-    patchInjectionBase::setPositionAndCell
-    (
-        this->owner().mesh(),
-        this->owner().rndGen(),
-        coordinates,
-        celli,
-        tetFacei,
-        tetPti,
-        facei
-    );
+    patchInjectionBase::setPositionAndCell(this->owner().mesh(),
+                                           this->owner().rndGen(),
+                                           coordinates,
+                                           celli,
+                                           tetFacei,
+                                           tetPti,
+                                           facei);
 }
 
 
 template<class CloudType>
-void Foam::PatchInjection<CloudType>::setProperties
-(
+void Foam::PatchInjection<CloudType>::setProperties(
     const label,
     const label,
     const scalar,
     typename CloudType::parcelType::trackingData& td,
-    typename CloudType::parcelType& parcel
-)
+    typename CloudType::parcelType& parcel)
 {
     // set particle velocity
     parcel.U() =
         U0InterpPtr_.valid()
-      ? U0InterpPtr_().interpolate
-        (
-            parcel.coordinates(),
-            parcel.currentTetIndices(td.mesh)
-        )
-      : U0_;
+            ? U0InterpPtr_().interpolate(parcel.coordinates(),
+                                         parcel.currentTetIndices(td.mesh))
+            : U0_;
 
     // set particle diameter
     parcel.d() = sizeDistribution_->sample();

@@ -42,10 +42,8 @@ void Foam::solvers::OpenPDAC::configureMassBalance()
         return;
     }
     const dictionary& cfg = controls.subDict("massBalance");
-    massMinOuter_ = pimple.dict().lookupOrDefault<label>
-    (
-        "minOuterCorrectors", min(label(4), pimple.nCorr())
-    );
+    massMinOuter_ = pimple.dict().lookupOrDefault<label>(
+        "minOuterCorrectors", min(label(4), pimple.nCorr()));
     if (massMinOuter_ < 1 || massMinOuter_ > pimple.nCorr())
     {
         FatalIOErrorInFunction(cfg)
@@ -54,12 +52,9 @@ void Foam::solvers::OpenPDAC::configureMassBalance()
     }
     massAbsTol_ = cfg.lookup<scalar>("tolerance");
     massRelTol_ = cfg.lookup<scalar>("relTol");
-    if
-    (
-        !std::isfinite(massAbsTol_) || !std::isfinite(massRelTol_)
-     || massAbsTol_ < 0 || massRelTol_ < 0 || massRelTol_ > 1
-     || (massAbsTol_ == 0 && massRelTol_ == 0)
-    )
+    if (!std::isfinite(massAbsTol_) || !std::isfinite(massRelTol_)
+        || massAbsTol_ < 0 || massRelTol_ < 0 || massRelTol_ > 1
+        || (massAbsTol_ == 0 && massRelTol_ == 0))
     {
         FatalIOErrorInFunction(cfg)
             << "Require tolerance >= 0, relTol in [0,1] and one positive target"
@@ -73,19 +68,21 @@ void Foam::solvers::OpenPDAC::configureMassBalance()
     }
     if (!massBalance_.valid())
     {
-        massBalance_.reset(new volScalarField
-        (
-            IOobject("massBalance", mesh().time().name(), mesh(),
-                     IOobject::NO_READ, IOobject::NO_WRITE),
-            mesh(), dimensionedScalar(dimless, 0)
-        ));
+        massBalance_.reset(new volScalarField(IOobject("massBalance",
+                                                       mesh().time().name(),
+                                                       mesh(),
+                                                       IOobject::NO_READ,
+                                                       IOobject::NO_WRITE),
+                                              mesh(),
+                                              dimensionedScalar(dimless, 0)));
     }
 }
 
 bool Foam::solvers::OpenPDAC::reportMassBalance(bool verify)
 {
     const fvMesh& m = mesh();
-    const bool logMass = pimple.dict().lookupOrDefault<Switch>("logMassBalance", false);
+    const bool logMass =
+        pimple.dict().lookupOrDefault<Switch>("logMassBalance", false);
     const scalarField& V = m.V();
     const scalarField& V0 = m.moving() ? m.V0() : m.V();
     const scalar dt = m.time().deltaTValue();
@@ -117,15 +114,15 @@ bool Foam::solvers::OpenPDAC::reportMassBalance(bool verify)
         scalar norm = 0, mass = 0, floor = 0;
         forAll(V, c)
         {
-            norm += V[c]*mag(R[c]);
-            mass += V0[c]*a0[c]*r0[c];
-            floor += V0[c]*r0[c]*phase.residualAlpha().value();
+            norm += V[c] * mag(R[c]);
+            mass += V0[c] * a0[c] * r0[c];
+            floor += V0[c] * r0[c] * phase.residualAlpha().value();
         }
         reduce(norm, sumOp<scalar>());
         reduce(mass, sumOp<scalar>());
         reduce(floor, sumOp<scalar>());
         const scalar ref = max(mass, floor);
-        const scalar error = ref > 0 ? dt*norm/ref : (norm > 0 ? GREAT : 0);
+        const scalar error = ref > 0 ? dt * norm / ref : (norm > 0 ? GREAT : 0);
         checkFiniteScalar(error, "phase mass balance", "reportMassBalance");
         if (error > worst)
         {
@@ -134,34 +131,34 @@ bool Foam::solvers::OpenPDAC::reportMassBalance(bool verify)
         }
         if (!verify && logMass && openPDACLogLevel(m.time()) >= 2)
         {
-            Info<< "massBalance phase " << phase.name() << " L1 " << error
-                << " oldMass " << mass << " refMass " << ref << nl;
+            Info << "massBalance phase " << phase.name() << " L1 " << error
+                 << " oldMass " << mass << " refMass " << ref << nl;
         }
     }
     if (!verify && pimpleIter == 1) firstMassError_ = worst;
-    const scalar relative = worst/(firstMassError_ + ROOTVSMALL);
+    const scalar relative = worst / (firstMassError_ + ROOTVSMALL);
     const bool passed = worst < massAbsTol_ || relative < massRelTol_;
     if (verify)
     {
         if (logMass)
         {
-            Info<< "massBalance verified " << worst << " relative " << relative
-                << " limiting " << limiting << " passed " << passed << endl;
+            Info << "massBalance verified " << worst << " relative " << relative
+                 << " limiting " << limiting << " passed " << passed << endl;
         }
         // A failed mass target prevents early convergence only. Report
         // both states once, even when transport changes the limiting error.
         const scalar outerError = lastOuterMassError_;
         const bool outerPassed =
             outerError < massAbsTol_
-         || outerError/(firstMassError_ + ROOTVSMALL) < massRelTol_;
+            || outerError / (firstMassError_ + ROOTVSMALL) < massRelTol_;
         if (!outerPassed || !passed)
         {
             WarningInFunction
                 << "massBalance target missed at time " << m.time().name()
                 << " after " << pimpleIter << "/" << pimple.nCorr()
                 << " outer corrections. Before transport = " << outerError
-                << ", after transport = " << worst
-                << " (limiting phase " << limiting << ")"
+                << ", after transport = " << worst << " (limiting phase "
+                << limiting << ")"
                 << ", tolerance = " << massAbsTol_
                 << ", relTol = " << massRelTol_
                 << ". Continuing to the next time step." << endl;
@@ -170,18 +167,15 @@ bool Foam::solvers::OpenPDAC::reportMassBalance(bool verify)
     }
     lastOuterMassError_ = worst;
     massBalance_() = dimensionedScalar(dimless, worst);
-    Residuals<scalar>::append
-    (
-        m, SolverPerformance<scalar>
-        (
-            "continuity", "massBalance", worst, worst, 0, passed, false
-        )
-    );
+    Residuals<scalar>::append(
+        m,
+        SolverPerformance<scalar>(
+            "continuity", "massBalance", worst, worst, 0, passed, false));
     if (logMass && openPDACLogLevel(mesh().time()) >= 2)
     {
-        Info<< "massBalance outer " << pimpleIter << " max " << worst
-            << " relative " << relative << " limiting " << limiting
-            << " passed " << passed << " final " << pimple.finalIter() << endl;
+        Info << "massBalance outer " << pimpleIter << " max " << worst
+             << " relative " << relative << " limiting " << limiting
+             << " passed " << passed << " final " << pimple.finalIter() << endl;
     }
     return passed;
 }
@@ -213,27 +207,26 @@ void Foam::solvers::OpenPDAC::finishMassBalance()
             }
             if (massOK && !allOK)
             {
-                WarningInFunction
-                    << "Mass target met at outer limit, another residual control "
-                    << "was not met" << endl;
+                WarningInFunction << "Mass target met at outer limit, another "
+                                     "residual control "
+                                  << "was not met" << endl;
             }
             // postSolve reports a mass miss after checking transport.
             finalMassChecked_ = true;
             break;
         }
-        if (pimple.dict().lookupOrDefault<Switch>("logMassBalance", false) && openPDACLogLevel(mesh().time()) >= 2)
+        if (pimple.dict().lookupOrDefault<Switch>("logMassBalance", false)
+            && openPDACLogLevel(mesh().time()) >= 2)
         {
-            Info<< "OpenPDAC repeat final outer " << pimpleIter+1
-                << " massOK " << massOK << " minimumOK " << enough
-                << " allControlsOK " << allOK << endl;
+            Info << "OpenPDAC repeat final outer " << pimpleIter + 1
+                 << " massOK " << massOK << " minimumOK " << enough
+                 << " allControlsOK " << allOK << endl;
         }
         // This was not the last outer correction. Follow the normal
         // transport schedule. foamRun performs the accepted pass's hooks.
         const dictionary& ctrl = pimple.dict();
-        const bool onlyFinal = ctrl.lookupOrDefaultBackwardsCompatible<bool>
-        (
-            {"transportCorrectionFinal", "turbOnFinalIterOnly"}, true
-        );
+        const bool onlyFinal = ctrl.lookupOrDefaultBackwardsCompatible<bool>(
+            {"transportCorrectionFinal", "turbOnFinalIterOnly"}, true);
         if (!onlyFinal)
         {
             momentumTransportCorrector();
@@ -400,7 +393,8 @@ void Foam::solvers::OpenPDAC::pressureCorrector()
     if (massBalance_.valid() && !checkingFinal_)
     {
         if (pimple.finalIter()) finishMassBalance();
-        else reportMassBalance();
+        else
+            reportMassBalance();
     }
 }
 

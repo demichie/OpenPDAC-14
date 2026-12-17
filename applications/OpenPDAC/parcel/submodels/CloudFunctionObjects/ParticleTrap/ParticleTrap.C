@@ -29,43 +29,31 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ParticleTrap<CloudType>::ParticleTrap
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
-    alphaName_
-    (
-        this->typeDict().template lookupOrDefault<word>("alpha", "alpha")
-    ),
-    alphaPtr_(nullptr),
-    gradAlphaPtr_(nullptr),
-    threshold_(this->typeDict().template lookup<scalar>("threshold"))
-{}
+Foam::ParticleTrap<CloudType>::ParticleTrap(const dictionary& dict,
+                                            CloudType& owner,
+                                            const word& modelName)
+: CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
+  alphaName_(this->typeDict().template lookupOrDefault<word>("alpha", "alpha")),
+  alphaPtr_(nullptr), gradAlphaPtr_(nullptr),
+  threshold_(this->typeDict().template lookup<scalar>("threshold"))
+{
+}
 
 
 template<class CloudType>
-Foam::ParticleTrap<CloudType>::ParticleTrap
-(
-    const ParticleTrap<CloudType>& pt
-)
-:
-    CloudFunctionObject<CloudType>(pt),
-    alphaName_(pt.alphaName_),
-    alphaPtr_(pt.alphaPtr_),
-    gradAlphaPtr_(nullptr),
-    threshold_(pt.threshold_)
-{}
+Foam::ParticleTrap<CloudType>::ParticleTrap(const ParticleTrap<CloudType>& pt)
+: CloudFunctionObject<CloudType>(pt), alphaName_(pt.alphaName_),
+  alphaPtr_(pt.alphaPtr_), gradAlphaPtr_(nullptr), threshold_(pt.threshold_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ParticleTrap<CloudType>::~ParticleTrap()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -101,23 +89,20 @@ void Foam::ParticleTrap<CloudType>::postEvolve()
 
 
 template<class CloudType>
-void Foam::ParticleTrap<CloudType>::postMove
-(
-    parcelType& p,
-    const scalar,
-    const point&,
-    bool&
-)
+void Foam::ParticleTrap<CloudType>::postMove(parcelType& p,
+                                             const scalar,
+                                             const point&,
+                                             bool&)
 {
     if (alphaPtr_->primitiveField()[p.cell()] < threshold_)
     {
         const vector& gradAlpha = gradAlphaPtr_()[p.cell()];
-        vector nHat = gradAlpha/mag(gradAlpha);
+        vector nHat = gradAlpha / mag(gradAlpha);
         scalar nHatU = nHat & p.U();
 
         if (nHatU < 0)
         {
-            p.U() -= 2*nHat*nHatU;
+            p.U() -= 2 * nHat * nHatU;
         }
     }
 }

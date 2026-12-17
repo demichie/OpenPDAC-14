@@ -28,31 +28,26 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::NoCollision<CloudType>::NoCollision
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    CollisionModel<CloudType>(owner)
-{}
+Foam::NoCollision<CloudType>::NoCollision(const dictionary& dict,
+                                          CloudType& owner)
+: CollisionModel<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::NoCollision<CloudType>::NoCollision
-(
-    const NoCollision<CloudType>& cm
-)
-:
-    CollisionModel<CloudType>(cm)
-{}
+Foam::NoCollision<CloudType>::NoCollision(const NoCollision<CloudType>& cm)
+: CollisionModel<CloudType>(cm)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::NoCollision<CloudType>::~NoCollision()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -66,7 +61,8 @@ Foam::label Foam::NoCollision<CloudType>::nSubCycles() const
 
 template<class CloudType>
 void Foam::NoCollision<CloudType>::collide()
-{}
+{
+}
 
 
 // ************************************************************************* //

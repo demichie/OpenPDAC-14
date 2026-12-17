@@ -35,32 +35,27 @@ namespace Foam
 {
 namespace dragModels
 {
-    defineTypeNameAndDebug(segregated, 0);
-    addToRunTimeSelectionTable(dragModel, segregated, dictionary);
+defineTypeNameAndDebug(segregated, 0);
+addToRunTimeSelectionTable(dragModel, segregated, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::dragModels::segregated::segregated
-(
-    const dictionary& dict,
-    const phaseInterface& interface,
-    const bool registerObject
-)
-:
-    dragModel(dict, interface, registerObject),
-    interface_(interface.modelCast<dragModel, segregatedPhaseInterface>()),
-    m_("m", dimless, dict),
-    n_("n", dimless, dict)
-{}
+Foam::dragModels::segregated::segregated(const dictionary& dict,
+                                         const phaseInterface& interface,
+                                         const bool registerObject)
+: dragModel(dict, interface, registerObject),
+  interface_(interface.modelCast<dragModel, segregatedPhaseInterface>()),
+  m_("m", dimless, dict), n_("n", dimless, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::dragModels::segregated::~segregated()
-{}
+Foam::dragModels::segregated::~segregated() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -83,72 +78,44 @@ Foam::tmp<Foam::volScalarField> Foam::dragModels::segregated::K() const
 
     const volScalarField::Internal L(cbrt(mesh.V()));
 
-    const dimensionedScalar residualAlpha
-    (
-        (
-            interface_.phase1().residualAlpha()
-          + interface_.phase2().residualAlpha()
-        )/2
-    );
+    const dimensionedScalar residualAlpha(
+        (interface_.phase1().residualAlpha()
+         + interface_.phase2().residualAlpha())
+        / 2);
 
-    const volScalarField I1
-    (
-        alpha1/max(alpha1 + alpha2, residualAlpha)
-    );
-    const volScalarField I2
-    (
-        alpha2/max(alpha1 + alpha2, residualAlpha)
-    );
-    const volScalarField::Internal magGradI
-    (
-        max
-        (
-            (
-                rho2*mag(fvc::grad(I1)()())
-              + rho1*mag(fvc::grad(I2)()())
-            )/(rho1 + rho2),
-            residualAlpha/2/L
-        )
-    );
+    const volScalarField I1(alpha1 / max(alpha1 + alpha2, residualAlpha));
+    const volScalarField I2(alpha2 / max(alpha1 + alpha2, residualAlpha));
+    const volScalarField::Internal magGradI(
+        max((rho2 * mag(fvc::grad(I1)()()) + rho1 * mag(fvc::grad(I2)()()))
+                / (rho1 + rho2),
+            residualAlpha / 2 / L));
 
-    const volScalarField::Internal muI(rho1*nu1*rho2*nu2/(rho1*nu1 + rho2*nu2));
+    const volScalarField::Internal muI(rho1 * nu1 * rho2 * nu2
+                                       / (rho1 * nu1 + rho2 * nu2));
 
-    const volScalarField::Internal limitedAlpha1
-    (
-        max(alpha1, interface_.phase1().residualAlpha())
-    );
+    const volScalarField::Internal limitedAlpha1(
+        max(alpha1, interface_.phase1().residualAlpha()));
 
-    const volScalarField::Internal limitedAlpha2
-    (
-        max(alpha2, interface_.phase2().residualAlpha())
-    );
+    const volScalarField::Internal limitedAlpha2(
+        max(alpha2, interface_.phase2().residualAlpha()));
 
-    const volScalarField::Internal muAlphaI
-    (
-        limitedAlpha1*rho1*nu1*limitedAlpha2*rho2*nu2
-       /(limitedAlpha2*rho1*nu1 + limitedAlpha1*rho2*nu2)
-    );
+    const volScalarField::Internal muAlphaI(
+        limitedAlpha1 * rho1 * nu1 * limitedAlpha2 * rho2 * nu2
+        / (limitedAlpha2 * rho1 * nu1 + limitedAlpha1 * rho2 * nu2));
 
-    const volScalarField::Internal ReI
-    (
-        (interface_.rho()()*interface_.magUr()()())
-       /(magGradI*limitedAlpha1*limitedAlpha2*muI)
-    );
+    const volScalarField::Internal ReI(
+        (interface_.rho()() * interface_.magUr()()())
+        / (magGradI * limitedAlpha1 * limitedAlpha2 * muI));
 
-    const volScalarField::Internal lambda(m_*ReI + n_*muAlphaI/muI);
+    const volScalarField::Internal lambda(m_ * ReI + n_ * muAlphaI / muI);
 
-    tmp<volScalarField> tK
-    (
-        volScalarField::New
-        (
-            "K",
-            mesh,
-            dimensionedScalar(dimK, 0),
-            zeroGradientFvPatchField<scalar>::typeName
-        )
-    );
+    tmp<volScalarField> tK(
+        volScalarField::New("K",
+                            mesh,
+                            dimensionedScalar(dimK, 0),
+                            zeroGradientFvPatchField<scalar>::typeName));
 
-    tK.ref().internalFieldRef() = lambda*sqr(magGradI)*muI;
+    tK.ref().internalFieldRef() = lambda * sqr(magGradI) * muI;
     tK.ref().correctBoundaryConditions();
 
     return tK;

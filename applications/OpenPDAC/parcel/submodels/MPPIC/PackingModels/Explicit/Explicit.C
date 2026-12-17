@@ -28,41 +28,30 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::PackingModels::Explicit<CloudType>::Explicit
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    PackingModel<CloudType>(dict, owner, typeName),
-    stressAverage_(nullptr),
-    correctionLimiting_
-    (
-        CorrectionLimitingMethod::New
-        (
-            this->typeDict().subDict(CorrectionLimitingMethod::typeName)
-        )
-    )
-{}
+Foam::PackingModels::Explicit<CloudType>::Explicit(const dictionary& dict,
+                                                   CloudType& owner)
+: PackingModel<CloudType>(dict, owner, typeName), stressAverage_(nullptr),
+  correctionLimiting_(CorrectionLimitingMethod::New(
+      this->typeDict().subDict(CorrectionLimitingMethod::typeName)))
+{
+}
 
 
 template<class CloudType>
-Foam::PackingModels::Explicit<CloudType>::Explicit
-(
-    const Explicit<CloudType>& cm
-)
-:
-    PackingModel<CloudType>(cm),
-    stressAverage_(cm.stressAverage_, false),
-    correctionLimiting_(cm.correctionLimiting_, false)
-{}
+Foam::PackingModels::Explicit<CloudType>::Explicit(
+    const Explicit<CloudType>& cm)
+: PackingModel<CloudType>(cm), stressAverage_(cm.stressAverage_, false),
+  correctionLimiting_(cm.correctionLimiting_, false)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::PackingModels::Explicit<CloudType>::~Explicit()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -78,51 +67,30 @@ void Foam::PackingModels::Explicit<CloudType>::cacheFields(const bool store)
         const word& cloudName = this->owner().name();
 
         const AveragingMethod<scalar>& volumeAverage =
-            mesh.lookupObject<AveragingMethod<scalar>>
-            (
-                cloudName + ":volumeAverage"
-            );
+            mesh.lookupObject<AveragingMethod<scalar>>(cloudName
+                                                       + ":volumeAverage");
         const AveragingMethod<scalar>& rhoAverage =
-            mesh.lookupObject<AveragingMethod<scalar>>
-            (
-                cloudName + ":rhoAverage"
-            );
+            mesh.lookupObject<AveragingMethod<scalar>>(cloudName
+                                                       + ":rhoAverage");
         const AveragingMethod<vector>& uAverage =
-            mesh.lookupObject<AveragingMethod<vector>>
-            (
-                cloudName + ":uAverage"
-            );
+            mesh.lookupObject<AveragingMethod<vector>>(cloudName + ":uAverage");
         const AveragingMethod<scalar>& uSqrAverage =
-            mesh.lookupObject<AveragingMethod<scalar>>
-            (
-                cloudName + ":uSqrAverage"
-            );
+            mesh.lookupObject<AveragingMethod<scalar>>(cloudName
+                                                       + ":uSqrAverage");
 
         volumeAverage_ = &volumeAverage;
         uAverage_ = &uAverage;
 
-        stressAverage_.reset
-        (
-            AveragingMethod<scalar>::New
-            (
-                IOobject
-                (
-                    cloudName + ":stressAverage",
-                    this->owner().time().name(),
-                    mesh
-                ),
-                this->owner().solution().dict(),
-                mesh
-            ).ptr()
-        );
+        stressAverage_.reset(
+            AveragingMethod<scalar>::New(IOobject(cloudName + ":stressAverage",
+                                                  this->owner().time().name(),
+                                                  mesh),
+                                         this->owner().solution().dict(),
+                                         mesh)
+                .ptr());
 
-        stressAverage_() =
-            this->particleStressModel_->tau
-            (
-                *volumeAverage_,
-                rhoAverage,
-                uSqrAverage
-            )();
+        stressAverage_() = this->particleStressModel_->tau(
+            *volumeAverage_, rhoAverage, uSqrAverage)();
     }
     else
     {
@@ -134,11 +102,8 @@ void Foam::PackingModels::Explicit<CloudType>::cacheFields(const bool store)
 
 
 template<class CloudType>
-Foam::vector Foam::PackingModels::Explicit<CloudType>::velocityCorrection
-(
-    typename CloudType::parcelType& p,
-    const scalar deltaT
-) const
+Foam::vector Foam::PackingModels::Explicit<CloudType>::velocityCorrection(
+    typename CloudType::parcelType& p, const scalar deltaT) const
 {
     const tetIndices tetIs(p.currentTetIndices(this->owner().mesh()));
 
@@ -147,8 +112,7 @@ Foam::vector Foam::PackingModels::Explicit<CloudType>::velocityCorrection
         this->volumeAverage_->interpolate(p.coordinates(), tetIs);
     const vector alphaGrad =
         this->volumeAverage_->interpolateGrad(p.coordinates(), tetIs);
-    const vector uMean =
-        this->uAverage_->interpolate(p.coordinates(), tetIs);
+    const vector uMean = this->uAverage_->interpolate(p.coordinates(), tetIs);
 
     // stress gradient
     const vector tauGrad =
@@ -170,17 +134,11 @@ Foam::vector Foam::PackingModels::Explicit<CloudType>::velocityCorrection
     // correction velocity
     if ((uRelative & alphaGrad) > 0)
     {
-        dU = - deltaT*tauGrad/(p.rho()*alpha/* + deltaT*F.Sp()*/);
+        dU = -deltaT * tauGrad / (p.rho() * alpha /* + deltaT*F.Sp()*/);
     }
 
     // apply the velocity limiters
-    return
-        correctionLimiting_->limitedVelocity
-        (
-            p.U(),
-            dU,
-            uMean
-        );
+    return correctionLimiting_->limitedVelocity(p.U(), dU, uMean);
 }
 
 

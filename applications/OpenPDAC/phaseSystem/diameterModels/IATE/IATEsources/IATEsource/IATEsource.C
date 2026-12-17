@@ -34,8 +34,8 @@ namespace Foam
 {
 namespace diameterModels
 {
-    defineTypeNameAndDebug(IATEsource, 0);
-    defineRunTimeSelectionTable(IATEsource, dictionary);
+defineTypeNameAndDebug(IATEsource, 0);
+defineRunTimeSelectionTable(IATEsource, dictionary);
 }
 }
 
@@ -43,24 +43,19 @@ namespace diameterModels
 // * * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * //
 
 Foam::autoPtr<Foam::diameterModels::IATEsource>
-Foam::diameterModels::IATEsource::New
-(
-    const word& type,
-    const IATE& iate,
-    const dictionary& dict
-)
+Foam::diameterModels::IATEsource::New(const word& type,
+                                      const IATE& iate,
+                                      const dictionary& dict)
 {
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(type);
 
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
-        FatalErrorInFunction
-            << "Unknown IATE source type "
-            << type << nl << nl
-            << "Valid IATE source types : " << endl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+        FatalErrorInFunction << "Unknown IATE source type " << type << nl << nl
+                             << "Valid IATE source types : " << endl
+                             << dictionaryConstructorTablePtr_->sortedToc()
+                             << exit(FatalError);
     }
 
     printDictionary print(dict);
@@ -76,27 +71,23 @@ Foam::tmp<Foam::volScalarField> Foam::diameterModels::IATEsource::Ur() const
     const uniformDimensionedVectorField& g =
         phase().db().lookupObject<uniformDimensionedVectorField>("g");
 
-    return
-        sqrt(2.0)
-       *pow025
-        (
-            sigma()*mag(g)
-           *(otherPhase().rho() - phase().rho())
-           /sqr(otherPhase().rho())
-        )
-       *pow(max(1 - phase(), scalar(0)), 1.75);
+    return sqrt(2.0)
+         * pow025(sigma() * mag(g) * (otherPhase().rho() - phase().rho())
+                  / sqr(otherPhase().rho()))
+         * pow(max(1 - phase(), scalar(0)), 1.75);
 }
 
 
 Foam::tmp<Foam::volScalarField> Foam::diameterModels::IATEsource::Ut() const
 {
-    return sqrt(2*otherPhase().k());
+    return sqrt(2 * otherPhase().k());
 }
 
 
 Foam::tmp<Foam::volScalarField> Foam::diameterModels::IATEsource::Re() const
 {
-    return max(Ur()*phase().d()/otherPhase().fluidThermo().nu(), scalar(1e-3));
+    return max(Ur() * phase().d() / otherPhase().fluidThermo().nu(),
+               scalar(1e-3));
 }
 
 
@@ -105,16 +96,8 @@ Foam::tmp<Foam::volScalarField> Foam::diameterModels::IATEsource::CD() const
     const volScalarField Eo(this->Eo());
     const volScalarField Re(this->Re());
 
-    return
-        max
-        (
-            min
-            (
-                (16/Re)*(1 + 0.15*pow(Re, 0.687)),
-                48/Re
-            ),
-            8*Eo/(3*(Eo + 4))
-        );
+    return max(min((16 / Re) * (1 + 0.15 * pow(Re, 0.687)), 48 / Re),
+               8 * Eo / (3 * (Eo + 4)));
 }
 
 
@@ -123,10 +106,9 @@ Foam::tmp<Foam::volScalarField> Foam::diameterModels::IATEsource::Mo() const
     const uniformDimensionedVectorField& g =
         phase().db().lookupObject<uniformDimensionedVectorField>("g");
 
-    return
-        mag(g)*pow4(otherPhase().fluidThermo().nu())*sqr(otherPhase().rho())
-       *(otherPhase().rho() - phase().rho())
-       /pow3(sigma());
+    return mag(g) * pow4(otherPhase().fluidThermo().nu())
+         * sqr(otherPhase().rho()) * (otherPhase().rho() - phase().rho())
+         / pow3(sigma());
 }
 
 
@@ -135,16 +117,14 @@ Foam::tmp<Foam::volScalarField> Foam::diameterModels::IATEsource::Eo() const
     const uniformDimensionedVectorField& g =
         phase().db().lookupObject<uniformDimensionedVectorField>("g");
 
-    return
-        mag(g)*sqr(phase().d())
-       *(otherPhase().rho() - phase().rho())
-       /sigma();
+    return mag(g) * sqr(phase().d()) * (otherPhase().rho() - phase().rho())
+         / sigma();
 }
 
 
 Foam::tmp<Foam::volScalarField> Foam::diameterModels::IATEsource::We() const
 {
-    return otherPhase().rho()*sqr(Ut())*phase().d()/sigma();
+    return otherPhase().rho() * sqr(Ut()) * phase().d() / sigma();
 }
 
 

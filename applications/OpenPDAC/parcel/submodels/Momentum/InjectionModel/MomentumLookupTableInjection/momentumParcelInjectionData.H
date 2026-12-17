@@ -49,17 +49,9 @@ class momentumParcelInjectionData;
 
 // Forward declaration of friend functions
 
-Ostream& operator<<
-(
-    Ostream&,
-    const momentumParcelInjectionData&
-);
+Ostream& operator<<(Ostream&, const momentumParcelInjectionData&);
 
-Istream& operator>>
-(
-    Istream&,
-    momentumParcelInjectionData&
-);
+Istream& operator>>(Istream&, momentumParcelInjectionData&);
 
 /*---------------------------------------------------------------------------*\
                  Class momentumParcelInjectionData Declaration
@@ -68,40 +60,38 @@ Istream& operator>>
 class momentumParcelInjectionData
 {
 protected:
-
     // Parcel properties
 
-        //- Position [m]
-        point x_;
+    //- Position [m]
+    point x_;
 
-        //- Velocity [m/s]
-        vector U_;
+    //- Velocity [m/s]
+    vector U_;
 
-        //- Diameter [m]
-        scalar d_;
+    //- Diameter [m]
+    scalar d_;
 
-        //- Density [kg/m^3]
-        scalar rho_;
+    //- Density [kg/m^3]
+    scalar rho_;
 
-        //- Mass flow rate [kg/s]
-        scalar mDot_;
+    //- Mass flow rate [kg/s]
+    scalar mDot_;
 
 
 public:
-
     //- Runtime type information
     TypeName("momentumParcelInjectionData");
 
     // Constructors
 
-        //- Null constructor
-        momentumParcelInjectionData();
+    //- Null constructor
+    momentumParcelInjectionData();
 
-        //- Construct from dictionary
-        momentumParcelInjectionData(const dictionary& dict);
+    //- Construct from dictionary
+    momentumParcelInjectionData(const dictionary& dict);
 
-        //- Construct from Istream
-        momentumParcelInjectionData(Istream& is);
+    //- Construct from Istream
+    momentumParcelInjectionData(Istream& is);
 
 
     //-Destructor
@@ -110,80 +100,67 @@ public:
 
     // Access
 
-        //- Return const access to the position
-        inline const point& x() const;
+    //- Return const access to the position
+    inline const point& x() const;
 
-        //- Return const access to the velocity
-        inline const vector& U() const;
+    //- Return const access to the velocity
+    inline const vector& U() const;
 
-        //- Return const access to the diameter
-        inline scalar d() const;
+    //- Return const access to the diameter
+    inline scalar d() const;
 
-        //- Return const access to the density
-        inline scalar rho() const;
+    //- Return const access to the density
+    inline scalar rho() const;
 
-        //- Return const access to the mass flow rate
-        inline scalar mDot() const;
+    //- Return const access to the mass flow rate
+    inline scalar mDot() const;
 
 
     // Edit
 
-        //- Return access to the position
-        inline point& x();
+    //- Return access to the position
+    inline point& x();
 
-        //- Return access to the velocity
-        inline vector& U();
+    //- Return access to the velocity
+    inline vector& U();
 
-        //- Return access to the diameter
-        inline scalar& d();
+    //- Return access to the diameter
+    inline scalar& d();
 
-        //- Return access to the density
-        inline scalar& rho();
+    //- Return access to the density
+    inline scalar& rho();
 
-        //- Return access to the mass flow rate
-        inline scalar& mDot();
+    //- Return access to the mass flow rate
+    inline scalar& mDot();
 
 
     // Friend Operators
 
-        friend bool operator==
-        (
-            const momentumParcelInjectionData& a,
-            const momentumParcelInjectionData& b
-        )
-        {
-            NotImplemented;
+    friend bool operator==(const momentumParcelInjectionData& a,
+                           const momentumParcelInjectionData& b)
+    {
+        NotImplemented;
 
-            return false;
-        }
+        return false;
+    }
 
-        friend bool operator!=
-        (
-            const momentumParcelInjectionData& a,
-            const momentumParcelInjectionData& b
-        )
-        {
-            NotImplemented;
+    friend bool operator!=(const momentumParcelInjectionData& a,
+                           const momentumParcelInjectionData& b)
+    {
+        NotImplemented;
 
-            return false;
-        }
+        return false;
+    }
 
 
     // I-O
 
-        //- Ostream operator
-        friend Ostream& operator<<
-        (
-            Ostream& os,
-            const momentumParcelInjectionData& data
-        );
+    //- Ostream operator
+    friend Ostream& operator<<(Ostream& os,
+                               const momentumParcelInjectionData& data);
 
-        //- Istream operator
-        friend Istream& operator>>
-        (
-            Istream& is,
-            momentumParcelInjectionData& data
-        );
+    //- Istream operator
+    friend Istream& operator>>(Istream& is, momentumParcelInjectionData& data);
 };
 
 

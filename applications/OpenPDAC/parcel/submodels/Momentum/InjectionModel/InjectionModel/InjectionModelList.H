@@ -48,78 +48,66 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class InjectionModelList
-:
-    public PtrList<InjectionModel<CloudType>>
+class InjectionModelList : public PtrList<InjectionModel<CloudType>>
 {
 public:
-
     // Constructors
 
-        //- Construct null from owner
-        InjectionModelList(CloudType& owner);
+    //- Construct null from owner
+    InjectionModelList(CloudType& owner);
 
-        //- Construct from dictionary and cloud owner
-        InjectionModelList(const dictionary& dict, CloudType& owner);
+    //- Construct from dictionary and cloud owner
+    InjectionModelList(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        InjectionModelList(const InjectionModelList<CloudType>& im);
+    //- Construct copy
+    InjectionModelList(const InjectionModelList<CloudType>& im);
 
-        //- Construct and return a clone
-        virtual autoPtr<InjectionModelList<CloudType>> clone() const
-        {
-            return autoPtr<InjectionModelList<CloudType>>
-            (
-                new InjectionModelList<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<InjectionModelList<CloudType>> clone() const
+    {
+        return autoPtr<InjectionModelList<CloudType>>(
+            new InjectionModelList<CloudType>(*this));
+    }
 
 
     //- Destructor
     virtual ~InjectionModelList();
 
 
-
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return the minimum start-of-injection time
-            scalar timeStart() const;
+    //- Return the minimum start-of-injection time
+    scalar timeStart() const;
 
-            //- Return the maximum end-of-injection time
-            scalar timeEnd() const;
-
-
-        // Edit
-
-            //- Set injector locations when mesh is updated
-            void topoChange();
+    //- Return the maximum end-of-injection time
+    scalar timeEnd() const;
 
 
-        // Per-injection event functions
+    // Edit
 
-            //- Main injection loop
-            template<class TrackCloudType>
-            void inject
-            (
-                TrackCloudType& cloud,
-                typename CloudType::parcelType::trackingData& td
-            );
-
-            //- Main injection loop - steady-state
-            template<class TrackCloudType>
-            void injectSteadyState
-            (
-                TrackCloudType& cloud,
-                typename CloudType::parcelType::trackingData& td
-            );
+    //- Set injector locations when mesh is updated
+    void topoChange();
 
 
-        // I-O
+    // Per-injection event functions
 
-            //- Write injection info to stream
-            virtual void info(Ostream& os);
+    //- Main injection loop
+    template<class TrackCloudType>
+    void inject(TrackCloudType& cloud,
+                typename CloudType::parcelType::trackingData& td);
+
+    //- Main injection loop - steady-state
+    template<class TrackCloudType>
+    void injectSteadyState(TrackCloudType& cloud,
+                           typename CloudType::parcelType::trackingData& td);
+
+
+    // I-O
+
+    //- Write injection info to stream
+    virtual void info(Ostream& os);
 };
 
 
@@ -130,7 +118,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "InjectionModelList.C"
+#include "InjectionModelList.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

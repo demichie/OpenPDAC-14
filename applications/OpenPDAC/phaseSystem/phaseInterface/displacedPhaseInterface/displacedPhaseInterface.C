@@ -30,59 +30,42 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebugWithName
-    (
-        displacedPhaseInterface,
-        separatorsToTypeName
-        ({
-            phaseInterface::separator(),
-            separator()
-        }).c_str(),
-        0
-    );
-    addToRunTimeSelectionTable(phaseInterface, displacedPhaseInterface, word);
+defineTypeNameAndDebugWithName(
+    displacedPhaseInterface,
+    separatorsToTypeName({phaseInterface::separator(), separator()}).c_str(),
+    0);
+addToRunTimeSelectionTable(phaseInterface, displacedPhaseInterface, word);
 }
 
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
-bool Foam::displacedPhaseInterface::same
-(
-    const phaseInterface& interface,
-    bool strict
-) const
+bool Foam::displacedPhaseInterface::same(const phaseInterface& interface,
+                                         bool strict) const
 {
-    return
-        (!strict || isType<displacedPhaseInterface>(interface))
-     && (strict || isA<displacedPhaseInterface>(interface))
-     && &displacing_
-     == &refCast<const displacedPhaseInterface>(interface).displacing_
-     && phaseInterface::same(interface, false);
+    return (!strict || isType<displacedPhaseInterface>(interface))
+        && (strict || isA<displacedPhaseInterface>(interface))
+        && &displacing_
+               == &refCast<const displacedPhaseInterface>(interface).displacing_
+        && phaseInterface::same(interface, false);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::displacedPhaseInterface::displacedPhaseInterface
-(
+Foam::displacedPhaseInterface::displacedPhaseInterface(
     const phaseModel& phase1,
     const phaseModel& phase2,
-    const phaseModel& displacing
-)
-:
-    phaseInterface(phase1, phase2),
-    displacing_(displacing)
-{}
+    const phaseModel& displacing)
+: phaseInterface(phase1, phase2), displacing_(displacing)
+{
+}
 
 
-Foam::displacedPhaseInterface::displacedPhaseInterface
-(
-    const phaseSystem& fluid,
-    const word& name
-)
-:
-    phaseInterface(fluid, name),
-    displacing_(identifyPhases(fluid, name, {separator()}).second())
+Foam::displacedPhaseInterface::displacedPhaseInterface(const phaseSystem& fluid,
+                                                       const word& name)
+: phaseInterface(fluid, name),
+  displacing_(identifyPhases(fluid, name, {separator()}).second())
 {
     if (contains(displacing_))
     {
@@ -95,20 +78,15 @@ Foam::displacedPhaseInterface::displacedPhaseInterface
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::displacedPhaseInterface::~displacedPhaseInterface()
-{}
+Foam::displacedPhaseInterface::~displacedPhaseInterface() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
 Foam::word Foam::displacedPhaseInterface::name() const
 {
-    return
-        phaseInterface::name()
-      + '_'
-      + separator()
-      + '_'
-      + displacing().name();
+    return phaseInterface::name() + '_' + separator() + '_'
+         + displacing().name();
 }
 
 

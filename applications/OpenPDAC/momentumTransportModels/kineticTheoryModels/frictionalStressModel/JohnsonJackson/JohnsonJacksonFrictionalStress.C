@@ -91,35 +91,28 @@ Foam::kineticTheoryModels::frictionalStressModels::JohnsonJackson::
 // model partitions it by class before the momentum update.
 Foam::tmp<Foam::volScalarField>
 Foam::kineticTheoryModels::frictionalStressModels::JohnsonJackson::
-totalPressure
-(
-    const volScalarField& solids,
-    const dimensionedScalar& alphaMinFriction,
-    const volScalarField& packing
-) const
+    totalPressure(const volScalarField& solids,
+                  const dimensionedScalar& alphaMinFriction,
+                  const volScalarField& packing) const
 {
     const volScalarField excess(max(solids - alphaMinFriction, scalar(0)));
     const volScalarField gap(max(packing - solids, alphaDeltaMin_));
-    return Fr_*pow(excess, eta_)/pow(gap, p_);
+    return Fr_ * pow(excess, eta_) / pow(gap, p_);
 }
 
 
 Foam::tmp<Foam::volScalarField>
 Foam::kineticTheoryModels::frictionalStressModels::JohnsonJackson::
-totalPressureSlope
-(
-    const volScalarField& solids,
-    const dimensionedScalar& alphaMinFriction,
-    const volScalarField& packing
-) const
+    totalPressureSlope(const volScalarField& solids,
+                       const dimensionedScalar& alphaMinFriction,
+                       const volScalarField& packing) const
 {
     const volScalarField excess(max(solids - alphaMinFriction, scalar(0)));
     const volScalarField gap(max(packing - solids, alphaDeltaMin_));
-    return Fr_/pow(gap, p_)
-       *(
-            eta_*pos(excess)*pow(excess + neg0(excess), eta_ - 1)
-          + p_*pow(excess, eta_)*pos(packing - solids - alphaDeltaMin_)/gap
-        );
+    return Fr_ / pow(gap, p_)
+         * (eta_ * pos(excess) * pow(excess + neg0(excess), eta_ - 1)
+            + p_ * pow(excess, eta_) * pos(packing - solids - alphaDeltaMin_)
+                  / gap);
 }
 
 

@@ -29,73 +29,38 @@ License
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::cloudSolution::cloudSolution
-(
-    const fvMesh& mesh,
-    const dictionary& dict
-)
-:
-    mesh_(mesh),
-    dict_(dict),
-    transient_(false),
-    calcFrequency_(1),
-    maxCo_(0.3),
-    iter_(1),
-    trackTime_(0),
-    coupled_(false),
-    cellValueSourceCorrection_(false),
-    maxTrackTime_(0),
-    resetSourcesOnStartup_(true),
-    schemes_()
+Foam::cloudSolution::cloudSolution(const fvMesh& mesh, const dictionary& dict)
+: mesh_(mesh), dict_(dict), transient_(false), calcFrequency_(1), maxCo_(0.3),
+  iter_(1), trackTime_(0), coupled_(false), cellValueSourceCorrection_(false),
+  maxTrackTime_(0), resetSourcesOnStartup_(true), schemes_()
 {
     read();
 }
 
 
-Foam::cloudSolution::cloudSolution
-(
-    const cloudSolution& cs
-)
-:
-    mesh_(cs.mesh_),
-    dict_(cs.dict_),
-    transient_(cs.transient_),
-    calcFrequency_(cs.calcFrequency_),
-    maxCo_(cs.maxCo_),
-    iter_(cs.iter_),
-    trackTime_(cs.trackTime_),
-    coupled_(cs.coupled_),
-    cellValueSourceCorrection_(cs.cellValueSourceCorrection_),
-    maxTrackTime_(cs.maxTrackTime_),
-    resetSourcesOnStartup_(cs.resetSourcesOnStartup_),
-    schemes_(cs.schemes_)
-{}
+Foam::cloudSolution::cloudSolution(const cloudSolution& cs)
+: mesh_(cs.mesh_), dict_(cs.dict_), transient_(cs.transient_),
+  calcFrequency_(cs.calcFrequency_), maxCo_(cs.maxCo_), iter_(cs.iter_),
+  trackTime_(cs.trackTime_), coupled_(cs.coupled_),
+  cellValueSourceCorrection_(cs.cellValueSourceCorrection_),
+  maxTrackTime_(cs.maxTrackTime_),
+  resetSourcesOnStartup_(cs.resetSourcesOnStartup_), schemes_(cs.schemes_)
+{
+}
 
 
-Foam::cloudSolution::cloudSolution
-(
-    const fvMesh& mesh
-)
-:
-    mesh_(mesh),
-    dict_(dictionary::null),
-    transient_(false),
-    calcFrequency_(0),
-    maxCo_(great),
-    iter_(0),
-    trackTime_(0),
-    coupled_(false),
-    cellValueSourceCorrection_(false),
-    maxTrackTime_(0),
-    resetSourcesOnStartup_(false),
-    schemes_()
-{}
+Foam::cloudSolution::cloudSolution(const fvMesh& mesh)
+: mesh_(mesh), dict_(dictionary::null), transient_(false), calcFrequency_(0),
+  maxCo_(great), iter_(0), trackTime_(0), coupled_(false),
+  cellValueSourceCorrection_(false), maxTrackTime_(0),
+  resetSourcesOnStartup_(false), schemes_()
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::cloudSolution::~cloudSolution()
-{}
+Foam::cloudSolution::~cloudSolution() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -145,8 +110,8 @@ void Foam::cloudSolution::read()
 
     if (coupled_)
     {
-        const dictionary&
-            schemesDict(dict_.subDict("sourceTerms").subDict("schemes"));
+        const dictionary& schemesDict(
+            dict_.subDict("sourceTerms").subDict("schemes"));
 
         wordList vars(schemesDict.toc());
         schemes_.setSize(vars.size());
@@ -174,7 +139,7 @@ void Foam::cloudSolution::read()
             }
 
             // read under-relaxation factor
-            is  >> schemes_[i].second().second();
+            is >> schemes_[i].second().second();
         }
     }
 }
@@ -190,9 +155,8 @@ Foam::scalar Foam::cloudSolution::relaxCoeff(const word& fieldName) const
         }
     }
 
-    FatalErrorInFunction
-        << "Field name " << fieldName << " not found in schemes"
-        << abort(FatalError);
+    FatalErrorInFunction << "Field name " << fieldName
+                         << " not found in schemes" << abort(FatalError);
 
     return 1;
 }
@@ -208,9 +172,8 @@ bool Foam::cloudSolution::semiImplicit(const word& fieldName) const
         }
     }
 
-    FatalErrorInFunction
-        << "Field name " << fieldName << " not found in schemes"
-        << abort(FatalError);
+    FatalErrorInFunction << "Field name " << fieldName
+                         << " not found in schemes" << abort(FatalError);
 
     return false;
 }
@@ -237,10 +200,7 @@ bool Foam::cloudSolution::canEvolve()
 }
 
 
-bool Foam::cloudSolution::output() const
-{
-    return mesh_.time().writeTime();
-}
+bool Foam::cloudSolution::output() const { return mesh_.time().writeTime(); }
 
 
 // ************************************************************************* //

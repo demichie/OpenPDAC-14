@@ -36,89 +36,78 @@ using namespace Foam::constant::mathematical;
 
 template<class ParcelType>
 template<class TrackCloudType>
-Foam::scalar Foam::ReactingMultiphaseParcel<ParcelType>::CpEff
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar p,
-    const scalar T,
-    const label idG,
-    const label idL,
-    const label idS
-) const
+Foam::scalar
+Foam::ReactingMultiphaseParcel<ParcelType>::CpEff(TrackCloudType& cloud,
+                                                  trackingData& td,
+                                                  const scalar p,
+                                                  const scalar T,
+                                                  const label idG,
+                                                  const label idL,
+                                                  const label idS) const
 {
-    return
-        this->Y_[idG]*cloud.composition().Cp(idG, YGas_, p, T)
-      + this->Y_[idL]*cloud.composition().Cp(idL, YLiquid_, p, T)
-      + this->Y_[idS]*cloud.composition().Cp(idS, YSolid_, p, T);
+    return this->Y_[idG] * cloud.composition().Cp(idG, YGas_, p, T)
+         + this->Y_[idL] * cloud.composition().Cp(idL, YLiquid_, p, T)
+         + this->Y_[idS] * cloud.composition().Cp(idS, YSolid_, p, T);
 }
 
 
 template<class ParcelType>
 template<class TrackCloudType>
-Foam::scalar Foam::ReactingMultiphaseParcel<ParcelType>::hsEff
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar p,
-    const scalar T,
-    const label idG,
-    const label idL,
-    const label idS
-) const
+Foam::scalar
+Foam::ReactingMultiphaseParcel<ParcelType>::hsEff(TrackCloudType& cloud,
+                                                  trackingData& td,
+                                                  const scalar p,
+                                                  const scalar T,
+                                                  const label idG,
+                                                  const label idL,
+                                                  const label idS) const
 {
-    return
-        this->Y_[idG]*cloud.composition().hs(idG, YGas_, p, T)
-      + this->Y_[idL]*cloud.composition().hs(idL, YLiquid_, p, T)
-      + this->Y_[idS]*cloud.composition().hs(idS, YSolid_, p, T);
+    return this->Y_[idG] * cloud.composition().hs(idG, YGas_, p, T)
+         + this->Y_[idL] * cloud.composition().hs(idL, YLiquid_, p, T)
+         + this->Y_[idS] * cloud.composition().hs(idS, YSolid_, p, T);
 }
 
 
 template<class ParcelType>
 template<class TrackCloudType>
-Foam::scalar Foam::ReactingMultiphaseParcel<ParcelType>::LEff
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar p,
-    const scalar T,
-    const label idG,
-    const label idL,
-    const label idS
-) const
+Foam::scalar
+Foam::ReactingMultiphaseParcel<ParcelType>::LEff(TrackCloudType& cloud,
+                                                 trackingData& td,
+                                                 const scalar p,
+                                                 const scalar T,
+                                                 const label idG,
+                                                 const label idL,
+                                                 const label idS) const
 {
-    return
-        this->Y_[idG]*cloud.composition().L(idG, YGas_, p, T)
-      + this->Y_[idL]*cloud.composition().L(idL, YLiquid_, p, T)
-      + this->Y_[idS]*cloud.composition().L(idS, YSolid_, p, T);
+    return this->Y_[idG] * cloud.composition().L(idG, YGas_, p, T)
+         + this->Y_[idL] * cloud.composition().L(idL, YLiquid_, p, T)
+         + this->Y_[idS] * cloud.composition().L(idS, YSolid_, p, T);
 }
 
 
 template<class ParcelType>
-Foam::scalar Foam::ReactingMultiphaseParcel<ParcelType>::updateMassFractions
-(
+Foam::scalar Foam::ReactingMultiphaseParcel<ParcelType>::updateMassFractions(
     const scalar mass0,
     const scalarField& dMassGas,
     const scalarField& dMassLiquid,
     const scalarField& dMassSolid,
     const label idG,
     const label idL,
-    const label idS
-)
+    const label idS)
 {
     scalarField& YMix = this->Y_;
 
     scalar massGas =
-        this->updateMassFraction(mass0*YMix[idG], dMassGas, YGas_);
+        this->updateMassFraction(mass0 * YMix[idG], dMassGas, YGas_);
     scalar massLiquid =
-        this->updateMassFraction(mass0*YMix[idL], dMassLiquid, YLiquid_);
+        this->updateMassFraction(mass0 * YMix[idL], dMassLiquid, YLiquid_);
     scalar massSolid =
-        this->updateMassFraction(mass0*YMix[idS], dMassSolid, YSolid_);
+        this->updateMassFraction(mass0 * YMix[idS], dMassSolid, YSolid_);
 
     scalar massNew = max(massGas + massLiquid + massSolid, rootVSmall);
 
-    YMix[idG] = massGas/massNew;
-    YMix[idL] = massLiquid/massNew;
+    YMix[idG] = massGas / massNew;
+    YMix[idL] = massLiquid / massNew;
     YMix[idS] = 1.0 - YMix[idG] - YMix[idL];
 
     return massNew;
@@ -129,11 +118,8 @@ Foam::scalar Foam::ReactingMultiphaseParcel<ParcelType>::updateMassFractions
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::ReactingMultiphaseParcel<ParcelType>::setCellValues
-(
-    TrackCloudType& cloud,
-    trackingData& td
-)
+void Foam::ReactingMultiphaseParcel<ParcelType>::setCellValues(
+    TrackCloudType& cloud, trackingData& td)
 {
     ParcelType::setCellValues(cloud, td);
 }
@@ -141,12 +127,8 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::setCellValues
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::ReactingMultiphaseParcel<ParcelType>::cellValueSourceCorrection
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar dt
-)
+void Foam::ReactingMultiphaseParcel<ParcelType>::cellValueSourceCorrection(
+    TrackCloudType& cloud, trackingData& td, const scalar dt)
 {
     // Reuse correction from reacting parcel
     ParcelType::cellValueSourceCorrection(cloud, td, dt);
@@ -155,16 +137,12 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::cellValueSourceCorrection
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::ReactingMultiphaseParcel<ParcelType>::calc
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar dt
-)
+void Foam::ReactingMultiphaseParcel<ParcelType>::calc(TrackCloudType& cloud,
+                                                      trackingData& td,
+                                                      const scalar dt)
 {
     typedef typename TrackCloudType::thermoCloudType thermoCloudType;
-    const CompositionModel<thermoCloudType>& composition =
-        cloud.composition();
+    const CompositionModel<thermoCloudType>& composition = cloud.composition();
 
 
     // Define local properties at beginning of timestep
@@ -231,27 +209,24 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::calc
     scalarField Cs(composition.carrier().species().size(), 0.0);
 
     // Calc mass and enthalpy transfer due to phase change
-    this->calcPhaseChange
-    (
-        cloud,
-        td,
-        dt,
-        Res,
-        Prs,
-        Ts,
-        mus/rhos,
-        d0,
-        T0,
-        mass0,
-        idL,
-        YMix[idL],
-        YLiquid_,
-        dMassPC,
-        Sh,
-        Ne,
-        NCpW,
-        Cs
-    );
+    this->calcPhaseChange(cloud,
+                          td,
+                          dt,
+                          Res,
+                          Prs,
+                          Ts,
+                          mus / rhos,
+                          d0,
+                          T0,
+                          mass0,
+                          idL,
+                          YMix[idL],
+                          YLiquid_,
+                          dMassPC,
+                          Sh,
+                          Ne,
+                          NCpW,
+                          Cs);
 
 
     // Devolatilisation
@@ -261,26 +236,23 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::calc
     scalarField dMassDV(YGas_.size(), 0.0);
 
     // Calc mass and enthalpy transfer due to devolatilisation
-    calcDevolatilisation
-    (
-        cloud,
-        td,
-        dt,
-        Ts,
-        d0,
-        T0,
-        mass0,
-        mass0_,
-        YMix[idG]*YGas_,
-        YMix[idL]*YLiquid_,
-        YMix[idS]*YSolid_,
-        canReact_,
-        dMassDV,
-        Sh,
-        Ne,
-        NCpW,
-        Cs
-    );
+    calcDevolatilisation(cloud,
+                         td,
+                         dt,
+                         Ts,
+                         d0,
+                         T0,
+                         mass0,
+                         mass0_,
+                         YMix[idG] * YGas_,
+                         YMix[idL] * YLiquid_,
+                         YMix[idS] * YSolid_,
+                         canReact_,
+                         dMassDV,
+                         Sh,
+                         Ne,
+                         NCpW,
+                         Cs);
 
 
     // Surface reactions
@@ -293,27 +265,24 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::calc
     scalarField dMassSRCarrier(composition.carrier().species().size(), 0.0);
 
     // Calc mass and enthalpy transfer due to surface reactions
-    calcSurfaceReactions
-    (
-        cloud,
-        td,
-        dt,
-        d0,
-        T0,
-        mass0,
-        canReact_,
-        Ne,
-        YMix,
-        YGas_,
-        YLiquid_,
-        YSolid_,
-        dMassSRGas,
-        dMassSRLiquid,
-        dMassSRSolid,
-        dMassSRCarrier,
-        Sh,
-        dhsTrans
-    );
+    calcSurfaceReactions(cloud,
+                         td,
+                         dt,
+                         d0,
+                         T0,
+                         mass0,
+                         canReact_,
+                         Ne,
+                         YMix,
+                         YGas_,
+                         YLiquid_,
+                         YSolid_,
+                         dMassSRGas,
+                         dMassSRLiquid,
+                         dMassSRSolid,
+                         dMassSRCarrier,
+                         Sh,
+                         dhsTrans);
 
 
     // 2. Update the parcel properties due to change in mass
@@ -322,49 +291,41 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::calc
     scalarField dMassGas(dMassDV + dMassSRGas);
     scalarField dMassLiquid(dMassPC + dMassSRLiquid);
     scalarField dMassSolid(dMassSRSolid);
-    scalar mass1 =
-        updateMassFractions
-        (
-            mass0,
-            dMassGas,
-            dMassLiquid,
-            dMassSolid,
-            idG,
-            idL,
-            idS
-        );
+    scalar mass1 = updateMassFractions(
+        mass0, dMassGas, dMassLiquid, dMassSolid, idG, idL, idS);
 
     this->Cp_ = CpEff(cloud, td, pc, T0, idG, idL, idS);
 
     // Update particle density or diameter
     if (cloud.constProps().constantVolume())
     {
-        this->rho_ = mass1/this->volume();
+        this->rho_ = mass1 / this->volume();
     }
     else
     {
-        this->d_ = cbrt(mass1/this->rho_*6.0/pi);
+        this->d_ = cbrt(mass1 / this->rho_ * 6.0 / pi);
     }
 
     // Remove the particle when mass falls below minimum threshold
-    if (np0*mass1 < cloud.constProps().minParcelMass())
+    if (np0 * mass1 < cloud.constProps().minParcelMass())
     {
         td.keepParticle = false;
 
         if (cloud.solution().coupled())
         {
-            scalar dm = np0*mass0;
+            scalar dm = np0 * mass0;
 
             // Absorb parcel into carrier phase
             forAll(YGas_, i)
             {
                 label gid = composition.localToCarrierId(idG, i);
-                cloud.rhoTrans(gid)[this->cell()] += dm*YMix[idG]*YGas_[i];
+                cloud.rhoTrans(gid)[this->cell()] += dm * YMix[idG] * YGas_[i];
             }
             forAll(YLiquid_, i)
             {
                 label gid = composition.localToCarrierId(idL, i);
-                cloud.rhoTrans(gid)[this->cell()] += dm*YMix[idL]*YLiquid_[i];
+                cloud.rhoTrans(gid)[this->cell()] +=
+                    dm * YMix[idL] * YLiquid_[i];
             }
 
             // No mapping between solid components and carrier phase
@@ -376,12 +337,12 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::calc
             }
             */
 
-            cloud.UTransRef()[this->cell()] += dm*U0;
+            cloud.UTransRef()[this->cell()] += dm * U0;
 
             cloud.hsTransRef()[this->cell()] +=
-                dm*hsEff(cloud, td, pc, T0, idG, idL, idS);
+                dm * hsEff(cloud, td, pc, T0, idG, idL, idS);
 
-            cloud.phaseChange().addToPhaseChangeMass(np0*mass1);
+            cloud.phaseChange().addToPhaseChangeMass(np0 * mass1);
         }
 
         return;
@@ -399,20 +360,8 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::calc
     // ~~~~~~~~~~~~~
 
     // Calculate new particle temperature
-    this->T_ =
-        this->calcHeatTransfer
-        (
-            cloud,
-            td,
-            dt,
-            Res,
-            Prs,
-            kappas,
-            NCpW,
-            Sh,
-            dhsTrans,
-            Sph
-        );
+    this->T_ = this->calcHeatTransfer(
+        cloud, td, dt, Res, Prs, kappas, NCpW, Sh, dhsTrans, Sph);
 
 
     this->Cp_ = CpEff(cloud, td, pc, this->T_, idG, idL, idS);
@@ -434,21 +383,21 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::calc
         // Transfer mass lost to carrier mass, momentum and enthalpy sources
         forAll(YGas_, i)
         {
-            scalar dm = np0*dMassGas[i];
+            scalar dm = np0 * dMassGas[i];
             label gid = composition.localToCarrierId(idG, i);
             scalar hs = composition.carrier().hsi(gid, pc, T0);
             cloud.rhoTrans(gid)[this->cell()] += dm;
-            cloud.UTransRef()[this->cell()] += dm*U0;
-            cloud.hsTransRef()[this->cell()] += dm*hs;
+            cloud.UTransRef()[this->cell()] += dm * U0;
+            cloud.hsTransRef()[this->cell()] += dm * hs;
         }
         forAll(YLiquid_, i)
         {
-            scalar dm = np0*dMassLiquid[i];
+            scalar dm = np0 * dMassLiquid[i];
             label gid = composition.localToCarrierId(idL, i);
             scalar hs = composition.carrier().hsi(gid, pc, T0);
             cloud.rhoTrans(gid)[this->cell()] += dm;
-            cloud.UTransRef()[this->cell()] += dm*U0;
-            cloud.hsTransRef()[this->cell()] += dm*hs;
+            cloud.UTransRef()[this->cell()] += dm * U0;
+            cloud.hsTransRef()[this->cell()] += dm * hs;
         }
 
         // No mapping between solid components and carrier phase
@@ -466,29 +415,29 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::calc
 
         forAll(dMassSRCarrier, i)
         {
-            scalar dm = np0*dMassSRCarrier[i];
+            scalar dm = np0 * dMassSRCarrier[i];
             scalar hs = composition.carrier().hsi(i, pc, T0);
             cloud.rhoTrans(i)[this->cell()] += dm;
-            cloud.UTransRef()[this->cell()] += dm*U0;
-            cloud.hsTransRef()[this->cell()] += dm*hs;
+            cloud.UTransRef()[this->cell()] += dm * U0;
+            cloud.hsTransRef()[this->cell()] += dm * hs;
         }
 
         // Update momentum transfer
-        cloud.UTransRef()[this->cell()] += np0*dUTrans;
-        cloud.UCoeffRef()[this->cell()] += np0*Spu;
+        cloud.UTransRef()[this->cell()] += np0 * dUTrans;
+        cloud.UCoeffRef()[this->cell()] += np0 * Spu;
 
         // Update sensible enthalpy transfer
-        cloud.hsTransRef()[this->cell()] += np0*dhsTrans;
-        cloud.hsCoeffRef()[this->cell()] += np0*Sph;
+        cloud.hsTransRef()[this->cell()] += np0 * dhsTrans;
+        cloud.hsCoeffRef()[this->cell()] += np0 * Sph;
 
         // Update radiation fields
         if (cloud.radiation())
         {
             const scalar ap = this->areaP();
             const scalar T4 = pow4(T0);
-            cloud.radAreaP()[this->cell()] += dt*np0*ap;
-            cloud.radT4()[this->cell()] += dt*np0*T4;
-            cloud.radAreaPT4()[this->cell()] += dt*np0*ap*T4;
+            cloud.radAreaP()[this->cell()] += dt * np0 * ap;
+            cloud.radT4()[this->cell()] += dt * np0 * T4;
+            cloud.radAreaPT4()[this->cell()] += dt * np0 * ap * T4;
         }
     }
 }
@@ -498,8 +447,7 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::calc
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::ReactingMultiphaseParcel<ParcelType>::calcDevolatilisation
-(
+void Foam::ReactingMultiphaseParcel<ParcelType>::calcDevolatilisation(
     TrackCloudType& cloud,
     trackingData& td,
     const scalar dt,
@@ -516,23 +464,12 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::calcDevolatilisation
     scalar& Sh,
     scalar& N,
     scalar& NCpW,
-    scalarField& Cs
-) const
+    scalarField& Cs) const
 {
     // Check that model is active
-    if
-    (
-        isType
-        <
-            NoDevolatilisation
-            <
-                typename TrackCloudType::reactingMultiphaseCloudType
-            >
-        >
-        (
-            cloud.devolatilisation()
-        )
-    )
+    if (isType<NoDevolatilisation<
+            typename TrackCloudType::reactingMultiphaseCloudType>>(
+            cloud.devolatilisation()))
     {
         if (canReact != -1)
         {
@@ -553,8 +490,7 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::calcDevolatilisation
     }
 
     typedef typename TrackCloudType::thermoCloudType thermoCloudType;
-    const CompositionModel<thermoCloudType>& composition =
-        cloud.composition();
+    const CompositionModel<thermoCloudType>& composition = cloud.composition();
 
     const label idG = composition.idGas();
 
@@ -564,35 +500,30 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::calcDevolatilisation
         static_cast<typename TrackCloudType::parcelType::trackingData&>(td);
 
     // Total mass of volatiles evolved
-    cloud.devolatilisation().calculate
-    (
-        p,
-        ttd,
-        dt,
-        mass0,
-        mass,
-        T,
-        YGasEff,
-        YLiquidEff,
-        YSolidEff,
-        canReact,
-        dMassDV
-    );
+    cloud.devolatilisation().calculate(p,
+                                       ttd,
+                                       dt,
+                                       mass0,
+                                       mass,
+                                       T,
+                                       YGasEff,
+                                       YLiquidEff,
+                                       YSolidEff,
+                                       canReact,
+                                       dMassDV);
 
     scalar dMassTot = sum(dMassDV);
 
-    cloud.devolatilisation().addToDevolatilisationMass
-    (
-        this->nParticle_*dMassTot
-    );
+    cloud.devolatilisation().addToDevolatilisationMass(this->nParticle_
+                                                       * dMassTot);
 
-    Sh -= dMassTot*cloud.constProps().LDevol()/dt;
+    Sh -= dMassTot * cloud.constProps().LDevol() / dt;
 
     // Update molar emissions
     if (cloud.heatTransfer().BirdCorrection())
     {
         // Molar average molecular weight of carrier mix
-        const scalar Wc = max(small, td.rhoc()*RR*td.Tc()/td.pc());
+        const scalar Wc = max(small, td.rhoc() * RR * td.Tc() / td.pc());
 
         // Note: hardcoded gaseous diffusivities for now
         // TODO: add to carrier thermo
@@ -603,17 +534,15 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::calcDevolatilisation
             const label id = composition.localToCarrierId(idG, i);
             const scalar Cp = composition.carrier().Cpi(id, td.pc(), Ts);
             const scalar W = composition.carrier().WiValue(id);
-            const scalar Ni = dMassDV[i]/(this->areaS(d)*dt*W);
+            const scalar Ni = dMassDV[i] / (this->areaS(d) * dt * W);
 
             // Dab calc'd using API vapour mass diffusivity function
-            const scalar Dab =
-                3.6059e-3*(pow(1.8*Ts, 1.75))
-               *sqrt(1.0/W + 1.0/Wc)
-               /(td.pc()*beta);
+            const scalar Dab = 3.6059e-3 * (pow(1.8 * Ts, 1.75))
+                             * sqrt(1.0 / W + 1.0 / Wc) / (td.pc() * beta);
 
             N += Ni;
-            NCpW += Ni*Cp*W;
-            Cs[id] += Ni*d/(2.0*Dab);
+            NCpW += Ni * Cp * W;
+            Cs[id] += Ni * d / (2.0 * Dab);
         }
     }
 }
@@ -621,8 +550,7 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::calcDevolatilisation
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::ReactingMultiphaseParcel<ParcelType>::calcSurfaceReactions
-(
+void Foam::ReactingMultiphaseParcel<ParcelType>::calcSurfaceReactions(
     TrackCloudType& cloud,
     trackingData& td,
     const scalar dt,
@@ -640,23 +568,12 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::calcSurfaceReactions
     scalarField& dMassSRSolid,
     scalarField& dMassSRCarrier,
     scalar& Sh,
-    scalar& dhsTrans
-) const
+    scalar& dhsTrans) const
 {
     // Check that model is active
-    if
-    (
-        isType
-        <
-            NoSurfaceReaction
-            <
-                typename TrackCloudType::reactingMultiphaseCloudType
-            >
-        >
-        (
-            cloud.surfaceReaction()
-        )
-    )
+    if (isType<NoSurfaceReaction<
+            typename TrackCloudType::reactingMultiphaseCloudType>>(
+            cloud.surfaceReaction()))
     {
         return;
     }
@@ -673,58 +590,47 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::calcSurfaceReactions
 
 
     // Update surface reactions
-    const scalar hReaction = cloud.surfaceReaction().calculate
-    (
-        dt,
-        this->cell(),
-        d,
-        T,
-        td.Tc(),
-        td.pc(),
-        td.rhoc(),
-        mass,
-        YGas,
-        YLiquid,
-        YSolid,
-        YMix,
-        N,
-        dMassSRGas,
-        dMassSRLiquid,
-        dMassSRSolid,
-        dMassSRCarrier
-    );
+    const scalar hReaction = cloud.surfaceReaction().calculate(dt,
+                                                               this->cell(),
+                                                               d,
+                                                               T,
+                                                               td.Tc(),
+                                                               td.pc(),
+                                                               td.rhoc(),
+                                                               mass,
+                                                               YGas,
+                                                               YLiquid,
+                                                               YSolid,
+                                                               YMix,
+                                                               N,
+                                                               dMassSRGas,
+                                                               dMassSRLiquid,
+                                                               dMassSRSolid,
+                                                               dMassSRCarrier);
 
-    cloud.surfaceReaction().addToSurfaceReactionMass
-    (
+    cloud.surfaceReaction().addToSurfaceReactionMass(
         this->nParticle_
-       *(sum(dMassSRGas) + sum(dMassSRLiquid) + sum(dMassSRSolid))
-    );
+        * (sum(dMassSRGas) + sum(dMassSRLiquid) + sum(dMassSRSolid)));
 
-    const scalar xsi = min(T/cloud.constProps().TMax(), 1.0);
+    const scalar xsi = min(T / cloud.constProps().TMax(), 1.0);
     const scalar coeff =
-        (1.0 - xsi*xsi)*cloud.constProps().hRetentionCoeff();
+        (1.0 - xsi * xsi) * cloud.constProps().hRetentionCoeff();
 
-    Sh += coeff*hReaction/dt;
+    Sh += coeff * hReaction / dt;
 
-    dhsTrans += (1.0 - coeff)*hReaction;
+    dhsTrans += (1.0 - coeff) * hReaction;
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
-Foam::ReactingMultiphaseParcel<ParcelType>::ReactingMultiphaseParcel
-(
-    const ReactingMultiphaseParcel<ParcelType>& p
-)
-:
-    ParcelType(p),
-    mass0_(p.mass0_),
-    YGas_(p.YGas_),
-    YLiquid_(p.YLiquid_),
-    YSolid_(p.YSolid_),
-    canReact_(p.canReact_)
-{}
+Foam::ReactingMultiphaseParcel<ParcelType>::ReactingMultiphaseParcel(
+    const ReactingMultiphaseParcel<ParcelType>& p)
+: ParcelType(p), mass0_(p.mass0_), YGas_(p.YGas_), YLiquid_(p.YLiquid_),
+  YSolid_(p.YSolid_), canReact_(p.canReact_)
+{
+}
 
 
 // * * * * * * * * * * * * * * IOStream operators  * * * * * * * * * * * * * //

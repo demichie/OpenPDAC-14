@@ -54,72 +54,58 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class PatchInteractionModel
-:
-    public CloudSubModelBase<CloudType>
+class PatchInteractionModel : public CloudSubModelBase<CloudType>
 {
 public:
-
     // Public enumerations
 
-        // Interaction types
-        enum interactionType
-        {
-            itNone,
-            itRebound,
-            itStick,
-            itEscape,
-            itOther
-        };
+    // Interaction types
+    enum interactionType
+    {
+        itNone,
+        itRebound,
+        itStick,
+        itEscape,
+        itOther
+    };
 
-        static wordList interactionTypeNames_;
+    static wordList interactionTypeNames_;
 
 
 private:
-
     // Private Data
 
-        //- Name of velocity field - default = "U"
-        const word UName_;
+    //- Name of velocity field - default = "U"
+    const word UName_;
 
 
 public:
-
     //- Runtime type information
     TypeName("patchInteractionModel");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        PatchInteractionModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            CloudType& owner
-        ),
-        (dict, owner)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 PatchInteractionModel,
+                                 dictionary,
+                                 (const dictionary& dict, CloudType& owner),
+                                 (dict, owner));
 
 
     // Constructors
 
-        //- Construct null from owner
-        PatchInteractionModel(CloudType& owner);
+    //- Construct null from owner
+    PatchInteractionModel(CloudType& owner);
 
-        //- Construct from components
-        PatchInteractionModel
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& type
-        );
+    //- Construct from components
+    PatchInteractionModel(const dictionary& dict,
+                          CloudType& owner,
+                          const word& type);
 
-        //- Construct copy
-        PatchInteractionModel(const PatchInteractionModel<CloudType>& pim);
+    //- Construct copy
+    PatchInteractionModel(const PatchInteractionModel<CloudType>& pim);
 
-        //- Construct and return a clone
-        virtual autoPtr<PatchInteractionModel<CloudType>> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<PatchInteractionModel<CloudType>> clone() const = 0;
 
 
     //- Destructor
@@ -127,41 +113,35 @@ public:
 
 
     //- Selector
-    static autoPtr<PatchInteractionModel<CloudType>> New
-    (
-        const dictionary& dict,
-        CloudType& owner
-    );
+    static autoPtr<PatchInteractionModel<CloudType>> New(const dictionary& dict,
+                                                         CloudType& owner);
 
 
     // Access
 
-        //- Return name of velocity field
-        const word& UName() const;
+    //- Return name of velocity field
+    const word& UName() const;
 
 
     // Member Functions
 
-        //- Convert interaction result to word
-        static word interactionTypeToWord(const interactionType& itEnum);
+    //- Convert interaction result to word
+    static word interactionTypeToWord(const interactionType& itEnum);
 
-        //- Convert word to interaction result
-        static interactionType wordToInteractionType(const word& itWord);
+    //- Convert word to interaction result
+    static interactionType wordToInteractionType(const word& itWord);
 
-        //- Apply velocity correction
-        //  Returns true if particle remains in same cell
-        virtual bool correct
-        (
-            typename CloudType::parcelType& p,
-            const polyPatch& pp,
-            bool& keepParticle
-        ) = 0;
+    //- Apply velocity correction
+    //  Returns true if particle remains in same cell
+    virtual bool correct(typename CloudType::parcelType& p,
+                         const polyPatch& pp,
+                         bool& keepParticle) = 0;
 
 
-        // I-O
+    // I-O
 
-            //- Write patch interaction info to stream
-            virtual void info(Ostream& os);
+    //- Write patch interaction info to stream
+    virtual void info(Ostream& os);
 };
 
 
@@ -175,19 +155,13 @@ public:
                                                                                \
     typedef Foam::CloudType::momentumCloudType CloudType##momentumCloudType;   \
                                                                                \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::PatchInteractionModel<CloudType##momentumCloudType>,             \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::PatchInteractionModel<CloudType##momentumCloudType>, 0);         \
                                                                                \
     namespace Foam                                                             \
     {                                                                          \
-        defineTemplateRunTimeSelectionTable                                    \
-        (                                                                      \
-            PatchInteractionModel<CloudType##momentumCloudType>,               \
-            dictionary                                                         \
-        );                                                                     \
+    defineTemplateRunTimeSelectionTable(                                       \
+        PatchInteractionModel<CloudType##momentumCloudType>, dictionary);      \
     }
 
 
@@ -195,21 +169,19 @@ public:
                                                                                \
     typedef Foam::CloudType::momentumCloudType CloudType##momentumCloudType;   \
                                                                                \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::SS<CloudType##momentumCloudType>,                                \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::SS<CloudType##momentumCloudType>, 0);                            \
                                                                                \
     Foam::PatchInteractionModel<CloudType##momentumCloudType>::                \
-        adddictionaryConstructorToTable<Foam::SS<CloudType##momentumCloudType>>\
+        adddictionaryConstructorToTable<                                       \
+            Foam::SS<CloudType##momentumCloudType>>                            \
             add##SS##CloudType##momentumCloudType##ConstructorToTable_;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "PatchInteractionModel.C"
+#include "PatchInteractionModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

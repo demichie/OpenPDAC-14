@@ -46,49 +46,35 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class DispersionModel
-:
-    public CloudSubModelBase<CloudType>
+class DispersionModel : public CloudSubModelBase<CloudType>
 {
 public:
-
     //- Runtime type information
     TypeName("dispersionModel");
 
 
     // Declare runtime constructor selection table
 
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        DispersionModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            CloudType& owner
-        ),
-        (dict, owner)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 DispersionModel,
+                                 dictionary,
+                                 (const dictionary& dict, CloudType& owner),
+                                 (dict, owner));
 
 
     // Constructors
 
-        //- Construct null from owner
-        DispersionModel(CloudType& owner);
+    //- Construct null from owner
+    DispersionModel(CloudType& owner);
 
-        //- Construct from components
-        DispersionModel
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& type
-        );
+    //- Construct from components
+    DispersionModel(const dictionary& dict, CloudType& owner, const word& type);
 
-        //- Construct copy
-        DispersionModel(const DispersionModel<CloudType>& dm);
+    //- Construct copy
+    DispersionModel(const DispersionModel<CloudType>& dm);
 
-        //- Construct and return a clone
-        virtual autoPtr<DispersionModel<CloudType>> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<DispersionModel<CloudType>> clone() const = 0;
 
 
     //- Destructor
@@ -96,25 +82,19 @@ public:
 
 
     //- Selector
-    static autoPtr<DispersionModel<CloudType>> New
-    (
-        const dictionary& dict,
-        CloudType& owner
-    );
+    static autoPtr<DispersionModel<CloudType>> New(const dictionary& dict,
+                                                   CloudType& owner);
 
 
     // Member Functions
 
-        //- Update (disperse particles)
-        virtual vector update
-        (
-            const scalar dt,
-            const label celli,
-            const vector& U,
-            const vector& Uc,
-            vector& UTurb,
-            scalar& tTurb
-        ) = 0;
+    //- Update (disperse particles)
+    virtual vector update(const scalar dt,
+                          const label celli,
+                          const vector& U,
+                          const vector& Uc,
+                          vector& UTurb,
+                          scalar& tTurb) = 0;
 };
 
 
@@ -128,19 +108,13 @@ public:
                                                                                \
     typedef Foam::CloudType::momentumCloudType CloudType##momentumCloudType;   \
                                                                                \
-    defineTemplateTypeNameAndDebug                                             \
-    (                                                                          \
-        Foam::DispersionModel<CloudType##momentumCloudType>,                   \
-        0                                                                      \
-    );                                                                         \
+    defineTemplateTypeNameAndDebug(                                            \
+        Foam::DispersionModel<CloudType##momentumCloudType>, 0);               \
                                                                                \
     namespace Foam                                                             \
     {                                                                          \
-        defineTemplateRunTimeSelectionTable                                    \
-        (                                                                      \
-            DispersionModel<CloudType##momentumCloudType>,                     \
-            dictionary                                                         \
-        );                                                                     \
+    defineTemplateRunTimeSelectionTable(                                       \
+        DispersionModel<CloudType##momentumCloudType>, dictionary);            \
     }
 
 
@@ -148,21 +122,19 @@ public:
                                                                                \
     typedef Foam::CloudType::momentumCloudType CloudType##momentumCloudType;   \
                                                                                \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::SS<CloudType##momentumCloudType>,                                \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::SS<CloudType##momentumCloudType>, 0);                            \
                                                                                \
     Foam::DispersionModel<CloudType##momentumCloudType>::                      \
-        adddictionaryConstructorToTable<Foam::SS<CloudType##momentumCloudType>>\
+        adddictionaryConstructorToTable<                                       \
+            Foam::SS<CloudType##momentumCloudType>>                            \
             add##SS##CloudType##momentumCloudType##ConstructorToTable_;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "DispersionModel.C"
+#include "DispersionModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

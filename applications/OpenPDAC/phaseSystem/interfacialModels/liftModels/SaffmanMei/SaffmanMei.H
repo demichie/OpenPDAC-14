@@ -61,30 +61,23 @@ namespace liftModels
                          Class SaffmanMei Declaration
 \*---------------------------------------------------------------------------*/
 
-class SaffmanMei
-:
-    public dispersedLiftModel
+class SaffmanMei : public dispersedLiftModel
 {
     // Private Data
 
-        //- Residual Reynold's number
-        const dimensionedScalar residualRe_;
+    //- Residual Reynold's number
+    const dimensionedScalar residualRe_;
 
 
 public:
-
     //- Runtime type information
     TypeName("SaffmanMei");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        SaffmanMei
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    SaffmanMei(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -93,8 +86,8 @@ public:
 
     // Member Functions
 
-        //- Lift coefficient
-        virtual tmp<volScalarField> Cl() const;
+    //- Lift coefficient
+    virtual tmp<volScalarField> Cl() const;
 };
 
 

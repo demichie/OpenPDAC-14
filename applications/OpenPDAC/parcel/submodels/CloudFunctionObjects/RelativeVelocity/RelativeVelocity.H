@@ -56,45 +56,36 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class RelativeVelocity
-:
-    public CloudFunctionObject<CloudType>
+class RelativeVelocity : public CloudFunctionObject<CloudType>
 {
 protected:
-
     // Protected Member Functions
 
-        //- Write post-processing info
-        virtual void write();
+    //- Write post-processing info
+    virtual void write();
 
 
 public:
-
     //- Runtime type information
     TypeName("relativeVelocity");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        RelativeVelocity
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& modelName
-        );
+    //- Construct from dictionary
+    RelativeVelocity(const dictionary& dict,
+                     CloudType& owner,
+                     const word& modelName);
 
-        //- Construct copy
-        RelativeVelocity(const RelativeVelocity<CloudType>& ppm);
+    //- Construct copy
+    RelativeVelocity(const RelativeVelocity<CloudType>& ppm);
 
-        //- Construct and return a clone
-        virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
-        {
-            return autoPtr<CloudFunctionObject<CloudType>>
-            (
-                new RelativeVelocity<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
+    {
+        return autoPtr<CloudFunctionObject<CloudType>>(
+            new RelativeVelocity<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -109,7 +100,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "RelativeVelocity.C"
+#include "RelativeVelocity.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

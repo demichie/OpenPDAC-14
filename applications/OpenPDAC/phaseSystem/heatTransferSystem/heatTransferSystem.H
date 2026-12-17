@@ -53,67 +53,54 @@ class blendedSidedHeatTransferModel;
                  Class heatTransferSystem Declaration
 \*---------------------------------------------------------------------------*/
 
-class heatTransferSystem
-:
-    public IOdictionary
+class heatTransferSystem : public IOdictionary
 {
     // Private Type Definitions
 
-        //- Table of one-resistance heat transfer models
-        typedef
-            HashPtrTable
-            <
-                blendedHeatTransferModel,
-                phaseInterfaceKey,
-                phaseInterfaceKey::hash
-            > modelsTable;
+    //- Table of one-resistance heat transfer models
+    typedef HashPtrTable<blendedHeatTransferModel,
+                         phaseInterfaceKey,
+                         phaseInterfaceKey::hash>
+        modelsTable;
 
-        //- Table of two-resistance heat transfer models
-        typedef
-            HashPtrTable
-            <
-                blendedSidedHeatTransferModel,
-                phaseInterfaceKey,
-                phaseInterfaceKey::hash
-            > sidedModelsTable;
+    //- Table of two-resistance heat transfer models
+    typedef HashPtrTable<blendedSidedHeatTransferModel,
+                         phaseInterfaceKey,
+                         phaseInterfaceKey::hash>
+        sidedModelsTable;
 
 
     // Private Data
 
-        //- Reference to the phase system
-        const phaseSystem& fluid_;
+    //- Reference to the phase system
+    const phaseSystem& fluid_;
 
-        //- One-resistance heat transfer models
-        modelsTable models_;
+    //- One-resistance heat transfer models
+    modelsTable models_;
 
-        //- Two-resistance heat transfer models
-        sidedModelsTable sidedModels_;
+    //- Two-resistance heat transfer models
+    sidedModelsTable sidedModels_;
 
 
     // Private Member Functions
 
-        //- Create IO object for an optional constant/heatTransfer file
-        static IOobject io(const phaseSystem&);
+    //- Create IO object for an optional constant/heatTransfer file
+    static IOobject io(const phaseSystem&);
 
-        //- Return the models dictionary
-        const dictionary& modelsDict() const;
+    //- Return the models dictionary
+    const dictionary& modelsDict() const;
 
-        //- Read the models
-        void readModels();
+    //- Read the models
+    void readModels();
 
-        //- Return the two-resistance heat transfer coefficients between a pair
-        //  of phases with additional arguments
-        template<class ... Args>
-        Pair<tmp<volScalarField>> Hs
-        (
-            const phaseModel& phase1,
-            const phaseModel& phase2,
-            Args ... args
-        ) const;
+    //- Return the two-resistance heat transfer coefficients between a pair
+    //  of phases with additional arguments
+    template<class... Args>
+    Pair<tmp<volScalarField>>
+    Hs(const phaseModel& phase1, const phaseModel& phase2, Args... args) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("heatTransferSystem");
 
@@ -124,8 +111,8 @@ public:
 
     // Constructors
 
-        //- Construct from a phase system
-        heatTransferSystem(const phaseSystem&);
+    //- Construct from a phase system
+    heatTransferSystem(const phaseSystem&);
 
 
     //- Destructor
@@ -134,28 +121,22 @@ public:
 
     // Member Functions
 
-        //- Return the two-resistance heat transfer coefficients between a pair
-        //  of phases
-        Pair<tmp<volScalarField>> Hs
-        (
-            const phaseModel& phase1,
-            const phaseModel& phase2
-        ) const;
+    //- Return the two-resistance heat transfer coefficients between a pair
+    //  of phases
+    Pair<tmp<volScalarField>> Hs(const phaseModel& phase1,
+                                 const phaseModel& phase2) const;
 
-        //- Return the two-resistance heat transfer coefficients between a pair
-        //  of phases with a specified residual volume fraction
-        Pair<tmp<volScalarField>> Hs
-        (
-            const phaseModel& phase1,
-            const phaseModel& phase2,
-            const scalar residualAlpha
-        ) const;
+    //- Return the two-resistance heat transfer coefficients between a pair
+    //  of phases with a specified residual volume fraction
+    Pair<tmp<volScalarField>> Hs(const phaseModel& phase1,
+                                 const phaseModel& phase2,
+                                 const scalar residualAlpha) const;
 
-        //- Return the heat transfer matrices
-        autoPtr<HashPtrTable<fvScalarMatrix>> heatTransfer() const;
+    //- Return the heat transfer matrices
+    autoPtr<HashPtrTable<fvScalarMatrix>> heatTransfer() const;
 
-        //- Read base phaseProperties dictionary
-        virtual bool read();
+    //- Read base phaseProperties dictionary
+    virtual bool read();
 };
 
 

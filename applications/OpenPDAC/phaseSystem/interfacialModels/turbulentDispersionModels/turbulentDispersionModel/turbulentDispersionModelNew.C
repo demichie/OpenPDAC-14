@@ -28,19 +28,16 @@ License
 // * * * * * * * * * * * * * * * * Selector  * * * * * * * * * * * * * * * * //
 
 Foam::autoPtr<Foam::turbulentDispersionModel>
-Foam::turbulentDispersionModel::New
-(
-    const dictionary& modelDict,
-    const phaseInterface& interface,
-    const bool outer
-)
+Foam::turbulentDispersionModel::New(const dictionary& modelDict,
+                                    const phaseInterface& interface,
+                                    const bool outer)
 {
     const word turbulentDispersionModelType(modelDict.lookup("type"));
 
-    Info<< indentOrNl << "Selecting " << typeName << ' '
-        << turbulentDispersionModelType;
-    if (outer) Info<< " for " << interface.name();
-    Info<< endl;
+    Info << indentOrNl << "Selecting " << typeName << ' '
+         << turbulentDispersionModelType;
+    if (outer) Info << " for " << interface.name();
+    Info << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(turbulentDispersionModelType);
@@ -49,7 +46,8 @@ Foam::turbulentDispersionModel::New
     {
         FatalIOErrorInFunction(modelDict)
             << "Unknown turbulentDispersionModel type "
-            << turbulentDispersionModelType << endl << endl
+            << turbulentDispersionModelType << endl
+            << endl
             << "Valid turbulentDispersionModel types are : " << endl
             << dictionaryConstructorTablePtr_->sortedToc()
             << exit(FatalIOError);
@@ -62,19 +60,11 @@ Foam::turbulentDispersionModel::New
 
 
 Foam::autoPtr<Foam::turbulentDispersionModel>
-Foam::turbulentDispersionModel::New
-(
-    const UPtrList<const dictionary>& subDicts,
-    const phaseInterface& interface
-)
+Foam::turbulentDispersionModel::New(const UPtrList<const dictionary>& subDicts,
+                                    const phaseInterface& interface)
 {
-    return
-        New
-        (
-            modelSubDict<turbulentDispersionModel>(subDicts),
-            interface,
-            true
-        );
+    return New(
+        modelSubDict<turbulentDispersionModel>(subDicts), interface, true);
 }
 
 

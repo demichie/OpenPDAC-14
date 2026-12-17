@@ -30,39 +30,32 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::DenseDragForce<CloudType>::DenseDragForce
-(
-    CloudType& owner,
-    const fvMesh& mesh,
-    const dictionary& dict,
-    const word& typeName
-)
-:
-    ParticleForce<CloudType>(owner, mesh, dict, typeName, true),
-    alphacName_(this->coeffs().lookup("alphac")),
-    alphacPtr_(nullptr),
-    alphacInterpPtr_(nullptr)
-{}
+Foam::DenseDragForce<CloudType>::DenseDragForce(CloudType& owner,
+                                                const fvMesh& mesh,
+                                                const dictionary& dict,
+                                                const word& typeName)
+: ParticleForce<CloudType>(owner, mesh, dict, typeName, true),
+  alphacName_(this->coeffs().lookup("alphac")), alphacPtr_(nullptr),
+  alphacInterpPtr_(nullptr)
+{
+}
 
 
 template<class CloudType>
-Foam::DenseDragForce<CloudType>::DenseDragForce
-(
-    const DenseDragForce<CloudType>& df
-)
-:
-    ParticleForce<CloudType>(df),
-    alphacName_(df.alphacName_),
-    alphacPtr_(df.alphacPtr_, false),
-    alphacInterpPtr_(df.alphacInterpPtr_, false)
-{}
+Foam::DenseDragForce<CloudType>::DenseDragForce(
+    const DenseDragForce<CloudType>& df)
+: ParticleForce<CloudType>(df), alphacName_(df.alphacName_),
+  alphacPtr_(df.alphacPtr_, false), alphacInterpPtr_(df.alphacInterpPtr_, false)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::DenseDragForce<CloudType>::~DenseDragForce()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -89,23 +82,17 @@ void Foam::DenseDragForce<CloudType>::cacheFields(const bool store)
     {
         if (!this->mesh().template foundObject<volScalarField>(alphacName_))
         {
-            alphacPtr_.reset
-            (
-                new volScalarField(alphacName_, 1 - this->owner().alpha())
-            );
+            alphacPtr_.reset(
+                new volScalarField(alphacName_, 1 - this->owner().alpha()));
         }
 
         const volScalarField& alphac =
             this->mesh().template lookupObject<volScalarField>(alphacName_);
 
-        alphacInterpPtr_.reset
-        (
-            interpolation<scalar>::New
-            (
-                this->owner().solution().interpolationSchemes(),
-                alphac
-            ).ptr()
-        );
+        alphacInterpPtr_.reset(
+            interpolation<scalar>::New(
+                this->owner().solution().interpolationSchemes(), alphac)
+                .ptr());
     }
     else
     {

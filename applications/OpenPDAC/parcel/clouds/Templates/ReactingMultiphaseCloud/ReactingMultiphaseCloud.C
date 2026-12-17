@@ -33,31 +33,21 @@ License
 template<class CloudType>
 void Foam::ReactingMultiphaseCloud<CloudType>::setModels()
 {
-    devolatilisationModel_.reset
-    (
-        DevolatilisationModel<ReactingMultiphaseCloud<CloudType>>::New
-        (
-            this->subModelProperties(),
-            *this
-        ).ptr()
-    );
+    devolatilisationModel_.reset(
+        DevolatilisationModel<ReactingMultiphaseCloud<CloudType>>::New(
+            this->subModelProperties(), *this)
+            .ptr());
 
-    surfaceReactionModel_.reset
-    (
-        SurfaceReactionModel<ReactingMultiphaseCloud<CloudType>>::New
-        (
-            this->subModelProperties(),
-            *this
-        ).ptr()
-    );
+    surfaceReactionModel_.reset(
+        SurfaceReactionModel<ReactingMultiphaseCloud<CloudType>>::New(
+            this->subModelProperties(), *this)
+            .ptr());
 }
 
 
 template<class CloudType>
-void Foam::ReactingMultiphaseCloud<CloudType>::cloudReset
-(
-    ReactingMultiphaseCloud<CloudType>& c
-)
+void Foam::ReactingMultiphaseCloud<CloudType>::cloudReset(
+    ReactingMultiphaseCloud<CloudType>& c)
 {
     CloudType::cloudReset(c);
 
@@ -72,23 +62,17 @@ void Foam::ReactingMultiphaseCloud<CloudType>::cloudReset
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ReactingMultiphaseCloud<CloudType>::ReactingMultiphaseCloud
-(
+Foam::ReactingMultiphaseCloud<CloudType>::ReactingMultiphaseCloud(
     const word& cloudName,
     const volScalarField& rho,
     const volVectorField& U,
     const dimensionedVector& g,
     const fluidThermo& carrierThermo,
-    const bool readFields
-)
-:
-    CloudType(cloudName, rho, U, g, carrierThermo, false),
-    cloudCopyPtr_(nullptr),
-    constProps_(this->particleProperties()),
-    devolatilisationModel_(nullptr),
-    surfaceReactionModel_(nullptr),
-    dMassDevolatilisation_(0.0),
-    dMassSurfaceReaction_(0.0)
+    const bool readFields)
+: CloudType(cloudName, rho, U, g, carrierThermo, false), cloudCopyPtr_(nullptr),
+  constProps_(this->particleProperties()), devolatilisationModel_(nullptr),
+  surfaceReactionModel_(nullptr), dMassDevolatilisation_(0.0),
+  dMassSurfaceReaction_(0.0)
 {
     setModels();
 
@@ -106,54 +90,42 @@ Foam::ReactingMultiphaseCloud<CloudType>::ReactingMultiphaseCloud
 
 
 template<class CloudType>
-Foam::ReactingMultiphaseCloud<CloudType>::ReactingMultiphaseCloud
-(
-    ReactingMultiphaseCloud<CloudType>& c,
-    const word& name
-)
-:
-    CloudType(c, name),
-    cloudCopyPtr_(nullptr),
-    constProps_(c.constProps_),
-    devolatilisationModel_(c.devolatilisationModel_->clone()),
-    surfaceReactionModel_(c.surfaceReactionModel_->clone()),
-    dMassDevolatilisation_(c.dMassDevolatilisation_),
-    dMassSurfaceReaction_(c.dMassSurfaceReaction_)
-{}
+Foam::ReactingMultiphaseCloud<CloudType>::ReactingMultiphaseCloud(
+    ReactingMultiphaseCloud<CloudType>& c, const word& name)
+: CloudType(c, name), cloudCopyPtr_(nullptr), constProps_(c.constProps_),
+  devolatilisationModel_(c.devolatilisationModel_->clone()),
+  surfaceReactionModel_(c.surfaceReactionModel_->clone()),
+  dMassDevolatilisation_(c.dMassDevolatilisation_),
+  dMassSurfaceReaction_(c.dMassSurfaceReaction_)
+{
+}
 
 
 template<class CloudType>
-Foam::ReactingMultiphaseCloud<CloudType>::ReactingMultiphaseCloud
-(
+Foam::ReactingMultiphaseCloud<CloudType>::ReactingMultiphaseCloud(
     const fvMesh& mesh,
     const word& name,
-    const ReactingMultiphaseCloud<CloudType>& c
-)
-:
-    CloudType(mesh, name, c),
-    cloudCopyPtr_(nullptr),
-    constProps_(),
-    devolatilisationModel_(nullptr),
-    surfaceReactionModel_(nullptr),
-    dMassDevolatilisation_(0.0),
-    dMassSurfaceReaction_(0.0)
-{}
+    const ReactingMultiphaseCloud<CloudType>& c)
+: CloudType(mesh, name, c), cloudCopyPtr_(nullptr), constProps_(),
+  devolatilisationModel_(nullptr), surfaceReactionModel_(nullptr),
+  dMassDevolatilisation_(0.0), dMassSurfaceReaction_(0.0)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ReactingMultiphaseCloud<CloudType>::~ReactingMultiphaseCloud()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::ReactingMultiphaseCloud<CloudType>::setParcelThermoProperties
-(
-    parcelType& parcel
-)
+void Foam::ReactingMultiphaseCloud<CloudType>::setParcelThermoProperties(
+    parcelType& parcel)
 {
     CloudType::setParcelThermoProperties(parcel);
 
@@ -168,11 +140,8 @@ void Foam::ReactingMultiphaseCloud<CloudType>::setParcelThermoProperties
 
 
 template<class CloudType>
-void Foam::ReactingMultiphaseCloud<CloudType>::checkParcelProperties
-(
-    parcelType& parcel,
-    const label injectori
-)
+void Foam::ReactingMultiphaseCloud<CloudType>::checkParcelProperties(
+    parcelType& parcel, const label injectori)
 {
     CloudType::checkParcelProperties(parcel, injectori);
 
@@ -184,24 +153,12 @@ void Foam::ReactingMultiphaseCloud<CloudType>::checkParcelProperties
         label idLiquid = this->composition().idLiquid();
         label idSolid = this->composition().idSolid();
 
-        this->checkSuppliedComposition
-        (
-            parcel.YGas(),
-            this->composition().Y0(idGas),
-            "YGas"
-        );
-        this->checkSuppliedComposition
-        (
-            parcel.YLiquid(),
-            this->composition().Y0(idLiquid),
-            "YLiquid"
-        );
-        this->checkSuppliedComposition
-        (
-            parcel.YSolid(),
-            this->composition().Y0(idSolid),
-            "YSolid"
-        );
+        this->checkSuppliedComposition(
+            parcel.YGas(), this->composition().Y0(idGas), "YGas");
+        this->checkSuppliedComposition(
+            parcel.YLiquid(), this->composition().Y0(idLiquid), "YLiquid");
+        this->checkSuppliedComposition(
+            parcel.YSolid(), this->composition().Y0(idSolid), "YSolid");
     }
 }
 
@@ -209,13 +166,8 @@ void Foam::ReactingMultiphaseCloud<CloudType>::checkParcelProperties
 template<class CloudType>
 void Foam::ReactingMultiphaseCloud<CloudType>::storeState()
 {
-    cloudCopyPtr_.reset
-    (
-        static_cast<ReactingMultiphaseCloud<CloudType>*>
-        (
-            clone(this->name() + "Copy").ptr()
-        )
-    );
+    cloudCopyPtr_.reset(static_cast<ReactingMultiphaseCloud<CloudType>*>(
+        clone(this->name() + "Copy").ptr()));
 }
 
 

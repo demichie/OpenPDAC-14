@@ -30,55 +30,39 @@ namespace Foam
 {
 namespace CorrectionLimitingMethods
 {
-    defineTypeNameAndDebug(relative, 0);
+defineTypeNameAndDebug(relative, 0);
 
-    addToRunTimeSelectionTable
-    (
-        CorrectionLimitingMethod,
-        relative,
-        dictionary
-    );
+addToRunTimeSelectionTable(CorrectionLimitingMethod, relative, dictionary);
 }
 }
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::CorrectionLimitingMethods::relative::relative(const dictionary& dict)
-:
-    CorrectionLimitingMethod(dict),
-    e_(dict.template lookup<scalar>("e"))
-{}
+: CorrectionLimitingMethod(dict), e_(dict.template lookup<scalar>("e"))
+{
+}
 
 
 Foam::CorrectionLimitingMethods::relative::relative(const relative& cl)
-:
-    CorrectionLimitingMethod(cl),
-    e_(cl.e_)
-{}
+: CorrectionLimitingMethod(cl), e_(cl.e_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::CorrectionLimitingMethods::relative::~relative()
-{}
+Foam::CorrectionLimitingMethods::relative::~relative() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
-Foam::vector Foam::CorrectionLimitingMethods::relative::limitedVelocity
-(
-    const vector uP,
-    const vector dU,
-    const vector uMean
-) const
+Foam::vector Foam::CorrectionLimitingMethods::relative::limitedVelocity(
+    const vector uP, const vector dU, const vector uMean) const
 {
     const vector uRelative = uP - uMean;
 
-    return minMod
-    (
-        dU,
-      - (1.0 + this->e_)*uRelative
-    );
+    return minMod(dU, -(1.0 + this->e_) * uRelative);
 }
 
 

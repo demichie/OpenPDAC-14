@@ -36,30 +36,15 @@ License
 template<class CloudType>
 void Foam::MPPICCloud<CloudType>::setModels()
 {
-    packingModel_.reset
-    (
-        PackingModel<MPPICCloud<CloudType>>::New
-        (
-            this->subModelProperties(),
-            *this
-        ).ptr()
-    );
-    dampingModel_.reset
-    (
-        DampingModel<MPPICCloud<CloudType>>::New
-        (
-            this->subModelProperties(),
-            *this
-        ).ptr()
-    );
-    isotropyModel_.reset
-    (
-        IsotropyModel<MPPICCloud<CloudType>>::New
-        (
-            this->subModelProperties(),
-            *this
-        ).ptr()
-    );
+    packingModel_.reset(PackingModel<MPPICCloud<CloudType>>::New(
+                            this->subModelProperties(), *this)
+                            .ptr());
+    dampingModel_.reset(DampingModel<MPPICCloud<CloudType>>::New(
+                            this->subModelProperties(), *this)
+                            .ptr());
+    isotropyModel_.reset(IsotropyModel<MPPICCloud<CloudType>>::New(
+                             this->subModelProperties(), *this)
+                             .ptr());
 }
 
 
@@ -77,20 +62,14 @@ void Foam::MPPICCloud<CloudType>::cloudReset(MPPICCloud<CloudType>& c)
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::MPPICCloud<CloudType>::MPPICCloud
-(
-    const word& cloudName,
-    const volScalarField& rho,
-    const volVectorField& U,
-    const volScalarField& mu,
-    const dimensionedVector& g,
-    const bool readFields
-)
-:
-    CloudType(cloudName, rho, U, mu, g, false),
-    packingModel_(nullptr),
-    dampingModel_(nullptr),
-    isotropyModel_(nullptr)
+Foam::MPPICCloud<CloudType>::MPPICCloud(const word& cloudName,
+                                        const volScalarField& rho,
+                                        const volVectorField& U,
+                                        const volScalarField& mu,
+                                        const dimensionedVector& g,
+                                        const bool readFields)
+: CloudType(cloudName, rho, U, mu, g, false), packingModel_(nullptr),
+  dampingModel_(nullptr), isotropyModel_(nullptr)
 {
     if (this->solution().steadyState())
     {
@@ -110,54 +89,43 @@ Foam::MPPICCloud<CloudType>::MPPICCloud
 
 
 template<class CloudType>
-Foam::MPPICCloud<CloudType>::MPPICCloud
-(
-    const word& cloudName,
-    const volScalarField& rho,
-    const volVectorField& U,
-    const dimensionedVector& g,
-    const fluidThermo& carrierThermo,
-    const bool readFields
-)
-:
-    MPPICCloud(cloudName, rho, U, carrierThermo.mu(), g, readFields)
-{}
+Foam::MPPICCloud<CloudType>::MPPICCloud(const word& cloudName,
+                                        const volScalarField& rho,
+                                        const volVectorField& U,
+                                        const dimensionedVector& g,
+                                        const fluidThermo& carrierThermo,
+                                        const bool readFields)
+: MPPICCloud(cloudName, rho, U, carrierThermo.mu(), g, readFields)
+{
+}
 
 
 template<class CloudType>
-Foam::MPPICCloud<CloudType>::MPPICCloud
-(
-    MPPICCloud<CloudType>& c,
-    const word& name
-)
-:
-    CloudType(c, name),
-    packingModel_(c.packingModel_->clone()),
-    dampingModel_(c.dampingModel_->clone()),
-    isotropyModel_(c.isotropyModel_->clone())
-{}
+Foam::MPPICCloud<CloudType>::MPPICCloud(MPPICCloud<CloudType>& c,
+                                        const word& name)
+: CloudType(c, name), packingModel_(c.packingModel_->clone()),
+  dampingModel_(c.dampingModel_->clone()),
+  isotropyModel_(c.isotropyModel_->clone())
+{
+}
 
 
 template<class CloudType>
-Foam::MPPICCloud<CloudType>::MPPICCloud
-(
-    const fvMesh& mesh,
-    const word& name,
-    const MPPICCloud<CloudType>& c
-)
-:
-    CloudType(mesh, name, c),
-    packingModel_(nullptr),
-    dampingModel_(nullptr),
-    isotropyModel_(nullptr)
-{}
+Foam::MPPICCloud<CloudType>::MPPICCloud(const fvMesh& mesh,
+                                        const word& name,
+                                        const MPPICCloud<CloudType>& c)
+: CloudType(mesh, name, c), packingModel_(nullptr), dampingModel_(nullptr),
+  isotropyModel_(nullptr)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::MPPICCloud<CloudType>::~MPPICCloud()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -165,13 +133,8 @@ Foam::MPPICCloud<CloudType>::~MPPICCloud()
 template<class CloudType>
 void Foam::MPPICCloud<CloudType>::storeState()
 {
-    cloudCopyPtr_.reset
-    (
-        static_cast<MPPICCloud<CloudType>*>
-        (
-            clone(this->name() + "Copy").ptr()
-        )
-    );
+    cloudCopyPtr_.reset(static_cast<MPPICCloud<CloudType>*>(
+        clone(this->name() + "Copy").ptr()));
 }
 
 
@@ -198,27 +161,20 @@ void Foam::MPPICCloud<CloudType>::evolve()
 
 template<class CloudType>
 template<class TrackCloudType>
-void Foam::MPPICCloud<CloudType>::motion
-(
-    TrackCloudType& cloud,
-    typename parcelType::trackingData& td
-)
+void Foam::MPPICCloud<CloudType>::motion(TrackCloudType& cloud,
+                                         typename parcelType::trackingData& td)
 {
     // Assign parcel ID-s
     label i = 0;
     forAllIter(typename MPPICCloud<CloudType>, *this, iter)
     {
-        iter().id() = labelPair(Pstream::myProcNo(), i ++);
+        iter().id() = labelPair(Pstream::myProcNo(), i++);
     }
 
     // Create a copy of all parcels and sources to use as a predictor
-    autoPtr<MPPICCloud<CloudType>> predictorCloudPtr
-    (
-        static_cast<MPPICCloud<CloudType>*>
-        (
-            clone(this->name() + "Predictor").ptr()
-        )
-    );
+    autoPtr<MPPICCloud<CloudType>> predictorCloudPtr(
+        static_cast<MPPICCloud<CloudType>*>(
+            clone(this->name() + "Predictor").ptr()));
     MPPICCloud<CloudType>& predictorCloud = predictorCloudPtr();
 
     // Predictor move
@@ -238,7 +194,8 @@ void Foam::MPPICCloud<CloudType>::motion
 
         const vector dU =
             predictorCloud.packingModel().velocityCorrection(iter(), trackTime)
-          + predictorCloud.dampingModel().velocityCorrection(iter(), trackTime);
+            + predictorCloud.dampingModel().velocityCorrection(iter(),
+                                                               trackTime);
 
         if (id.first() == Pstream::myProcNo())
         {
@@ -263,7 +220,7 @@ void Foam::MPPICCloud<CloudType>::motion
 
             UOPstream os(proci, pBufs);
 
-            os  << UCorrProc[proci] << IDProc[proci];
+            os << UCorrProc[proci] << IDProc[proci];
         }
 
         pBufs.finishedSends();
@@ -274,7 +231,7 @@ void Foam::MPPICCloud<CloudType>::motion
 
             UIPstream is(proci, pBufs);
 
-            is  >> UCorrProc[proci] >> IDProc[proci];
+            is >> UCorrProc[proci] >> IDProc[proci];
         }
     }
     forAll(UCorrProc, proci)
@@ -315,8 +272,8 @@ void Foam::MPPICCloud<CloudType>::info()
     const scalar alphaMin = gMin(alpha().primitiveField());
     const scalar alphaMax = gMax(alpha().primitiveField());
 
-    Info<< "    Min cell volume fraction        = " << alphaMin << endl;
-    Info<< "    Max cell volume fraction        = " << alphaMax << endl;
+    Info << "    Min cell volume fraction        = " << alphaMin << endl;
+    Info << "    Max cell volume fraction        = " << alphaMax << endl;
 
     if (alphaMax < small)
     {
@@ -331,7 +288,7 @@ void Foam::MPPICCloud<CloudType>::info()
 
         if (n > 0)
         {
-            const scalar nPack = n*alphaMax/alpha()[celli];
+            const scalar nPack = n * alphaMax / alpha()[celli];
 
             if (nPack < nMin)
             {
@@ -342,7 +299,7 @@ void Foam::MPPICCloud<CloudType>::info()
 
     reduce(nMin, minOp<scalar>());
 
-    Info<< "    Min dense number of parcels     = " << nMin << endl;
+    Info << "    Min dense number of parcels     = " << nMin << endl;
 }
 
 

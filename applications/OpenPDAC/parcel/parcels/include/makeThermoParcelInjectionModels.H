@@ -39,7 +39,7 @@ License
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-#define makeThermoParcelInjectionModels(CloudType)                           \
+#define makeThermoParcelInjectionModels(CloudType)                             \
                                                                                \
     makeInjectionModel(CloudType);                                             \
                                                                                \

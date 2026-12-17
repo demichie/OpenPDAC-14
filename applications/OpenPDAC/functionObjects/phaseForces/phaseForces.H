@@ -82,39 +82,30 @@ namespace functionObjects
                          Class phaseForces Declaration
 \*---------------------------------------------------------------------------*/
 
-class phaseForces
-:
-    public fvMeshFunctionObject
+class phaseForces : public fvMeshFunctionObject
 {
 protected:
-
     // Protected data
 
-        //- Name of the phase for which forces are evaluated
-        const word phaseName_;
+    //- Name of the phase for which forces are evaluated
+    const word phaseName_;
 
-        //- Force fields
-        autoPtr<HashPtrTable<volVectorField>> forceFields_;
+    //- Force fields
+    autoPtr<HashPtrTable<volVectorField>> forceFields_;
 
 
 public:
-
     //- Runtime type information
     TypeName("phaseForces");
 
 
     // Constructors
 
-        //- Construct from Time and dictionary
-        phaseForces
-        (
-            const word& name,
-            const Time& runTime,
-            const dictionary&
-        );
+    //- Construct from Time and dictionary
+    phaseForces(const word& name, const Time& runTime, const dictionary&);
 
-        //- Disallow default bitwise copy construction
-        phaseForces(const phaseForces&) = delete;
+    //- Disallow default bitwise copy construction
+    phaseForces(const phaseForces&) = delete;
 
 
     //- Destructor
@@ -123,26 +114,23 @@ public:
 
     // Member Functions
 
-        //- Read the input data
-        virtual bool read(const dictionary& dict);
+    //- Read the input data
+    virtual bool read(const dictionary& dict);
 
-        //- Return the list of fields required
-        virtual wordList fields() const
-        {
-            return wordList::null();
-        }
+    //- Return the list of fields required
+    virtual wordList fields() const { return wordList::null(); }
 
-        //- Calculate the force fields
-        virtual bool execute();
+    //- Calculate the force fields
+    virtual bool execute();
 
-        //- Write the force fields
-        virtual bool write();
+    //- Write the force fields
+    virtual bool write();
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const phaseForces&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const phaseForces&) = delete;
 };
 
 

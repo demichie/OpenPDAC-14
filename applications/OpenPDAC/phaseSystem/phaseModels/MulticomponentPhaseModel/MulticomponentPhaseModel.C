@@ -38,23 +38,22 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
-Foam::MulticomponentPhaseModel<BasePhaseModel>::MulticomponentPhaseModel
-(
+Foam::MulticomponentPhaseModel<BasePhaseModel>::MulticomponentPhaseModel(
     const phaseSystem& fluid,
     const word& phaseName,
     const bool referencePhase,
-    const label index
-)
-:
-    BasePhaseModel(fluid, phaseName, referencePhase, index)
-{}
+    const label index)
+: BasePhaseModel(fluid, phaseName, referencePhase, index)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
 Foam::MulticomponentPhaseModel<BasePhaseModel>::~MulticomponentPhaseModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -84,24 +83,16 @@ Foam::MulticomponentPhaseModel<BasePhaseModel>::YiEqn(volScalarField& Yi)
     const tmp<surfaceScalarField> talphaRhoPhi(this->alphaRhoPhi());
     const surfaceScalarField& alphaRhoPhi(talphaRhoPhi());
 
-    return
-    (
+    return (
         fvm::ddt(alpha, rho, Yi)
-      + fvm::div(alphaRhoPhi, Yi, "div(" + alphaRhoPhi.name() + ",Yi)")
-      + this->divj(Yi)
-     ==
-        alpha*this->R(Yi)
+            + fvm::div(alphaRhoPhi, Yi, "div(" + alphaRhoPhi.name() + ",Yi)")
+            + this->divj(Yi)
+        == alpha * this->R(Yi)
 
-      - correction
-        (
-            fvm::Sp
-            (
-                max(this->residualAlpha() - alpha, scalar(0))*rho
-               /this->mesh().time().deltaT(),
-                Yi
-            )
-        )
-    );
+               - correction(
+                   fvm::Sp(max(this->residualAlpha() - alpha, scalar(0)) * rho
+                               / this->mesh().time().deltaT(),
+                           Yi)));
 }
 
 
@@ -138,10 +129,8 @@ Foam::MulticomponentPhaseModel<BasePhaseModel>::YRef()
 
 
 template<class BasePhaseModel>
-bool Foam::MulticomponentPhaseModel<BasePhaseModel>::solveSpecie
-(
-    const label speciei
-) const
+bool Foam::MulticomponentPhaseModel<BasePhaseModel>::solveSpecie(
+    const label speciei) const
 {
     return this->thermo_->solveSpecie(speciei);
 }

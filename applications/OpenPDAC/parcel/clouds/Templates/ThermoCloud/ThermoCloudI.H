@@ -242,10 +242,10 @@ Foam::ThermoCloud<CloudType>::Sh(const volScalarField& hs) const
 {
     if (debug)
     {
-        Info<< "hsTrans min/max = " << min(hsTrans()).value() << ", "
-            << max(hsTrans()).value() << nl
-            << "hsCoeff min/max = " << min(hsCoeff()).value() << ", "
-            << max(hsCoeff()).value() << endl;
+        Info << "hsTrans min/max = " << min(hsTrans()).value() << ", "
+             << max(hsTrans()).value() << nl
+             << "hsCoeff min/max = " << min(hsCoeff()).value() << ", "
+             << max(hsCoeff()).value() << endl;
     }
 
     if (this->solution().coupled())
@@ -253,51 +253,43 @@ Foam::ThermoCloud<CloudType>::Sh(const volScalarField& hs) const
         if (this->solution().semiImplicit("h"))
         {
             const volScalarField& Cp(carrierThermo_.Cp());
-            const volScalarField::Internal
-                Vdt(this->mesh().V()*this->time().deltaT());
+            const volScalarField::Internal Vdt(this->mesh().V()
+                                               * this->time().deltaT());
 
             if (hs.dimensions() == dimTemperature)
             {
-                return
-                    hsTrans()/Vdt
-                  - fvm::SuSp(hsCoeff()/Vdt, hs)
-                  + (hsCoeff()/Vdt)*hs;
+                return hsTrans() / Vdt - fvm::SuSp(hsCoeff() / Vdt, hs)
+                     + (hsCoeff() / Vdt) * hs;
             }
             else
             {
-                return
-                    hsTrans()/Vdt
-                  - fvm::SuSp(hsCoeff()/(Cp*Vdt), hs)
-                  + hsCoeff()/(Cp*Vdt)*hs;
+                return hsTrans() / Vdt - fvm::SuSp(hsCoeff() / (Cp * Vdt), hs)
+                     + hsCoeff() / (Cp * Vdt) * hs;
             }
         }
         else
         {
-            tmp<fvScalarMatrix> tfvm(new fvScalarMatrix(hs, dimEnergy/dimTime));
+            tmp<fvScalarMatrix> tfvm(
+                new fvScalarMatrix(hs, dimEnergy / dimTime));
             fvScalarMatrix& fvm = tfvm.ref();
 
-            fvm.source() = -hsTrans()/(this->time().deltaT());
+            fvm.source() = -hsTrans() / (this->time().deltaT());
 
             return tfvm;
         }
     }
 
-    return tmp<fvScalarMatrix>(new fvScalarMatrix(hs, dimEnergy/dimTime));
+    return tmp<fvScalarMatrix>(new fvScalarMatrix(hs, dimEnergy / dimTime));
 }
 
 
 template<class CloudType>
 inline Foam::tmp<Foam::volScalarField> Foam::ThermoCloud<CloudType>::Ep() const
 {
-    tmp<volScalarField> tEp
-    (
-        volScalarField::New
-        (
-            this->name() + ":radiation:Ep",
-            this->mesh(),
-            dimensionedScalar(dimMass/dimLength/pow3(dimTime), 0)
-        )
-    );
+    tmp<volScalarField> tEp(volScalarField::New(
+        this->name() + ":radiation:Ep",
+        this->mesh(),
+        dimensionedScalar(dimMass / dimLength / pow3(dimTime), 0)));
 
     if (radiation_)
     {
@@ -307,7 +299,7 @@ inline Foam::tmp<Foam::volScalarField> Foam::ThermoCloud<CloudType>::Ep() const
         const scalar epsilon = constProps_.epsilon0();
         const scalarField& sumAreaPT4 = radAreaPT4_->primitiveField();
 
-        Ep = sumAreaPT4*epsilon*physicoChemical::sigma.value()/V/dt;
+        Ep = sumAreaPT4 * epsilon * physicoChemical::sigma.value() / V / dt;
     }
 
     return tEp;
@@ -317,15 +309,10 @@ inline Foam::tmp<Foam::volScalarField> Foam::ThermoCloud<CloudType>::Ep() const
 template<class CloudType>
 inline Foam::tmp<Foam::volScalarField> Foam::ThermoCloud<CloudType>::ap() const
 {
-    tmp<volScalarField> tap
-    (
-        volScalarField::New
-        (
-            this->name() + ":radiation:ap",
-            this->mesh(),
-            dimensionedScalar(dimless/dimLength, 0)
-        )
-    );
+    tmp<volScalarField> tap(
+        volScalarField::New(this->name() + ":radiation:ap",
+                            this->mesh(),
+                            dimensionedScalar(dimless / dimLength, 0)));
 
     if (radiation_)
     {
@@ -335,7 +322,7 @@ inline Foam::tmp<Foam::volScalarField> Foam::ThermoCloud<CloudType>::ap() const
         const scalar epsilon = constProps_.epsilon0();
         const scalarField& sumAreaP = radAreaP_->primitiveField();
 
-        ap = sumAreaP*epsilon/V/dt;
+        ap = sumAreaP * epsilon / V / dt;
     }
 
     return tap;
@@ -346,15 +333,10 @@ template<class CloudType>
 inline Foam::tmp<Foam::volScalarField>
 Foam::ThermoCloud<CloudType>::sigmap() const
 {
-    tmp<volScalarField> tsigmap
-    (
-        volScalarField::New
-        (
-            this->name() + ":radiation:sigmap",
-            this->mesh(),
-            dimensionedScalar(dimless/dimLength, 0)
-        )
-    );
+    tmp<volScalarField> tsigmap(
+        volScalarField::New(this->name() + ":radiation:sigmap",
+                            this->mesh(),
+                            dimensionedScalar(dimless / dimLength, 0)));
 
     if (radiation_)
     {
@@ -365,7 +347,7 @@ Foam::ThermoCloud<CloudType>::sigmap() const
         const scalar f = constProps_.f0();
         const scalarField& sumAreaP = radAreaP_->primitiveField();
 
-        sigmap = sumAreaP*(1.0 - f)*(1.0 - epsilon)/V/dt;
+        sigmap = sumAreaP * (1.0 - f) * (1.0 - epsilon) / V / dt;
     }
 
     return tsigmap;

@@ -33,8 +33,8 @@ Foam::kineticTheoryModels::viscosityModel::New(const dictionary& dict)
 {
     const word viscosityModelType(dict.lookup("granularViscosityModel"));
 
-   Info<< indentOrNl << "Selecting " << typeName << ' '
-        << viscosityModelType << endl;
+    Info << indentOrNl << "Selecting " << typeName << ' ' << viscosityModelType
+         << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(viscosityModelType);
@@ -50,8 +50,7 @@ Foam::kineticTheoryModels::viscosityModel::New(const dictionary& dict)
             << exit(FatalIOError);
     }
 
-    const dictionary& coeffDict =
-        dict.optionalTypeDict(viscosityModelType);
+    const dictionary& coeffDict = dict.optionalTypeDict(viscosityModelType);
 
     printDictionary print(coeffDict);
 

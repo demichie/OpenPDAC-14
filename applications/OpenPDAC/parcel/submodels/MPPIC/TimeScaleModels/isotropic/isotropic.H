@@ -57,32 +57,26 @@ namespace TimeScaleModels
                           Class isotropic Declaration
 \*---------------------------------------------------------------------------*/
 
-class isotropic
-:
-    public TimeScaleModel
+class isotropic : public TimeScaleModel
 {
 public:
-
     //- Runtime type information
     TypeName("isotropic");
 
 
     //- Constructors
 
-        //- Construct from components
-        isotropic(const dictionary& dict);
+    //- Construct from components
+    isotropic(const dictionary& dict);
 
-        //- Construct a copy
-        isotropic(const isotropic& hc);
+    //- Construct a copy
+    isotropic(const isotropic& hc);
 
-        //- Construct and return a clone
-        virtual autoPtr<TimeScaleModel> clone() const
-        {
-            return autoPtr<TimeScaleModel>
-            (
-                new isotropic(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<TimeScaleModel> clone() const
+    {
+        return autoPtr<TimeScaleModel>(new isotropic(*this));
+    }
 
 
     //- Destructor
@@ -91,14 +85,12 @@ public:
 
     //- Member Functions
 
-        //- Time scale
-        tmp<FieldField<Field, scalar>> oneByTau
-        (
-            const FieldField<Field, scalar>& alpha,
-            const FieldField<Field, scalar>& r32,
-            const FieldField<Field, scalar>& uSqr,
-            const FieldField<Field, scalar>& f
-        ) const;
+    //- Time scale
+    tmp<FieldField<Field, scalar>>
+    oneByTau(const FieldField<Field, scalar>& alpha,
+             const FieldField<Field, scalar>& r32,
+             const FieldField<Field, scalar>& uSqr,
+             const FieldField<Field, scalar>& f) const;
 };
 
 

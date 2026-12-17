@@ -96,36 +96,32 @@ Foam::kineticTheoryModels::frictionalStressModels::JohnsonJacksonSchaeffer::
 // model partitions it by class before the momentum update.
 Foam::tmp<Foam::volScalarField>
 Foam::kineticTheoryModels::frictionalStressModels::JohnsonJacksonSchaeffer::
-totalPressure
-(
-    const volScalarField& solids,
-    const dimensionedScalar& alphaMinFriction,
-    const volScalarField& packing
-) const
+    totalPressure(const volScalarField& solids,
+                  const dimensionedScalar& alphaMinFriction,
+                  const volScalarField& packing) const
 {
     const volScalarField excess(max(solids - alphaMinFriction, scalar(0)));
     const volScalarField gap(max(packing - solids, alphaDeltaMin_));
-    return min(Fr_*pow(excess, eta_)/pow(gap, p_), dimensionedScalar("maxPress", Fr_.dimensions(), 1e9));
+    return min(Fr_ * pow(excess, eta_) / pow(gap, p_),
+               dimensionedScalar("maxPress", Fr_.dimensions(), 1e9));
 }
 
 
 Foam::tmp<Foam::volScalarField>
 Foam::kineticTheoryModels::frictionalStressModels::JohnsonJacksonSchaeffer::
-totalPressureSlope
-(
-    const volScalarField& solids,
-    const dimensionedScalar& alphaMinFriction,
-    const volScalarField& packing
-) const
+    totalPressureSlope(const volScalarField& solids,
+                       const dimensionedScalar& alphaMinFriction,
+                       const volScalarField& packing) const
 {
     const volScalarField excess(max(solids - alphaMinFriction, scalar(0)));
     const volScalarField gap(max(packing - solids, alphaDeltaMin_));
-    const volScalarField rawPressure(Fr_*pow(excess, eta_)/pow(gap, p_));
-    return pos(dimensionedScalar("maxPress", Fr_.dimensions(), 1e9) - rawPressure)*Fr_/pow(gap, p_)
-       *(
-            eta_*pos(excess)*pow(excess + neg0(excess), eta_ - 1)
-          + p_*pow(excess, eta_)*pos(packing - solids - alphaDeltaMin_)/gap
-        );
+    const volScalarField rawPressure(Fr_ * pow(excess, eta_) / pow(gap, p_));
+    return pos(dimensionedScalar("maxPress", Fr_.dimensions(), 1e9)
+               - rawPressure)
+         * Fr_ / pow(gap, p_)
+         * (eta_ * pos(excess) * pow(excess + neg0(excess), eta_ - 1)
+            + p_ * pow(excess, eta_) * pos(packing - solids - alphaDeltaMin_)
+                  / gap);
 }
 
 
@@ -206,13 +202,12 @@ Foam::kineticTheoryModels::frictionalStressModels::JohnsonJacksonSchaeffer::nu(
     {
         if (alphas[celli] > alphaMinFriction.value())
         {
-            nuf[celli] = schaefferRate::boundedNu
-            (
-                0.5*pf[celli]/(rho[celli]*alpha[celli])*sin(phi_.value()),
+            nuf[celli] = schaefferRate::boundedNu(
+                0.5 * pf[celli] / (rho[celli] * alpha[celli])
+                    * sin(phi_.value()),
                 schaefferRate::rate(D[celli]),
                 nuLimit[celli],
-                gammaDot0_
-            );
+                gammaDot0_);
         }
     }
 
@@ -223,17 +218,19 @@ Foam::kineticTheoryModels::frictionalStressModels::JohnsonJacksonSchaeffer::nu(
     {
         if (!patches[patchi].coupled())
         {
-            const scalarField g(mag(phase.U()().boundaryField()[patchi].snGrad()));
+            const scalarField g(
+                mag(phase.U()().boundaryField()[patchi].snGrad()));
             forAll(g, facei)
             {
-                const scalar a =
-                    pf.boundaryField()[patchi][facei]*sin(phi_.value())
-                   /(rho.boundaryField()[patchi][facei]*alpha.boundaryField()[patchi][facei]);
-                nufBf[patchi][facei] = schaefferRate::boundedNu
-                (
-                    a, g[facei], nuLimit.boundaryField()[patchi][facei],
-                    gammaDot0_
-                );
+                const scalar a = pf.boundaryField()[patchi][facei]
+                               * sin(phi_.value())
+                               / (rho.boundaryField()[patchi][facei]
+                                  * alpha.boundaryField()[patchi][facei]);
+                nufBf[patchi][facei] = schaefferRate::boundedNu(
+                    a,
+                    g[facei],
+                    nuLimit.boundaryField()[patchi][facei],
+                    gammaDot0_);
             }
         }
     }

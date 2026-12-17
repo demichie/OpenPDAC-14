@@ -54,69 +54,62 @@ namespace interfaceCompositionModels
                      Class nonRandomTwoLiquid Declaration
 \*---------------------------------------------------------------------------*/
 
-class nonRandomTwoLiquid
-:
-    public interfaceCompositionModel
+class nonRandomTwoLiquid : public interfaceCompositionModel
 {
     // Private Data
 
-        //- Activity coefficient for species 1
-        volScalarField gamma1_;
+    //- Activity coefficient for species 1
+    volScalarField gamma1_;
 
-        //- Activity coefficient for species 2
-        volScalarField gamma2_;
+    //- Activity coefficient for species 2
+    volScalarField gamma2_;
 
-        //- Name of species 1
-        word species1Name_;
+    //- Name of species 1
+    word species1Name_;
 
-        //- Name of species 2
-        word species2Name_;
+    //- Name of species 2
+    word species2Name_;
 
-        //- Index of species 1 within this thermo
-        label species1Index_;
+    //- Index of species 1 within this thermo
+    label species1Index_;
 
-        //- Index of species 2 within this thermo
-        label species2Index_;
+    //- Index of species 2 within this thermo
+    label species2Index_;
 
-        //- Non-randomness constant parameter for species 1
-        dimensionedScalar alpha12_;
+    //- Non-randomness constant parameter for species 1
+    dimensionedScalar alpha12_;
 
-        //- Non-randomness constant parameter for species 2
-        dimensionedScalar alpha21_;
+    //- Non-randomness constant parameter for species 2
+    dimensionedScalar alpha21_;
 
-        //- Non-randomness linear parameter for species 1
-        dimensionedScalar beta12_;
+    //- Non-randomness linear parameter for species 1
+    dimensionedScalar beta12_;
 
-        //- Non-randomness linear parameter for species 2
-        dimensionedScalar beta21_;
+    //- Non-randomness linear parameter for species 2
+    dimensionedScalar beta21_;
 
-        //- Interaction parameter model for species 1
-        autoPtr<saturationPressureModel> saturationModel12_;
+    //- Interaction parameter model for species 1
+    autoPtr<saturationPressureModel> saturationModel12_;
 
-        //- Interaction parameter model for species 2
-        autoPtr<saturationPressureModel> saturationModel21_;
+    //- Interaction parameter model for species 2
+    autoPtr<saturationPressureModel> saturationModel21_;
 
-        //- Composition model for species 1
-        autoPtr<interfaceCompositionModel> speciesModel1_;
+    //- Composition model for species 1
+    autoPtr<interfaceCompositionModel> speciesModel1_;
 
-        //- Composition model for species 2
-        autoPtr<interfaceCompositionModel> speciesModel2_;
+    //- Composition model for species 2
+    autoPtr<interfaceCompositionModel> speciesModel2_;
 
 
 public:
-
     //- Runtime type information
     TypeName("nonRandomTwoLiquid");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        nonRandomTwoLiquid
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    nonRandomTwoLiquid(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -125,22 +118,16 @@ public:
 
     // Member Functions
 
-        //- Update the composition
-        virtual void update(const volScalarField& Tf);
+    //- Update the composition
+    virtual void update(const volScalarField& Tf);
 
-        //- The interface species fraction
-        virtual tmp<volScalarField> Yf
-        (
-            const word& speciesName,
-            const volScalarField& Tf
-        ) const;
+    //- The interface species fraction
+    virtual tmp<volScalarField> Yf(const word& speciesName,
+                                   const volScalarField& Tf) const;
 
-        //- The interface species fraction derivative w.r.t. temperature
-        virtual tmp<volScalarField> YfPrime
-        (
-            const word& speciesName,
-            const volScalarField& Tf
-        ) const;
+    //- The interface species fraction derivative w.r.t. temperature
+    virtual tmp<volScalarField> YfPrime(const word& speciesName,
+                                        const volScalarField& Tf) const;
 };
 
 

@@ -42,17 +42,11 @@ namespace Foam
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<class ValueType>
-Foam::HashTable
-<
-    ValueType,
-    Foam::phaseInterfaceKey,
-    Foam::phaseInterfaceKey::hash
-> generateInterfacialValues
-(
-    const phaseSystem& fluid,
-    const dictionary& dict,
-    const wordHashSet& ignoreKeys = wordHashSet()
-)
+Foam::
+    HashTable<ValueType, Foam::phaseInterfaceKey, Foam::phaseInterfaceKey::hash>
+    generateInterfacialValues(const phaseSystem& fluid,
+                              const dictionary& dict,
+                              const wordHashSet& ignoreKeys = wordHashSet())
 {
     HashTable<ValueType, phaseInterfaceKey, phaseInterfaceKey::hash> values;
 

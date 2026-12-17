@@ -353,7 +353,10 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
                             if (openPDACLogLevel(mesh().time()) >= 2)
                             {
                                 Info << "residual ratio "
-                                     << r0 / max(prevPimpleInitialResidual_, SMALL) << endl;
+                                     << r0
+                                            / max(prevPimpleInitialResidual_,
+                                                  SMALL)
+                                     << endl;
                             }
                             // If the residual has not decreased, set the flag
                             if (r0 > prevPimpleInitialResidual_ * residualRatio
@@ -363,10 +366,11 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
                                 {
                                     if (openPDACLogLevel(mesh().time()) >= 2)
                                     {
-                                        Info << "  --> PIMPLE: Initial residual "
-                                                "reduction insufficient. "
-                                             << "Scheduling jump to final iter."
-                                             << endl;
+                                        Info
+                                            << "  --> PIMPLE: Initial residual "
+                                               "reduction insufficient. "
+                                            << "Scheduling jump to final iter."
+                                            << endl;
                                     }
                                     forceFinalPimpleIter_ = true;
                                 }
@@ -395,8 +399,8 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
                         checkResidual = true;
                         if (openPDACLogLevel(mesh().time()) >= 2)
                         {
-                            Info << "NonOrthogonal convergence " << checkResidual
-                                 << endl;
+                            Info << "NonOrthogonal convergence "
+                                 << checkResidual << endl;
                         }
                     }
                 }
@@ -464,8 +468,8 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
 
             if (openPDACLogLevel(mesh().time()) >= 2)
             {
-                Info << "p, min, max = " << min(p).value() << " " << max(p).value()
-                     << endl;
+                Info << "p, min, max = " << min(p).value() << " "
+                     << max(p).value() << endl;
             }
 
 

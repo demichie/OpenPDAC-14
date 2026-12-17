@@ -28,35 +28,29 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::BlobsSheetAtomisation<CloudType>::BlobsSheetAtomisation
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    AtomisationModel<CloudType>(dict, owner, typeName),
-    B_(this->typeDict().template lookup<scalar>("B")),
-    angle_(this->typeDict().template lookup<scalar>("angle"))
-{}
+Foam::BlobsSheetAtomisation<CloudType>::BlobsSheetAtomisation(
+    const dictionary& dict, CloudType& owner)
+: AtomisationModel<CloudType>(dict, owner, typeName),
+  B_(this->typeDict().template lookup<scalar>("B")),
+  angle_(this->typeDict().template lookup<scalar>("angle"))
+{
+}
 
 
 template<class CloudType>
-Foam::BlobsSheetAtomisation<CloudType>::BlobsSheetAtomisation
-(
-    const BlobsSheetAtomisation<CloudType>& am
-)
-:
-    AtomisationModel<CloudType>(am),
-    B_(am.B_),
-    angle_(am.angle_)
-{}
+Foam::BlobsSheetAtomisation<CloudType>::BlobsSheetAtomisation(
+    const BlobsSheetAtomisation<CloudType>& am)
+: AtomisationModel<CloudType>(am), B_(am.B_), angle_(am.angle_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::BlobsSheetAtomisation<CloudType>::~BlobsSheetAtomisation()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -76,8 +70,7 @@ bool Foam::BlobsSheetAtomisation<CloudType>::calcChi() const
 
 
 template<class CloudType>
-void Foam::BlobsSheetAtomisation<CloudType>::update
-(
+void Foam::BlobsSheetAtomisation<CloudType>::update(
     const scalar dt,
     scalar& d,
     scalar& liquidCore,
@@ -92,16 +85,12 @@ void Foam::BlobsSheetAtomisation<CloudType>::update
     const vector& injectionPos,
     const scalar pAmbient,
     const scalar chi,
-    randomGenerator& rndGen
-) const
+    randomGenerator& rndGen) const
 {
-    scalar lBU =
-        B_
-      * sqrt
-        (
-            rho*sigma*d*cos(angle_*constant::mathematical::pi/360.0)
-          / sqr(rhoAv*Urel)
-        );
+    scalar lBU = B_
+               * sqrt(rho * sigma * d
+                      * cos(angle_ * constant::mathematical::pi / 360.0)
+                      / sqr(rhoAv * Urel));
 
     scalar pWalk = mag(pos - injectionPos);
 

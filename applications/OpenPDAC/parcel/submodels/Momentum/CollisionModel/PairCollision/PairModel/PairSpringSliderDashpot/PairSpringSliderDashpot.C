@@ -29,12 +29,8 @@ License
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::PairSpringSliderDashpot<CloudType>::findMinMaxProperties
-(
-    scalar& RMin,
-    scalar& rhoMax,
-    scalar& UMagMax
-) const
+void Foam::PairSpringSliderDashpot<CloudType>::findMinMaxProperties(
+    scalar& RMin, scalar& rhoMax, scalar& UMagMax) const
 {
     RMin = vGreat;
     rhoMax = -vGreat;
@@ -50,18 +46,14 @@ void Foam::PairSpringSliderDashpot<CloudType>::findMinMaxProperties
 
         if (useEquivalentSize_)
         {
-            dEff *= cbrt(p.nParticle()*volumeFactor_);
+            dEff *= cbrt(p.nParticle() * volumeFactor_);
         }
 
         RMin = min(dEff, RMin);
 
         rhoMax = max(p.rho(), rhoMax);
 
-        UMagMax = max
-        (
-            mag(p.U()) + mag(p.omega())*dEff/2,
-            UMagMax
-        );
+        UMagMax = max(mag(p.U()) + mag(p.omega()) * dEff / 2, UMagMax);
     }
 
     // Transform the minimum diameter into minimum radius
@@ -74,36 +66,26 @@ void Foam::PairSpringSliderDashpot<CloudType>::findMinMaxProperties
 
     // Multiply by two to create the worst-case relative velocity
 
-    UMagMax = 2*UMagMax;
+    UMagMax = 2 * UMagMax;
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::PairSpringSliderDashpot<CloudType>::PairSpringSliderDashpot
-(
-    const dictionary& dict,
-    CloudType& cloud
-)
-:
-    PairModel<CloudType>(dict, cloud, typeName),
-    Estar_(),
-    Gstar_(),
-    alpha_(this->typeDict().template lookup<scalar>("alpha")),
-    b_(this->typeDict().template lookup<scalar>("b")),
-    mu_(this->typeDict().template lookup<scalar>("mu")),
-    cohesionEnergyDensity_
-    (
-        this->typeDict().template lookup<scalar>("cohesionEnergyDensity")
-    ),
-    cohesion_(false),
-    collisionResolutionSteps_
-    (
-        this->typeDict().template lookup<scalar>("collisionResolutionSteps")
-    ),
-    volumeFactor_(1.0),
-    useEquivalentSize_(Switch(this->typeDict().lookup("useEquivalentSize")))
+Foam::PairSpringSliderDashpot<CloudType>::PairSpringSliderDashpot(
+    const dictionary& dict, CloudType& cloud)
+: PairModel<CloudType>(dict, cloud, typeName), Estar_(), Gstar_(),
+  alpha_(this->typeDict().template lookup<scalar>("alpha")),
+  b_(this->typeDict().template lookup<scalar>("b")),
+  mu_(this->typeDict().template lookup<scalar>("mu")),
+  cohesionEnergyDensity_(
+      this->typeDict().template lookup<scalar>("cohesionEnergyDensity")),
+  cohesion_(false),
+  collisionResolutionSteps_(
+      this->typeDict().template lookup<scalar>("collisionResolutionSteps")),
+  volumeFactor_(1.0),
+  useEquivalentSize_(Switch(this->typeDict().lookup("useEquivalentSize")))
 {
     if (useEquivalentSize_)
     {
@@ -115,11 +97,11 @@ Foam::PairSpringSliderDashpot<CloudType>::PairSpringSliderDashpot
 
     scalar E = this->owner().constProps().youngsModulus();
 
-    Estar_ = E/(2.0*(1.0 - sqr(nu)));
+    Estar_ = E / (2.0 * (1.0 - sqr(nu)));
 
-    scalar G = E/(2.0*(1.0 + nu));
+    scalar G = E / (2.0 * (1.0 + nu));
 
-    Gstar_ = G/(2.0*(2.0 - nu));
+    Gstar_ = G / (2.0 * (2.0 - nu));
 
     cohesion_ = (mag(cohesionEnergyDensity_) > vSmall);
 }
@@ -129,7 +111,8 @@ Foam::PairSpringSliderDashpot<CloudType>::PairSpringSliderDashpot
 
 template<class CloudType>
 Foam::PairSpringSliderDashpot<CloudType>::~PairSpringSliderDashpot()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -154,21 +137,17 @@ Foam::label Foam::PairSpringSliderDashpot<CloudType>::nSubCycles() const
 
     // Note:  pi^(7/5)*(5/4)^(2/5) = 5.429675
     const scalar minCollisionDeltaT =
-        5.429675
-       *RMin
-       *pow(rhoMax/(Estar_*sqrt(UMagMax) + small), 0.4)
-       /collisionResolutionSteps_;
+        5.429675 * RMin * pow(rhoMax / (Estar_ * sqrt(UMagMax) + small), 0.4)
+        / collisionResolutionSteps_;
 
-    return ceil(this->owner().time().deltaTValue()/minCollisionDeltaT);
+    return ceil(this->owner().time().deltaTValue() / minCollisionDeltaT);
 }
 
 
 template<class CloudType>
-void Foam::PairSpringSliderDashpot<CloudType>::evaluatePair
-(
+void Foam::PairSpringSliderDashpot<CloudType>::evaluatePair(
     typename CloudType::parcelType& pA,
-    typename CloudType::parcelType& pB
-) const
+    typename CloudType::parcelType& pB) const
 {
     const polyMesh& mesh = this->owner().mesh();
 
@@ -178,77 +157,71 @@ void Foam::PairSpringSliderDashpot<CloudType>::evaluatePair
 
     if (useEquivalentSize_)
     {
-        dAEff *= cbrt(pA.nParticle()*volumeFactor_);
+        dAEff *= cbrt(pA.nParticle() * volumeFactor_);
     }
 
     scalar dBEff = pB.d();
 
     if (useEquivalentSize_)
     {
-        dBEff *= cbrt(pB.nParticle()*volumeFactor_);
+        dBEff *= cbrt(pB.nParticle() * volumeFactor_);
     }
 
     scalar r_AB_mag = mag(r_AB);
 
-    scalar normalOverlapMag = 0.5*(dAEff + dBEff) - r_AB_mag;
+    scalar normalOverlapMag = 0.5 * (dAEff + dBEff) - r_AB_mag;
 
     if (normalOverlapMag > 0)
     {
         // Particles in collision
 
-        vector rHat_AB = r_AB/(r_AB_mag + vSmall);
+        vector rHat_AB = r_AB / (r_AB_mag + vSmall);
 
         vector U_AB = pA.U() - pB.U();
 
         // Effective radius
-        scalar R = 0.5*dAEff*dBEff/(dAEff + dBEff);
+        scalar R = 0.5 * dAEff * dBEff / (dAEff + dBEff);
 
         // Effective mass
-        scalar M = pA.mass()*pB.mass()/(pA.mass() + pB.mass());
+        scalar M = pA.mass() * pB.mass() / (pA.mass() + pB.mass());
 
-        scalar kN = (4.0/3.0)*sqrt(R)*Estar_;
+        scalar kN = (4.0 / 3.0) * sqrt(R) * Estar_;
 
-        scalar etaN = alpha_*sqrt(M*kN)*pow025(normalOverlapMag);
+        scalar etaN = alpha_ * sqrt(M * kN) * pow025(normalOverlapMag);
 
         // Normal force
         vector fN_AB =
             rHat_AB
-           *(kN*pow(normalOverlapMag, b_) - etaN*(U_AB & rHat_AB));
+            * (kN * pow(normalOverlapMag, b_) - etaN * (U_AB & rHat_AB));
 
         // Cohesion force, energy density multiplied by the area of
         // particle-particle overlap
         if (cohesion_)
         {
-            fN_AB +=
-                -cohesionEnergyDensity_
-                *overlapArea(dAEff/2.0, dBEff/2.0, r_AB_mag)
-                *rHat_AB;
+            fN_AB += -cohesionEnergyDensity_
+                   * overlapArea(dAEff / 2.0, dBEff / 2.0, r_AB_mag) * rHat_AB;
         }
 
         pA.f() += fN_AB;
         pB.f() += -fN_AB;
 
         vector USlip_AB =
-            U_AB - (U_AB & rHat_AB)*rHat_AB
-          - ((dAEff/2*pA.omega() + dBEff/2*pB.omega()) ^ rHat_AB);
+            U_AB - (U_AB & rHat_AB) * rHat_AB
+            - ((dAEff / 2 * pA.omega() + dBEff / 2 * pB.omega()) ^ rHat_AB);
 
         scalar deltaT = mesh.time().deltaTValue();
 
         vector& tangentialOverlap_AB =
-            pA.collisionRecords().matchPairRecord
-            (
-                pB.origProc(),
-                pB.origId()
-            ).collisionData();
+            pA.collisionRecords()
+                .matchPairRecord(pB.origProc(), pB.origId())
+                .collisionData();
 
         vector& tangentialOverlap_BA =
-            pB.collisionRecords().matchPairRecord
-            (
-                pA.origProc(),
-                pA.origId()
-            ).collisionData();
+            pB.collisionRecords()
+                .matchPairRecord(pA.origProc(), pA.origId())
+                .collisionData();
 
-        vector deltaTangentialOverlap_AB = USlip_AB*deltaT;
+        vector deltaTangentialOverlap_AB = USlip_AB * deltaT;
 
         tangentialOverlap_AB += deltaTangentialOverlap_AB;
         tangentialOverlap_BA += -deltaTangentialOverlap_AB;
@@ -257,33 +230,33 @@ void Foam::PairSpringSliderDashpot<CloudType>::evaluatePair
 
         if (tangentialOverlapMag > vSmall)
         {
-            scalar kT = 8.0*sqrt(R*normalOverlapMag)*Gstar_;
+            scalar kT = 8.0 * sqrt(R * normalOverlapMag) * Gstar_;
 
             scalar etaT = etaN;
 
             // Tangential force
             vector fT_AB;
 
-            if (kT*tangentialOverlapMag > mu_*mag(fN_AB))
+            if (kT * tangentialOverlapMag > mu_ * mag(fN_AB))
             {
                 // Tangential force greater than sliding friction,
                 // particle slips
 
-                fT_AB = -mu_*mag(fN_AB)*USlip_AB/mag(USlip_AB);
+                fT_AB = -mu_ * mag(fN_AB) * USlip_AB / mag(USlip_AB);
 
                 tangentialOverlap_AB = Zero;
                 tangentialOverlap_BA = Zero;
             }
             else
             {
-                fT_AB = - kT*tangentialOverlap_AB - etaT*USlip_AB;
+                fT_AB = -kT * tangentialOverlap_AB - etaT * USlip_AB;
             }
 
             pA.f() += fT_AB;
             pB.f() += -fT_AB;
 
-            pA.torque() += (dAEff/2*-rHat_AB) ^ fT_AB;
-            pB.torque() += (dBEff/2*rHat_AB) ^ -fT_AB;
+            pA.torque() += (dAEff / 2 * -rHat_AB) ^ fT_AB;
+            pB.torque() += (dBEff / 2 * rHat_AB) ^ -fT_AB;
         }
     }
 }

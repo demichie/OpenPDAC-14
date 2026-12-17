@@ -30,97 +30,65 @@ License
 
 template<class PairType, class WallType>
 Foam::CollisionRecordList<PairType, WallType>::CollisionRecordList()
-:
-    pairRecords_(),
-    wallRecords_()
-{}
-
-
-template<class PairType, class WallType>
-Foam::CollisionRecordList<PairType, WallType>::CollisionRecordList(Istream& is)
-:
-    pairRecords_(is),
-    wallRecords_(is)
+: pairRecords_(), wallRecords_()
 {
-    // Check state of Istream
-    is.check
-    (
-        "Foam::CollisionRecordList<PairType, WallType>::"
-        "CollisionRecordList(Foam::Istream&)"
-    );
 }
 
 
 template<class PairType, class WallType>
-Foam::CollisionRecordList<PairType, WallType>::CollisionRecordList
-(
+Foam::CollisionRecordList<PairType, WallType>::CollisionRecordList(Istream& is)
+: pairRecords_(is), wallRecords_(is)
+{
+    // Check state of Istream
+    is.check("Foam::CollisionRecordList<PairType, WallType>::"
+             "CollisionRecordList(Foam::Istream&)");
+}
+
+
+template<class PairType, class WallType>
+Foam::CollisionRecordList<PairType, WallType>::CollisionRecordList(
     const labelField& pairAccessed,
     const labelField& pairOrigProcOfOther,
     const labelField& pairOrigIdOfOther,
     const Field<PairType>& pairData,
     const labelField& wallAccessed,
     const vectorField& wallPRel,
-    const Field<WallType>& wallData
-)
-:
-    pairRecords_(),
-    wallRecords_()
+    const Field<WallType>& wallData)
+: pairRecords_(), wallRecords_()
 {
     label nPair = pairAccessed.size();
 
-    if
-    (
-        pairOrigProcOfOther.size() != nPair
-     || pairOrigIdOfOther.size() != nPair
-     || pairData.size() != nPair
-    )
+    if (pairOrigProcOfOther.size() != nPair || pairOrigIdOfOther.size() != nPair
+        || pairData.size() != nPair)
     {
-        FatalErrorInFunction
-            << "Pair field size mismatch." << nl
-            << pairAccessed << nl
-            << pairOrigProcOfOther << nl
-            << pairOrigIdOfOther << nl
-            << pairData << nl
-            << abort(FatalError);
+        FatalErrorInFunction << "Pair field size mismatch." << nl
+                             << pairAccessed << nl << pairOrigProcOfOther << nl
+                             << pairOrigIdOfOther << nl << pairData << nl
+                             << abort(FatalError);
     }
 
     forAll(pairAccessed, i)
     {
-        pairRecords_.append
-        (
-            PairCollisionRecord<PairType>
-            (
-                pairAccessed[i],
-                pairOrigProcOfOther[i],
-                pairOrigIdOfOther[i],
-                pairData[i]
-            )
-        );
+        pairRecords_.append(
+            PairCollisionRecord<PairType>(pairAccessed[i],
+                                          pairOrigProcOfOther[i],
+                                          pairOrigIdOfOther[i],
+                                          pairData[i]));
     }
 
     label nWall = wallAccessed.size();
 
     if (wallPRel.size() != nWall || wallData.size() != nWall)
     {
-        FatalErrorInFunction
-            << "Wall field size mismatch." << nl
-            << wallAccessed << nl
-            << wallPRel << nl
-            << wallData << nl
-            << abort(FatalError);
+        FatalErrorInFunction << "Wall field size mismatch." << nl
+                             << wallAccessed << nl << wallPRel << nl << wallData
+                             << nl << abort(FatalError);
     }
 
     forAll(wallAccessed, i)
     {
-        wallRecords_.append
-        (
-            WallCollisionRecord<WallType>
-            (
-                wallAccessed[i],
-                wallPRel[i],
-                wallData[i]
-            )
-        );
+        wallRecords_.append(WallCollisionRecord<WallType>(
+            wallAccessed[i], wallPRel[i], wallData[i]));
     }
 }
 
@@ -129,7 +97,8 @@ Foam::CollisionRecordList<PairType, WallType>::CollisionRecordList
 
 template<class PairType, class WallType>
 Foam::CollisionRecordList<PairType, WallType>::~CollisionRecordList()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
@@ -241,11 +210,8 @@ Foam::CollisionRecordList<PairType, WallType>::wallData() const
 
 template<class PairType, class WallType>
 Foam::PairCollisionRecord<PairType>&
-Foam::CollisionRecordList<PairType, WallType>::matchPairRecord
-(
-    label origProcOfOther,
-    label origIdOfOther
-)
+Foam::CollisionRecordList<PairType, WallType>::matchPairRecord(
+    label origProcOfOther, label origIdOfOther)
 {
     // Returning the first record that matches the particle
     // identifiers.  Two records with the same identification is not
@@ -267,21 +233,16 @@ Foam::CollisionRecordList<PairType, WallType>::matchPairRecord
     // member of the list.  Setting the status of the record to be accessed
     // on construction.
 
-    pairRecords_.append
-    (
-        PairCollisionRecord<PairType>(true, origProcOfOther, origIdOfOther)
-    );
+    pairRecords_.append(
+        PairCollisionRecord<PairType>(true, origProcOfOther, origIdOfOther));
 
     return pairRecords_.last();
 }
 
 
 template<class PairType, class WallType>
-bool Foam::CollisionRecordList<PairType, WallType>::checkPairRecord
-(
-    label origProcOfOther,
-    label origIdOfOther
-)
+bool Foam::CollisionRecordList<PairType, WallType>::checkPairRecord(
+    label origProcOfOther, label origIdOfOther)
 {
     forAll(pairRecords_, i)
     {
@@ -299,11 +260,8 @@ bool Foam::CollisionRecordList<PairType, WallType>::checkPairRecord
 
 template<class PairType, class WallType>
 Foam::WallCollisionRecord<WallType>&
-Foam::CollisionRecordList<PairType, WallType>::matchWallRecord
-(
-    const vector& pRel,
-    scalar radius
-)
+Foam::CollisionRecordList<PairType, WallType>::matchWallRecord(
+    const vector& pRel, scalar radius)
 {
     // Returning the first record that matches the relative position.
     // Two records with the same relative position is not supported.
@@ -331,11 +289,8 @@ Foam::CollisionRecordList<PairType, WallType>::matchWallRecord
 
 
 template<class PairType, class WallType>
-bool Foam::CollisionRecordList<PairType, WallType>::checkWallRecord
-(
-    const vector& pRel,
-    scalar radius
-)
+bool Foam::CollisionRecordList<PairType, WallType>::checkWallRecord(
+    const vector& pRel, scalar radius)
 {
     forAll(wallRecords_, i)
     {
@@ -391,26 +346,17 @@ void Foam::CollisionRecordList<PairType, WallType>::update()
 // * * * * * * * * * * * * * * Friend Operators * * * * * * * * * * * * * * //
 
 template<class PairType, class WallType>
-inline bool Foam::operator==
-(
-    const CollisionRecordList<PairType, WallType>& a,
-    const CollisionRecordList<PairType, WallType>& b
-)
+inline bool Foam::operator==(const CollisionRecordList<PairType, WallType>& a,
+                             const CollisionRecordList<PairType, WallType>& b)
 {
-    return
-    (
-        a.pairRecords_ == b.pairRecords_
-     && a.wallRecords_ == b.wallRecords_
-    );
+    return (a.pairRecords_ == b.pairRecords_
+            && a.wallRecords_ == b.wallRecords_);
 }
 
 
 template<class PairType, class WallType>
-inline bool Foam::operator!=
-(
-    const CollisionRecordList<PairType, WallType>& a,
-    const CollisionRecordList<PairType, WallType>& b
-)
+inline bool Foam::operator!=(const CollisionRecordList<PairType, WallType>& a,
+                             const CollisionRecordList<PairType, WallType>& b)
 {
     return !(a == b);
 }
@@ -419,40 +365,30 @@ inline bool Foam::operator!=
 // * * * * * * * * * * * * * * * IOstream Operators  * * * * * * * * * * * * //
 
 template<class PairType, class WallType>
-Foam::Istream& Foam::operator>>
-(
-    Istream& is,
-    CollisionRecordList<PairType, WallType>& cRL
-)
+Foam::Istream& Foam::operator>>(Istream& is,
+                                CollisionRecordList<PairType, WallType>& cRL)
 {
-    is  >> cRL.pairRecords_ >> cRL.wallRecords_;
+    is >> cRL.pairRecords_ >> cRL.wallRecords_;
 
     // Check state of Istream
-    is.check
-    (
+    is.check(
         "Foam::Istream& Foam::operator>>"
-        "(Foam::Istream&, Foam::CollisionRecordList<PairType, WallType>&)"
-    );
+        "(Foam::Istream&, Foam::CollisionRecordList<PairType, WallType>&)");
 
     return is;
 }
 
 
 template<class PairType, class WallType>
-Foam::Ostream& Foam::operator<<
-(
-    Ostream& os,
-    const CollisionRecordList<PairType, WallType>& cRL
-)
+Foam::Ostream&
+Foam::operator<<(Ostream& os,
+                 const CollisionRecordList<PairType, WallType>& cRL)
 {
-    os  << cRL.pairRecords_ << cRL.wallRecords_;
+    os << cRL.pairRecords_ << cRL.wallRecords_;
 
     // Check state of Ostream
-    os.check
-    (
-        "Foam::Ostream& Foam::operator<<(Foam::Ostream&, "
-        "const Foam::CollisionRecordList<PairType, WallType>&)"
-    );
+    os.check("Foam::Ostream& Foam::operator<<(Foam::Ostream&, "
+             "const Foam::CollisionRecordList<PairType, WallType>&)");
 
     return os;
 }

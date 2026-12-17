@@ -35,30 +35,18 @@ Foam::string Foam::MomentumParcel<ParcelType>::propertyList_ =
     Foam::MomentumParcel<ParcelType>::propertyList();
 
 template<class ParcelType>
-const std::size_t Foam::MomentumParcel<ParcelType>::sizeofFields_
-(
+const std::size_t Foam::MomentumParcel<ParcelType>::sizeofFields_(
     sizeof(MomentumParcel<ParcelType>)
-  - offsetof(MomentumParcel<ParcelType>, moving_)
-);
+    - offsetof(MomentumParcel<ParcelType>, moving_));
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
 Foam::MomentumParcel<ParcelType>::MomentumParcel(Istream& is, bool readFields)
-:
-    ParcelType(is, readFields),
-    moving_(false),
-    typeId_(0),
-    nParticle_(0.0),
-    d_(0.0),
-    dTarget_(0.0),
-    U_(Zero),
-    rho_(0.0),
-    phi_(0.0),
-    age_(0.0),
-    tTurb_(0.0),
-    UTurb_(Zero)
+: ParcelType(is, readFields), moving_(false), typeId_(0), nParticle_(0.0),
+  d_(0.0), dTarget_(0.0), U_(Zero), rho_(0.0), phi_(0.0), age_(0.0),
+  tTurb_(0.0), UTurb_(Zero)
 {
     if (readFields)
     {
@@ -83,11 +71,8 @@ Foam::MomentumParcel<ParcelType>::MomentumParcel(Istream& is, bool readFields)
     }
 
     // Check state of Istream
-    is.check
-    (
-        "MomentumParcel<ParcelType>::MomentumParcel"
-        "(const polyMesh&, Istream&, bool)"
-    );
+    is.check("MomentumParcel<ParcelType>::MomentumParcel"
+             "(const polyMesh&, Istream&, bool)");
 }
 
 
@@ -99,81 +84,41 @@ void Foam::MomentumParcel<ParcelType>::readFields(CloudType& c)
 
     ParcelType::readFields(c);
 
-    IOField<label> moving
-    (
-        c.fieldIOobject("active", IOobject::MUST_READ),
-        write
-    );
+    IOField<label> moving(c.fieldIOobject("active", IOobject::MUST_READ),
+                          write);
     c.checkFieldIOobject(c, moving);
 
-    IOField<label> typeId
-    (
-        c.fieldIOobject("typeId", IOobject::MUST_READ),
-        write
-    );
+    IOField<label> typeId(c.fieldIOobject("typeId", IOobject::MUST_READ),
+                          write);
     c.checkFieldIOobject(c, typeId);
 
-    IOField<scalar> nParticle
-    (
-        c.fieldIOobject("nParticle", IOobject::MUST_READ),
-        write
-    );
+    IOField<scalar> nParticle(c.fieldIOobject("nParticle", IOobject::MUST_READ),
+                              write);
     c.checkFieldIOobject(c, nParticle);
 
-    IOField<scalar> d
-    (
-        c.fieldIOobject("d", IOobject::MUST_READ),
-        write
-    );
+    IOField<scalar> d(c.fieldIOobject("d", IOobject::MUST_READ), write);
     c.checkFieldIOobject(c, d);
 
-    IOField<scalar> dTarget
-    (
-        c.fieldIOobject("dTarget", IOobject::MUST_READ),
-        write
-    );
+    IOField<scalar> dTarget(c.fieldIOobject("dTarget", IOobject::MUST_READ),
+                            write);
     c.checkFieldIOobject(c, dTarget);
 
-    IOField<vector> U
-    (
-        c.fieldIOobject("U", IOobject::MUST_READ),
-        write
-    );
+    IOField<vector> U(c.fieldIOobject("U", IOobject::MUST_READ), write);
     c.checkFieldIOobject(c, U);
 
-    IOField<scalar> rho
-    (
-        c.fieldIOobject("rho", IOobject::MUST_READ),
-        write
-    );
+    IOField<scalar> rho(c.fieldIOobject("rho", IOobject::MUST_READ), write);
     c.checkFieldIOobject(c, rho);
 
-    IOField<scalar> phi
-    (
-        c.fieldIOobject("phi", IOobject::MUST_READ),
-        write
-    );
+    IOField<scalar> phi(c.fieldIOobject("phi", IOobject::MUST_READ), write);
     c.checkFieldIOobject(c, phi);
 
-    IOField<scalar> age
-    (
-        c.fieldIOobject("age", IOobject::MUST_READ),
-        write
-    );
+    IOField<scalar> age(c.fieldIOobject("age", IOobject::MUST_READ), write);
     c.checkFieldIOobject(c, age);
 
-    IOField<scalar> tTurb
-    (
-        c.fieldIOobject("tTurb", IOobject::MUST_READ),
-        write
-    );
+    IOField<scalar> tTurb(c.fieldIOobject("tTurb", IOobject::MUST_READ), write);
     c.checkFieldIOobject(c, tTurb);
 
-    IOField<vector> UTurb
-    (
-        c.fieldIOobject("UTurb", IOobject::MUST_READ),
-        write
-    );
+    IOField<vector> UTurb(c.fieldIOobject("UTurb", IOobject::MUST_READ), write);
     c.checkFieldIOobject(c, UTurb);
 
     label i = 0;
@@ -209,11 +154,8 @@ void Foam::MomentumParcel<ParcelType>::writeFields(const CloudType& c)
 
     IOField<label> moving(c.fieldIOobject("active", IOobject::NO_READ), np);
     IOField<label> typeId(c.fieldIOobject("typeId", IOobject::NO_READ), np);
-    IOField<scalar> nParticle
-    (
-        c.fieldIOobject("nParticle", IOobject::NO_READ),
-        np
-    );
+    IOField<scalar> nParticle(c.fieldIOobject("nParticle", IOobject::NO_READ),
+                              np);
     IOField<scalar> d(c.fieldIOobject("d", IOobject::NO_READ), np);
     IOField<scalar> dTarget(c.fieldIOobject("dTarget", IOobject::NO_READ), np);
     IOField<vector> U(c.fieldIOobject("U", IOobject::NO_READ), np);
@@ -263,42 +205,28 @@ void Foam::MomentumParcel<ParcelType>::writeFields(const CloudType& c)
 // * * * * * * * * * * * * * * * IOstream Operators  * * * * * * * * * * * * //
 
 template<class ParcelType>
-Foam::Ostream& Foam::operator<<
-(
-    Ostream& os,
-    const MomentumParcel<ParcelType>& p
-)
+Foam::Ostream& Foam::operator<<(Ostream& os,
+                                const MomentumParcel<ParcelType>& p)
 {
     if (os.format() == IOstream::ASCII)
     {
-        os  << static_cast<const ParcelType&>(p)
-            << token::SPACE << p.moving()
-            << token::SPACE << p.typeId()
-            << token::SPACE << p.nParticle()
-            << token::SPACE << p.d()
-            << token::SPACE << p.dTarget()
-            << token::SPACE << p.U()
-            << token::SPACE << p.rho()
-            << token::SPACE << p.phi()
-            << token::SPACE << p.age()
-            << token::SPACE << p.tTurb()
-            << token::SPACE << p.UTurb();
+        os << static_cast<const ParcelType&>(p) << token::SPACE << p.moving()
+           << token::SPACE << p.typeId() << token::SPACE << p.nParticle()
+           << token::SPACE << p.d() << token::SPACE << p.dTarget()
+           << token::SPACE << p.U() << token::SPACE << p.rho() << token::SPACE
+           << p.phi() << token::SPACE << p.age() << token::SPACE << p.tTurb()
+           << token::SPACE << p.UTurb();
     }
     else
     {
-        os  << static_cast<const ParcelType&>(p);
-        os.write
-        (
-            reinterpret_cast<const char*>(&p.moving_),
-            MomentumParcel<ParcelType>::sizeofFields_
-        );
+        os << static_cast<const ParcelType&>(p);
+        os.write(reinterpret_cast<const char*>(&p.moving_),
+                 MomentumParcel<ParcelType>::sizeofFields_);
     }
 
     // Check state of Ostream
-    os.check
-    (
-        "Ostream& operator<<(Ostream&, const MomentumParcel<ParcelType>&)"
-    );
+    os.check(
+        "Ostream& operator<<(Ostream&, const MomentumParcel<ParcelType>&)");
 
     return os;
 }

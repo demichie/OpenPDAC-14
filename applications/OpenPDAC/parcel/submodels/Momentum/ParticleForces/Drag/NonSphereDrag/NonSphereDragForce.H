@@ -62,59 +62,50 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class NonSphereDragForce
-:
-    public ParticleForce<CloudType>
+class NonSphereDragForce : public ParticleForce<CloudType>
 {
 protected:
-
     // Protected Data
 
-        //- The ratio of the surface area of a sphere with the same volume as
-        //  the particle to the actual surface area of the particle. Between 0
-        //  and 1.
-        const scalar phi_;
+    //- The ratio of the surface area of a sphere with the same volume as
+    //  the particle to the actual surface area of the particle. Between 0
+    //  and 1.
+    const scalar phi_;
 
-        //- Coefficient
-        const scalar a_;
+    //- Coefficient
+    const scalar a_;
 
-        //- Coefficient
-        const scalar b_;
+    //- Coefficient
+    const scalar b_;
 
-        //- Coefficient
-        const scalar c_;
+    //- Coefficient
+    const scalar c_;
 
-        //- Coefficient
-        const scalar d_;
+    //- Coefficient
+    const scalar d_;
 
 
 public:
-
     //- Runtime type information
     TypeName("nonSphereDrag");
 
 
     // Constructors
 
-        //- Construct from mesh
-        NonSphereDragForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict
-        );
+    //- Construct from mesh
+    NonSphereDragForce(CloudType& owner,
+                       const fvMesh& mesh,
+                       const dictionary& dict);
 
-        //- Construct copy
-        NonSphereDragForce(const NonSphereDragForce<CloudType>& df);
+    //- Construct copy
+    NonSphereDragForce(const NonSphereDragForce<CloudType>& df);
 
-        //- Construct and return a clone
-        virtual autoPtr<ParticleForce<CloudType>> clone() const
-        {
-            return autoPtr<ParticleForce<CloudType>>
-            (
-                new NonSphereDragForce<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<ParticleForce<CloudType>> clone() const
+    {
+        return autoPtr<ParticleForce<CloudType>>(
+            new NonSphereDragForce<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -123,18 +114,16 @@ public:
 
     // Member Functions
 
-        // Evaluation
+    // Evaluation
 
-            //- Calculate the non-coupled force
-            virtual forceSuSp calcCoupled
-            (
-                const typename CloudType::parcelType& p,
+    //- Calculate the non-coupled force
+    virtual forceSuSp
+    calcCoupled(const typename CloudType::parcelType& p,
                 const typename CloudType::parcelType::trackingData& td,
                 const scalar dt,
                 const scalar mass,
                 const scalar Re,
-                const scalar muc
-            ) const;
+                const scalar muc) const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -144,7 +133,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "NonSphereDragForce.C"
+#include "NonSphereDragForce.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -65,37 +65,32 @@ namespace IsotropyModels
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class Stochastic
-:
-    public IsotropyModel<CloudType>
+class Stochastic : public IsotropyModel<CloudType>
 {
     // Private Member Functions
 
-        //- Sample a gaussian distribution using the Box-Muller method
-        scalar sampleGauss();
+    //- Sample a gaussian distribution using the Box-Muller method
+    scalar sampleGauss();
 
 
 public:
-
     //- Runtime type information
     TypeName("stochastic");
 
     // Constructors
 
-        //- Construct from components
-        Stochastic(const dictionary& dict, CloudType& owner);
+    //- Construct from components
+    Stochastic(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        Stochastic(const Stochastic<CloudType>& cm);
+    //- Construct copy
+    Stochastic(const Stochastic<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<IsotropyModel<CloudType>> clone() const
-        {
-            return autoPtr<IsotropyModel<CloudType>>
-            (
-                new Stochastic<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<IsotropyModel<CloudType>> clone() const
+    {
+        return autoPtr<IsotropyModel<CloudType>>(
+            new Stochastic<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -104,8 +99,8 @@ public:
 
     //- Member Functions
 
-        //- Calculate velocities
-        virtual void calculate();
+    //- Calculate velocities
+    virtual void calculate();
 };
 
 
@@ -117,7 +112,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "Stochastic.C"
+#include "Stochastic.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

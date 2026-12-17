@@ -37,46 +37,36 @@ void Foam::VolumeFraction<CloudType>::write()
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::VolumeFraction<CloudType>::VolumeFraction
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
-    alpha_
-    (
-        IOobject
-        (
-            this->owner().name() + ":alpha",
-            this->owner().mesh().time().name(),
-            this->owner().mesh(),
-            IOobject::NO_READ,
-            IOobject::NO_WRITE
-        ),
-        this->owner().mesh(),
-        dimensionedScalar(dimless, 0)
-    )
-{}
+Foam::VolumeFraction<CloudType>::VolumeFraction(const dictionary& dict,
+                                                CloudType& owner,
+                                                const word& modelName)
+: CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
+  alpha_(IOobject(this->owner().name() + ":alpha",
+                  this->owner().mesh().time().name(),
+                  this->owner().mesh(),
+                  IOobject::NO_READ,
+                  IOobject::NO_WRITE),
+         this->owner().mesh(),
+         dimensionedScalar(dimless, 0))
+{
+}
 
 
 template<class CloudType>
-Foam::VolumeFraction<CloudType>::VolumeFraction
-(
-    const VolumeFraction<CloudType>& vf
-)
-:
-    CloudFunctionObject<CloudType>(vf),
-    alpha_(this->owner().name() + ":alpha", vf.alpha_)
-{}
+Foam::VolumeFraction<CloudType>::VolumeFraction(
+    const VolumeFraction<CloudType>& vf)
+: CloudFunctionObject<CloudType>(vf),
+  alpha_(this->owner().name() + ":alpha", vf.alpha_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::VolumeFraction<CloudType>::~VolumeFraction()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //

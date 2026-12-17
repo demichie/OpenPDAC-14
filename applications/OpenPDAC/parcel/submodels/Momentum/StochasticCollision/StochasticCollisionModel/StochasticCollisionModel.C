@@ -28,51 +28,42 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::StochasticCollisionModel<CloudType>::StochasticCollisionModel
-(
-    CloudType& owner
-)
-:
-    CloudSubModelBase<CloudType>(owner)
-{}
+Foam::StochasticCollisionModel<CloudType>::StochasticCollisionModel(
+    CloudType& owner)
+: CloudSubModelBase<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::StochasticCollisionModel<CloudType>::StochasticCollisionModel
-(
-    const StochasticCollisionModel<CloudType>& cm
-)
-:
-    CloudSubModelBase<CloudType>(cm)
-{}
+Foam::StochasticCollisionModel<CloudType>::StochasticCollisionModel(
+    const StochasticCollisionModel<CloudType>& cm)
+: CloudSubModelBase<CloudType>(cm)
+{
+}
 
 
 template<class CloudType>
-Foam::StochasticCollisionModel<CloudType>::StochasticCollisionModel
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& type
-)
-:
-    CloudSubModelBase<CloudType>(owner, dict, typeName, type)
-{}
+Foam::StochasticCollisionModel<CloudType>::StochasticCollisionModel(
+    const dictionary& dict, CloudType& owner, const word& type)
+: CloudSubModelBase<CloudType>(owner, dict, typeName, type)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::StochasticCollisionModel<CloudType>::~StochasticCollisionModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::StochasticCollisionModel<CloudType>::update
-(
-    typename CloudType::parcelType::trackingData& td
-)
+void Foam::StochasticCollisionModel<CloudType>::update(
+    typename CloudType::parcelType::trackingData& td)
 {
     this->collide(td);
 }

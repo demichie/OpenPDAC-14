@@ -50,34 +50,28 @@ namespace dragModels
                     Class timeScaleFilteredDrag Declaration
 \*---------------------------------------------------------------------------*/
 
-class timeScaleFilteredDrag
-:
-    public dispersedDragModel
+class timeScaleFilteredDrag : public dispersedDragModel
 {
     // Private Data
 
-        //- Pointer to the underlying drag model
-        autoPtr<dragModel> dragModel_;
+    //- Pointer to the underlying drag model
+    autoPtr<dragModel> dragModel_;
 
-        //- The minimum relaxation time
-        const dimensionedScalar minRelaxTime_;
+    //- The minimum relaxation time
+    const dimensionedScalar minRelaxTime_;
 
 
 public:
-
     //- Runtime type information
     TypeName("timeScaleFiltered");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        timeScaleFilteredDrag
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    //- Construct from a dictionary and an interface
+    timeScaleFilteredDrag(const dictionary& dict,
+                          const phaseInterface& interface,
+                          const bool registerObject);
 
 
     //- Destructor
@@ -86,8 +80,8 @@ public:
 
     // Member Functions
 
-        //- Drag coefficient
-        virtual tmp<volScalarField> CdRe() const;
+    //- Drag coefficient
+    virtual tmp<volScalarField> CdRe() const;
 };
 
 

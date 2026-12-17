@@ -32,52 +32,38 @@ namespace Foam
 {
 namespace blendingMethods
 {
-    defineTypeNameAndDebug(hyperbolic, 0);
-    addToRunTimeSelectionTable(blendingMethod, hyperbolic, dictionary);
+defineTypeNameAndDebug(hyperbolic, 0);
+addToRunTimeSelectionTable(blendingMethod, hyperbolic, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField> Foam::blendingMethods::hyperbolic::fContinuous
-(
+Foam::tmp<Foam::volScalarField> Foam::blendingMethods::hyperbolic::fContinuous(
     const UPtrList<const volScalarField>& alphas,
     const label phaseSet,
-    const label systemSet
-) const
+    const label systemSet) const
 {
     tmp<volScalarField> x = this->x(alphas, phaseSet, systemSet);
     tmp<volScalarField> a = parameter(alphas, phaseSet, minContinuousAlpha_);
-    return (1 + tanh((4/transitionAlphaScale_.value)*(x - a)))/2;
+    return (1 + tanh((4 / transitionAlphaScale_.value) * (x - a))) / 2;
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::blendingMethods::hyperbolic::hyperbolic
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    blendingMethod(dict, interface),
-    minContinuousAlpha_
-    (
-        readParameters("minContinuousAlpha", dict, interface, {0, 1}, true)
-    ),
-    transitionAlphaScale_
-    (
-        readParameter("transitionAlphaScale", dict, {0, vGreat}, false)
-    )
+Foam::blendingMethods::hyperbolic::hyperbolic(const dictionary& dict,
+                                              const phaseInterface& interface)
+: blendingMethod(dict, interface),
+  minContinuousAlpha_(
+      readParameters("minContinuousAlpha", dict, interface, {0, 1}, true)),
+  transitionAlphaScale_(
+      readParameter("transitionAlphaScale", dict, {0, vGreat}, false))
 {
-    if
-    (
-        canBeContinuous(0)
-     && canBeContinuous(1)
-     && minContinuousAlpha_[0].value + minContinuousAlpha_[1].value
-      < 1 - rootSmall
-    )
+    if (canBeContinuous(0) && canBeContinuous(1)
+        && minContinuousAlpha_[0].value + minContinuousAlpha_[1].value
+               < 1 - rootSmall)
     {
         FatalErrorInFunction
             << typeName.capitalise() << " blending function for interface "
@@ -91,8 +77,7 @@ Foam::blendingMethods::hyperbolic::hyperbolic
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::blendingMethods::hyperbolic::~hyperbolic()
-{}
+Foam::blendingMethods::hyperbolic::~hyperbolic() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
@@ -105,11 +90,9 @@ bool Foam::blendingMethods::hyperbolic::canBeContinuous(const label index) const
 
 bool Foam::blendingMethods::hyperbolic::canSegregate() const
 {
-    return
-        canBeContinuous(0)
-     && canBeContinuous(1)
-     && minContinuousAlpha_[0].value + minContinuousAlpha_[1].value
-      > 1 + rootSmall;
+    return canBeContinuous(0) && canBeContinuous(1)
+        && minContinuousAlpha_[0].value + minContinuousAlpha_[1].value
+               > 1 + rootSmall;
 }
 
 

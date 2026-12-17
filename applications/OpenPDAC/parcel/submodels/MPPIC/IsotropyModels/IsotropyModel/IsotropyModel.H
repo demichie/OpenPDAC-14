@@ -55,53 +55,38 @@ class TimeScaleModel;
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class IsotropyModel
-:
-    public CloudSubModelBase<CloudType>
+class IsotropyModel : public CloudSubModelBase<CloudType>
 {
 protected:
-
-        //- Time scale model
-        autoPtr<TimeScaleModel> timeScaleModel_;
+    //- Time scale model
+    autoPtr<TimeScaleModel> timeScaleModel_;
 
 
 public:
-
     //- Runtime type information
     TypeName("isotropyModel");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        IsotropyModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            CloudType& owner
-        ),
-        (dict, owner)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 IsotropyModel,
+                                 dictionary,
+                                 (const dictionary& dict, CloudType& owner),
+                                 (dict, owner));
 
 
     // Constructors
 
-        //- Construct null from owner
-        IsotropyModel(CloudType& owner);
+    //- Construct null from owner
+    IsotropyModel(CloudType& owner);
 
-        //- Construct from components
-        IsotropyModel
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& type
-        );
+    //- Construct from components
+    IsotropyModel(const dictionary& dict, CloudType& owner, const word& type);
 
-        //- Construct a copy
-        IsotropyModel(const IsotropyModel<CloudType>& cm);
+    //- Construct a copy
+    IsotropyModel(const IsotropyModel<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<IsotropyModel<CloudType>> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<IsotropyModel<CloudType>> clone() const = 0;
 
 
     //- Destructor
@@ -109,17 +94,14 @@ public:
 
 
     //- Selector
-    static autoPtr<IsotropyModel<CloudType>> New
-    (
-        const dictionary& dict,
-        CloudType& owner
-    );
+    static autoPtr<IsotropyModel<CloudType>> New(const dictionary& dict,
+                                                 CloudType& owner);
 
 
     //- Member Functions
 
-        //- Calculate velocities
-        virtual void calculate() = 0;
+    //- Calculate velocities
+    virtual void calculate() = 0;
 };
 
 
@@ -132,38 +114,31 @@ public:
 #define makeIsotropyModel(CloudType)                                           \
                                                                                \
     typedef Foam::CloudType::MPPICCloudType MPPICCloudType;                    \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::IsotropyModel<MPPICCloudType>,                                   \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(Foam::IsotropyModel<MPPICCloudType>,   \
+                                        0);                                    \
                                                                                \
     namespace Foam                                                             \
     {                                                                          \
-        defineTemplateRunTimeSelectionTable                                    \
-        (                                                                      \
-            IsotropyModel<MPPICCloudType>,                                     \
-            dictionary                                                         \
-        );                                                                     \
+    defineTemplateRunTimeSelectionTable(IsotropyModel<MPPICCloudType>,         \
+                                        dictionary);                           \
     }
 
 
 #define makeIsotropyModelType(SS, CloudType)                                   \
                                                                                \
     typedef Foam::CloudType::MPPICCloudType MPPICCloudType;                    \
-    defineNamedTemplateTypeNameAndDebug                                        \
-        (Foam::IsotropyModels::SS<MPPICCloudType>, 0);                         \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::IsotropyModels::SS<MPPICCloudType>, 0);                          \
                                                                                \
-    Foam::IsotropyModel<MPPICCloudType>::                                      \
-        adddictionaryConstructorToTable                                        \
-        <Foam::IsotropyModels::SS<MPPICCloudType>>                             \
-            add##SS##CloudType##MPPICCloudType##ConstructorToTable_;
+    Foam::IsotropyModel<MPPICCloudType>::adddictionaryConstructorToTable<      \
+        Foam::IsotropyModels::SS<MPPICCloudType>>                              \
+        add##SS##CloudType##MPPICCloudType##ConstructorToTable_;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "IsotropyModel.C"
+#include "IsotropyModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

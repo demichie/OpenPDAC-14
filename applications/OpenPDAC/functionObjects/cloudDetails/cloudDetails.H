@@ -83,38 +83,29 @@ namespace functionObjects
                           Class cloudDetails Declaration
 \*---------------------------------------------------------------------------*/
 
-class cloudDetails
-:
-    public regionFunctionObject,
-    public logFiles
+class cloudDetails : public regionFunctionObject, public logFiles
 {
 protected:
-
     // Protected Member Functions
 
-        //- File header information
-        virtual void writeFileHeader(const label i);
+    //- File header information
+    virtual void writeFileHeader(const label i);
 
-        bool gatherScalarData(const Foam::List<Foam::scalar>& localData, Foam::List<Foam::scalar>& gatheredData);
+    bool gatherScalarData(const Foam::List<Foam::scalar>& localData,
+                          Foam::List<Foam::scalar>& gatheredData);
 
 public:
-
     //- Runtime type information
     TypeName("cloudDetails");
 
 
     // Constructors
 
-        //- Construct from Time and dictionary
-        cloudDetails
-        (
-            const word& name,
-            const Time& runTime,
-            const dictionary&
-        );
+    //- Construct from Time and dictionary
+    cloudDetails(const word& name, const Time& runTime, const dictionary&);
 
-        //- Disallow default bitwise copy construction
-        cloudDetails(const cloudDetails&) = delete;
+    //- Disallow default bitwise copy construction
+    cloudDetails(const cloudDetails&) = delete;
 
 
     //- Destructor
@@ -123,26 +114,23 @@ public:
 
     // Member Functions
 
-        //- Read the controls
-        virtual bool read(const dictionary&);
+    //- Read the controls
+    virtual bool read(const dictionary&);
 
-        //- Return the list of fields required
-        virtual wordList fields() const
-        {
-            return wordList::null();
-        }
+    //- Return the list of fields required
+    virtual wordList fields() const { return wordList::null(); }
 
-        //- Execute, currently does nothing
-        virtual bool execute();
+    //- Execute, currently does nothing
+    virtual bool execute();
 
-        //- Write
-        virtual bool write();
+    //- Write
+    virtual bool write();
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const cloudDetails&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const cloudDetails&) = delete;
 };
 
 

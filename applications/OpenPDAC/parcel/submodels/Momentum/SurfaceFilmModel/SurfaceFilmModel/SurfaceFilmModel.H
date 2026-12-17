@@ -51,100 +51,84 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class SurfaceFilmModel
-:
-    public CloudSubModelBase<CloudType>
+class SurfaceFilmModel : public CloudSubModelBase<CloudType>
 {
 protected:
-
     // Protected data
 
-        //- Convenience typedef to the cloud's parcel type
-        typedef typename CloudType::parcelType parcelType;
+    //- Convenience typedef to the cloud's parcel type
+    typedef typename CloudType::parcelType parcelType;
 
-        //- Gravitational acceleration constant
-        const dimensionedVector& g_;
+    //- Gravitational acceleration constant
+    const dimensionedVector& g_;
 
-        //- Ejected parcel type label - id assigned to identify parcel for
-        //  post-processing. If not specified, defaults to originating cloud
-        //  type
-        label ejectedParcelType_;
-
-
-        // Cached injector fields per film patch
-
-            //- Parcel mass / patch face
-            scalarField massParcelPatch_;
-
-            //- Parcel diameter / patch face
-            scalarField diameterParcelPatch_;
-
-            //- Film height of all film patches / patch face
-            scalarField deltaFilmPatch_;
+    //- Ejected parcel type label - id assigned to identify parcel for
+    //  post-processing. If not specified, defaults to originating cloud
+    //  type
+    label ejectedParcelType_;
 
 
-        // Counters
+    // Cached injector fields per film patch
 
-            //- Number of parcels transferred to the film model
-            label nParcelsTransferred_;
+    //- Parcel mass / patch face
+    scalarField massParcelPatch_;
 
-            //- Number of parcels injected from the film model
-            label nParcelsInjected_;
+    //- Parcel diameter / patch face
+    scalarField diameterParcelPatch_;
+
+    //- Film height of all film patches / patch face
+    scalarField deltaFilmPatch_;
+
+
+    // Counters
+
+    //- Number of parcels transferred to the film model
+    label nParcelsTransferred_;
+
+    //- Number of parcels injected from the film model
+    label nParcelsInjected_;
 
 
     // Protected functions
 
-        //- Return list of film patches
-        virtual const labelList& filmPatches() const = 0;
+    //- Return list of film patches
+    virtual const labelList& filmPatches() const = 0;
 
-        //- Cache the film fields in preparation for injection
-        virtual void cacheFilmFields(const label filmi) = 0;
+    //- Cache the film fields in preparation for injection
+    virtual void cacheFilmFields(const label filmi) = 0;
 
-        //- Set the individual parcel properties
-        virtual void setParcelProperties
-        (
-            parcelType& p,
-            const label filmFacei
-        ) const = 0;
+    //- Set the individual parcel properties
+    virtual void setParcelProperties(parcelType& p,
+                                     const label filmFacei) const = 0;
 
 
 public:
-
     //- Runtime type information
     TypeName("surfaceFilm");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        SurfaceFilmModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            CloudType& owner
-        ),
-        (dict, owner)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 SurfaceFilmModel,
+                                 dictionary,
+                                 (const dictionary& dict, CloudType& owner),
+                                 (dict, owner));
 
 
     // Constructors
 
-        //- Construct null from owner
-        SurfaceFilmModel(CloudType& owner);
+    //- Construct null from owner
+    SurfaceFilmModel(CloudType& owner);
 
-        //- Construct from components
-        SurfaceFilmModel
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& type
-        );
+    //- Construct from components
+    SurfaceFilmModel(const dictionary& dict,
+                     CloudType& owner,
+                     const word& type);
 
-        //- Construct copy
-        SurfaceFilmModel(const SurfaceFilmModel<CloudType>& sfm);
+    //- Construct copy
+    SurfaceFilmModel(const SurfaceFilmModel<CloudType>& sfm);
 
-        //- Construct and return a clone
-        virtual autoPtr<SurfaceFilmModel<CloudType>> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<SurfaceFilmModel<CloudType>> clone() const = 0;
 
 
     //- Destructor
@@ -152,57 +136,50 @@ public:
 
 
     //- Selector
-    static autoPtr<SurfaceFilmModel<CloudType>> New
-    (
-        const dictionary& dict,
-        CloudType& owner
-    );
+    static autoPtr<SurfaceFilmModel<CloudType>> New(const dictionary& dict,
+                                                    CloudType& owner);
 
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return gravitational acceleration constant
-            inline const dimensionedVector& g() const;
+    //- Return gravitational acceleration constant
+    inline const dimensionedVector& g() const;
 
-            //- Return const access to the number of parcels transferred to the
-            //  film model
-            inline label nParcelsTransferred() const;
+    //- Return const access to the number of parcels transferred to the
+    //  film model
+    inline label nParcelsTransferred() const;
 
-            //- Return non-const access to the number of parcels transferred to
-            //  the film model
-            inline label& nParcelsTransferred();
+    //- Return non-const access to the number of parcels transferred to
+    //  the film model
+    inline label& nParcelsTransferred();
 
-            //- Return const access to the number of parcels injected from the
-            //  film model
-            inline label nParcelsInjected() const;
+    //- Return const access to the number of parcels injected from the
+    //  film model
+    inline label nParcelsInjected() const;
 
-            //- Return non-const access to the number of parcels injected from
-            //  the film model
-            inline label& nParcelsInjected();
-
-
-        // Member Functions
-
-            //- Transfer parcel from cloud to surface film
-            //  Returns true if parcel is to be transferred
-            virtual bool transferParcel
-            (
-                parcelType& p,
-                const polyPatch& pp,
-                bool& keepParticle
-            ) = 0;
-
-            //- Inject parcels into the cloud
-            template<class TrackCloudType>
-            void inject(TrackCloudType& cloud);
+    //- Return non-const access to the number of parcels injected from
+    //  the film model
+    inline label& nParcelsInjected();
 
 
-        // I-O
+    // Member Functions
 
-            //- Write surface film info to stream
-            virtual void info(Ostream& os);
+    //- Transfer parcel from cloud to surface film
+    //  Returns true if parcel is to be transferred
+    virtual bool
+    transferParcel(parcelType& p, const polyPatch& pp, bool& keepParticle) = 0;
+
+    //- Inject parcels into the cloud
+    template<class TrackCloudType>
+    void inject(TrackCloudType& cloud);
+
+
+    // I-O
+
+    //- Write surface film info to stream
+    virtual void info(Ostream& os);
 };
 
 
@@ -216,18 +193,12 @@ public:
                                                                                \
     typedef Foam::CloudType::momentumCloudType CloudType##momentumCloudType;   \
                                                                                \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::SurfaceFilmModel<CloudType##momentumCloudType>,                  \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::SurfaceFilmModel<CloudType##momentumCloudType>, 0);              \
     namespace Foam                                                             \
     {                                                                          \
-        defineTemplateRunTimeSelectionTable                                    \
-        (                                                                      \
-            SurfaceFilmModel<CloudType##momentumCloudType>,                    \
-            dictionary                                                         \
-        );                                                                     \
+    defineTemplateRunTimeSelectionTable(                                       \
+        SurfaceFilmModel<CloudType##momentumCloudType>, dictionary);           \
     }
 
 
@@ -235,14 +206,12 @@ public:
                                                                                \
     typedef Foam::CloudType::momentumCloudType CloudType##momentumCloudType;   \
                                                                                \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::SS<CloudType##momentumCloudType>,                                \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::SS<CloudType##momentumCloudType>, 0);                            \
                                                                                \
     Foam::SurfaceFilmModel<CloudType##momentumCloudType>::                     \
-        adddictionaryConstructorToTable<Foam::SS<CloudType##momentumCloudType>>\
+        adddictionaryConstructorToTable<                                       \
+            Foam::SS<CloudType##momentumCloudType>>                            \
             add##SS##CloudType##momentumCloudType##ConstructorToTable_;
 
 
@@ -253,7 +222,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "SurfaceFilmModel.C"
+#include "SurfaceFilmModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

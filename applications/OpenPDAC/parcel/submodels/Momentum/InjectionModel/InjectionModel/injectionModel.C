@@ -29,15 +29,15 @@ License
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 const Foam::NamedEnum<Foam::injectionModel::uniformParcelSize, 3>
-Foam::injectionModel::uniformParcelSizeNames_
-{"nParticle", "surfaceArea", "volume"};
+    Foam::injectionModel::uniformParcelSizeNames_ {
+        "nParticle", "surfaceArea", "volume"};
 
 
 // * * * * * * * * * * * * * Static Member Functions * * * * * * * * * * * * //
 
 Foam::scalar Foam::injectionModel::globalScalar01(randomGenerator& rndGen)
 {
-    scalar value = - vGreat;
+    scalar value = -vGreat;
 
     if (Pstream::master())
     {

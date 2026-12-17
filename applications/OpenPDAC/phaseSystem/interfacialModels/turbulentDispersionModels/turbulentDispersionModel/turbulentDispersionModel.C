@@ -30,9 +30,9 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(turbulentDispersionModel, 0);
-    defineBlendedInterfacialModelTypeNameAndDebug(turbulentDispersionModel, 0);
-    defineRunTimeSelectionTable(turbulentDispersionModel, dictionary);
+defineTypeNameAndDebug(turbulentDispersionModel, 0);
+defineBlendedInterfacialModelTypeNameAndDebug(turbulentDispersionModel, 0);
+defineRunTimeSelectionTable(turbulentDispersionModel, dictionary);
 }
 
 const Foam::dimensionSet Foam::turbulentDispersionModel::dimD(1, -1, -2, 0, 0);
@@ -40,35 +40,25 @@ const Foam::dimensionSet Foam::turbulentDispersionModel::dimD(1, -1, -2, 0, 0);
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::turbulentDispersionModel::turbulentDispersionModel
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-{}
+Foam::turbulentDispersionModel::turbulentDispersionModel(
+    const dictionary& dict, const phaseInterface& interface)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::turbulentDispersionModel::~turbulentDispersionModel()
-{}
+Foam::turbulentDispersionModel::~turbulentDispersionModel() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::volScalarField> Foam::blendedTurbulentDispersionModel::D() const
 {
-    return
-        correctFixedFluxBCs
-        (
-            interface(),
-            evaluate
-            (
-                &turbulentDispersionModel::D,
-                "D",
-                turbulentDispersionModel::dimD
-            )
-        );
+    return correctFixedFluxBCs(interface(),
+                               evaluate(&turbulentDispersionModel::D,
+                                        "D",
+                                        turbulentDispersionModel::dimD));
 }
 
 

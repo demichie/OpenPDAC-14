@@ -204,20 +204,17 @@ Foam::phaseSystem::phaseSystem(const fvMesh& mesh)
       subDict("kineticProperties")
           .lookupOrDefault<Switch>("includeG0primeInPPrime", false)),
 
-    surfaceTensionCoefficientModels_()
+  surfaceTensionCoefficientModels_()
 {
-    Info<< indentOrNl << "Constructing " << typeName << " from "
-        << relativeObjectPath().c_str() << endl;
+    Info << indentOrNl << "Constructing " << typeName << " from "
+         << relativeObjectPath().c_str() << endl;
 
     printDictionary print(*this);
 
     // Surface tension models
     surfaceTensionCoefficientModels_ =
-        generateInterfacialModels<surfaceTensionCoefficientModel>
-        (
-            *this,
-            subDict(modelName<surfaceTensionCoefficientModel>())
-        );
+        generateInterfacialModels<surfaceTensionCoefficientModel>(
+            *this, subDict(modelName<surfaceTensionCoefficientModel>()));
 
     // Groupings
     label movingPhasei = 0;
@@ -489,15 +486,9 @@ Foam::tmp<Foam::volScalarField> Foam::phaseSystem::alfasMax() const
             const phaseModel& phase = phaseModels_[phasei];
             if (&phase != &phaseModels_[continuousPhaseName_])
             {
-                cx.set
-                (
-                    phasei,
-                    new volScalarField
-                    (
-                        max(volScalarField(phase), scalar(0))
-                        / max(alphas, alphaFloor)
-                    )
-                );
+                cx.set(phasei,
+                       new volScalarField(max(volScalarField(phase), scalar(0))
+                                          / max(alphas, alphaFloor)));
             }
         }
 
@@ -931,21 +922,14 @@ bool Foam::phaseSystem::read()
             readOK &= phaseModels_[phasei].read();
         }
 
-        cAlphas_ =
-            found("interfaceCompression")
-          ? generateInterfacialValues<scalar>
-            (
-                *this,
-                subDict("interfaceCompression")
-            )
-          : cAlphaTable();
+        cAlphas_ = found("interfaceCompression")
+                     ? generateInterfacialValues<scalar>(
+                           *this, subDict("interfaceCompression"))
+                     : cAlphaTable();
 
         surfaceTensionCoefficientModels_ =
-            generateInterfacialModels<surfaceTensionCoefficientModel>
-            (
-                *this,
-                subDict(modelName<surfaceTensionCoefficientModel>())
-            );
+            generateInterfacialModels<surfaceTensionCoefficientModel>(
+                *this, subDict(modelName<surfaceTensionCoefficientModel>()));
 
 
         return readOK;
@@ -974,11 +958,11 @@ Foam::tmp<Foam::surfaceScalarField> Foam::byDt(const surfaceScalarField& sf)
 {
     if (fv::localEulerDdt::enabled(sf.mesh()()))
     {
-        return fv::localEulerDdt::localRDeltaTf(sf.mesh()())*sf;
+        return fv::localEulerDdt::localRDeltaTf(sf.mesh()()) * sf;
     }
     else
     {
-        return sf/sf.mesh().time().deltaT();
+        return sf / sf.mesh().time().deltaT();
     }
 }
 

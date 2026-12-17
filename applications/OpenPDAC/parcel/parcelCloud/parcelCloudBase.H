@@ -55,18 +55,17 @@ namespace Foam
 class parcelCloudBase
 {
 public:
-
     //- Runtime type information
     TypeName("parcelCloudBase");
 
 
     // Constructors
 
-        //- Null constructor
-        parcelCloudBase();
+    //- Null constructor
+    parcelCloudBase();
 
-        //- Disallow default bitwise copy construction
-        parcelCloudBase(const parcelCloudBase&) = delete;
+    //- Disallow default bitwise copy construction
+    parcelCloudBase(const parcelCloudBase&) = delete;
 
 
     //- Destructor
@@ -75,100 +74,88 @@ public:
 
     // Member Functions
 
-        // Check
+    // Check
 
-            //-  Number of parcels
-            virtual label nParcels() const = 0;
+    //-  Number of parcels
+    virtual label nParcels() const = 0;
 
-            //- Total mass in system
-            virtual scalar massInSystem() const = 0;
-
-
-        // Fields
-
-            //- Volume swept rate of parcels per cell
-            virtual const tmp<volScalarField> vDotSweep() const = 0;
-
-            //- Return the particle volume fraction field
-            virtual const tmp<volScalarField> alpha() const = 0;
-
-            //- Return the particle mass fraction field
-            virtual const tmp<volScalarField> Y() const = 0;
-
-            //- Return the particle effective density field
-            virtual const tmp<volScalarField> rhoEff() const = 0;
+    //- Total mass in system
+    virtual scalar massInSystem() const = 0;
 
 
-        // Sources
+    // Fields
 
-            // Momentum
+    //- Volume swept rate of parcels per cell
+    virtual const tmp<volScalarField> vDotSweep() const = 0;
 
-                //- Return momentum source term [kg m/s^2]
-                virtual tmp<fvVectorMatrix> SU
-                (
-                    const volVectorField& U
-                ) const = 0;
+    //- Return the particle volume fraction field
+    virtual const tmp<volScalarField> alpha() const = 0;
 
-                //- Momentum transfer [kg m/s]
-                virtual tmp<volVectorField::Internal> UTrans() const = 0;
+    //- Return the particle mass fraction field
+    virtual const tmp<volScalarField> Y() const = 0;
 
-                //- Momentum transfer coefficient [kg]
-                virtual tmp<volScalarField::Internal> UCoeff() const = 0;
+    //- Return the particle effective density field
+    virtual const tmp<volScalarField> rhoEff() const = 0;
 
 
-            // Energy
+    // Sources
 
-                //- Return sensible enthalpy source term [J/s]
-                virtual tmp<fvScalarMatrix> Sh
-                (
-                    const volScalarField& hs
-                ) const = 0;
+    // Momentum
 
-                //- Sensible enthalpy transfer [J]
-                virtual tmp<volScalarField::Internal> hsTrans() const = 0;
+    //- Return momentum source term [kg m/s^2]
+    virtual tmp<fvVectorMatrix> SU(const volVectorField& U) const = 0;
 
-                //- Sensible enthalpy transfer coefficient [J/K]
-                virtual tmp<volScalarField::Internal> hsCoeff() const = 0;
+    //- Momentum transfer [kg m/s]
+    virtual tmp<volVectorField::Internal> UTrans() const = 0;
 
-                //- Return equivalent particulate emission [kg/m/s^3]
-                virtual tmp<volScalarField> Ep() const = 0;
-
-                //- Return equivalent particulate absorption [1/m]
-                virtual tmp<volScalarField> ap() const = 0;
-
-                //- Return equivalent particulate scattering factor [1/m]
-                virtual tmp<volScalarField> sigmap() const = 0;
+    //- Momentum transfer coefficient [kg]
+    virtual tmp<volScalarField::Internal> UCoeff() const = 0;
 
 
-            // Mass
+    // Energy
 
-                //- Return mass source term for specie [kg/s]
-                virtual tmp<fvScalarMatrix> SYi
-                (
-                    const label i,
-                    const volScalarField& Yi
-                ) const = 0;
+    //- Return sensible enthalpy source term [J/s]
+    virtual tmp<fvScalarMatrix> Sh(const volScalarField& hs) const = 0;
 
-                //- Return total mass source term [kg/s]
-                virtual tmp<fvScalarMatrix> Srho
-                (
-                    const volScalarField& rho
-                ) const = 0;
+    //- Sensible enthalpy transfer [J]
+    virtual tmp<volScalarField::Internal> hsTrans() const = 0;
 
-                //- Return total mass source [kg/m^3/s]
-                virtual tmp<volScalarField::Internal> Srho() const = 0;
+    //- Sensible enthalpy transfer coefficient [J/K]
+    virtual tmp<volScalarField::Internal> hsCoeff() const = 0;
+
+    //- Return equivalent particulate emission [kg/m/s^3]
+    virtual tmp<volScalarField> Ep() const = 0;
+
+    //- Return equivalent particulate absorption [1/m]
+    virtual tmp<volScalarField> ap() const = 0;
+
+    //- Return equivalent particulate scattering factor [1/m]
+    virtual tmp<volScalarField> sigmap() const = 0;
 
 
-        // I-O
+    // Mass
 
-            //- Print cloud information
-            virtual void info() = 0;
+    //- Return mass source term for specie [kg/s]
+    virtual tmp<fvScalarMatrix> SYi(const label i,
+                                    const volScalarField& Yi) const = 0;
+
+    //- Return total mass source term [kg/s]
+    virtual tmp<fvScalarMatrix> Srho(const volScalarField& rho) const = 0;
+
+    //- Return total mass source [kg/m^3/s]
+    virtual tmp<volScalarField::Internal> Srho() const = 0;
+
+
+    // I-O
+
+    //- Print cloud information
+    virtual void info() = 0;
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const parcelCloudBase&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const parcelCloudBase&) = delete;
 };
 
 

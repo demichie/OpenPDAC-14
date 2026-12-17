@@ -30,32 +30,20 @@ License
 template<class CloudType>
 void Foam::RelativeVelocity<CloudType>::write()
 {
-    IOField<vector> URel
-    (
-        this->owner().fieldIOobject("URel", IOobject::NO_READ),
-        this->owner().size()
-    );
+    IOField<vector> URel(this->owner().fieldIOobject("URel", IOobject::NO_READ),
+                         this->owner().size());
 
-    autoPtr<interpolation<vector>> UcInterp
-    (
-        interpolation<vector>::New
-        (
-            this->owner().solution().interpolationSchemes(),
-            this->owner().U()
-        )
-    );
+    autoPtr<interpolation<vector>> UcInterp(interpolation<vector>::New(
+        this->owner().solution().interpolationSchemes(), this->owner().U()));
 
     label i = 0;
     forAllConstIter(typename CloudType, this->owner(), iter)
     {
-        URel[i] =
-            iter().U()
-          - UcInterp->interpolate
-            (
-                iter().coordinates(),
-                iter().currentTetIndices(this->owner().mesh())
-            );
-        ++ i;
+        URel[i] = iter().U()
+                - UcInterp->interpolate(
+                    iter().coordinates(),
+                    iter().currentTetIndices(this->owner().mesh()));
+        ++i;
     }
 
     URel.write(this->owner().size() > 0);
@@ -65,32 +53,28 @@ void Foam::RelativeVelocity<CloudType>::write()
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::RelativeVelocity<CloudType>::RelativeVelocity
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    CloudFunctionObject<CloudType>(dict, owner, modelName, typeName)
-{}
+Foam::RelativeVelocity<CloudType>::RelativeVelocity(const dictionary& dict,
+                                                    CloudType& owner,
+                                                    const word& modelName)
+: CloudFunctionObject<CloudType>(dict, owner, modelName, typeName)
+{
+}
 
 
 template<class CloudType>
-Foam::RelativeVelocity<CloudType>::RelativeVelocity
-(
-    const RelativeVelocity<CloudType>& ppm
-)
-:
-    CloudFunctionObject<CloudType>(ppm)
-{}
+Foam::RelativeVelocity<CloudType>::RelativeVelocity(
+    const RelativeVelocity<CloudType>& ppm)
+: CloudFunctionObject<CloudType>(ppm)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::RelativeVelocity<CloudType>::~RelativeVelocity()
-{}
+{
+}
 
 
 // ************************************************************************* //

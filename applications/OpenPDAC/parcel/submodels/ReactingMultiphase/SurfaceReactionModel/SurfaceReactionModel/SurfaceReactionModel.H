@@ -52,56 +52,43 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class SurfaceReactionModel
-:
-    public CloudSubModelBase<CloudType>
+class SurfaceReactionModel : public CloudSubModelBase<CloudType>
 {
 protected:
-
     // Protected data
 
-        //- Mass of lagrangian phase converted
-        scalar dMass_;
+    //- Mass of lagrangian phase converted
+    scalar dMass_;
 
 
 public:
-
     //-Runtime type information
     TypeName("surfaceReactionModel");
 
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        SurfaceReactionModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            CloudType& cloud
-        ),
-        (dict, cloud)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 SurfaceReactionModel,
+                                 dictionary,
+                                 (const dictionary& dict, CloudType& cloud),
+                                 (dict, cloud));
 
 
     // Constructors
 
-        //- Construct null from owner
-        SurfaceReactionModel(CloudType& owner);
+    //- Construct null from owner
+    SurfaceReactionModel(CloudType& owner);
 
-        //- Construct from dictionary
-        SurfaceReactionModel
-        (
-            const dictionary& dict,
-            CloudType& cloud,
-            const word& type
-        );
+    //- Construct from dictionary
+    SurfaceReactionModel(const dictionary& dict,
+                         CloudType& cloud,
+                         const word& type);
 
-        //- Construct copy
-        SurfaceReactionModel(const SurfaceReactionModel<CloudType>& srm);
+    //- Construct copy
+    SurfaceReactionModel(const SurfaceReactionModel<CloudType>& srm);
 
-        //- Construct and return a clone
-        virtual autoPtr<SurfaceReactionModel<CloudType>> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<SurfaceReactionModel<CloudType>> clone() const = 0;
 
 
     //- Destructor
@@ -109,46 +96,40 @@ public:
 
 
     //- Selector
-    static autoPtr<SurfaceReactionModel<CloudType>> New
-    (
-        const dictionary& dict,
-        CloudType& cloud
-    );
+    static autoPtr<SurfaceReactionModel<CloudType>> New(const dictionary& dict,
+                                                        CloudType& cloud);
 
 
     // Member Functions
 
-        //- Update surface reactions
-        //  Returns the heat of reaction
-        virtual scalar calculate
-        (
-            const scalar dt,
-            const label celli,
-            const scalar d,
-            const scalar T,
-            const scalar Tc,
-            const scalar pc,
-            const scalar rhoc,
-            const scalar mass,
-            const scalarField& YGas,
-            const scalarField& YLiquid,
-            const scalarField& YSolid,
-            const scalarField& YMixture,
-            const scalar N,
-            scalarField& dMassGas,
-            scalarField& dMassLiquid,
-            scalarField& dMassSolid,
-            scalarField& dMassSRCarrier
-        ) const = 0;
+    //- Update surface reactions
+    //  Returns the heat of reaction
+    virtual scalar calculate(const scalar dt,
+                             const label celli,
+                             const scalar d,
+                             const scalar T,
+                             const scalar Tc,
+                             const scalar pc,
+                             const scalar rhoc,
+                             const scalar mass,
+                             const scalarField& YGas,
+                             const scalarField& YLiquid,
+                             const scalarField& YSolid,
+                             const scalarField& YMixture,
+                             const scalar N,
+                             scalarField& dMassGas,
+                             scalarField& dMassLiquid,
+                             scalarField& dMassSolid,
+                             scalarField& dMassSRCarrier) const = 0;
 
-        //- Add to devolatilisation mass
-        void addToSurfaceReactionMass(const scalar dMass);
+    //- Add to devolatilisation mass
+    void addToSurfaceReactionMass(const scalar dMass);
 
 
-        // I-O
+    // I-O
 
-            //- Write injection info to stream
-            virtual void info(Ostream& os);
+    //- Write injection info to stream
+    virtual void info(Ostream& os);
 };
 
 
@@ -162,18 +143,12 @@ public:
                                                                                \
     typedef Foam::CloudType::reactingMultiphaseCloudType                       \
         reactingMultiphaseCloudType;                                           \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::SurfaceReactionModel<reactingMultiphaseCloudType>,               \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::SurfaceReactionModel<reactingMultiphaseCloudType>, 0);           \
     namespace Foam                                                             \
     {                                                                          \
-        defineTemplateRunTimeSelectionTable                                    \
-        (                                                                      \
-            SurfaceReactionModel<reactingMultiphaseCloudType>,                 \
-            dictionary                                                         \
-        );                                                                     \
+    defineTemplateRunTimeSelectionTable(                                       \
+        SurfaceReactionModel<reactingMultiphaseCloudType>, dictionary);        \
     }
 
 
@@ -181,19 +156,18 @@ public:
                                                                                \
     typedef Foam::CloudType::reactingMultiphaseCloudType                       \
         reactingMultiphaseCloudType;                                           \
-    defineNamedTemplateTypeNameAndDebug                                        \
-        (Foam::SS<reactingMultiphaseCloudType>, 0);                            \
+    defineNamedTemplateTypeNameAndDebug(Foam::SS<reactingMultiphaseCloudType>, \
+                                        0);                                    \
                                                                                \
     Foam::SurfaceReactionModel<reactingMultiphaseCloudType>::                  \
-        adddictionaryConstructorToTable                                        \
-        <Foam::SS<reactingMultiphaseCloudType>>                                \
-        add##SS##CloudType##reactingMultiphaseCloudType##ConstructorToTable_;
+        adddictionaryConstructorToTable<Foam::SS<reactingMultiphaseCloudType>> \
+            add##SS##CloudType##reactingMultiphaseCloudType##ConstructorToTable_;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "SurfaceReactionModel.C"
+#include "SurfaceReactionModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

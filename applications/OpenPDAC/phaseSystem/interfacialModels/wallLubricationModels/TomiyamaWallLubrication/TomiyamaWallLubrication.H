@@ -62,30 +62,24 @@ namespace wallLubricationModels
                    Class TomiyamaWallLubrication Declaration
 \*---------------------------------------------------------------------------*/
 
-class TomiyamaWallLubrication
-:
-    public dispersedWallLubricationModel
+class TomiyamaWallLubrication : public dispersedWallLubricationModel
 {
     // Private Data
 
-        //- Characteristic channel dimension
-        const dimensionedScalar D_;
+    //- Characteristic channel dimension
+    const dimensionedScalar D_;
 
 
 public:
-
     //- Runtime type information
     TypeName("Tomiyama");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        TomiyamaWallLubrication
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    TomiyamaWallLubrication(const dictionary& dict,
+                            const phaseInterface& interface);
 
 
     //- Destructor
@@ -94,9 +88,9 @@ public:
 
     // Member Functions
 
-        //- Return phase-intensive wall lubrication force. Note that this is
-        //  signed relative to dispersed-continuous, not phase1-phase2.
-        virtual tmp<volVectorField> Fi() const;
+    //- Return phase-intensive wall lubrication force. Note that this is
+    //  signed relative to dispersed-continuous, not phase1-phase2.
+    virtual tmp<volVectorField> Fi() const;
 };
 
 

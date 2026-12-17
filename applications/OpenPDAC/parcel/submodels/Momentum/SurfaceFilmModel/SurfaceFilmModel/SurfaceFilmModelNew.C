@@ -29,15 +29,11 @@ License
 
 template<class CloudType>
 Foam::autoPtr<Foam::SurfaceFilmModel<CloudType>>
-Foam::SurfaceFilmModel<CloudType>::New
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::SurfaceFilmModel<CloudType>::New(const dictionary& dict, CloudType& owner)
 {
     const word modelType(dict.lookup("surfaceFilmModel"));
 
-    Info<< indentOrNl << "Selecting surface film model " << modelType << endl;
+    Info << indentOrNl << "Selecting surface film model " << modelType << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(modelType);
@@ -45,11 +41,9 @@ Foam::SurfaceFilmModel<CloudType>::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalErrorInFunction
-            << "Unknown surface film model type "
-            << modelType << nl << nl
+            << "Unknown surface film model type " << modelType << nl << nl
             << "Valid surface film model types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+            << dictionaryConstructorTablePtr_->sortedToc() << exit(FatalError);
     }
 
     return autoPtr<SurfaceFilmModel<CloudType>>(cstrIter()(dict, owner));

@@ -27,31 +27,23 @@ License
 
 // * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * * //
 
-Foam::autoPtr<Foam::parcelCloud> Foam::parcelCloud::New
-(
-    const word& name,
-    const volScalarField& rho,
-    const volVectorField& U,
-    const volScalarField& mu,
-    const dimensionedVector& g
-)
+Foam::autoPtr<Foam::parcelCloud>
+Foam::parcelCloud::New(const word& name,
+                       const volScalarField& rho,
+                       const volVectorField& U,
+                       const volScalarField& mu,
+                       const dimensionedVector& g)
 {
-    IOdictionary dict
-    (
-        IOobject
-        (
-            name + "Properties",
-            rho.mesh().time().constant(),
-            rho.mesh(),
-            IOobject::MUST_READ,
-            IOobject::NO_WRITE
-        )
-    );
+    IOdictionary dict(IOobject(name + "Properties",
+                               rho.mesh().time().constant(),
+                               rho.mesh(),
+                               IOobject::MUST_READ,
+                               IOobject::NO_WRITE));
 
     const word type(dict.lookup<word>("type"));
 
-    Info<< indentOrNl
-        << "Selecting " << parcelCloud::typeName << " " << type << endl;
+    Info << indentOrNl << "Selecting " << parcelCloud::typeName << " " << type
+         << endl;
 
     libs.open(dict, "libs");
 
@@ -63,39 +55,30 @@ Foam::autoPtr<Foam::parcelCloud> Foam::parcelCloud::New
         FatalErrorInFunction
             << "Unknown " << parcelCloud::typeName << " " << type << nl << nl
             << "Valid cloud types are:" << nl
-            << viscosityConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+            << viscosityConstructorTablePtr_->sortedToc() << exit(FatalError);
     }
 
     return cstrIter()(name, rho, U, mu, g);
 }
 
 
-Foam::autoPtr<Foam::parcelCloud> Foam::parcelCloud::New
-(
-    const word& name,
-    const volScalarField& rho,
-    const volVectorField& U,
-    const dimensionedVector& g,
-    const fluidThermo& carrierThermo
-)
+Foam::autoPtr<Foam::parcelCloud>
+Foam::parcelCloud::New(const word& name,
+                       const volScalarField& rho,
+                       const volVectorField& U,
+                       const dimensionedVector& g,
+                       const fluidThermo& carrierThermo)
 {
-    IOdictionary dict
-    (
-        IOobject
-        (
-            name + "Properties",
-            rho.mesh().time().constant(),
-            rho.mesh(),
-            IOobject::MUST_READ,
-            IOobject::NO_WRITE
-        )
-    );
+    IOdictionary dict(IOobject(name + "Properties",
+                               rho.mesh().time().constant(),
+                               rho.mesh(),
+                               IOobject::MUST_READ,
+                               IOobject::NO_WRITE));
 
     const word type(dict.lookup<word>("type"));
 
-    Info<< indentOrNl
-        << "Selecting " << parcelCloud::typeName << " " << type << endl;
+    Info << indentOrNl << "Selecting " << parcelCloud::typeName << " " << type
+         << endl;
 
     libs.open(dict, "libs");
 
@@ -107,8 +90,7 @@ Foam::autoPtr<Foam::parcelCloud> Foam::parcelCloud::New
         FatalErrorInFunction
             << "Unknown " << parcelCloud::typeName << " " << type << nl << nl
             << "Valid cloud types are:" << nl
-            << thermoConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+            << thermoConstructorTablePtr_->sortedToc() << exit(FatalError);
     }
 
     return cstrIter()(name, rho, U, g, carrierThermo);

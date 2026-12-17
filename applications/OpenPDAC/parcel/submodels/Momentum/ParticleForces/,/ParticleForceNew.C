@@ -29,13 +29,10 @@ License
 
 template<class CloudType>
 Foam::autoPtr<Foam::ParticleForce<CloudType>>
-Foam::ParticleForce<CloudType>::New
-(
-    CloudType& owner,
-    const fvMesh& mesh,
-    const dictionary& dict,
-    const word& name
-)
+Foam::ParticleForce<CloudType>::New(CloudType& owner,
+                                    const fvMesh& mesh,
+                                    const dictionary& dict,
+                                    const word& name)
 {
     word forceType = name;
 
@@ -48,27 +45,17 @@ Foam::ParticleForce<CloudType>::New
         cstrIter = dictionaryConstructorTablePtr_->find(forceType);
     }
 
-    Info<< "    Selecting particle force " << forceType << endl;
+    Info << "    Selecting particle force " << forceType << endl;
 
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalErrorInFunction
-            << "Unknown particle force type "
-            << forceType << nl << nl
+            << "Unknown particle force type " << forceType << nl << nl
             << "Valid particle force types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+            << dictionaryConstructorTablePtr_->sortedToc() << exit(FatalError);
     }
 
-    return autoPtr<ParticleForce<CloudType>>
-    (
-        cstrIter()
-        (
-            owner,
-            mesh,
-            dict
-        )
-    );
+    return autoPtr<ParticleForce<CloudType>>(cstrIter()(owner, mesh, dict));
 }
 
 

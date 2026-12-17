@@ -49,29 +49,24 @@ namespace turbulentDispersionModels
 \*---------------------------------------------------------------------------*/
 
 class constantTurbulentDispersionCoefficient
-:
-    public dispersedTurbulentDispersionModel
+: public dispersedTurbulentDispersionModel
 {
     // Private Data
 
-        //- Constant turbulent dispersion coefficient
-        const dimensionedScalar Ctd_;
+    //- Constant turbulent dispersion coefficient
+    const dimensionedScalar Ctd_;
 
 
 public:
-
     //- Runtime type information
     TypeName("constantCoefficient");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        constantTurbulentDispersionCoefficient
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    constantTurbulentDispersionCoefficient(const dictionary& dict,
+                                           const phaseInterface& interface);
 
 
     //- Destructor
@@ -80,9 +75,9 @@ public:
 
     // Member Functions
 
-        //- Turbulent diffusivity
-        //  multiplying the gradient of the phase-fraction
-        virtual tmp<volScalarField> D() const;
+    //- Turbulent diffusivity
+    //  multiplying the gradient of the phase-fraction
+    virtual tmp<volScalarField> D() const;
 };
 
 

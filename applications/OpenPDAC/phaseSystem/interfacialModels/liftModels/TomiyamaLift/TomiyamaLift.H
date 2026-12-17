@@ -62,32 +62,24 @@ namespace liftModels
                         Class TomiyamaLift Declaration
 \*---------------------------------------------------------------------------*/
 
-class TomiyamaLift
-:
-    public dispersedLiftModel
+class TomiyamaLift : public dispersedLiftModel
 {
 private:
-
     //- Private Data
 
-        //- The aspect ratio model
-        autoPtr<aspectRatioModel> aspectRatio_;
+    //- The aspect ratio model
+    autoPtr<aspectRatioModel> aspectRatio_;
 
 
 public:
-
     //- Runtime type information
     TypeName("Tomiyama");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        TomiyamaLift
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    TomiyamaLift(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -96,8 +88,8 @@ public:
 
     // Member Functions
 
-        //- Lift coefficient
-        virtual tmp<volScalarField> Cl() const;
+    //- Lift coefficient
+    virtual tmp<volScalarField> Cl() const;
 };
 
 

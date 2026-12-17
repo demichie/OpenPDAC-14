@@ -53,85 +53,67 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 class multiphaseExternalTemperatureFvPatchScalarField
-:
-    public externalTemperatureFvPatchScalarField
+: public externalTemperatureFvPatchScalarField
 {
 
 protected:
-
     // Protected Member Functions
 
-        //- Get the patch kappa, sum kappa*Tc/delta, kappa/delta and
-        //  reference temperature for all phases except the phase being solved
-        //  and also the current phase-average wall T and phase heat-flux
-        //  obtained by partitioning the sum heat-flux provided
-        virtual void getKappa
-        (
-            scalarField& kappa,
-            tmp<scalarField>& sumKappaTcByDelta,
-            tmp<scalarField>& sumKappaByDelta,
-            tmp<scalarField>& T,
-            tmp<scalarField>& sumq
-        ) const;
+    //- Get the patch kappa, sum kappa*Tc/delta, kappa/delta and
+    //  reference temperature for all phases except the phase being solved
+    //  and also the current phase-average wall T and phase heat-flux
+    //  obtained by partitioning the sum heat-flux provided
+    virtual void getKappa(scalarField& kappa,
+                          tmp<scalarField>& sumKappaTcByDelta,
+                          tmp<scalarField>& sumKappaByDelta,
+                          tmp<scalarField>& T,
+                          tmp<scalarField>& sumq) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("multiphaseExternalTemperature");
 
 
     // Constructors
 
-        //- Construct from patch, internal field and dictionary
-        multiphaseExternalTemperatureFvPatchScalarField
-        (
-            const fvPatch&,
-            const DimensionedField<scalar, fvMesh>&,
-            const dictionary&
-        );
+    //- Construct from patch, internal field and dictionary
+    multiphaseExternalTemperatureFvPatchScalarField(
+        const fvPatch&,
+        const DimensionedField<scalar, fvMesh>&,
+        const dictionary&);
 
-        //- Construct by mapping given
-        //  multiphaseExternalTemperatureFvPatchScalarField
-        //  onto a new patch
-        multiphaseExternalTemperatureFvPatchScalarField
-        (
-            const multiphaseExternalTemperatureFvPatchScalarField&,
-            const fvPatch&,
-            const DimensionedField<scalar, fvMesh>&,
-            const fieldMapper&
-        );
+    //- Construct by mapping given
+    //  multiphaseExternalTemperatureFvPatchScalarField
+    //  onto a new patch
+    multiphaseExternalTemperatureFvPatchScalarField(
+        const multiphaseExternalTemperatureFvPatchScalarField&,
+        const fvPatch&,
+        const DimensionedField<scalar, fvMesh>&,
+        const fieldMapper&);
 
-        //- Disallow copy without setting internal field reference
-        multiphaseExternalTemperatureFvPatchScalarField
-        (
-            const multiphaseExternalTemperatureFvPatchScalarField&
-        ) = delete;
+    //- Disallow copy without setting internal field reference
+    multiphaseExternalTemperatureFvPatchScalarField(
+        const multiphaseExternalTemperatureFvPatchScalarField&) = delete;
 
-        //- Copy constructor setting internal field reference
-        multiphaseExternalTemperatureFvPatchScalarField
-        (
-            const multiphaseExternalTemperatureFvPatchScalarField&,
-            const DimensionedField<scalar, fvMesh>&
-        );
+    //- Copy constructor setting internal field reference
+    multiphaseExternalTemperatureFvPatchScalarField(
+        const multiphaseExternalTemperatureFvPatchScalarField&,
+        const DimensionedField<scalar, fvMesh>&);
 
-        //- Construct and return a clone setting internal field reference
-        virtual tmp<fvPatchScalarField> clone
-        (
-            const DimensionedField<scalar, fvMesh>& iF
-        ) const
-        {
-            return tmp<fvPatchScalarField>
-            (
-                new multiphaseExternalTemperatureFvPatchScalarField(*this, iF)
-            );
-        }
+    //- Construct and return a clone setting internal field reference
+    virtual tmp<fvPatchScalarField>
+    clone(const DimensionedField<scalar, fvMesh>& iF) const
+    {
+        return tmp<fvPatchScalarField>(
+            new multiphaseExternalTemperatureFvPatchScalarField(*this, iF));
+    }
 
 
     // Member Operators
 
-        //- Inherit assignment
-        using externalTemperatureFvPatchScalarField::operator=;
+    //- Inherit assignment
+    using externalTemperatureFvPatchScalarField::operator=;
 };
 
 

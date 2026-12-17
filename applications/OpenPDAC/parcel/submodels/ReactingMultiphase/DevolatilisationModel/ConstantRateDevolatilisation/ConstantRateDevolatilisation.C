@@ -28,27 +28,22 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ConstantRateDevolatilisation<CloudType>::ConstantRateDevolatilisation
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    DevolatilisationModel<CloudType>(dict, owner, typeName),
-    volatileData_(this->typeDict().lookup("volatileData")),
-    YVolatile0_(volatileData_.size()),
-    volatileToGasMap_(volatileData_.size()),
-    residualCoeff_(this->typeDict().template lookup<scalar>("residualCoeff"))
+Foam::ConstantRateDevolatilisation<CloudType>::ConstantRateDevolatilisation(
+    const dictionary& dict, CloudType& owner)
+: DevolatilisationModel<CloudType>(dict, owner, typeName),
+  volatileData_(this->typeDict().lookup("volatileData")),
+  YVolatile0_(volatileData_.size()), volatileToGasMap_(volatileData_.size()),
+  residualCoeff_(this->typeDict().template lookup<scalar>("residualCoeff"))
 {
     if (volatileData_.empty())
     {
         WarningInFunction
-            << "Devolatilisation model selected, but no volatiles defined"
-            << nl << endl;
+            << "Devolatilisation model selected, but no volatiles defined" << nl
+            << endl;
     }
     else
     {
-        Info<< "Participating volatile species:" << endl;
+        Info << "Participating volatile species:" << endl;
 
         // Determine mapping between active volatiles and cloud gas components
         const label idGas = owner.composition().idGas();
@@ -59,41 +54,37 @@ Foam::ConstantRateDevolatilisation<CloudType>::ConstantRateDevolatilisation
             const word& specieName = volatileData_[i].first();
             const label id = owner.composition().localId(idGas, specieName);
             volatileToGasMap_[i] = id;
-            YVolatile0_[i] = YGasTot*YGas[id];
+            YVolatile0_[i] = YGasTot * YGas[id];
 
-            Info<< "    " << specieName << ": particle mass fraction = "
-                << YVolatile0_[i] << endl;
+            Info << "    " << specieName
+                 << ": particle mass fraction = " << YVolatile0_[i] << endl;
         }
     }
 }
 
 
 template<class CloudType>
-Foam::ConstantRateDevolatilisation<CloudType>::ConstantRateDevolatilisation
-(
-    const ConstantRateDevolatilisation<CloudType>& dm
-)
-:
-    DevolatilisationModel<CloudType>(dm),
-    volatileData_(dm.volatileData_),
-    YVolatile0_(dm.YVolatile0_),
-    volatileToGasMap_(dm.volatileToGasMap_),
-    residualCoeff_(dm.residualCoeff_)
-{}
+Foam::ConstantRateDevolatilisation<CloudType>::ConstantRateDevolatilisation(
+    const ConstantRateDevolatilisation<CloudType>& dm)
+: DevolatilisationModel<CloudType>(dm), volatileData_(dm.volatileData_),
+  YVolatile0_(dm.YVolatile0_), volatileToGasMap_(dm.volatileToGasMap_),
+  residualCoeff_(dm.residualCoeff_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ConstantRateDevolatilisation<CloudType>::~ConstantRateDevolatilisation()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::ConstantRateDevolatilisation<CloudType>::calculate
-(
+void Foam::ConstantRateDevolatilisation<CloudType>::calculate(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
@@ -104,24 +95,23 @@ void Foam::ConstantRateDevolatilisation<CloudType>::calculate
     const scalarField& YLiquidEff,
     const scalarField& YSolidEff,
     label& canReact,
-    scalarField& dMassDV
-) const
+    scalarField& dMassDV) const
 {
     bool done = true;
     forAll(volatileData_, i)
     {
         const label id = volatileToGasMap_[i];
-        const scalar massVolatile0 = mass0*YVolatile0_[i];
-        const scalar massVolatile = mass*YGasEff[id];
+        const scalar massVolatile0 = mass0 * YVolatile0_[i];
+        const scalar massVolatile = mass * YGasEff[id];
 
         // Reaction allowed once all volatile components evolved
-        done = done && (massVolatile <= residualCoeff_*massVolatile0);
+        done = done && (massVolatile <= residualCoeff_ * massVolatile0);
 
         // Model coefficients
         const scalar A0 = volatileData_[i].second();
 
         // Mass transferred from particle to carrier gas phase
-        dMassDV[id] = min(dt*A0*massVolatile0, massVolatile);
+        dMassDV[id] = min(dt * A0 * massVolatile0, massVolatile);
     }
 
     if (done && canReact != -1)

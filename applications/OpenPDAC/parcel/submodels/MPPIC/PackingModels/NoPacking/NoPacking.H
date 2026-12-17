@@ -48,31 +48,26 @@ namespace PackingModels
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class NoPacking
-:
-    public PackingModel<CloudType>
+class NoPacking : public PackingModel<CloudType>
 {
 public:
-
     //- Runtime type information
     TypeName("none");
 
     // Constructors
 
-        //- Construct from components
-        NoPacking(const dictionary& dict, CloudType& owner);
+    //- Construct from components
+    NoPacking(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        NoPacking(const NoPacking<CloudType>& cm);
+    //- Construct copy
+    NoPacking(const NoPacking<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<PackingModel<CloudType>> clone() const
-        {
-            return autoPtr<PackingModel<CloudType>>
-            (
-                new NoPacking<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<PackingModel<CloudType>> clone() const
+    {
+        return autoPtr<PackingModel<CloudType>>(
+            new NoPacking<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -81,12 +76,9 @@ public:
 
     // Member Functions
 
-        //- Calculate the velocity correction
-        virtual vector velocityCorrection
-        (
-            typename CloudType::parcelType& p,
-            const scalar deltaT
-        ) const;
+    //- Calculate the velocity correction
+    virtual vector velocityCorrection(typename CloudType::parcelType& p,
+                                      const scalar deltaT) const;
 };
 
 
@@ -98,7 +90,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "NoPacking.C"
+#include "NoPacking.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

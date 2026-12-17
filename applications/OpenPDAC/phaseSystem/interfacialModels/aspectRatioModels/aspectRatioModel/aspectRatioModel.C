@@ -29,27 +29,23 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(aspectRatioModel, 0);
-    defineRunTimeSelectionTable(aspectRatioModel, dictionary);
+defineTypeNameAndDebug(aspectRatioModel, 0);
+defineRunTimeSelectionTable(aspectRatioModel, dictionary);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::aspectRatioModel::aspectRatioModel
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-   interface_(interface.modelCast<aspectRatioModel, dispersedPhaseInterface>())
-{}
+Foam::aspectRatioModel::aspectRatioModel(const dictionary& dict,
+                                         const phaseInterface& interface)
+: interface_(interface.modelCast<aspectRatioModel, dispersedPhaseInterface>())
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::aspectRatioModel::~aspectRatioModel()
-{}
+Foam::aspectRatioModel::~aspectRatioModel() {}
 
 
 // ************************************************************************* //

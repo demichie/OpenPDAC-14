@@ -28,19 +28,17 @@ License
 
 // * * * * * * * * * * * * * * * * Selector  * * * * * * * * * * * * * * * * //
 
-Foam::autoPtr<Foam::heatTransferModel> Foam::heatTransferModel::New
-(
-    const dictionary& modelDict,
-    const phaseInterface& interface,
-    const bool registerObject
-)
+Foam::autoPtr<Foam::heatTransferModel>
+Foam::heatTransferModel::New(const dictionary& modelDict,
+                             const phaseInterface& interface,
+                             const bool registerObject)
 {
     const word heatTransferModelType(modelDict.lookup("type"));
 
-    Info<< indentOrNl << "Selecting " << typeName << ' '
-        << heatTransferModelType;
-    if (registerObject) Info<< " for " << interface.name();
-    Info<< endl;
+    Info << indentOrNl << "Selecting " << typeName << ' '
+         << heatTransferModelType;
+    if (registerObject) Info << " for " << interface.name();
+    Info << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(heatTransferModelType);
@@ -48,8 +46,9 @@ Foam::autoPtr<Foam::heatTransferModel> Foam::heatTransferModel::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalIOErrorInFunction(modelDict)
-            << "Unknown heatTransferModel type "
-            << heatTransferModelType << endl << endl
+            << "Unknown heatTransferModel type " << heatTransferModelType
+            << endl
+            << endl
             << "Valid heatTransferModel types are : " << endl
             << dictionaryConstructorTablePtr_->sortedToc()
             << exit(FatalIOError);
@@ -61,11 +60,9 @@ Foam::autoPtr<Foam::heatTransferModel> Foam::heatTransferModel::New
 }
 
 
-Foam::autoPtr<Foam::heatTransferModel> Foam::heatTransferModel::New
-(
-    const UPtrList<const dictionary>& subDicts,
-    const phaseInterface& interface
-)
+Foam::autoPtr<Foam::heatTransferModel>
+Foam::heatTransferModel::New(const UPtrList<const dictionary>& subDicts,
+                             const phaseInterface& interface)
 {
     return New(modelSubDict<heatTransferModel>(subDicts), interface, true);
 }

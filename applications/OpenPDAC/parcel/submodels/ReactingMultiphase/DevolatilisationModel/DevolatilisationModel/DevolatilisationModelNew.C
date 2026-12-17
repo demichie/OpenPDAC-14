@@ -29,16 +29,13 @@ License
 
 template<class CloudType>
 Foam::autoPtr<Foam::DevolatilisationModel<CloudType>>
-Foam::DevolatilisationModel<CloudType>::New
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::DevolatilisationModel<CloudType>::New(const dictionary& dict,
+                                            CloudType& owner)
 {
     const word modelType(dict.lookup("devolatilisationModel"));
 
-    Info<< indentOrNl
-        << "Selecting devolatilisation model " << modelType << endl;
+    Info << indentOrNl << "Selecting devolatilisation model " << modelType
+         << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(modelType);
@@ -46,11 +43,9 @@ Foam::DevolatilisationModel<CloudType>::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalErrorInFunction
-            << "Unknown devolatilisation model type "
-            << modelType << nl << nl
+            << "Unknown devolatilisation model type " << modelType << nl << nl
             << "Valid devolatilisation model types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+            << dictionaryConstructorTablePtr_->sortedToc() << exit(FatalError);
     }
 
     return autoPtr<DevolatilisationModel<CloudType>>(cstrIter()(dict, owner));

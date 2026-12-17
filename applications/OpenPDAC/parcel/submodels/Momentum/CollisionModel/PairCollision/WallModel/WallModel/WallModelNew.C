@@ -29,27 +29,21 @@ License
 
 template<class CloudType>
 Foam::autoPtr<Foam::WallModel<CloudType>>
-Foam::WallModel<CloudType>::New
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::WallModel<CloudType>::New(const dictionary& dict, CloudType& owner)
 {
     const word wallModelType(dict.lookup("wallModel"));
 
-    Info<< indentOrNl << "Selecting wall model " << wallModelType << endl;
+    Info << indentOrNl << "Selecting wall model " << wallModelType << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(wallModelType);
 
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
-        FatalErrorInFunction
-            << "Unknown wall model type "
-            << wallModelType << nl << nl
-            << "Valid wall model types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+        FatalErrorInFunction << "Unknown wall model type " << wallModelType
+                             << nl << nl << "Valid wall model types are:" << nl
+                             << dictionaryConstructorTablePtr_->sortedToc()
+                             << exit(FatalError);
     }
 
     return autoPtr<WallModel<CloudType>>(cstrIter()(dict, owner));

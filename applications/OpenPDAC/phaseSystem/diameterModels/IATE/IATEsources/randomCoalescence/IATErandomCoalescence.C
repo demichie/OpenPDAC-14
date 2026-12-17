@@ -35,8 +35,8 @@ namespace diameterModels
 {
 namespace IATEsources
 {
-    defineTypeNameAndDebug(randomCoalescence, 0);
-    addToRunTimeSelectionTable(IATEsource, randomCoalescence, dictionary);
+defineTypeNameAndDebug(randomCoalescence, 0);
+addToRunTimeSelectionTable(IATEsource, randomCoalescence, dictionary);
 }
 }
 }
@@ -44,39 +44,25 @@ namespace IATEsources
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::diameterModels::IATEsources::randomCoalescence::
-randomCoalescence
-(
-    const IATE& iate,
-    const dictionary& dict
-)
-:
-    IATEsource(iate),
-    Crc_("Crc", dimless, dict),
-    C_("C", dimless, dict),
-    alphaMax_("alphaMax", dimless, dict)
-{}
+Foam::diameterModels::IATEsources::randomCoalescence::randomCoalescence(
+    const IATE& iate, const dictionary& dict)
+: IATEsource(iate), Crc_("Crc", dimless, dict), C_("C", dimless, dict),
+  alphaMax_("alphaMax", dimless, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::fvScalarMatrix>
-Foam::diameterModels::IATEsources::randomCoalescence::R
-(
-    volScalarField& kappai
-) const
+Foam::diameterModels::IATEsources::randomCoalescence::R(
+    volScalarField& kappai) const
 {
-    volScalarField::Internal R
-    (
-        IOobject
-        (
-            typedName("R"),
-            iate_.phase().time().name(),
-            iate_.phase().mesh()
-        ),
-        iate_.phase().mesh(),
-        dimensionedScalar(dimless/dimTime, 0)
-    );
+    volScalarField::Internal R(IOobject(typedName("R"),
+                                        iate_.phase().time().name(),
+                                        iate_.phase().mesh()),
+                               iate_.phase().mesh(),
+                               dimensionedScalar(dimless / dimTime, 0));
 
     const scalar Crc = Crc_.value();
     const scalar C = C_.value();
@@ -91,12 +77,12 @@ Foam::diameterModels::IATEsources::randomCoalescence::R
         {
             const scalar cbrtAlphaMaxMAlpha = cbrtAlphaMax - cbrt(alpha[celli]);
 
-            R[celli] =
-                12*phi()*kappai[celli]*alpha[celli]
-               *Crc
-               *Ut[celli]
-               *(1 - exp(-C*cbrt(alpha[celli]*alphaMax)/cbrtAlphaMaxMAlpha))
-               /(cbrtAlphaMax*cbrtAlphaMaxMAlpha);
+            R[celli] = 12 * phi() * kappai[celli] * alpha[celli] * Crc
+                     * Ut[celli]
+                     * (1
+                        - exp(-C * cbrt(alpha[celli] * alphaMax)
+                              / cbrtAlphaMaxMAlpha))
+                     / (cbrtAlphaMax * cbrtAlphaMaxMAlpha);
         }
     }
 

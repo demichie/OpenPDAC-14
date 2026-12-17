@@ -43,52 +43,42 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class ScaledForce
-:
-    public ParticleForce<CloudType>
+class ScaledForce : public ParticleForce<CloudType>
 {
     // Private Data
 
-        //- Model to scale
-        autoPtr<ParticleForce<CloudType>> model_;
+    //- Model to scale
+    autoPtr<ParticleForce<CloudType>> model_;
 
-        //- Scale factor
-        const scalar factor_;
+    //- Scale factor
+    const scalar factor_;
 
 
     // Private Member Functions
 
-        //- Create the dictionary for the sub-model
-        dictionary modelDict(const dictionary& dict) const;
+    //- Create the dictionary for the sub-model
+    dictionary modelDict(const dictionary& dict) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("scaled");
 
 
     // Constructors
 
-        //- Construct from mesh
-        ScaledForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict
-        );
+    //- Construct from mesh
+    ScaledForce(CloudType& owner, const fvMesh& mesh, const dictionary& dict);
 
-        //- Construct copy
-        ScaledForce(const ScaledForce<CloudType>& df);
+    //- Construct copy
+    ScaledForce(const ScaledForce<CloudType>& df);
 
-        //- Construct and return a clone
-        virtual autoPtr<ParticleForce<CloudType>> clone() const
-        {
-            return autoPtr<ParticleForce<CloudType>>
-            (
-                new ScaledForce<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<ParticleForce<CloudType>> clone() const
+    {
+        return autoPtr<ParticleForce<CloudType>>(
+            new ScaledForce<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -97,37 +87,31 @@ public:
 
     // Member Functions
 
-        // Evaluation
+    // Evaluation
 
-            //- Calculate the coupled force
-            virtual forceSuSp calcCoupled
-            (
-                const typename CloudType::parcelType& p,
+    //- Calculate the coupled force
+    virtual forceSuSp
+    calcCoupled(const typename CloudType::parcelType& p,
                 const typename CloudType::parcelType::trackingData& td,
                 const scalar dt,
                 const scalar mass,
                 const scalar Re,
-                const scalar muc
-            ) const;
+                const scalar muc) const;
 
-            //- Calculate the non-coupled force
-            virtual forceSuSp calcNonCoupled
-            (
-                const typename CloudType::parcelType& p,
-                const typename CloudType::parcelType::trackingData& td,
-                const scalar dt,
-                const scalar mass,
-                const scalar Re,
-                const scalar muc
-            ) const;
+    //- Calculate the non-coupled force
+    virtual forceSuSp
+    calcNonCoupled(const typename CloudType::parcelType& p,
+                   const typename CloudType::parcelType::trackingData& td,
+                   const scalar dt,
+                   const scalar mass,
+                   const scalar Re,
+                   const scalar muc) const;
 
-            //- Return the added mass
-            virtual scalar massAdd
-            (
-                const typename CloudType::parcelType& p,
-                const typename CloudType::parcelType::trackingData& td,
-                const scalar mass
-            ) const;
+    //- Return the added mass
+    virtual scalar
+    massAdd(const typename CloudType::parcelType& p,
+            const typename CloudType::parcelType::trackingData& td,
+            const scalar mass) const;
 };
 
 
@@ -138,7 +122,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ScaledForce.C"
+#include "ScaledForce.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

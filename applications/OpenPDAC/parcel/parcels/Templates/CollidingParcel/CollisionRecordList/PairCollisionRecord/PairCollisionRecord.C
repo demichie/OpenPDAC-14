@@ -29,25 +29,18 @@ License
 
 template<class Type>
 Foam::PairCollisionRecord<Type>::PairCollisionRecord()
-:
-    origProcOfOther_(0),
-    origIdOfOther_(-1),
-    data_(Zero)
-{}
+: origProcOfOther_(0), origIdOfOther_(-1), data_(Zero)
+{
+}
 
 
 template<class Type>
-Foam::PairCollisionRecord<Type>::PairCollisionRecord
-(
-    bool accessed,
-    label origProcOfOther,
-    label origIdOfOther,
-    const Type& data
-)
-:
-    origProcOfOther_(origProcOfOther + 1),
-    origIdOfOther_(origIdOfOther),
-    data_(data)
+Foam::PairCollisionRecord<Type>::PairCollisionRecord(bool accessed,
+                                                     label origProcOfOther,
+                                                     label origIdOfOther,
+                                                     const Type& data)
+: origProcOfOther_(origProcOfOther + 1), origIdOfOther_(origIdOfOther),
+  data_(data)
 {
     // Default assignment to origProcOfOther_ assumes accessed is true
 
@@ -59,38 +52,33 @@ Foam::PairCollisionRecord<Type>::PairCollisionRecord
 
 
 template<class Type>
-Foam::PairCollisionRecord<Type>::PairCollisionRecord
-(
-    const PairCollisionRecord<Type>& pCR
-)
-:
-    origProcOfOther_(pCR.origProcOfOther_),
-    origIdOfOther_(pCR.origIdOfOther_),
-    data_(pCR.data_)
-{}
+Foam::PairCollisionRecord<Type>::PairCollisionRecord(
+    const PairCollisionRecord<Type>& pCR)
+: origProcOfOther_(pCR.origProcOfOther_), origIdOfOther_(pCR.origIdOfOther_),
+  data_(pCR.data_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class Type>
 Foam::PairCollisionRecord<Type>::~PairCollisionRecord()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * * //
 
 template<class Type>
-void Foam::PairCollisionRecord<Type>::operator=
-(
-    const PairCollisionRecord<Type>& rhs
-)
+void Foam::PairCollisionRecord<Type>::operator=(
+    const PairCollisionRecord<Type>& rhs)
 {
     // Check for assignment to self
     if (this == &rhs)
     {
-        FatalErrorInFunction
-            << "Attempted assignment to self"
-            << abort(FatalError);
+        FatalErrorInFunction << "Attempted assignment to self"
+                             << abort(FatalError);
     }
 
     origProcOfOther_ = rhs.origProcOfOther_;

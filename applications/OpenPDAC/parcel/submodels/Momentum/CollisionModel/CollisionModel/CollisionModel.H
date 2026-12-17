@@ -51,53 +51,39 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class CollisionModel
-:
-    public CloudSubModelBase<CloudType>
+class CollisionModel : public CloudSubModelBase<CloudType>
 {
     // Protected data
 
-        //- Convenience typedef for parcel type
-        typedef typename CloudType::parcelType parcelType;
+    //- Convenience typedef for parcel type
+    typedef typename CloudType::parcelType parcelType;
 
 
 public:
-
     //- Runtime type information
     TypeName("collisionModel");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        CollisionModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            CloudType& owner
-        ),
-        (dict, owner)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 CollisionModel,
+                                 dictionary,
+                                 (const dictionary& dict, CloudType& owner),
+                                 (dict, owner));
 
 
     // Constructors
 
-        //- Construct null from owner
-        CollisionModel(CloudType& owner);
+    //- Construct null from owner
+    CollisionModel(CloudType& owner);
 
-        //- Construct from components
-        CollisionModel
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& type
-        );
+    //- Construct from components
+    CollisionModel(const dictionary& dict, CloudType& owner, const word& type);
 
-        //- Construct copy
-        CollisionModel(const CollisionModel<CloudType>& cm);
+    //- Construct copy
+    CollisionModel(const CollisionModel<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<CollisionModel<CloudType>> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<CollisionModel<CloudType>> clone() const = 0;
 
 
     //- Destructor
@@ -105,21 +91,18 @@ public:
 
 
     //- Selector
-    static autoPtr<CollisionModel<CloudType>> New
-    (
-        const dictionary& dict,
-        CloudType& owner
-    );
+    static autoPtr<CollisionModel<CloudType>> New(const dictionary& dict,
+                                                  CloudType& owner);
 
 
     // Member Functions
 
-        //- Return the number of times to subcycle the current
-        //  timestep to meet the criteria of the collision model
-        virtual label nSubCycles() const = 0;
+    //- Return the number of times to subcycle the current
+    //  timestep to meet the criteria of the collision model
+    virtual label nSubCycles() const = 0;
 
-        // Collision function
-        virtual void collide() = 0;
+    // Collision function
+    virtual void collide() = 0;
 };
 
 
@@ -132,18 +115,12 @@ public:
 #define makeCollisionModel(CloudType)                                          \
                                                                                \
     typedef Foam::CloudType::collidingCloudType collidingCloudType;            \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::CollisionModel<collidingCloudType>,                              \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::CollisionModel<collidingCloudType>, 0);                          \
     namespace Foam                                                             \
     {                                                                          \
-        defineTemplateRunTimeSelectionTable                                    \
-        (                                                                      \
-            CollisionModel<collidingCloudType>,                                \
-            dictionary                                                         \
-        );                                                                     \
+    defineTemplateRunTimeSelectionTable(CollisionModel<collidingCloudType>,    \
+                                        dictionary);                           \
     }
 
 
@@ -152,15 +129,15 @@ public:
     typedef Foam::CloudType::collidingCloudType collidingCloudType;            \
     defineNamedTemplateTypeNameAndDebug(Foam::SS<collidingCloudType>, 0);      \
                                                                                \
-    Foam::CollisionModel<collidingCloudType>::                                 \
-        adddictionaryConstructorToTable<Foam::SS<collidingCloudType>>          \
-            add##SS##CloudType##collidingCloudType##ConstructorToTable_;
+    Foam::CollisionModel<collidingCloudType>::adddictionaryConstructorToTable< \
+        Foam::SS<collidingCloudType>>                                          \
+        add##SS##CloudType##collidingCloudType##ConstructorToTable_;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "CollisionModel.C"
+#include "CollisionModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

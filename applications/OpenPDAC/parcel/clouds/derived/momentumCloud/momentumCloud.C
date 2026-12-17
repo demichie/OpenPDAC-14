@@ -30,20 +30,8 @@ License
 
 namespace Foam
 {
-    addNamedToRunTimeSelectionTable
-    (
-        parcelCloud,
-        momentumCloud,
-        viscosity,
-        cloud
-    );
-    addNamedToRunTimeSelectionTable
-    (
-        parcelCloud,
-        momentumCloud,
-        thermo,
-        cloud
-    );
+addNamedToRunTimeSelectionTable(parcelCloud, momentumCloud, viscosity, cloud);
+addNamedToRunTimeSelectionTable(parcelCloud, momentumCloud, thermo, cloud);
 }
 
 

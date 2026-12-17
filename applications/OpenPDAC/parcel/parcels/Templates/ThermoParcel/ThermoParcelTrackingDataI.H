@@ -25,62 +25,28 @@ License
 
 template<class ParcelType>
 template<class TrackCloudType>
-inline Foam::ThermoParcel<ParcelType>::trackingData::trackingData
-(
-    const TrackCloudType& cloud
-)
-:
-    ParcelType::trackingData(cloud),
-    Cp_(cloud.carrierThermo().Cp()),
-    kappa_(cloud.carrierThermo().kappa()),
-    pInterp_
-    (
-        interpolation<scalar>::New
-        (
-            cloud.solution().interpolationSchemes(),
-            cloud.p()
-        )
-    ),
-    TInterp_
-    (
-        interpolation<scalar>::New
-        (
-            cloud.solution().interpolationSchemes(),
-            cloud.T()
-        )
-    ),
-    CpInterp_
-    (
-        interpolation<scalar>::New
-        (
-            cloud.solution().interpolationSchemes(),
-            Cp_
-        )
-    ),
-    kappaInterp_
-    (
-        interpolation<scalar>::New
-        (
-            cloud.solution().interpolationSchemes(),
-            kappa_
-        )
-    ),
-    GInterp_(nullptr),
-    pc_(Zero),
-    Tc_(Zero),
-    Cpc_(Zero)
+inline Foam::ThermoParcel<ParcelType>::trackingData::trackingData(
+    const TrackCloudType& cloud)
+: ParcelType::trackingData(cloud), Cp_(cloud.carrierThermo().Cp()),
+  kappa_(cloud.carrierThermo().kappa()),
+  pInterp_(interpolation<scalar>::New(cloud.solution().interpolationSchemes(),
+                                      cloud.p())),
+  TInterp_(interpolation<scalar>::New(cloud.solution().interpolationSchemes(),
+                                      cloud.T())),
+  CpInterp_(
+      interpolation<scalar>::New(cloud.solution().interpolationSchemes(), Cp_)),
+  kappaInterp_(interpolation<scalar>::New(
+      cloud.solution().interpolationSchemes(), kappa_)),
+  GInterp_(nullptr), pc_(Zero), Tc_(Zero), Cpc_(Zero)
 {
     if (cloud.radiation())
     {
-        GInterp_.reset
-        (
-            interpolation<scalar>::New
-            (
+        GInterp_.reset(
+            interpolation<scalar>::New(
                 cloud.solution().interpolationSchemes(),
-                cloud.mesh().objectRegistry::template
-                    lookupObject<volScalarField>("G")
-            ).ptr()
-        );
+                cloud.mesh()
+                    .objectRegistry::template lookupObject<volScalarField>("G"))
+                .ptr());
     }
 }
 
@@ -139,9 +105,8 @@ Foam::ThermoParcel<ParcelType>::trackingData::GInterp() const
 {
     if (!GInterp_.valid())
     {
-        FatalErrorInFunction
-            << "Radiation G interpolation object not set"
-            << abort(FatalError);
+        FatalErrorInFunction << "Radiation G interpolation object not set"
+                             << abort(FatalError);
     }
 
     return GInterp_();

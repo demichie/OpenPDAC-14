@@ -33,32 +33,17 @@ License
 template<class CloudType>
 void Foam::ThermoCloud<CloudType>::setModels()
 {
-    heatTransferModel_.reset
-    (
-        HeatTransferModel<ThermoCloud<CloudType>>::New
-        (
-            this->subModelProperties(),
-            *this
-        ).ptr()
-    );
+    heatTransferModel_.reset(HeatTransferModel<ThermoCloud<CloudType>>::New(
+                                 this->subModelProperties(), *this)
+                                 .ptr());
 
-    compositionModel_.reset
-    (
-        CompositionModel<ThermoCloud<CloudType>>::New
-        (
-            this->subModelProperties(),
-            *this
-        ).ptr()
-    );
+    compositionModel_.reset(CompositionModel<ThermoCloud<CloudType>>::New(
+                                this->subModelProperties(), *this)
+                                .ptr());
 
-    TIntegrator_.reset
-    (
-        integrationScheme::New
-        (
-            "T",
-            this->solution().integrationSchemes()
-        ).ptr()
-    );
+    TIntegrator_.reset(
+        integrationScheme::New("T", this->solution().integrationSchemes())
+            .ptr());
 
     if (this->solution().coupled())
     {
@@ -67,56 +52,32 @@ void Foam::ThermoCloud<CloudType>::setModels()
 
     if (radiation_)
     {
-        radAreaP_.reset
-        (
-            new volScalarField::Internal
-            (
-                IOobject
-                (
-                    this->name() + ":radAreaP",
-                    this->time().name(),
-                    this->parent(),
-                    IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
-                ),
-                this->mesh(),
-                dimensionedScalar(dimArea, 0)
-            )
-        );
+        radAreaP_.reset(
+            new volScalarField::Internal(IOobject(this->name() + ":radAreaP",
+                                                  this->time().name(),
+                                                  this->parent(),
+                                                  IOobject::READ_IF_PRESENT,
+                                                  IOobject::AUTO_WRITE),
+                                         this->mesh(),
+                                         dimensionedScalar(dimArea, 0)));
 
-        radT4_.reset
-        (
-            new volScalarField::Internal
-            (
-                IOobject
-                (
-                    this->name() + ":radT4",
-                    this->time().name(),
-                    this->parent(),
-                    IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
-                ),
-                this->mesh(),
-                dimensionedScalar(pow4(dimTemperature), 0)
-            )
-        );
+        radT4_.reset(new volScalarField::Internal(
+            IOobject(this->name() + ":radT4",
+                     this->time().name(),
+                     this->parent(),
+                     IOobject::READ_IF_PRESENT,
+                     IOobject::AUTO_WRITE),
+            this->mesh(),
+            dimensionedScalar(pow4(dimTemperature), 0)));
 
-        radAreaPT4_.reset
-        (
-            new volScalarField::Internal
-            (
-                IOobject
-                (
-                    this->name() + ":radAreaPT4",
-                    this->time().name(),
-                    this->parent(),
-                    IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
-                ),
-                this->mesh(),
-                dimensionedScalar(sqr(dimLength)*pow4(dimTemperature), 0)
-            )
-        );
+        radAreaPT4_.reset(new volScalarField::Internal(
+            IOobject(this->name() + ":radAreaPT4",
+                     this->time().name(),
+                     this->parent(),
+                     IOobject::READ_IF_PRESENT,
+                     IOobject::AUTO_WRITE),
+            this->mesh(),
+            dimensionedScalar(sqr(dimLength) * pow4(dimTemperature), 0)));
     }
 }
 
@@ -138,62 +99,33 @@ void Foam::ThermoCloud<CloudType>::cloudReset(ThermoCloud<CloudType>& c)
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ThermoCloud<CloudType>::ThermoCloud
-(
-    const word& cloudName,
-    const volScalarField& rho,
-    const volVectorField& U,
-    const dimensionedVector& g,
-    const fluidThermo& carrierThermo,
-    const bool readFields
-)
-:
-    CloudType(cloudName, rho, U, g, carrierThermo, false),
-    cloudCopyPtr_(nullptr),
-    constProps_(this->particleProperties()),
-    carrierThermo_(carrierThermo),
-    thermo_(carrierThermo_),
-    T_(carrierThermo.T()),
-    p_(carrierThermo.p()),
-    heatTransferModel_(nullptr),
-    compositionModel_(nullptr),
-    TIntegrator_(nullptr),
-    radiation_(false),
-    radAreaP_(nullptr),
-    radT4_(nullptr),
-    radAreaPT4_(nullptr),
-    hsTrans_
-    (
-        new volScalarField::Internal
-        (
-            IOobject
-            (
-                this->name() + ":hsTrans",
-                this->time().name(),
-                this->parent(),
-                IOobject::READ_IF_PRESENT,
-                IOobject::AUTO_WRITE
-            ),
-            this->mesh(),
-            dimensionedScalar(dimEnergy, 0)
-        )
-    ),
-    hsCoeff_
-    (
-        new volScalarField::Internal
-        (
-            IOobject
-            (
-                this->name() + ":hsCoeff",
-                this->time().name(),
-                this->parent(),
-                IOobject::READ_IF_PRESENT,
-                IOobject::AUTO_WRITE
-            ),
-            this->mesh(),
-            dimensionedScalar(dimEnergy/dimTemperature, 0)
-        )
-    )
+Foam::ThermoCloud<CloudType>::ThermoCloud(const word& cloudName,
+                                          const volScalarField& rho,
+                                          const volVectorField& U,
+                                          const dimensionedVector& g,
+                                          const fluidThermo& carrierThermo,
+                                          const bool readFields)
+: CloudType(cloudName, rho, U, g, carrierThermo, false), cloudCopyPtr_(nullptr),
+  constProps_(this->particleProperties()), carrierThermo_(carrierThermo),
+  thermo_(carrierThermo_), T_(carrierThermo.T()), p_(carrierThermo.p()),
+  heatTransferModel_(nullptr), compositionModel_(nullptr),
+  TIntegrator_(nullptr), radiation_(false), radAreaP_(nullptr), radT4_(nullptr),
+  radAreaPT4_(nullptr),
+  hsTrans_(new volScalarField::Internal(IOobject(this->name() + ":hsTrans",
+                                                 this->time().name(),
+                                                 this->parent(),
+                                                 IOobject::READ_IF_PRESENT,
+                                                 IOobject::AUTO_WRITE),
+                                        this->mesh(),
+                                        dimensionedScalar(dimEnergy, 0))),
+  hsCoeff_(new volScalarField::Internal(
+      IOobject(this->name() + ":hsCoeff",
+               this->time().name(),
+               this->parent(),
+               IOobject::READ_IF_PRESENT,
+               IOobject::AUTO_WRITE),
+      this->mesh(),
+      dimensionedScalar(dimEnergy / dimTemperature, 0)))
 {
     setModels();
 
@@ -211,156 +143,86 @@ Foam::ThermoCloud<CloudType>::ThermoCloud
 
 
 template<class CloudType>
-Foam::ThermoCloud<CloudType>::ThermoCloud
-(
-    ThermoCloud<CloudType>& c,
-    const word& name
-)
-:
-    CloudType(c, name),
-    cloudCopyPtr_(nullptr),
-    constProps_(c.constProps_),
-    carrierThermo_(c.carrierThermo_),
-    thermo_(c.thermo_),
-    T_(c.T()),
-    p_(c.p()),
-    heatTransferModel_(c.heatTransferModel_->clone()),
-    compositionModel_(c.compositionModel_->clone()),
-    TIntegrator_(c.TIntegrator_->clone()),
-    radiation_(c.radiation_),
-    radAreaP_(nullptr),
-    radT4_(nullptr),
-    radAreaPT4_(nullptr),
-    hsTrans_
-    (
-        new volScalarField::Internal
-        (
-            IOobject
-            (
-                this->name() + ":hsTrans",
-                this->time().name(),
-                this->parent(),
-                IOobject::NO_READ,
-                IOobject::NO_WRITE,
-                false
-            ),
-            c.hsTrans()
-        )
-    ),
-    hsCoeff_
-    (
-        new volScalarField::Internal
-        (
-            IOobject
-            (
-                this->name() + ":hsCoeff",
-                this->time().name(),
-                this->parent(),
-                IOobject::NO_READ,
-                IOobject::NO_WRITE,
-                false
-            ),
-            c.hsCoeff()
-        )
-    )
+Foam::ThermoCloud<CloudType>::ThermoCloud(ThermoCloud<CloudType>& c,
+                                          const word& name)
+: CloudType(c, name), cloudCopyPtr_(nullptr), constProps_(c.constProps_),
+  carrierThermo_(c.carrierThermo_), thermo_(c.thermo_), T_(c.T()), p_(c.p()),
+  heatTransferModel_(c.heatTransferModel_->clone()),
+  compositionModel_(c.compositionModel_->clone()),
+  TIntegrator_(c.TIntegrator_->clone()), radiation_(c.radiation_),
+  radAreaP_(nullptr), radT4_(nullptr), radAreaPT4_(nullptr),
+  hsTrans_(new volScalarField::Internal(IOobject(this->name() + ":hsTrans",
+                                                 this->time().name(),
+                                                 this->parent(),
+                                                 IOobject::NO_READ,
+                                                 IOobject::NO_WRITE,
+                                                 false),
+                                        c.hsTrans())),
+  hsCoeff_(new volScalarField::Internal(IOobject(this->name() + ":hsCoeff",
+                                                 this->time().name(),
+                                                 this->parent(),
+                                                 IOobject::NO_READ,
+                                                 IOobject::NO_WRITE,
+                                                 false),
+                                        c.hsCoeff()))
 {
     if (radiation_)
     {
-        radAreaP_.reset
-        (
-            new volScalarField::Internal
-            (
-                IOobject
-                (
-                    this->name() + ":radAreaP",
-                    this->time().name(),
-                    this->parent(),
-                    IOobject::NO_READ,
-                    IOobject::NO_WRITE,
-                    false
-                ),
-                c.radAreaP()
-            )
-        );
+        radAreaP_.reset(
+            new volScalarField::Internal(IOobject(this->name() + ":radAreaP",
+                                                  this->time().name(),
+                                                  this->parent(),
+                                                  IOobject::NO_READ,
+                                                  IOobject::NO_WRITE,
+                                                  false),
+                                         c.radAreaP()));
 
-        radT4_.reset
-        (
-            new volScalarField::Internal
-            (
-                IOobject
-                (
-                    this->name() + ":radT4",
-                    this->time().name(),
-                    this->parent(),
-                    IOobject::NO_READ,
-                    IOobject::NO_WRITE,
-                    false
-                ),
-                c.radT4()
-            )
-        );
+        radT4_.reset(
+            new volScalarField::Internal(IOobject(this->name() + ":radT4",
+                                                  this->time().name(),
+                                                  this->parent(),
+                                                  IOobject::NO_READ,
+                                                  IOobject::NO_WRITE,
+                                                  false),
+                                         c.radT4()));
 
-        radAreaPT4_.reset
-        (
-            new volScalarField::Internal
-            (
-                IOobject
-                (
-                    this->name() + ":radAreaPT4",
-                    this->time().name(),
-                    this->parent(),
-                    IOobject::NO_READ,
-                    IOobject::NO_WRITE,
-                    false
-                ),
-                c.radAreaPT4()
-            )
-        );
+        radAreaPT4_.reset(
+            new volScalarField::Internal(IOobject(this->name() + ":radAreaPT4",
+                                                  this->time().name(),
+                                                  this->parent(),
+                                                  IOobject::NO_READ,
+                                                  IOobject::NO_WRITE,
+                                                  false),
+                                         c.radAreaPT4()));
     }
 }
 
 
 template<class CloudType>
-Foam::ThermoCloud<CloudType>::ThermoCloud
-(
-    const fvMesh& mesh,
-    const word& name,
-    const ThermoCloud<CloudType>& c
-)
-:
-    CloudType(mesh, name, c),
-    cloudCopyPtr_(nullptr),
-    constProps_(),
-    carrierThermo_(c.carrierThermo_),
-    thermo_(c.thermo()),
-    T_(c.T()),
-    p_(c.p()),
-    heatTransferModel_(nullptr),
-    compositionModel_(c.compositionModel_->clone()),
-    TIntegrator_(nullptr),
-    radiation_(false),
-    radAreaP_(nullptr),
-    radT4_(nullptr),
-    radAreaPT4_(nullptr),
-    hsTrans_(nullptr),
-    hsCoeff_(nullptr)
-{}
+Foam::ThermoCloud<CloudType>::ThermoCloud(const fvMesh& mesh,
+                                          const word& name,
+                                          const ThermoCloud<CloudType>& c)
+: CloudType(mesh, name, c), cloudCopyPtr_(nullptr), constProps_(),
+  carrierThermo_(c.carrierThermo_), thermo_(c.thermo()), T_(c.T()), p_(c.p()),
+  heatTransferModel_(nullptr), compositionModel_(c.compositionModel_->clone()),
+  TIntegrator_(nullptr), radiation_(false), radAreaP_(nullptr), radT4_(nullptr),
+  radAreaPT4_(nullptr), hsTrans_(nullptr), hsCoeff_(nullptr)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ThermoCloud<CloudType>::~ThermoCloud()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::ThermoCloud<CloudType>::setParcelThermoProperties
-(
-    parcelType& parcel
-)
+void Foam::ThermoCloud<CloudType>::setParcelThermoProperties(parcelType& parcel)
 {
     CloudType::setParcelThermoProperties(parcel);
 
@@ -370,11 +232,8 @@ void Foam::ThermoCloud<CloudType>::setParcelThermoProperties
 
 
 template<class CloudType>
-void Foam::ThermoCloud<CloudType>::checkParcelProperties
-(
-    parcelType& parcel,
-    const label injectori
-)
+void Foam::ThermoCloud<CloudType>::checkParcelProperties(parcelType& parcel,
+                                                         const label injectori)
 {
     CloudType::checkParcelProperties(parcel, injectori);
 }
@@ -383,13 +242,8 @@ void Foam::ThermoCloud<CloudType>::checkParcelProperties
 template<class CloudType>
 void Foam::ThermoCloud<CloudType>::storeState()
 {
-    cloudCopyPtr_.reset
-    (
-        static_cast<ThermoCloud<CloudType>*>
-        (
-            clone(this->name() + "Copy").ptr()
-        )
-    );
+    cloudCopyPtr_.reset(static_cast<ThermoCloud<CloudType>*>(
+        clone(this->name() + "Copy").ptr()));
 }
 
 
@@ -418,10 +272,8 @@ void Foam::ThermoCloud<CloudType>::resetSourceTerms()
 
 
 template<class CloudType>
-void Foam::ThermoCloud<CloudType>::relaxSources
-(
-    const ThermoCloud<CloudType>& cloudOldTime
-)
+void Foam::ThermoCloud<CloudType>::relaxSources(
+    const ThermoCloud<CloudType>& cloudOldTime)
 {
     CloudType::relaxSources(cloudOldTime);
 
@@ -480,8 +332,8 @@ void Foam::ThermoCloud<CloudType>::info()
 {
     CloudType::info();
 
-    Info<< "    Temperature min/max             = " << Tmin() << ", " << Tmax()
-        << endl;
+    Info << "    Temperature min/max             = " << Tmin() << ", " << Tmax()
+         << endl;
 }
 
 

@@ -66,9 +66,8 @@ Foam::dragModels::solidSolidDrag::KSolidSolid(const phaseModel& gas,
 
     // Eq. 16.5-43
     // https://www.afs.enea.it/project/neptunius/docs/fluent/html/th/node323.htm
-    volScalarField fractNum(3.0 * (1.0 + E_)
-                            * (Pi / 2.0 + Cf_ * sqr(Pi) / 8.0) * alphas1
-                            * solid1.rho() * alphas2 * solid2.rho()
+    volScalarField fractNum(3.0 * (1.0 + E_) * (Pi / 2.0 + Cf_ * sqr(Pi) / 8.0)
+                            * alphas1 * solid1.rho() * alphas2 * solid2.rho()
                             * sqr(solid1.d() + solid2.d()) * g0_12 * magURel);
 
     volScalarField fractDen(2.0 * Pi

@@ -32,46 +32,40 @@ namespace Foam
 {
 namespace heatTransferModels
 {
-    defineTypeNameAndDebug(nonSphericalHeatTransfer, 0);
-    addToRunTimeSelectionTable
-    (
-        heatTransferModel,
-        nonSphericalHeatTransfer,
-        dictionary
-    );
+defineTypeNameAndDebug(nonSphericalHeatTransfer, 0);
+addToRunTimeSelectionTable(heatTransferModel,
+                           nonSphericalHeatTransfer,
+                           dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::heatTransferModels::nonSphericalHeatTransfer::nonSphericalHeatTransfer
-(
+Foam::heatTransferModels::nonSphericalHeatTransfer::nonSphericalHeatTransfer(
     const dictionary& dict,
     const phaseInterface& interface,
-    const bool registerObject
-)
-:
-    sphericalHeatTransfer(dict, interface, registerObject),
-    factor_("factor", dimless, dict)
-{}
+    const bool registerObject)
+: sphericalHeatTransfer(dict, interface, registerObject),
+  factor_("factor", dimless, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 Foam::heatTransferModels::nonSphericalHeatTransfer::~nonSphericalHeatTransfer()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::volScalarField>
-Foam::heatTransferModels::nonSphericalHeatTransfer::K
-(
-    const scalar residualAlpha
-) const
+Foam::heatTransferModels::nonSphericalHeatTransfer::K(
+    const scalar residualAlpha) const
 {
-    return factor_*sphericalHeatTransfer::K(residualAlpha);
+    return factor_ * sphericalHeatTransfer::K(residualAlpha);
 }
 
 

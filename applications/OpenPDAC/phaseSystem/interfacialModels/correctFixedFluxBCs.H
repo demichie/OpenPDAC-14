@@ -44,11 +44,9 @@ namespace Foam
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<class Type, class GeoMesh>
-tmp<GeometricField<Type, GeoMesh>> correctFixedFluxBCs
-(
-    const phaseInterface& interface,
-    tmp<GeometricField<Type, GeoMesh>> tfield
-)
+tmp<GeometricField<Type, GeoMesh>>
+correctFixedFluxBCs(const phaseInterface& interface,
+                    tmp<GeometricField<Type, GeoMesh>> tfield)
 {
     typedef GeometricField<Type, GeoMesh> typeGeoField;
 
@@ -56,23 +54,12 @@ tmp<GeometricField<Type, GeoMesh>> correctFixedFluxBCs
 
     forAll(fieldBf, patchi)
     {
-        if
-        (
-            (
-                !interface.phase1().stationary()
-             && isA<fixedValueFvsPatchScalarField>
-                (
-                    interface.phase1().phi()().boundaryField()[patchi]
-                )
-            )
-         || (
-                !interface.phase2().stationary()
-             && isA<fixedValueFvsPatchScalarField>
-                (
-                    interface.phase2().phi()().boundaryField()[patchi]
-                )
-            )
-        )
+        if ((!interface.phase1().stationary()
+             && isA<fixedValueFvsPatchScalarField>(
+                 interface.phase1().phi()().boundaryField()[patchi]))
+            || (!interface.phase2().stationary()
+                && isA<fixedValueFvsPatchScalarField>(
+                    interface.phase2().phi()().boundaryField()[patchi])))
         {
             fieldBf[patchi] = Zero;
         }

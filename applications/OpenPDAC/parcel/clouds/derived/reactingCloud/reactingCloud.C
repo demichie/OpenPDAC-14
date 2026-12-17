@@ -30,13 +30,10 @@ License
 
 namespace Foam
 {
-    addNamedToRunTimeSelectionTable
-    (
-        parcelCloud,
-        reactingCloud,
-        thermo,
-        reactingCloud
-    );
+addNamedToRunTimeSelectionTable(parcelCloud,
+                                reactingCloud,
+                                thermo,
+                                reactingCloud);
 }
 
 

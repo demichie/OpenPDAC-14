@@ -48,31 +48,26 @@ namespace IsotropyModels
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class NoIsotropy
-:
-    public IsotropyModel<CloudType>
+class NoIsotropy : public IsotropyModel<CloudType>
 {
 public:
-
     //- Runtime type information
     TypeName("none");
 
     // Constructors
 
-        //- Construct from components
-        NoIsotropy(const dictionary& dict, CloudType& owner);
+    //- Construct from components
+    NoIsotropy(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        NoIsotropy(const NoIsotropy<CloudType>& cm);
+    //- Construct copy
+    NoIsotropy(const NoIsotropy<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<IsotropyModel<CloudType>> clone() const
-        {
-            return autoPtr<IsotropyModel<CloudType>>
-            (
-                new NoIsotropy<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<IsotropyModel<CloudType>> clone() const
+    {
+        return autoPtr<IsotropyModel<CloudType>>(
+            new NoIsotropy<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -81,8 +76,8 @@ public:
 
     //- Member Functions
 
-        //- Calculate velocities
-        virtual void calculate();
+    //- Calculate velocities
+    virtual void calculate();
 };
 
 
@@ -94,7 +89,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "NoIsotropy.C"
+#include "NoIsotropy.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

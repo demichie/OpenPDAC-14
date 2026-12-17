@@ -268,25 +268,29 @@ void Foam::solvers::OpenPDAC::thermophysicalPredictor()
                 scalar num = 0, den = 0, scale = 0;
                 forAll(V, celli)
                 {
-                    num += V[celli]*prev[celli]*diff[celli];
-                    den += V[celli]*sqr(diff[celli]);
-                    scale += V[celli]*(sqr(curr[celli]) + sqr(prev[celli]));
+                    num += V[celli] * prev[celli] * diff[celli];
+                    den += V[celli] * sqr(diff[celli]);
+                    scale += V[celli] * (sqr(curr[celli]) + sqr(prev[celli]));
                 }
                 reduce(num, sumOp<scalar>());
                 reduce(den, sumOp<scalar>());
                 reduce(scale, sumOp<scalar>());
-                checkFiniteScalar(num, "Aitken numerator", "thermophysicalPredictor");
-                checkFiniteScalar(den, "Aitken denominator", "thermophysicalPredictor");
-                checkFiniteScalar(scale, "Aitken scale", "thermophysicalPredictor");
+                checkFiniteScalar(
+                    num, "Aitken numerator", "thermophysicalPredictor");
+                checkFiniteScalar(
+                    den, "Aitken denominator", "thermophysicalPredictor");
+                checkFiniteScalar(
+                    scale, "Aitken scale", "thermophysicalPredictor");
 
                 // Degenerate history gives an ordinary Picard step.
                 scalar omega = 1;
-                if (den > SMALL*scale)
+                if (den > SMALL * scale)
                 {
-                    omega = -omegaPrev*(num/den);
-                    checkFiniteScalar(omega, "Aitken omega", "thermophysicalPredictor");
+                    omega = -omegaPrev * (num / den);
+                    checkFiniteScalar(
+                        omega, "Aitken omega", "thermophysicalPredictor");
                     omega = max(scalar(0.2), min(omega, scalar(1.2)));
-                    he = heStart + omega*heDisplCurr;
+                    he = heStart + omega * heDisplCurr;
                 }
                 omegaPrev = omega;
                 if (openPDACLogLevel(mesh().time()) >= 2)
@@ -379,7 +383,8 @@ void Foam::solvers::OpenPDAC::thermophysicalPredictor()
         if (openPDACLogLevel(mesh().time()) >= 2)
         {
             Info << "Iteration " << Ecorr + 1
-                 << " Check for initial Energy Residual " << checkResidual << endl;
+                 << " Check for initial Energy Residual " << checkResidual
+                 << endl;
         }
 
         // If linear residuals are small enough, break the inner loop

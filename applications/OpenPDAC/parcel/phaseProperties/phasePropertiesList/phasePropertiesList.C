@@ -28,24 +28,16 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::phasePropertiesList::phasePropertiesList()
-:
-    props_(),
-    phaseTypeNames_(),
-    stateLabels_()
-{}
+: props_(), phaseTypeNames_(), stateLabels_()
+{
+}
 
 
-Foam::phasePropertiesList::phasePropertiesList
-(
-    Istream& is,
-    const wordList& gasNames,
-    const wordList& liquidNames,
-    const wordList& solidNames
-)
-:
-    props_(is),
-    phaseTypeNames_(),
-    stateLabels_()
+Foam::phasePropertiesList::phasePropertiesList(Istream& is,
+                                               const wordList& gasNames,
+                                               const wordList& liquidNames,
+                                               const wordList& solidNames)
+: props_(is), phaseTypeNames_(), stateLabels_()
 {
     forAll(props_, i)
     {
@@ -64,8 +56,7 @@ Foam::phasePropertiesList::phasePropertiesList
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::phasePropertiesList::~phasePropertiesList()
-{}
+Foam::phasePropertiesList::~phasePropertiesList() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -89,10 +80,7 @@ const Foam::wordList& Foam::phasePropertiesList::stateLabels() const
 }
 
 
-Foam::label Foam::phasePropertiesList::size() const
-{
-    return props_.size();
-}
+Foam::label Foam::phasePropertiesList::size() const { return props_.size(); }
 
 
 const Foam::phaseProperties&

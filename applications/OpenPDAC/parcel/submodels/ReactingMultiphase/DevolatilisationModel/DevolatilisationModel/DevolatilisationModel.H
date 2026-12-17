@@ -51,55 +51,42 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class DevolatilisationModel
-:
-    public CloudSubModelBase<CloudType>
+class DevolatilisationModel : public CloudSubModelBase<CloudType>
 {
 protected:
-
     // Protected data
 
-        //- Mass of lagrangian phase converted
-        scalar dMass_;
+    //- Mass of lagrangian phase converted
+    scalar dMass_;
 
 
 public:
-
     //- Runtime type information
     TypeName("devolatilisationModel");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        DevolatilisationModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            CloudType& owner
-        ),
-        (dict, owner)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 DevolatilisationModel,
+                                 dictionary,
+                                 (const dictionary& dict, CloudType& owner),
+                                 (dict, owner));
 
 
     // Constructors
 
-        //- Construct null from owner
-        DevolatilisationModel(CloudType& owner);
+    //- Construct null from owner
+    DevolatilisationModel(CloudType& owner);
 
-        //- Construct from dictionary
-        DevolatilisationModel
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& type
-        );
+    //- Construct from dictionary
+    DevolatilisationModel(const dictionary& dict,
+                          CloudType& owner,
+                          const word& type);
 
-        //- Construct copy
-        DevolatilisationModel(const DevolatilisationModel<CloudType>& dm);
+    //- Construct copy
+    DevolatilisationModel(const DevolatilisationModel<CloudType>& dm);
 
-        //- Construct and return a clone
-        virtual autoPtr<DevolatilisationModel<CloudType>> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<DevolatilisationModel<CloudType>> clone() const = 0;
 
 
     //- Destructor
@@ -107,39 +94,34 @@ public:
 
 
     //- Selector
-    static autoPtr<DevolatilisationModel<CloudType>> New
-    (
-        const dictionary& dict,
-        CloudType& owner
-    );
+    static autoPtr<DevolatilisationModel<CloudType>> New(const dictionary& dict,
+                                                         CloudType& owner);
 
 
     // Member Functions
 
-        //- Update model
-        virtual void calculate
-        (
-            const typename CloudType::parcelType& p,
-            const typename CloudType::parcelType::trackingData& td,
-            const scalar dt,
-            const scalar mass0,
-            const scalar mass,
-            const scalar T,
-            const scalarField& YGasEff,
-            const scalarField& YLiquidEff,
-            const scalarField& YSolidEff,
-            label& canReact,
-            scalarField& dMassDV
-        ) const = 0;
+    //- Update model
+    virtual void
+    calculate(const typename CloudType::parcelType& p,
+              const typename CloudType::parcelType::trackingData& td,
+              const scalar dt,
+              const scalar mass0,
+              const scalar mass,
+              const scalar T,
+              const scalarField& YGasEff,
+              const scalarField& YLiquidEff,
+              const scalarField& YSolidEff,
+              label& canReact,
+              scalarField& dMassDV) const = 0;
 
-        //- Add to devolatilisation mass
-        void addToDevolatilisationMass(const scalar dMass);
+    //- Add to devolatilisation mass
+    void addToDevolatilisationMass(const scalar dMass);
 
 
-        // I-O
+    // I-O
 
-            //- Write injection info to stream
-            virtual void info(Ostream& os);
+    //- Write injection info to stream
+    virtual void info(Ostream& os);
 };
 
 
@@ -153,18 +135,12 @@ public:
                                                                                \
     typedef Foam::CloudType::reactingMultiphaseCloudType                       \
         reactingMultiphaseCloudType;                                           \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::DevolatilisationModel<reactingMultiphaseCloudType>,              \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::DevolatilisationModel<reactingMultiphaseCloudType>, 0);          \
     namespace Foam                                                             \
     {                                                                          \
-        defineTemplateRunTimeSelectionTable                                    \
-        (                                                                      \
-            DevolatilisationModel<reactingMultiphaseCloudType>,                \
-            dictionary                                                         \
-        );                                                                     \
+    defineTemplateRunTimeSelectionTable(                                       \
+        DevolatilisationModel<reactingMultiphaseCloudType>, dictionary);       \
     }
 
 
@@ -172,19 +148,18 @@ public:
                                                                                \
     typedef Foam::CloudType::reactingMultiphaseCloudType                       \
         reactingMultiphaseCloudType;                                           \
-    defineNamedTemplateTypeNameAndDebug                                        \
-        (Foam::SS<reactingMultiphaseCloudType>, 0);                            \
+    defineNamedTemplateTypeNameAndDebug(Foam::SS<reactingMultiphaseCloudType>, \
+                                        0);                                    \
                                                                                \
     Foam::DevolatilisationModel<reactingMultiphaseCloudType>::                 \
-        adddictionaryConstructorToTable                                        \
-        <Foam::SS<reactingMultiphaseCloudType>>                                \
-        add##SS##CloudType##reactingMultiphaseCloudType##ConstructorToTable_;
+        adddictionaryConstructorToTable<Foam::SS<reactingMultiphaseCloudType>> \
+            add##SS##CloudType##reactingMultiphaseCloudType##ConstructorToTable_;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "DevolatilisationModel.C"
+#include "DevolatilisationModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

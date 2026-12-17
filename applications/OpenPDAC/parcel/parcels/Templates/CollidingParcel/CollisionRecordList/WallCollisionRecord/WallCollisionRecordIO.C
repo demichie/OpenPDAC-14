@@ -30,16 +30,11 @@ License
 
 template<class Type>
 Foam::WallCollisionRecord<Type>::WallCollisionRecord(Istream& is)
-:
-    accessed_(is),
-    pRel_(is),
-    data_(is)
+: accessed_(is), pRel_(is), data_(is)
 {
     // Check state of Istream
-    is.check
-    (
-        "Foam::WallCollisionRecord<Type>::WallCollisionRecord(Foam::Istream&)"
-    );
+    is.check(
+        "Foam::WallCollisionRecord<Type>::WallCollisionRecord(Foam::Istream&)");
 }
 
 
@@ -48,36 +43,27 @@ Foam::WallCollisionRecord<Type>::WallCollisionRecord(Istream& is)
 template<class Type>
 Foam::Istream& Foam::operator>>(Istream& is, WallCollisionRecord<Type>& wCR)
 {
-    is  >> wCR.accessed_ >> wCR.pRel_ >> wCR.data_;
+    is >> wCR.accessed_ >> wCR.pRel_ >> wCR.data_;
 
     // Check state of Istream
-    is.check
-    (
+    is.check(
         "Foam::Istream&"
-        "Foam::operator>>(Foam::Istream&, Foam::WallCollisionRecord<Type>&)"
-    );
+        "Foam::operator>>(Foam::Istream&, Foam::WallCollisionRecord<Type>&)");
 
     return is;
 }
 
 
 template<class Type>
-Foam::Ostream& Foam::operator<<
-(
-    Ostream& os,
-    const WallCollisionRecord<Type>& wCR
-)
+Foam::Ostream& Foam::operator<<(Ostream& os,
+                                const WallCollisionRecord<Type>& wCR)
 {
-    os  << wCR.accessed_
-        << token::SPACE << wCR.pRel_
-        << token::SPACE << wCR.data_;
+    os << wCR.accessed_ << token::SPACE << wCR.pRel_ << token::SPACE
+       << wCR.data_;
 
     // Check state of Ostream
-    os.check
-    (
-        "Foam::Ostream& Foam::operator<<(Foam::Ostream&, "
-        "const Foam::WallCollisionRecord<Type>&)"
-    );
+    os.check("Foam::Ostream& Foam::operator<<(Foam::Ostream&, "
+             "const Foam::WallCollisionRecord<Type>&)");
 
     return os;
 }

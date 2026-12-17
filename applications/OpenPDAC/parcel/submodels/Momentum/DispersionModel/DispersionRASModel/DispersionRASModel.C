@@ -44,10 +44,10 @@ Foam::DispersionRASModel<CloudType>::kModel() const
     }
     else
     {
-        FatalErrorInFunction
-            << "Turbulence model not found in mesh database" << nl
-            << "Database objects include: " << obr.sortedToc()
-            << abort(FatalError);
+        FatalErrorInFunction << "Turbulence model not found in mesh database"
+                             << nl
+                             << "Database objects include: " << obr.sortedToc()
+                             << abort(FatalError);
 
         return tmp<volScalarField>(nullptr);
     }
@@ -69,10 +69,10 @@ Foam::DispersionRASModel<CloudType>::epsilonModel() const
     }
     else
     {
-        FatalErrorInFunction
-            << "Turbulence model not found in mesh database" << nl
-            << "Database objects include: " << obr.sortedToc()
-            << abort(FatalError);
+        FatalErrorInFunction << "Turbulence model not found in mesh database"
+                             << nl
+                             << "Database objects include: " << obr.sortedToc()
+                             << abort(FatalError);
 
         return tmp<volScalarField>(nullptr);
     }
@@ -82,31 +82,19 @@ Foam::DispersionRASModel<CloudType>::epsilonModel() const
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::DispersionRASModel<CloudType>::DispersionRASModel
-(
-    const dictionary&,
-    CloudType& owner
-)
-:
-    DispersionModel<CloudType>(owner),
-    kPtr_(nullptr),
-    ownK_(false),
-    epsilonPtr_(nullptr),
-    ownEpsilon_(false)
-{}
+Foam::DispersionRASModel<CloudType>::DispersionRASModel(const dictionary&,
+                                                        CloudType& owner)
+: DispersionModel<CloudType>(owner), kPtr_(nullptr), ownK_(false),
+  epsilonPtr_(nullptr), ownEpsilon_(false)
+{
+}
 
 
 template<class CloudType>
-Foam::DispersionRASModel<CloudType>::DispersionRASModel
-(
-    const DispersionRASModel<CloudType>& dm
-)
-:
-    DispersionModel<CloudType>(dm),
-    kPtr_(dm.kPtr_),
-    ownK_(dm.ownK_),
-    epsilonPtr_(dm.epsilonPtr_),
-    ownEpsilon_(dm.ownEpsilon_)
+Foam::DispersionRASModel<CloudType>::DispersionRASModel(
+    const DispersionRASModel<CloudType>& dm)
+: DispersionModel<CloudType>(dm), kPtr_(dm.kPtr_), ownK_(dm.ownK_),
+  epsilonPtr_(dm.epsilonPtr_), ownEpsilon_(dm.ownEpsilon_)
 {
     dm.ownK_ = false;
     dm.ownEpsilon_ = false;

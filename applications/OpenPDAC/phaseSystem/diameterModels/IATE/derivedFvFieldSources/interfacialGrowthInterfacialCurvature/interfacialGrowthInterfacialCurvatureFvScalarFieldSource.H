@@ -58,46 +58,32 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 class interfacialGrowthInterfacialCurvatureFvScalarFieldSource
-:
-    public fvScalarFieldSource
+: public fvScalarFieldSource
 {
 public:
-
     //- Runtime type information
     TypeName("interfacialGrowthInterfacialCurvature");
 
 
     // Constructors
 
-        //- Construct from internal field and dictionary
-        interfacialGrowthInterfacialCurvatureFvScalarFieldSource
-        (
-            const DimensionedField<scalar, fvMesh>&,
-            const dictionary& dict
-        );
+    //- Construct from internal field and dictionary
+    interfacialGrowthInterfacialCurvatureFvScalarFieldSource(
+        const DimensionedField<scalar, fvMesh>&, const dictionary& dict);
 
-        //- Copy constructor setting internal field reference
-        interfacialGrowthInterfacialCurvatureFvScalarFieldSource
-        (
-            const interfacialGrowthInterfacialCurvatureFvScalarFieldSource&,
-            const DimensionedField<scalar, fvMesh>&
-        );
+    //- Copy constructor setting internal field reference
+    interfacialGrowthInterfacialCurvatureFvScalarFieldSource(
+        const interfacialGrowthInterfacialCurvatureFvScalarFieldSource&,
+        const DimensionedField<scalar, fvMesh>&);
 
-        //- Construct and return a clone setting internal field reference
-        virtual autoPtr<fvScalarFieldSource> clone
-        (
-            const DimensionedField<scalar, fvMesh>& iF
-        ) const
-        {
-            return autoPtr<fvScalarFieldSource>
-            (
-                new interfacialGrowthInterfacialCurvatureFvScalarFieldSource
-                (
-                    *this,
-                    iF
-                )
-            );
-        }
+    //- Construct and return a clone setting internal field reference
+    virtual autoPtr<fvScalarFieldSource>
+    clone(const DimensionedField<scalar, fvMesh>& iF) const
+    {
+        return autoPtr<fvScalarFieldSource>(
+            new interfacialGrowthInterfacialCurvatureFvScalarFieldSource(*this,
+                                                                         iF));
+    }
 
 
     //- Destructor
@@ -106,29 +92,23 @@ public:
 
     // Member Functions
 
-        //- Return the source value
-        virtual tmp<DimensionedField<scalar, fvMesh>> sourceValue
-        (
-            const fvSource& model,
-            const DimensionedField<scalar, fvMesh>& source
-        ) const;
+    //- Return the source value
+    virtual tmp<DimensionedField<scalar, fvMesh>>
+    sourceValue(const fvSource& model,
+                const DimensionedField<scalar, fvMesh>& source) const;
 
-        //- Return the internal coefficient
-        virtual tmp<DimensionedField<scalar, fvMesh>> internalCoeff
-        (
-            const fvSource& model,
-            const DimensionedField<scalar, fvMesh>& source
-        ) const;
+    //- Return the internal coefficient
+    virtual tmp<DimensionedField<scalar, fvMesh>>
+    internalCoeff(const fvSource& model,
+                  const DimensionedField<scalar, fvMesh>& source) const;
 
-        //- Return the source coefficient
-        virtual tmp<DimensionedField<scalar, fvMesh>> sourceCoeff
-        (
-            const fvSource& model,
-            const DimensionedField<scalar, fvMesh>& source
-        ) const;
+    //- Return the source coefficient
+    virtual tmp<DimensionedField<scalar, fvMesh>>
+    sourceCoeff(const fvSource& model,
+                const DimensionedField<scalar, fvMesh>& source) const;
 
-        //- Write
-        virtual void write(Ostream&) const;
+    //- Write
+    virtual void write(Ostream&) const;
 };
 
 

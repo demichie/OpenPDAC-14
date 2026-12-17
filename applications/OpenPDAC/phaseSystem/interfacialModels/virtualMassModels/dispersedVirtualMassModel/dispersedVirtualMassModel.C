@@ -28,22 +28,21 @@ License
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::virtualMassModels::dispersedVirtualMassModel::dispersedVirtualMassModel
-(
+Foam::virtualMassModels::dispersedVirtualMassModel::dispersedVirtualMassModel(
     const dictionary& dict,
     const phaseInterface& interface,
-    const bool registerObject
-)
-:
-    virtualMassModel(dict, interface, registerObject),
-    interface_(interface.modelCast<virtualMassModel, dispersedPhaseInterface>())
-{}
+    const bool registerObject)
+: virtualMassModel(dict, interface, registerObject),
+  interface_(interface.modelCast<virtualMassModel, dispersedPhaseInterface>())
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 Foam::virtualMassModels::dispersedVirtualMassModel::~dispersedVirtualMassModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -51,19 +50,15 @@ Foam::virtualMassModels::dispersedVirtualMassModel::~dispersedVirtualMassModel()
 Foam::tmp<Foam::volScalarField>
 Foam::virtualMassModels::dispersedVirtualMassModel::Ki() const
 {
-    return Cvm()*interface_.continuous().rho();
+    return Cvm() * interface_.continuous().rho();
 }
 
 
 Foam::tmp<Foam::volScalarField>
 Foam::virtualMassModels::dispersedVirtualMassModel::K() const
 {
-    return
-        max
-        (
-            interface_.dispersed(),
-            interface_.dispersed().residualAlpha()
-        )*Ki();
+    return max(interface_.dispersed(), interface_.dispersed().residualAlpha())
+         * Ki();
 }
 
 

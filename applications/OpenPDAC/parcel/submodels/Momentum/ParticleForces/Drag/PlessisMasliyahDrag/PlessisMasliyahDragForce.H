@@ -52,37 +52,29 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class PlessisMasliyahDragForce
-:
-    public DenseDragForce<CloudType>
+class PlessisMasliyahDragForce : public DenseDragForce<CloudType>
 {
 public:
-
     //- Runtime type information
     TypeName("PlessisMasliyahDrag");
 
 
     // Constructors
 
-        //- Construct from mesh
-        PlessisMasliyahDragForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict
-        );
+    //- Construct from mesh
+    PlessisMasliyahDragForce(CloudType& owner,
+                             const fvMesh& mesh,
+                             const dictionary& dict);
 
-        //- Construct copy
-        PlessisMasliyahDragForce(const PlessisMasliyahDragForce<CloudType>& df);
+    //- Construct copy
+    PlessisMasliyahDragForce(const PlessisMasliyahDragForce<CloudType>& df);
 
-        //- Construct and return a clone
-        virtual autoPtr<ParticleForce<CloudType>> clone() const
-        {
-            return autoPtr<ParticleForce<CloudType>>
-            (
-                new PlessisMasliyahDragForce<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<ParticleForce<CloudType>> clone() const
+    {
+        return autoPtr<ParticleForce<CloudType>>(
+            new PlessisMasliyahDragForce<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -91,18 +83,16 @@ public:
 
     // Member Functions
 
-        // Evaluation
+    // Evaluation
 
-            //- Calculate the coupled force
-            virtual forceSuSp calcCoupled
-            (
-                const typename CloudType::parcelType& p,
+    //- Calculate the coupled force
+    virtual forceSuSp
+    calcCoupled(const typename CloudType::parcelType& p,
                 const typename CloudType::parcelType::trackingData& td,
                 const scalar dt,
                 const scalar mass,
                 const scalar Re,
-                const scalar muc
-            ) const;
+                const scalar muc) const;
 };
 
 
@@ -113,7 +103,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "PlessisMasliyahDragForce.C"
+#include "PlessisMasliyahDragForce.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

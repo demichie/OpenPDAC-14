@@ -57,33 +57,26 @@ namespace swarmCorrections
                         Class TomiyamaSwarm Declaration
 \*---------------------------------------------------------------------------*/
 
-class TomiyamaSwarm
-:
-    public swarmCorrection
+class TomiyamaSwarm : public swarmCorrection
 {
     // Private Data
 
-        //- Residual phase fraction
-        const dimensionedScalar residualAlpha_;
+    //- Residual phase fraction
+    const dimensionedScalar residualAlpha_;
 
-        //- Constant exponent
-        const dimensionedScalar l_;
+    //- Constant exponent
+    const dimensionedScalar l_;
 
 
 public:
-
     //- Runtime type information
     TypeName("Tomiyama");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        TomiyamaSwarm
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    TomiyamaSwarm(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -92,8 +85,8 @@ public:
 
     // Member Functions
 
-        //- Swarm correction coefficient
-        virtual tmp<volScalarField> Cs() const;
+    //- Swarm correction coefficient
+    virtual tmp<volScalarField> Cs() const;
 };
 
 

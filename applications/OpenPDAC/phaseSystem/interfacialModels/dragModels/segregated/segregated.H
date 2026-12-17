@@ -56,37 +56,31 @@ namespace dragModels
                          Class segregated Declaration
 \*---------------------------------------------------------------------------*/
 
-class segregated
-:
-    public dragModel
+class segregated : public dragModel
 {
     // Private Data
 
-        //- Interface
-        const segregatedPhaseInterface interface_;
+    //- Interface
+    const segregatedPhaseInterface interface_;
 
-        //- M coefficient
-        const dimensionedScalar m_;
+    //- M coefficient
+    const dimensionedScalar m_;
 
-        //- N coefficient
-        const dimensionedScalar n_;
+    //- N coefficient
+    const dimensionedScalar n_;
 
 
 public:
-
     //- Runtime type information
     TypeName("segregated");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        segregated
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    //- Construct from a dictionary and an interface
+    segregated(const dictionary& dict,
+               const phaseInterface& interface,
+               const bool registerObject);
 
 
     //- Destructor
@@ -95,11 +89,11 @@ public:
 
     // Member Functions
 
-        //- The drag function used in the momentum equation
-        virtual tmp<volScalarField> K() const;
+    //- The drag function used in the momentum equation
+    virtual tmp<volScalarField> K() const;
 
-        //- The drag function Kf used in the face-momentum equations
-        virtual tmp<surfaceScalarField> Kf() const;
+    //- The drag function Kf used in the face-momentum equations
+    virtual tmp<surfaceScalarField> Kf() const;
 };
 
 

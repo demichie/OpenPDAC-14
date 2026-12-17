@@ -29,16 +29,12 @@ License
 
 template<class CloudType>
 Foam::autoPtr<Foam::AtomisationModel<CloudType>>
-Foam::AtomisationModel<CloudType>::New
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::AtomisationModel<CloudType>::New(const dictionary& dict, CloudType& owner)
 {
     const word atomisationModelType(dict.lookup("atomisationModel"));
 
-    Info<< indentOrNl
-        << "Selecting atomisation model " << atomisationModelType << endl;
+    Info << indentOrNl << "Selecting atomisation model " << atomisationModelType
+         << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(atomisationModelType);
@@ -46,11 +42,9 @@ Foam::AtomisationModel<CloudType>::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalErrorInFunction
-            << "Unknown atomisation model type "
-            << atomisationModelType << nl << nl
-            << "Valid atomisation model types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+            << "Unknown atomisation model type " << atomisationModelType << nl
+            << nl << "Valid atomisation model types are:" << nl
+            << dictionaryConstructorTablePtr_->sortedToc() << exit(FatalError);
     }
 
     return autoPtr<AtomisationModel<CloudType>>(cstrIter()(dict, owner));

@@ -29,20 +29,18 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(integrationScheme, 0);
-    defineRunTimeSelectionTable(integrationScheme, word);
+defineTypeNameAndDebug(integrationScheme, 0);
+defineRunTimeSelectionTable(integrationScheme, word);
 }
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::integrationScheme::integrationScheme()
-{}
+Foam::integrationScheme::integrationScheme() {}
 
 
 // * * * * * * * * * * * * * * * * Destructor    * * * * * * * * * * * * * * //
 
-Foam::integrationScheme::~integrationScheme()
-{}
+Foam::integrationScheme::~integrationScheme() {}
 
 
 // ************************************************************************* //

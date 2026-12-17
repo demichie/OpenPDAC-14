@@ -50,11 +50,8 @@ Foam::momentumParcelInjectionData::momentumParcelInjectionData(Istream& is)
 
 // * * * * * * * * * * * * * * * IOstream Operators  * * * * * * * * * * * * //
 
-Foam::Ostream& Foam::operator<<
-(
-    Ostream& os,
-    const momentumParcelInjectionData& data
-)
+Foam::Ostream& Foam::operator<<(Ostream& os,
+                                const momentumParcelInjectionData& data)
 {
     os << data.x_ << data.U_ << data.d_ << data.rho_ << data.mDot_;
 

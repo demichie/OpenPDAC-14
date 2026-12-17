@@ -33,8 +33,8 @@ Foam::kineticTheoryModels::frictionalStressModel::New(const dictionary& dict)
 {
     const word frictionalStressModelType(dict.lookup("frictionalStressModel"));
 
-    Info<< indentOrNl << "Selecting " << typeName << ' '
-        << frictionalStressModelType << endl;
+    Info << indentOrNl << "Selecting " << typeName << ' '
+         << frictionalStressModelType << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(frictionalStressModelType);

@@ -28,14 +28,10 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
-Foam::MPPICParcel<ParcelType>::MPPICParcel
-(
-    const MPPICParcel<ParcelType>& p
-)
-:
-    ParcelType(p),
-    id_(p.id_)
-{}
+Foam::MPPICParcel<ParcelType>::MPPICParcel(const MPPICParcel<ParcelType>& p)
+: ParcelType(p), id_(p.id_)
+{
+}
 
 
 // * * * * * * * * * * * * * * IOStream operators  * * * * * * * * * * * * * //

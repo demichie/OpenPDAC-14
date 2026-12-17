@@ -91,23 +91,22 @@ public:
     // Member Functions
 
     //- Read the coefficients from the optional model sub-dictionary
-    //  of the given dictionary        
+    //  of the given dictionary
     bool read(const dictionary& dict);
 
-    //- Coefficients of the total pressure law (excluding shared mixture fields).
+    //- Coefficients of the total pressure law (excluding shared mixture
+    // fields).
     virtual scalarList pressureLawCoeffs() const { return {}; }
 
-    virtual tmp<volScalarField> totalPressure(
-        const volScalarField& solids,
-        const dimensionedScalar& alphaMinFriction,
-        const volScalarField& packing
-    ) const = 0;
+    virtual tmp<volScalarField>
+    totalPressure(const volScalarField& solids,
+                  const dimensionedScalar& alphaMinFriction,
+                  const volScalarField& packing) const = 0;
 
-    virtual tmp<volScalarField> totalPressureSlope(
-        const volScalarField& solids,
-        const dimensionedScalar& alphaMinFriction,
-        const volScalarField& packing
-    ) const = 0;
+    virtual tmp<volScalarField>
+    totalPressureSlope(const volScalarField& solids,
+                       const dimensionedScalar& alphaMinFriction,
+                       const volScalarField& packing) const = 0;
 
     tmp<volScalarField>
     frictionalPressure(const phaseModel& phase,

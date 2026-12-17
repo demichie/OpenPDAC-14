@@ -34,31 +34,18 @@ License
 template<class CloudType>
 void Foam::SprayCloud<CloudType>::setModels()
 {
-    atomisationModel_.reset
-    (
-        AtomisationModel<SprayCloud<CloudType>>::New
-        (
-            this->subModelProperties(),
-            *this
-        ).ptr()
-    );
+    atomisationModel_.reset(AtomisationModel<SprayCloud<CloudType>>::New(
+                                this->subModelProperties(), *this)
+                                .ptr());
 
-    breakupModel_.reset
-    (
-        BreakupModel<SprayCloud<CloudType>>::New
-        (
-            this->subModelProperties(),
-            *this
-        ).ptr()
-    );
+    breakupModel_.reset(BreakupModel<SprayCloud<CloudType>>::New(
+                            this->subModelProperties(), *this)
+                            .ptr());
 }
 
 
 template<class CloudType>
-void Foam::SprayCloud<CloudType>::cloudReset
-(
-    SprayCloud<CloudType>& c
-)
+void Foam::SprayCloud<CloudType>::cloudReset(SprayCloud<CloudType>& c)
 {
     CloudType::cloudReset(c);
 
@@ -70,20 +57,14 @@ void Foam::SprayCloud<CloudType>::cloudReset
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::SprayCloud<CloudType>::SprayCloud
-(
-    const word& cloudName,
-    const volScalarField& rho,
-    const volVectorField& U,
-    const dimensionedVector& g,
-    const fluidThermo& carrierThermo,
-    bool readFields
-)
-:
-    CloudType(cloudName, rho, U, g, carrierThermo, false),
-    cloudCopyPtr_(nullptr),
-    atomisationModel_(nullptr),
-    breakupModel_(nullptr)
+Foam::SprayCloud<CloudType>::SprayCloud(const word& cloudName,
+                                        const volScalarField& rho,
+                                        const volVectorField& U,
+                                        const dimensionedVector& g,
+                                        const fluidThermo& carrierThermo,
+                                        bool readFields)
+: CloudType(cloudName, rho, U, g, carrierThermo, false), cloudCopyPtr_(nullptr),
+  atomisationModel_(nullptr), breakupModel_(nullptr)
 {
     setModels();
 
@@ -101,48 +82,37 @@ Foam::SprayCloud<CloudType>::SprayCloud
 
 
 template<class CloudType>
-Foam::SprayCloud<CloudType>::SprayCloud
-(
-    SprayCloud<CloudType>& c,
-    const word& name
-)
-:
-    CloudType(c, name),
-    cloudCopyPtr_(nullptr),
-    atomisationModel_(c.atomisationModel_->clone()),
-    breakupModel_(c.breakupModel_->clone())
-{}
+Foam::SprayCloud<CloudType>::SprayCloud(SprayCloud<CloudType>& c,
+                                        const word& name)
+: CloudType(c, name), cloudCopyPtr_(nullptr),
+  atomisationModel_(c.atomisationModel_->clone()),
+  breakupModel_(c.breakupModel_->clone())
+{
+}
 
 
 template<class CloudType>
-Foam::SprayCloud<CloudType>::SprayCloud
-(
-    const fvMesh& mesh,
-    const word& name,
-    const SprayCloud<CloudType>& c
-)
-:
-    CloudType(mesh, name, c),
-    cloudCopyPtr_(nullptr),
-    atomisationModel_(nullptr),
-    breakupModel_(nullptr)
-{}
+Foam::SprayCloud<CloudType>::SprayCloud(const fvMesh& mesh,
+                                        const word& name,
+                                        const SprayCloud<CloudType>& c)
+: CloudType(mesh, name, c), cloudCopyPtr_(nullptr), atomisationModel_(nullptr),
+  breakupModel_(nullptr)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::SprayCloud<CloudType>::~SprayCloud()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::SprayCloud<CloudType>::setParcelThermoProperties
-(
-    parcelType& parcel
-)
+void Foam::SprayCloud<CloudType>::setParcelThermoProperties(parcelType& parcel)
 {
     CloudType::setParcelThermoProperties(parcel);
 
@@ -161,11 +131,8 @@ void Foam::SprayCloud<CloudType>::setParcelThermoProperties
 
 
 template<class CloudType>
-void Foam::SprayCloud<CloudType>::checkParcelProperties
-(
-    parcelType& parcel,
-    const label injectori
-)
+void Foam::SprayCloud<CloudType>::checkParcelProperties(parcelType& parcel,
+                                                        const label injectori)
 {
     CloudType::checkParcelProperties(parcel, injectori);
 
@@ -186,13 +153,8 @@ void Foam::SprayCloud<CloudType>::checkParcelProperties
 template<class CloudType>
 void Foam::SprayCloud<CloudType>::storeState()
 {
-    cloudCopyPtr_.reset
-    (
-        static_cast<SprayCloud<CloudType>*>
-        (
-            clone(this->name() + "Copy").ptr()
-        )
-    );
+    cloudCopyPtr_.reset(static_cast<SprayCloud<CloudType>*>(
+        clone(this->name() + "Copy").ptr()));
 }
 
 
@@ -220,14 +182,14 @@ template<class CloudType>
 void Foam::SprayCloud<CloudType>::info()
 {
     CloudType::info();
-    scalar d32 = 1.0e+6*this->Dij(3, 2);
-    scalar d10 = 1.0e+6*this->Dij(1, 0);
-    scalar dMax = 1.0e+6*max(scalar(0), this->Dmax());
+    scalar d32 = 1.0e+6 * this->Dij(3, 2);
+    scalar d10 = 1.0e+6 * this->Dij(1, 0);
+    scalar dMax = 1.0e+6 * max(scalar(0), this->Dmax());
     scalar pen = this->penetration(0.95);
 
-    Info<< "    D10, D32, Dmax (mu)             = " << d10 << ", " << d32
-        << ", " << dMax << nl
-        << "    Liquid penetration 95% mass (m) = " << pen << endl;
+    Info << "    D10, D32, Dmax (mu)             = " << d10 << ", " << d32
+         << ", " << dMax << nl
+         << "    Liquid penetration 95% mass (m) = " << pen << endl;
 }
 
 

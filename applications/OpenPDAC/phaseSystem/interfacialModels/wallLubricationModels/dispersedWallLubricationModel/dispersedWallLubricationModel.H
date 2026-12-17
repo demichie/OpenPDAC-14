@@ -50,28 +50,21 @@ namespace wallLubricationModels
                           Class dispersedWallLubricationModel Declaration
 \*---------------------------------------------------------------------------*/
 
-class dispersedWallLubricationModel
-:
-    public wallLubricationModel
+class dispersedWallLubricationModel : public wallLubricationModel
 {
 protected:
-
     // Protected data
 
-        //- Interface
-        const dispersedPhaseInterface interface_;
+    //- Interface
+    const dispersedPhaseInterface interface_;
 
 
 public:
-
     // Constructors
 
-        // Construct from a dictionary and an interface
-        dispersedWallLubricationModel
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    // Construct from a dictionary and an interface
+    dispersedWallLubricationModel(const dictionary& dict,
+                                  const phaseInterface& interface);
 
 
     //- Destructor
@@ -80,15 +73,15 @@ public:
 
     // Member Functions
 
-        //- Return phase-intensive wall lubrication force. Note that this is
-        //  signed relative to dispersed-continuous, not phase1-phase2.
-        virtual tmp<volVectorField> Fi() const = 0;
+    //- Return phase-intensive wall lubrication force. Note that this is
+    //  signed relative to dispersed-continuous, not phase1-phase2.
+    virtual tmp<volVectorField> Fi() const = 0;
 
-        //- Return wall lubrication force
-        virtual tmp<volVectorField> F() const;
+    //- Return wall lubrication force
+    virtual tmp<volVectorField> F() const;
 
-        //- Return face wall lubrication force
-        virtual tmp<surfaceScalarField> Ff() const;
+    //- Return face wall lubrication force
+    virtual tmp<surfaceScalarField> Ff() const;
 };
 
 

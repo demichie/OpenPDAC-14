@@ -62,24 +62,17 @@ namespace liftModels
                            Class Moraga Declaration
 \*---------------------------------------------------------------------------*/
 
-class Moraga
-:
-    public dispersedLiftModel
+class Moraga : public dispersedLiftModel
 {
 public:
-
     //- Runtime type information
     TypeName("Moraga");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        Moraga
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    Moraga(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -88,8 +81,8 @@ public:
 
     // Member Functions
 
-        //- Lift coefficient
-        virtual tmp<volScalarField> Cl() const;
+    //- Lift coefficient
+    virtual tmp<volScalarField> Cl() const;
 };
 
 

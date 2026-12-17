@@ -51,37 +51,29 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class DistortedSphereDragForce
-:
-    public ParticleForce<CloudType>
+class DistortedSphereDragForce : public ParticleForce<CloudType>
 {
 public:
-
     //- Runtime type information
     TypeName("distortedSphereDrag");
 
 
     // Constructors
 
-        //- Construct from mesh
-        DistortedSphereDragForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict
-        );
+    //- Construct from mesh
+    DistortedSphereDragForce(CloudType& owner,
+                             const fvMesh& mesh,
+                             const dictionary& dict);
 
-        //- Construct copy
-        DistortedSphereDragForce(const DistortedSphereDragForce<CloudType>& df);
+    //- Construct copy
+    DistortedSphereDragForce(const DistortedSphereDragForce<CloudType>& df);
 
-        //- Construct and return a clone
-        virtual autoPtr<ParticleForce<CloudType>> clone() const
-        {
-            return autoPtr<ParticleForce<CloudType>>
-            (
-                new DistortedSphereDragForce<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<ParticleForce<CloudType>> clone() const
+    {
+        return autoPtr<ParticleForce<CloudType>>(
+            new DistortedSphereDragForce<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -90,18 +82,16 @@ public:
 
     // Member Functions
 
-        // Evaluation
+    // Evaluation
 
-            //- Calculate the coupled force
-            virtual forceSuSp calcCoupled
-            (
-                const typename CloudType::parcelType& p,
+    //- Calculate the coupled force
+    virtual forceSuSp
+    calcCoupled(const typename CloudType::parcelType& p,
                 const typename CloudType::parcelType::trackingData& td,
                 const scalar dt,
                 const scalar mass,
                 const scalar Re,
-                const scalar muc
-            ) const;
+                const scalar muc) const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -111,7 +101,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "DistortedSphereDragForce.C"
+#include "DistortedSphereDragForce.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

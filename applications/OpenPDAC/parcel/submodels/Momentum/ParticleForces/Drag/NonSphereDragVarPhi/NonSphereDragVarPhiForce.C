@@ -28,60 +28,52 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::NonSphereDragVarPhiForce<CloudType>::NonSphereDragVarPhiForce
-(
-    CloudType& owner,
-    const fvMesh& mesh,
-    const dictionary& dict
-)
-:
-    ParticleForce<CloudType>(owner, mesh, dict, typeName, true)
-{}
+Foam::NonSphereDragVarPhiForce<CloudType>::NonSphereDragVarPhiForce(
+    CloudType& owner, const fvMesh& mesh, const dictionary& dict)
+: ParticleForce<CloudType>(owner, mesh, dict, typeName, true)
+{
+}
 
 
 template<class CloudType>
-Foam::NonSphereDragVarPhiForce<CloudType>::NonSphereDragVarPhiForce
-(
-    const NonSphereDragVarPhiForce<CloudType>& df
-)
-:
-    ParticleForce<CloudType>(df)
-{}
+Foam::NonSphereDragVarPhiForce<CloudType>::NonSphereDragVarPhiForce(
+    const NonSphereDragVarPhiForce<CloudType>& df)
+: ParticleForce<CloudType>(df)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::NonSphereDragVarPhiForce<CloudType>::~NonSphereDragVarPhiForce()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::forceSuSp Foam::NonSphereDragVarPhiForce<CloudType>::calcCoupled
-(
+Foam::forceSuSp Foam::NonSphereDragVarPhiForce<CloudType>::calcCoupled(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
     const scalar mass,
     const scalar Re,
-    const scalar muc
-) const
+    const scalar muc) const
 {
 
-    const scalar a = exp(2.3288 - 6.4581*p.phi() 
-                                + 2.4486*sqr(p.phi()));
-    const scalar b = 0.0964 + 0.5565*p.phi();
-    const scalar c = exp(4.9050 - 13.8944*p.phi() 
-                         + 18.4222*sqr(p.phi()) - 10.2599*pow3(p.phi()));
-    const scalar d = exp(1.4681 + 12.2584*p.phi() 
-                         - 20.7322*sqr(p.phi()) + 15.8855*pow3(p.phi()));
+    const scalar a = exp(2.3288 - 6.4581 * p.phi() + 2.4486 * sqr(p.phi()));
+    const scalar b = 0.0964 + 0.5565 * p.phi();
+    const scalar c = exp(4.9050 - 13.8944 * p.phi() + 18.4222 * sqr(p.phi())
+                         - 10.2599 * pow3(p.phi()));
+    const scalar d = exp(1.4681 + 12.2584 * p.phi() - 20.7322 * sqr(p.phi())
+                         + 15.8855 * pow3(p.phi()));
 
     const scalar CdRe =
-        24*(1 + a*pow(Re, b)) + Re*c/(1 + d/(Re + rootVSmall));
+        24 * (1 + a * pow(Re, b)) + Re * c / (1 + d / (Re + rootVSmall));
 
-    return forceSuSp(Zero, mass*0.75*muc*CdRe/(p.rho()*sqr(p.d())));
+    return forceSuSp(Zero, mass * 0.75 * muc * CdRe / (p.rho() * sqr(p.d())));
 }
 
 

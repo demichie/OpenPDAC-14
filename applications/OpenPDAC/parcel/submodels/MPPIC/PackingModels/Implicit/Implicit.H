@@ -54,55 +54,49 @@ namespace PackingModels
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class Implicit
-:
-    public PackingModel<CloudType>
+class Implicit : public PackingModel<CloudType>
 {
     // Private data
 
-        //- Volume fraction field
-        volScalarField alpha_;
+    //- Volume fraction field
+    volScalarField alpha_;
 
-        //- Correction flux
-        tmp<surfaceScalarField> phiCorrect_;
+    //- Correction flux
+    tmp<surfaceScalarField> phiCorrect_;
 
-        //- Correction cell-centred velocity
-        tmp<volVectorField> uCorrect_;
+    //- Correction cell-centred velocity
+    tmp<volVectorField> uCorrect_;
 
-        //- Flag to indicate whether implicit limiting is applied
-        Switch applyLimiting_;
+    //- Flag to indicate whether implicit limiting is applied
+    Switch applyLimiting_;
 
-        //- Flag to indicate whether gravity is applied
-        Switch applyGravity_;
+    //- Flag to indicate whether gravity is applied
+    Switch applyGravity_;
 
-        //- Minimum stable volume fraction
-        scalar alphaMin_;
+    //- Minimum stable volume fraction
+    scalar alphaMin_;
 
-        //- Minimum stable density
-        scalar rhoMin_;
+    //- Minimum stable density
+    scalar rhoMin_;
 
 
 public:
-
     //- Runtime type information
     TypeName("implicit");
 
     // Constructors
 
-        //- Construct from components
-        Implicit(const dictionary& dict, CloudType& owner);
+    //- Construct from components
+    Implicit(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        Implicit(const Implicit<CloudType>& cm);
+    //- Construct copy
+    Implicit(const Implicit<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<PackingModel<CloudType>> clone() const
-        {
-            return autoPtr<PackingModel<CloudType>>
-            (
-                new Implicit<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<PackingModel<CloudType>> clone() const
+    {
+        return autoPtr<PackingModel<CloudType>>(new Implicit<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -111,15 +105,12 @@ public:
 
     // Member Functions
 
-        //- Calculate the inter particles stresses
-        virtual void cacheFields(const bool store);
+    //- Calculate the inter particles stresses
+    virtual void cacheFields(const bool store);
 
-        //- Calculate the velocity correction
-        virtual vector velocityCorrection
-        (
-            typename CloudType::parcelType& p,
-            const scalar deltaT
-        ) const;
+    //- Calculate the velocity correction
+    virtual vector velocityCorrection(typename CloudType::parcelType& p,
+                                      const scalar deltaT) const;
 };
 
 
@@ -131,7 +122,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "Implicit.C"
+#include "Implicit.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

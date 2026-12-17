@@ -57,40 +57,29 @@ namespace IATEsources
                  Class wakeEntrainmentCoalescence Declaration
 \*---------------------------------------------------------------------------*/
 
-class wakeEntrainmentCoalescence
-:
-    public IATEsource
+class wakeEntrainmentCoalescence : public IATEsource
 {
     // Private Data
 
-        dimensionedScalar Cwe_;
+    dimensionedScalar Cwe_;
 
 
 public:
-
     //- Runtime type information
     TypeName("wakeEntrainmentCoalescence");
 
     // Constructors
 
-        wakeEntrainmentCoalescence
-        (
-            const IATE& iate,
-            const dictionary& dict
-        );
+    wakeEntrainmentCoalescence(const IATE& iate, const dictionary& dict);
 
 
     //- Destructor
-    virtual ~wakeEntrainmentCoalescence()
-    {}
+    virtual ~wakeEntrainmentCoalescence() {}
 
 
     // Member Functions
 
-        virtual tmp<fvScalarMatrix> R
-        (
-            volScalarField& kappai
-        ) const;
+    virtual tmp<fvScalarMatrix> R(volScalarField& kappai) const;
 };
 
 

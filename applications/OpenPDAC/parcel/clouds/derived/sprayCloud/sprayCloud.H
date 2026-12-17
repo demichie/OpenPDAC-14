@@ -44,25 +44,9 @@ Description
 
 namespace Foam
 {
-    typedef ParcelCloud
-    <
-        SprayCloud
-        <
-            ReactingCloud
-            <
-                ThermoCloud
-                <
-                    MomentumCloud
-                    <
-                        ParcelCloudBase
-                        <
-                            sprayParcel
-                        >
-                    >
-                >
-            >
-        >
-    > sprayCloud;
+typedef ParcelCloud<SprayCloud<
+    ReactingCloud<ThermoCloud<MomentumCloud<ParcelCloudBase<sprayParcel>>>>>>
+    sprayCloud;
 }
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

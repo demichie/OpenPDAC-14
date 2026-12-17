@@ -29,27 +29,21 @@ License
 
 template<class CloudType>
 Foam::autoPtr<Foam::PairModel<CloudType>>
-Foam::PairModel<CloudType>::New
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::PairModel<CloudType>::New(const dictionary& dict, CloudType& owner)
 {
     const word pairModelType(dict.lookup("pairModel"));
 
-    Info<< indentOrNl << "Selecting pair model " << pairModelType << endl;
+    Info << indentOrNl << "Selecting pair model " << pairModelType << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(pairModelType);
 
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
-        FatalErrorInFunction
-            << "Unknown pair model type "
-            << pairModelType << nl << nl
-            << "Valid pair model types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+        FatalErrorInFunction << "Unknown pair model type " << pairModelType
+                             << nl << nl << "Valid pair model types are:" << nl
+                             << dictionaryConstructorTablePtr_->sortedToc()
+                             << exit(FatalError);
     }
 
     return autoPtr<PairModel<CloudType>>(cstrIter()(dict, owner));

@@ -50,28 +50,21 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class BasePhaseModel>
-class SolidThermalPhaseModel
-:
-    public BasePhaseModel
+class SolidThermalPhaseModel : public BasePhaseModel
 {
     // Thermophysical transport
 
-        //- Pointer to the solid thermophysical transport model
-        autoPtr<phaseSolidThermophysicalTransportModel>
-            thermophysicalTransport_;
+    //- Pointer to the solid thermophysical transport model
+    autoPtr<phaseSolidThermophysicalTransportModel> thermophysicalTransport_;
 
 
 public:
-
     // Constructors
 
-        SolidThermalPhaseModel
-        (
-            const phaseSystem& fluid,
-            const word& phaseName,
-            const bool referencePhase,
-            const label index
-        );
+    SolidThermalPhaseModel(const phaseSystem& fluid,
+                           const word& phaseName,
+                           const bool referencePhase,
+                           const label index);
 
 
     //- Destructor
@@ -80,26 +73,26 @@ public:
 
     // Member Functions
 
-        //- Return whether the phase is isothermal
-        virtual bool isothermal() const;
+    //- Return whether the phase is isothermal
+    virtual bool isothermal() const;
 
-        //- Correct the thermodynamics
-        virtual void correctThermo();
+    //- Correct the thermodynamics
+    virtual void correctThermo();
 
-        //- Predict the energy transport e.g. alphat
-        virtual void predictThermophysicalTransport();
+    //- Predict the energy transport e.g. alphat
+    virtual void predictThermophysicalTransport();
 
-        //- Correct the energy transport e.g. alphat
-        virtual void correctThermophysicalTransport();
+    //- Correct the energy transport e.g. alphat
+    virtual void correctThermophysicalTransport();
 
-        //- Return the effective thermal conductivity on a patch
-        virtual tmp<scalarField> kappaEff(const label patchi) const;
+    //- Return the effective thermal conductivity on a patch
+    virtual tmp<scalarField> kappaEff(const label patchi) const;
 
-        //- Return the source term for the energy equation
-        virtual tmp<fvScalarMatrix> divq(volScalarField& he) const;
+    //- Return the source term for the energy equation
+    virtual tmp<fvScalarMatrix> divq(volScalarField& he) const;
 
-        //- Return the enthalpy equation
-        virtual tmp<fvScalarMatrix> heEqn();
+    //- Return the enthalpy equation
+    virtual tmp<fvScalarMatrix> heEqn();
 };
 
 
@@ -110,7 +103,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "SolidThermalPhaseModel.C"
+#include "SolidThermalPhaseModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -29,20 +29,18 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(parcelCloudBase, 0);
+defineTypeNameAndDebug(parcelCloudBase, 0);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::parcelCloudBase::parcelCloudBase()
-{}
+Foam::parcelCloudBase::parcelCloudBase() {}
 
 
 // * * * * * * * * * * * * * * * *  Destructor   * * * * * * * * * * * * * * //
 
-Foam::parcelCloudBase::~parcelCloudBase()
-{}
+Foam::parcelCloudBase::~parcelCloudBase() {}
 
 
 // ************************************************************************* //

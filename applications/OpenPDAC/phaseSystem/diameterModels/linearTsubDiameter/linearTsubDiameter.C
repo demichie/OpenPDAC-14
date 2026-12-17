@@ -33,57 +33,41 @@ namespace Foam
 {
 namespace diameterModels
 {
-    defineTypeNameAndDebug(linearTsub, 0);
-    addToRunTimeSelectionTable(diameterModel, linearTsub, dictionary);
+defineTypeNameAndDebug(linearTsub, 0);
+addToRunTimeSelectionTable(diameterModel, linearTsub, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::diameterModels::linearTsub::linearTsub
-(
-    const dictionary& diameterProperties,
-    const phaseModel& phase
-)
-:
-    spherical(diameterProperties, phase),
-    liquidPhaseName_(diameterProperties.lookup("liquidPhase")),
-    d2_("d2", dimLength, diameterProperties, 0.0015),
-    Tsub2_("Tsub2", dimTemperature, diameterProperties, 0),
-    d1_("d1", dimLength, diameterProperties, 0.00015),
-    Tsub1_("Tsub1", dimTemperature, diameterProperties, 13.5),
-    saturationModelPtr_
-    (
-        saturationTemperatureModel::New
-        (
-            "saturationTemperature",
-            diameterProperties
-        ).ptr()
-    ),
-    d_
-    (
-        IOobject
-        (
-            IOobject::groupName("d", phase.name()),
-            phase.time().name(),
-            phase.mesh()
-        ),
-        phase.mesh(),
-        d1_
-    )
+Foam::diameterModels::linearTsub::linearTsub(
+    const dictionary& diameterProperties, const phaseModel& phase)
+: spherical(diameterProperties, phase),
+  liquidPhaseName_(diameterProperties.lookup("liquidPhase")),
+  d2_("d2", dimLength, diameterProperties, 0.0015),
+  Tsub2_("Tsub2", dimTemperature, diameterProperties, 0),
+  d1_("d1", dimLength, diameterProperties, 0.00015),
+  Tsub1_("Tsub1", dimTemperature, diameterProperties, 13.5),
+  saturationModelPtr_(saturationTemperatureModel::New("saturationTemperature",
+                                                      diameterProperties)
+                          .ptr()),
+  d_(IOobject(IOobject::groupName("d", phase.name()),
+              phase.time().name(),
+              phase.mesh()),
+     phase.mesh(),
+     d1_)
 {
-    Info<< "    d2: " << d2_.value() << endl
-        << "    Tsub2: " << Tsub2_.value() << endl
-        << "    d1: " << d1_.value() << endl
-        << "    Tsub1: " << Tsub1_.value() << endl;
+    Info << "    d2: " << d2_.value() << endl
+         << "    Tsub2: " << Tsub2_.value() << endl
+         << "    d1: " << d1_.value() << endl
+         << "    Tsub1: " << Tsub1_.value() << endl;
 }
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::diameterModels::linearTsub::~linearTsub()
-{}
+Foam::diameterModels::linearTsub::~linearTsub() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -98,22 +82,18 @@ void Foam::diameterModels::linearTsub::correct()
 {
     const phaseModel& liquid = phase().fluid().phases()[liquidPhaseName_];
 
-    const volScalarField Tsub
-    (
+    const volScalarField Tsub(
         saturationModelPtr_->Tsat(liquid.fluidThermo().p())
-      - liquid.thermo().T()
-    );
+        - liquid.thermo().T());
 
-    const volScalarField f((Tsub - Tsub1_)/(Tsub2_ - Tsub1_));
+    const volScalarField f((Tsub - Tsub1_) / (Tsub2_ - Tsub1_));
 
-    d_ = max(d1_, min(d2_, (1 - f)*d1_ + f*d2_));
+    d_ = max(d1_, min(d2_, (1 - f) * d1_ + f * d2_));
 }
 
 
-bool Foam::diameterModels::linearTsub::read
-(
-    const dictionary& diameterProperties
-)
+bool Foam::diameterModels::linearTsub::read(
+    const dictionary& diameterProperties)
 {
     diameterProperties.lookup("liquidPhase") >> liquidPhaseName_;
 
@@ -122,14 +102,9 @@ bool Foam::diameterModels::linearTsub::read
     d1_.readIfPresent(diameterProperties);
     Tsub1_.readIfPresent(diameterProperties);
 
-    saturationModelPtr_.reset
-    (
-        saturationTemperatureModel::New
-        (
-            "saturationTemperature",
-            diameterProperties
-        ).ptr()
-    );
+    saturationModelPtr_.reset(saturationTemperatureModel::New(
+                                  "saturationTemperature", diameterProperties)
+                                  .ptr());
 
     return true;
 }

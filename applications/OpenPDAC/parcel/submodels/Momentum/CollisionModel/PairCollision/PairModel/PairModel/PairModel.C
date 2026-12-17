@@ -28,31 +28,26 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::PairModel<CloudType>::PairModel
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& type
-)
-:
-    dict_(dict),
-    owner_(owner),
-    coeffDict_(dict.typeDict(type))
-{}
+Foam::PairModel<CloudType>::PairModel(const dictionary& dict,
+                                      CloudType& owner,
+                                      const word& type)
+: dict_(dict), owner_(owner), coeffDict_(dict.typeDict(type))
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::PairModel<CloudType>::~PairModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-const CloudType&
-Foam::PairModel<CloudType>::owner() const
+const CloudType& Foam::PairModel<CloudType>::owner() const
 {
     return owner_;
 }
@@ -66,8 +61,7 @@ const Foam::dictionary& Foam::PairModel<CloudType>::dict() const
 
 
 template<class CloudType>
-const Foam::dictionary&
-Foam::PairModel<CloudType>::typeDict() const
+const Foam::dictionary& Foam::PairModel<CloudType>::typeDict() const
 {
     return coeffDict_;
 }

@@ -38,24 +38,19 @@ namespace Foam
 {
 namespace functionObjects
 {
-    defineTypeNameAndDebug(phaseForces, 0);
-    addToRunTimeSelectionTable(functionObject, phaseForces, dictionary);
+defineTypeNameAndDebug(phaseForces, 0);
+addToRunTimeSelectionTable(functionObject, phaseForces, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::functionObjects::phaseForces::phaseForces
-(
-    const word& name,
-    const Time& runTime,
-    const dictionary& dict
-)
-:
-    fvMeshFunctionObject(name, runTime, dict),
-    phaseName_(dict.lookup<word>("phase")),
-    forceFields_(nullptr)
+Foam::functionObjects::phaseForces::phaseForces(const word& name,
+                                                const Time& runTime,
+                                                const dictionary& dict)
+: fvMeshFunctionObject(name, runTime, dict),
+  phaseName_(dict.lookup<word>("phase")), forceFields_(nullptr)
 {
     read(dict);
 }
@@ -63,8 +58,7 @@ Foam::functionObjects::phaseForces::phaseForces
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::functionObjects::phaseForces::~phaseForces()
-{}
+Foam::functionObjects::phaseForces::~phaseForces() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -99,132 +93,74 @@ bool Foam::functionObjects::phaseForces::execute()
 
             if (fluid.foundInterfacialModel<blendedDragModel>(interface))
             {
-                forceFields_().insert
-                (
+                forceFields_().insert(
                     dragModel::typeName,
-                    new volVectorField
-                    (
-                        IOobject
-                        (
-                            IOobject::groupName("dragForce", phase.name()),
-                            mesh_.time().name(),
-                            mesh_
-                        ),
+                    new volVectorField(
+                        IOobject(IOobject::groupName("dragForce", phase.name()),
+                                 mesh_.time().name(),
+                                 mesh_),
                         mesh_,
-                        dimensionedVector(dimForce/dimVolume, Zero)
-                    )
-                );
+                        dimensionedVector(dimForce / dimVolume, Zero)));
             }
 
             if (fluid.foundInterfacialModel<blendedVirtualMassModel>(interface))
             {
-                forceFields_().insert
-                (
+                forceFields_().insert(
                     virtualMassModel::typeName,
-                    new volVectorField
-                    (
-                        IOobject
-                        (
-                            IOobject::groupName
-                            (
-                                "virtualMassForce",
-                                phase.name()
-                            ),
-                            mesh_.time().name(),
-                            mesh_
-                        ),
+                    new volVectorField(
+                        IOobject(IOobject::groupName("virtualMassForce",
+                                                     phase.name()),
+                                 mesh_.time().name(),
+                                 mesh_),
                         mesh_,
-                        dimensionedVector(dimForce/dimVolume, Zero)
-                    )
-                );
+                        dimensionedVector(dimForce / dimVolume, Zero)));
             }
 
             if (fluid.foundInterfacialModel<blendedLiftModel>(interface))
             {
-                forceFields_().insert
-                (
+                forceFields_().insert(
                     liftModel::typeName,
-                    new volVectorField
-                    (
-                        IOobject
-                        (
-                            IOobject::groupName("liftForce", phase.name()),
-                            mesh_.time().name(),
-                            mesh_
-                        ),
+                    new volVectorField(
+                        IOobject(IOobject::groupName("liftForce", phase.name()),
+                                 mesh_.time().name(),
+                                 mesh_),
                         mesh_,
-                        dimensionedVector(dimForce/dimVolume, Zero)
-                    )
-                );
+                        dimensionedVector(dimForce / dimVolume, Zero)));
             }
 
-            if
-            (
-                fluid.foundInterfacialModel
-                <
-                    blendedWallLubricationModel
-                >(interface)
-            )
+            if (fluid.foundInterfacialModel<blendedWallLubricationModel>(
+                    interface))
             {
-                forceFields_().insert
-                (
+                forceFields_().insert(
                     wallLubricationModel::typeName,
-                    new volVectorField
-                    (
-                        IOobject
-                        (
-                            IOobject::groupName
-                            (
-                                "wallLubricationForce",
-                                phase.name()
-                            ),
-                            mesh_.time().name(),
-                            mesh_
-                        ),
+                    new volVectorField(
+                        IOobject(IOobject::groupName("wallLubricationForce",
+                                                     phase.name()),
+                                 mesh_.time().name(),
+                                 mesh_),
                         mesh_,
-                        dimensionedVector(dimForce/dimVolume, Zero)
-                    )
-                );
+                        dimensionedVector(dimForce / dimVolume, Zero)));
             }
 
-            if
-            (
-                fluid.foundInterfacialModel
-                <
-                    blendedTurbulentDispersionModel
-                >(interface)
-            )
+            if (fluid.foundInterfacialModel<blendedTurbulentDispersionModel>(
+                    interface))
             {
-                forceFields_().insert
-                (
+                forceFields_().insert(
                     turbulentDispersionModel::typeName,
-                    new volVectorField
-                    (
-                        IOobject
-                        (
-                            IOobject::groupName
-                            (
-                                "turbulentDispersionForce",
-                                phase.name()
-                            ),
-                            mesh_.time().name(),
-                            mesh_
-                        ),
+                    new volVectorField(
+                        IOobject(IOobject::groupName("turbulentDispersionForce",
+                                                     phase.name()),
+                                 mesh_.time().name(),
+                                 mesh_),
                         mesh_,
-                        dimensionedVector(dimForce/dimVolume, Zero)
-                    )
-                );
+                        dimensionedVector(dimForce / dimVolume, Zero)));
             }
         }
     }
 
     // Zero the force fields
-    forAllConstIter
-    (
-        HashPtrTable<volVectorField>,
-        forceFields_(),
-        forceFieldIter
-    )
+    forAllConstIter(
+        HashPtrTable<volVectorField>, forceFields_(), forceFieldIter)
     {
         *forceFieldIter() = Zero;
     }
@@ -242,60 +178,45 @@ bool Foam::functionObjects::phaseForces::execute()
         {
             forceFields_()[dragModel::typeName] +=
                 fluid.lookupInterfacialModel<blendedDragModel>(interface).K()
-               *interface.Ur(otherPhase);
+                * interface.Ur(otherPhase);
         }
 
         if (fluid.foundInterfacialModel<blendedVirtualMassModel>(interface))
         {
             forceFields_()[virtualMassModel::typeName] +=
-                fluid.lookupInterfacialModel
-                <
-                    blendedVirtualMassModel
-                >(interface).K()
-               *interface.DUDtr(otherPhase);
+                fluid.lookupInterfacialModel<blendedVirtualMassModel>(interface)
+                    .K()
+                * interface.DUDtr(otherPhase);
         }
 
         if (fluid.foundInterfacialModel<blendedLiftModel>(interface))
         {
             forceFields_()[liftModel::typeName] +=
                 (&interface.phase1() == &phase ? -1 : +1)
-               *fluid.lookupInterfacialModel<blendedLiftModel>(interface).F();
+                * fluid.lookupInterfacialModel<blendedLiftModel>(interface).F();
         }
 
-        if
-        (
-            fluid.foundInterfacialModel
-            <
-                blendedWallLubricationModel
-            >(interface)
-        )
+        if (fluid.foundInterfacialModel<blendedWallLubricationModel>(interface))
         {
             forceFields_()[wallLubricationModel::typeName] +=
                 (&interface.phase1() == &phase ? -1 : +1)
-               *fluid.lookupInterfacialModel
-                <
-                    blendedWallLubricationModel
-                >(interface).F();
+                * fluid
+                      .lookupInterfacialModel<blendedWallLubricationModel>(
+                          interface)
+                      .F();
         }
 
-        if
-        (
-            fluid.foundInterfacialModel
-            <
-                blendedTurbulentDispersionModel
-            >(interface)
-        )
+        if (fluid.foundInterfacialModel<blendedTurbulentDispersionModel>(
+                interface))
         {
             forceFields_()[turbulentDispersionModel::typeName] +=
-                fluid.lookupInterfacialModel
-                <
-                    blendedTurbulentDispersionModel
-                >(interface).D()
-               *fvc::grad
-                (
+                fluid
+                    .lookupInterfacialModel<blendedTurbulentDispersionModel>(
+                        interface)
+                    .D()
+                * fvc::grad(
                     otherPhase
-                   /max(phase + otherPhase, otherPhase.residualAlpha())
-                );
+                    / max(phase + otherPhase, otherPhase.residualAlpha()));
         }
     }
 
@@ -305,12 +226,8 @@ bool Foam::functionObjects::phaseForces::execute()
 
 bool Foam::functionObjects::phaseForces::write()
 {
-    forAllConstIter
-    (
-        HashPtrTable<volVectorField>,
-        forceFields_(),
-        forceFieldIter
-    )
+    forAllConstIter(
+        HashPtrTable<volVectorField>, forceFields_(), forceFieldIter)
     {
         writeObject(forceFieldIter()->name());
     }

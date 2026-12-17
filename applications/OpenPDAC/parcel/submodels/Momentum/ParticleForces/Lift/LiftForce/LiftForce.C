@@ -29,14 +29,12 @@ License
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::scalar Foam::LiftForce<CloudType>::LiftForce::Cl
-(
+Foam::scalar Foam::LiftForce<CloudType>::LiftForce::Cl(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const vector& curlUc,
     const scalar Re,
-    const scalar muc
-) const
+    const scalar muc) const
 {
     // dummy
     return 0.0;
@@ -46,34 +44,30 @@ Foam::scalar Foam::LiftForce<CloudType>::LiftForce::Cl
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::LiftForce<CloudType>::LiftForce
-(
-    CloudType& owner,
-    const fvMesh& mesh,
-    const dictionary& dict,
-    const word& forceType
-)
-:
-    ParticleForce<CloudType>(owner, mesh, dict, forceType, true),
-    UName_(this->coeffs().template lookupOrDefault<word>("U", "U")),
-    curlUcInterpPtr_(nullptr)
-{}
+Foam::LiftForce<CloudType>::LiftForce(CloudType& owner,
+                                      const fvMesh& mesh,
+                                      const dictionary& dict,
+                                      const word& forceType)
+: ParticleForce<CloudType>(owner, mesh, dict, forceType, true),
+  UName_(this->coeffs().template lookupOrDefault<word>("U", "U")),
+  curlUcInterpPtr_(nullptr)
+{
+}
 
 
 template<class CloudType>
 Foam::LiftForce<CloudType>::LiftForce(const LiftForce& lf)
-:
-    ParticleForce<CloudType>(lf),
-    UName_(lf.UName_),
-    curlUcInterpPtr_(nullptr)
-{}
+: ParticleForce<CloudType>(lf), UName_(lf.UName_), curlUcInterpPtr_(nullptr)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::LiftForce<CloudType>::~LiftForce()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -89,8 +83,8 @@ void Foam::LiftForce<CloudType>::cacheFields(const bool store)
     {
         if (!fieldExists)
         {
-            const volVectorField& Uc = this->mesh().template
-                lookupObject<volVectorField>(UName_);
+            const volVectorField& Uc =
+                this->mesh().template lookupObject<volVectorField>(UName_);
 
             volVectorField* curlUcPtr =
                 new volVectorField(fName, fvc::curl(Uc));
@@ -98,17 +92,13 @@ void Foam::LiftForce<CloudType>::cacheFields(const bool store)
             curlUcPtr->store();
         }
 
-        const volVectorField& curlUc = this->mesh().template
-            lookupObject<volVectorField>(fName);
+        const volVectorField& curlUc =
+            this->mesh().template lookupObject<volVectorField>(fName);
 
-        curlUcInterpPtr_.reset
-        (
-            interpolation<vector>::New
-            (
-                this->owner().solution().interpolationSchemes(),
-                curlUc
-            ).ptr()
-        );
+        curlUcInterpPtr_.reset(
+            interpolation<vector>::New(
+                this->owner().solution().interpolationSchemes(), curlUc)
+                .ptr());
     }
     else
     {
@@ -116,8 +106,8 @@ void Foam::LiftForce<CloudType>::cacheFields(const bool store)
 
         if (fieldExists)
         {
-            const volVectorField& curlUc = this->mesh().template
-                lookupObject<volVectorField>(fName);
+            const volVectorField& curlUc =
+                this->mesh().template lookupObject<volVectorField>(fName);
 
             const_cast<volVectorField&>(curlUc).checkOut();
         }
@@ -126,28 +116,22 @@ void Foam::LiftForce<CloudType>::cacheFields(const bool store)
 
 
 template<class CloudType>
-Foam::forceSuSp Foam::LiftForce<CloudType>::calcCoupled
-(
+Foam::forceSuSp Foam::LiftForce<CloudType>::calcCoupled(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
     const scalar mass,
     const scalar Re,
-    const scalar muc
-) const
+    const scalar muc) const
 {
     forceSuSp value(Zero, 0.0);
 
-    const vector curlUc =
-        curlUcInterp().interpolate
-        (
-            p.coordinates(),
-            p.currentTetIndices(td.mesh)
-        );
+    const vector curlUc = curlUcInterp().interpolate(
+        p.coordinates(), p.currentTetIndices(td.mesh));
 
     const scalar Cl = this->Cl(p, td, curlUc, Re, muc);
 
-    value.Su() = mass/p.rho()*td.rhoc()*Cl*((td.Uc() - p.U())^curlUc);
+    value.Su() = mass / p.rho() * td.rhoc() * Cl * ((td.Uc() - p.U()) ^ curlUc);
 
     return value;
 }

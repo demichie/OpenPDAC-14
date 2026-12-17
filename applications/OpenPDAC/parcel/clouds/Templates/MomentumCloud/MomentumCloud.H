@@ -103,233 +103,201 @@ TemplateName(MomentumCloud);
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class MomentumCloud
-:
-    public CloudType,
-    public MomentumCloudName
+class MomentumCloud : public CloudType, public MomentumCloudName
 {
 public:
-
     // Public Typedefs
 
-        //- Type of cloud this cloud was instantiated for
-        typedef CloudType cloudType;
+    //- Type of cloud this cloud was instantiated for
+    typedef CloudType cloudType;
 
-        //- Type of parcel the cloud was instantiated for
-        typedef typename CloudType::particleType parcelType;
+    //- Type of parcel the cloud was instantiated for
+    typedef typename CloudType::particleType parcelType;
 
-        //- Convenience typedef for this cloud type
-        typedef MomentumCloud<CloudType> momentumCloudType;
+    //- Convenience typedef for this cloud type
+    typedef MomentumCloud<CloudType> momentumCloudType;
 
-        //- Force models type
-        typedef ParticleForceList<MomentumCloud<CloudType>> forceType;
+    //- Force models type
+    typedef ParticleForceList<MomentumCloud<CloudType>> forceType;
 
-        //- Function object type
-        typedef CloudFunctionObjectList<MomentumCloud<CloudType>>
-            functionType;
+    //- Function object type
+    typedef CloudFunctionObjectList<MomentumCloud<CloudType>> functionType;
 
 
 private:
-
     // Private Data
 
-        //- Cloud copy pointer
-        autoPtr<MomentumCloud<CloudType>> cloudCopyPtr_;
+    //- Cloud copy pointer
+    autoPtr<MomentumCloud<CloudType>> cloudCopyPtr_;
 
 
 protected:
-
     // Protected data
 
-        //- Dictionary of particle properties
-        IOdictionary particleProperties_;
+    //- Dictionary of particle properties
+    IOdictionary particleProperties_;
 
-        //- Dictionary of output properties
-        timeIOdictionary outputProperties_;
+    //- Dictionary of output properties
+    timeIOdictionary outputProperties_;
 
-        //- Solution properties
-        cloudSolution solution_;
+    //- Solution properties
+    cloudSolution solution_;
 
-        //- Parcel constant properties
-        typename parcelType::constantProperties constProps_;
+    //- Parcel constant properties
+    typename parcelType::constantProperties constProps_;
 
-        //- Sub-models dictionary
-        const dictionary subModelProperties_;
+    //- Sub-models dictionary
+    const dictionary subModelProperties_;
 
-        //- Switch to enable per-cell CPU load caching for load-balancing
-        bool cpuLoad_;
+    //- Switch to enable per-cell CPU load caching for load-balancing
+    bool cpuLoad_;
 
-        //- Random number generator - used by some injection routines
-        mutable randomGenerator rndGen_;
+    //- Random number generator - used by some injection routines
+    mutable randomGenerator rndGen_;
 
-        //- Standard normal distribution
-        mutable distributions::standardNormal stdNormal_;
+    //- Standard normal distribution
+    mutable distributions::standardNormal stdNormal_;
 
-        //- Cell occupancy information for each parcel, (demand driven)
-        autoPtr<List<DynamicList<parcelType*>>> cellOccupancyPtr_;
+    //- Cell occupancy information for each parcel, (demand driven)
+    autoPtr<List<DynamicList<parcelType*>>> cellOccupancyPtr_;
 
-        //- Cell length scale
-        scalarField cellLengthScale_;
-
-
-        // References to the carrier gas fields
-
-            //- Density [kg/m^3]
-            const volScalarField& rho_;
-
-            //- Velocity [m/s]
-            const volVectorField& U_;
-
-            //- Dynamic viscosity [Pa.s]
-            const volScalarField& mu_;
+    //- Cell length scale
+    scalarField cellLengthScale_;
 
 
-        // Environmental properties
+    // References to the carrier gas fields
 
-            //- Gravity
-            const dimensionedVector& g_;
+    //- Density [kg/m^3]
+    const volScalarField& rho_;
 
-            //- Averaged ambient domain pressure
-            scalar pAmbient_;
+    //- Velocity [m/s]
+    const volVectorField& U_;
 
-
-        //- Optional particle forces
-        forceType forces_;
-
-        //- Optional cloud function objects
-        functionType functions_;
+    //- Dynamic viscosity [Pa.s]
+    const volScalarField& mu_;
 
 
-        // References to the cloud sub-models
+    // Environmental properties
 
-            //- Injector models
-            InjectionModelList<MomentumCloud<CloudType>> injectors_;
+    //- Gravity
+    const dimensionedVector& g_;
 
-            //- Dispersion model
-            autoPtr<DispersionModel<MomentumCloud<CloudType>>>
-                dispersionModel_;
-
-            //- Patch interaction model
-            autoPtr<PatchInteractionModel<MomentumCloud<CloudType>>>
-                patchInteractionModel_;
-
-            //- Stochastic collision model
-            autoPtr<StochasticCollisionModel<MomentumCloud<CloudType>>>
-                stochasticCollisionModel_;
-
-            //- Optional film model
-            autoPtr<SurfaceFilmModel<MomentumCloud<CloudType>>> filmModel_;
+    //- Averaged ambient domain pressure
+    scalar pAmbient_;
 
 
-        // Reference to the particle integration schemes
+    //- Optional particle forces
+    forceType forces_;
 
-            //- Velocity integration
-            autoPtr<integrationScheme> UIntegrator_;
-
-
-        // Sources
-
-            //- Momentum
-            autoPtr<volVectorField::Internal> UTrans_;
-
-            //- Coefficient for carrier phase U equation
-            autoPtr<volScalarField::Internal> UCoeff_;
+    //- Optional cloud function objects
+    functionType functions_;
 
 
-        // Initialisation
+    // References to the cloud sub-models
 
-            //- Set cloud sub-models
-            void setModels();
+    //- Injector models
+    InjectionModelList<MomentumCloud<CloudType>> injectors_;
+
+    //- Dispersion model
+    autoPtr<DispersionModel<MomentumCloud<CloudType>>> dispersionModel_;
+
+    //- Patch interaction model
+    autoPtr<PatchInteractionModel<MomentumCloud<CloudType>>>
+        patchInteractionModel_;
+
+    //- Stochastic collision model
+    autoPtr<StochasticCollisionModel<MomentumCloud<CloudType>>>
+        stochasticCollisionModel_;
+
+    //- Optional film model
+    autoPtr<SurfaceFilmModel<MomentumCloud<CloudType>>> filmModel_;
 
 
-        // Cloud evolution functions
+    // Reference to the particle integration schemes
 
-            //- Solve the cloud - calls all evolution functions
-            template<class TrackCloudType>
-            void solve
-            (
-                TrackCloudType& cloud,
-                typename parcelType::trackingData& td
-            );
+    //- Velocity integration
+    autoPtr<integrationScheme> UIntegrator_;
 
-            //- Build the cellOccupancy
-            void buildCellOccupancy();
 
-            //- Update (i.e. build) the cellOccupancy if it has
-            //  already been used
-            void updateCellOccupancy();
+    // Sources
 
-            //- Post-evolve
-            void postEvolve();
+    //- Momentum
+    autoPtr<volVectorField::Internal> UTrans_;
 
-            //- Reset state of cloud
-            void cloudReset(MomentumCloud<CloudType>& c);
+    //- Coefficient for carrier phase U equation
+    autoPtr<volScalarField::Internal> UCoeff_;
+
+
+    // Initialisation
+
+    //- Set cloud sub-models
+    void setModels();
+
+
+    // Cloud evolution functions
+
+    //- Solve the cloud - calls all evolution functions
+    template<class TrackCloudType>
+    void solve(TrackCloudType& cloud, typename parcelType::trackingData& td);
+
+    //- Build the cellOccupancy
+    void buildCellOccupancy();
+
+    //- Update (i.e. build) the cellOccupancy if it has
+    //  already been used
+    void updateCellOccupancy();
+
+    //- Post-evolve
+    void postEvolve();
+
+    //- Reset state of cloud
+    void cloudReset(MomentumCloud<CloudType>& c);
 
 
 public:
-
     // Constructors
 
-        //- Construct given carrier fields
-        MomentumCloud
-        (
-            const word& cloudName,
-            const volScalarField& rho,
-            const volVectorField& U,
-            const volScalarField& mu,
-            const dimensionedVector& g,
-            const bool readFields = true
-        );
+    //- Construct given carrier fields
+    MomentumCloud(const word& cloudName,
+                  const volScalarField& rho,
+                  const volVectorField& U,
+                  const volScalarField& mu,
+                  const dimensionedVector& g,
+                  const bool readFields = true);
 
-        //- Construct given carrier fields and thermo
-        MomentumCloud
-        (
-            const word& cloudName,
-            const volScalarField& rho,
-            const volVectorField& U,
-            const dimensionedVector& g,
-            const fluidThermo& carrierThermo,
-            const bool readFields = true
-        );
+    //- Construct given carrier fields and thermo
+    MomentumCloud(const word& cloudName,
+                  const volScalarField& rho,
+                  const volVectorField& U,
+                  const dimensionedVector& g,
+                  const fluidThermo& carrierThermo,
+                  const bool readFields = true);
 
-        //- Copy constructor with new name
-        MomentumCloud
-        (
-            MomentumCloud<CloudType>& c,
-            const word& name
-        );
+    //- Copy constructor with new name
+    MomentumCloud(MomentumCloud<CloudType>& c, const word& name);
 
-        //- Copy constructor with new name - creates bare cloud
-        MomentumCloud
-        (
-            const fvMesh& mesh,
-            const word& name,
-            const MomentumCloud<CloudType>& c
-        );
+    //- Copy constructor with new name - creates bare cloud
+    MomentumCloud(const fvMesh& mesh,
+                  const word& name,
+                  const MomentumCloud<CloudType>& c);
 
-        //- Disallow default bitwise copy construction
-        MomentumCloud(const MomentumCloud&) = delete;
+    //- Disallow default bitwise copy construction
+    MomentumCloud(const MomentumCloud&) = delete;
 
-        //- Construct and return clone based on (this) with new name
-        virtual autoPtr<lagrangian::Cloud<parcelType>> clone(const word& name)
-        {
-            return autoPtr<lagrangian::Cloud<parcelType>>
-            (
-                new MomentumCloud(*this, name)
-            );
-        }
+    //- Construct and return clone based on (this) with new name
+    virtual autoPtr<lagrangian::Cloud<parcelType>> clone(const word& name)
+    {
+        return autoPtr<lagrangian::Cloud<parcelType>>(
+            new MomentumCloud(*this, name));
+    }
 
-        //- Construct and return bare clone based on (this) with new name
-        virtual autoPtr<lagrangian::Cloud<parcelType>> cloneBare
-        (
-            const word& name
-        ) const
-        {
-            return autoPtr<lagrangian::Cloud<parcelType>>
-            (
-                new MomentumCloud(this->mesh(), name, *this)
-            );
-        }
+    //- Construct and return bare clone based on (this) with new name
+    virtual autoPtr<lagrangian::Cloud<parcelType>>
+    cloneBare(const word& name) const
+    {
+        return autoPtr<lagrangian::Cloud<parcelType>>(
+            new MomentumCloud(this->mesh(), name, *this));
+    }
 
 
     //- Destructor
@@ -338,307 +306,276 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return a reference to the cloud copy
-            inline const MomentumCloud& cloudCopy() const;
+    //- Return a reference to the cloud copy
+    inline const MomentumCloud& cloudCopy() const;
 
 
-            // References to the mesh and databases
+    // References to the mesh and databases
 
-                //- Return particle properties dictionary
-                inline const IOdictionary& particleProperties() const;
+    //- Return particle properties dictionary
+    inline const IOdictionary& particleProperties() const;
 
-                //- Return output properties dictionary
-                inline const IOdictionary& outputProperties() const;
+    //- Return output properties dictionary
+    inline const IOdictionary& outputProperties() const;
 
-                //- Return non-const access to the output properties dictionary
-                inline IOdictionary& outputProperties();
+    //- Return non-const access to the output properties dictionary
+    inline IOdictionary& outputProperties();
 
-                //- Return const access to the solution properties
-                inline const cloudSolution& solution() const;
+    //- Return const access to the solution properties
+    inline const cloudSolution& solution() const;
 
-                //- Return access to the solution properties
-                inline cloudSolution& solution();
+    //- Return access to the solution properties
+    inline cloudSolution& solution();
 
-                //- Return the constant properties
-                inline const typename parcelType::constantProperties&
-                    constProps() const;
+    //- Return the constant properties
+    inline const typename parcelType::constantProperties& constProps() const;
 
-                //- Return access to the constant properties
-                inline typename parcelType::constantProperties& constProps();
+    //- Return access to the constant properties
+    inline typename parcelType::constantProperties& constProps();
 
-                    //- Return reference to the sub-models dictionary
-                inline const dictionary& subModelProperties() const;
+    //- Return reference to the sub-models dictionary
+    inline const dictionary& subModelProperties() const;
 
 
-            // Cloud data
+    // Cloud data
 
-                //- Return reference to the random generator
-                inline randomGenerator& rndGen() const;
+    //- Return reference to the random generator
+    inline randomGenerator& rndGen() const;
 
-                //- Return reference to the standard normal distribution
-                inline distributions::standardNormal& stdNormal() const;
+    //- Return reference to the standard normal distribution
+    inline distributions::standardNormal& stdNormal() const;
 
-                //- Return the cell occupancy information for each
-                //  parcel, non-const access, the caller is
-                //  responsible for updating it for its own purposes
-                //  if particles are removed or created.
-                inline List<DynamicList<parcelType*>>& cellOccupancy();
+    //- Return the cell occupancy information for each
+    //  parcel, non-const access, the caller is
+    //  responsible for updating it for its own purposes
+    //  if particles are removed or created.
+    inline List<DynamicList<parcelType*>>& cellOccupancy();
 
-                //- Return the cell length scale
-                inline const scalarField& cellLengthScale() const;
+    //- Return the cell length scale
+    inline const scalarField& cellLengthScale() const;
 
 
-            // References to the carrier gas fields
+    // References to the carrier gas fields
 
-                //- Return carrier gas velocity
-                inline const volVectorField& U() const;
+    //- Return carrier gas velocity
+    inline const volVectorField& U() const;
 
-                //- Return carrier gas density
-                inline const volScalarField& rho() const;
+    //- Return carrier gas density
+    inline const volScalarField& rho() const;
 
-                //- Return carrier gas dynamic viscosity
-                inline const volScalarField& mu() const;
+    //- Return carrier gas dynamic viscosity
+    inline const volScalarField& mu() const;
 
 
-            // Environmental properties
+    // Environmental properties
 
-                //- Gravity
-                inline const dimensionedVector& g() const;
+    //- Gravity
+    inline const dimensionedVector& g() const;
 
-                //- Return const-access to the ambient pressure
-                inline scalar pAmbient() const;
+    //- Return const-access to the ambient pressure
+    inline scalar pAmbient() const;
 
-                //- Return reference to the ambient pressure
-                inline scalar& pAmbient();
+    //- Return reference to the ambient pressure
+    inline scalar& pAmbient();
 
 
-            //- Optional particle forces
-            inline const forceType& forces() const;
+    //- Optional particle forces
+    inline const forceType& forces() const;
 
-            //- Return the optional particle forces
-            inline forceType& forces();
+    //- Return the optional particle forces
+    inline forceType& forces();
 
-            //- Optional cloud function objects
-            inline functionType& functions();
+    //- Optional cloud function objects
+    inline functionType& functions();
 
 
-            // Sub-models
+    // Sub-models
 
-                //- Return const access to the injection model
-                inline const InjectionModelList<MomentumCloud<CloudType>>&
-                    injectors() const;
+    //- Return const access to the injection model
+    inline const InjectionModelList<MomentumCloud<CloudType>>&
+    injectors() const;
 
-                //- Return reference to the injection model
-                inline InjectionModelList<MomentumCloud<CloudType>>&
-                    injectors();
+    //- Return reference to the injection model
+    inline InjectionModelList<MomentumCloud<CloudType>>& injectors();
 
-                //- Return const-access to the dispersion model
-                inline const DispersionModel<MomentumCloud<CloudType>>&
-                    dispersion() const;
+    //- Return const-access to the dispersion model
+    inline const DispersionModel<MomentumCloud<CloudType>>& dispersion() const;
 
-                //- Return reference to the dispersion model
-                inline DispersionModel<MomentumCloud<CloudType>>&
-                    dispersion();
+    //- Return reference to the dispersion model
+    inline DispersionModel<MomentumCloud<CloudType>>& dispersion();
 
-                //- Return const-access to the patch interaction model
-                inline const PatchInteractionModel<MomentumCloud<CloudType>>&
-                    patchInteraction() const;
+    //- Return const-access to the patch interaction model
+    inline const PatchInteractionModel<MomentumCloud<CloudType>>&
+    patchInteraction() const;
 
-                //- Return reference to the patch interaction model
-                inline PatchInteractionModel<MomentumCloud<CloudType>>&
-                    patchInteraction();
+    //- Return reference to the patch interaction model
+    inline PatchInteractionModel<MomentumCloud<CloudType>>& patchInteraction();
 
-                //- Return const-access to the stochastic collision model
-                inline const
-                    StochasticCollisionModel<MomentumCloud<CloudType>>&
-                    stochasticCollision() const;
+    //- Return const-access to the stochastic collision model
+    inline const StochasticCollisionModel<MomentumCloud<CloudType>>&
+    stochasticCollision() const;
 
-                //- Return reference to the stochastic collision model
-                inline StochasticCollisionModel<MomentumCloud<CloudType>>&
-                    stochasticCollision();
+    //- Return reference to the stochastic collision model
+    inline StochasticCollisionModel<MomentumCloud<CloudType>>&
+    stochasticCollision();
 
-                //- Return const-access to the surface film model
-                inline const SurfaceFilmModel<MomentumCloud<CloudType>>&
-                    surfaceFilm() const;
+    //- Return const-access to the surface film model
+    inline const SurfaceFilmModel<MomentumCloud<CloudType>>&
+    surfaceFilm() const;
 
-                //- Return reference to the surface film model
-                inline SurfaceFilmModel<MomentumCloud<CloudType>>&
-                    surfaceFilm();
+    //- Return reference to the surface film model
+    inline SurfaceFilmModel<MomentumCloud<CloudType>>& surfaceFilm();
 
 
-            // Integration schemes
+    // Integration schemes
 
-                //-Return reference to velocity integration
-                inline const integrationScheme& UIntegrator() const;
+    //-Return reference to velocity integration
+    inline const integrationScheme& UIntegrator() const;
 
 
-            // Sources
+    // Sources
 
-                // Momentum
+    // Momentum
 
-                    //- Return momentum source
-                    inline tmp<volVectorField::Internal> UTrans() const;
+    //- Return momentum source
+    inline tmp<volVectorField::Internal> UTrans() const;
 
-                    //- Access momentum source
-                    inline volVectorField::Internal& UTransRef();
+    //- Access momentum source
+    inline volVectorField::Internal& UTransRef();
 
-                    //- Return coefficient for carrier phase U equation
-                    inline tmp<volScalarField::Internal> UCoeff() const;
+    //- Return coefficient for carrier phase U equation
+    inline tmp<volScalarField::Internal> UCoeff() const;
 
-                    //- Access coefficient for carrier phase U equation
-                    inline volScalarField::Internal& UCoeffRef();
+    //- Access coefficient for carrier phase U equation
+    inline volScalarField::Internal& UCoeffRef();
 
-                    //- Return tmp momentum source term
-                    inline tmp<fvVectorMatrix> SU
-                    (
-                        const volVectorField& U
-                    ) const;
+    //- Return tmp momentum source term
+    inline tmp<fvVectorMatrix> SU(const volVectorField& U) const;
 
 
-        // Check
+    // Check
 
-            //- Total number of parcels
-            inline label nParcels() const;
+    //- Total number of parcels
+    inline label nParcels() const;
 
-            //- Total mass in system
-            inline scalar massInSystem() const;
+    //- Total mass in system
+    inline scalar massInSystem() const;
 
-            //- Total linear momentum of the system
-            inline vector linearMomentumOfSystem() const;
+    //- Total linear momentum of the system
+    inline vector linearMomentumOfSystem() const;
 
-            //- Total linear kinetic energy in the system
-            inline scalar linearKineticEnergyOfSystem() const;
+    //- Total linear kinetic energy in the system
+    inline scalar linearKineticEnergyOfSystem() const;
 
-            //- Total rotational kinetic energy in the system
-            inline scalar rotationalKineticEnergyOfSystem() const;
+    //- Total rotational kinetic energy in the system
+    inline scalar rotationalKineticEnergyOfSystem() const;
 
-            //- Mean diameter Dij
-            inline scalar Dij(const label i, const label j) const;
+    //- Mean diameter Dij
+    inline scalar Dij(const label i, const label j) const;
 
-            //- Min diameter
-            inline scalar Dmin() const;
+    //- Min diameter
+    inline scalar Dmin() const;
 
-            //- Max diameter
-            inline scalar Dmax() const;
+    //- Max diameter
+    inline scalar Dmax() const;
 
 
-            // Fields
+    // Fields
 
-                //- Volume swept rate of parcels per cell
-                inline const tmp<volScalarField> vDotSweep() const;
+    //- Volume swept rate of parcels per cell
+    inline const tmp<volScalarField> vDotSweep() const;
 
-                //- Return the particle volume fraction field
-                //  Note: for particles belonging to this cloud only
-                inline const tmp<volScalarField> alpha() const;
+    //- Return the particle volume fraction field
+    //  Note: for particles belonging to this cloud only
+    inline const tmp<volScalarField> alpha() const;
 
-                //- Return the particle mass fraction field
-                //  Note: for particles belonging to this cloud only
-                inline const tmp<volScalarField> Y() const;
+    //- Return the particle mass fraction field
+    //  Note: for particles belonging to this cloud only
+    inline const tmp<volScalarField> Y() const;
 
-                //- Return the particle effective density field
-                //  Note: for particles belonging to this cloud only
-                inline const tmp<volScalarField> rhoEff() const;
+    //- Return the particle effective density field
+    //  Note: for particles belonging to this cloud only
+    inline const tmp<volScalarField> rhoEff() const;
 
 
-        // Cloud evolution functions
+    // Cloud evolution functions
 
-            //- Return true to cache per-cell CPU load
-            bool cpuLoad() const
-            {
-                return cpuLoad_;
-            }
+    //- Return true to cache per-cell CPU load
+    bool cpuLoad() const { return cpuLoad_; }
 
-            //- Set parcel thermo properties
-            void setParcelThermoProperties(parcelType& parcel);
+    //- Set parcel thermo properties
+    void setParcelThermoProperties(parcelType& parcel);
 
-            //- Check parcel properties
-            void checkParcelProperties
-            (
-                parcelType& parcel,
-                const label injectori
-            );
+    //- Check parcel properties
+    void checkParcelProperties(parcelType& parcel, const label injectori);
 
-            //- Store the current cloud state
-            void storeState();
+    //- Store the current cloud state
+    void storeState();
 
-            //- Reset the current cloud to the previously stored state
-            void restoreState();
+    //- Reset the current cloud to the previously stored state
+    void restoreState();
 
-            //- Reset the cloud source terms
-            void resetSourceTerms();
+    //- Reset the cloud source terms
+    void resetSourceTerms();
 
-            //- Relax field
-            template<class Type>
-            void relax
-            (
-                DimensionedField<Type, fvMesh>& field,
-                const DimensionedField<Type, fvMesh>& field0,
-                const word& name
-            ) const;
+    //- Relax field
+    template<class Type>
+    void relax(DimensionedField<Type, fvMesh>& field,
+               const DimensionedField<Type, fvMesh>& field0,
+               const word& name) const;
 
-            //- Scale field
-            template<class Type>
-            void scale
-            (
-                DimensionedField<Type, fvMesh>& field,
-                const word& name
-            ) const;
+    //- Scale field
+    template<class Type>
+    void scale(DimensionedField<Type, fvMesh>& field, const word& name) const;
 
-            //- Apply relaxation to (steady state) cloud sources
-            void relaxSources(const MomentumCloud<CloudType>& cloudOldTime);
+    //- Apply relaxation to (steady state) cloud sources
+    void relaxSources(const MomentumCloud<CloudType>& cloudOldTime);
 
-            //- Apply scaling to (transient) cloud sources
-            void scaleSources();
+    //- Apply scaling to (transient) cloud sources
+    void scaleSources();
 
-            //- Pre-evolve
-            void preEvolve();
+    //- Pre-evolve
+    void preEvolve();
 
-            //- Evolve the cloud
-            void evolve();
+    //- Evolve the cloud
+    void evolve();
 
-            //- Particle motion
-            template<class TrackCloudType>
-            void motion
-            (
-                TrackCloudType& cloud,
-                typename parcelType::trackingData& td
-            );
+    //- Particle motion
+    template<class TrackCloudType>
+    void motion(TrackCloudType& cloud, typename parcelType::trackingData& td);
 
-            //- Calculate the patch normal and velocity to interact with,
-            //  accounting for patch motion if required.
-            void patchData
-            (
-                const parcelType& p,
-                const polyPatch& pp,
-                vector& normal,
-                vector& Up
-            ) const;
+    //- Calculate the patch normal and velocity to interact with,
+    //  accounting for patch motion if required.
+    void patchData(const parcelType& p,
+                   const polyPatch& pp,
+                   vector& normal,
+                   vector& Up) const;
 
 
-        // Mapping
+    // Mapping
 
-            //- Update topology using the given map
-            virtual void topoChange(const polyTopoChangeMap&);
+    //- Update topology using the given map
+    virtual void topoChange(const polyTopoChangeMap&);
 
-            //- Update from another mesh using the given map
-            virtual void mapMesh(const polyMeshMap&);
+    //- Update from another mesh using the given map
+    virtual void mapMesh(const polyMeshMap&);
 
-            //- Redistribute or update using the given distribution map
-            virtual void distribute(const polyDistributionMap&);
+    //- Redistribute or update using the given distribution map
+    virtual void distribute(const polyDistributionMap&);
 
 
-        // I-O
+    // I-O
 
-            //- Print cloud information
-            void info();
+    //- Print cloud information
+    void info();
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const MomentumCloud&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const MomentumCloud&) = delete;
 };
 
 
@@ -653,7 +590,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "MomentumCloud.C"
+#include "MomentumCloud.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

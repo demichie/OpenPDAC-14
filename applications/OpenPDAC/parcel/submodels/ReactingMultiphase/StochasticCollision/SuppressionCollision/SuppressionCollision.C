@@ -29,19 +29,17 @@ License
 // * * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::SuppressionCollision<CloudType>::collide
-(
-    typename CloudType::parcelType::trackingData& td
-)
+void Foam::SuppressionCollision<CloudType>::collide(
+    typename CloudType::parcelType::trackingData& td)
 {
     const parcelCloud& sc =
-        this->owner().mesh().template
-        lookupObject<parcelCloud>(suppressionCloud_);
+        this->owner().mesh().template lookupObject<parcelCloud>(
+            suppressionCloud_);
 
     volScalarField vDotSweep(sc.vDotSweep());
 
     dimensionedScalar Dt("dt", dimTime, td.trackTime());
-    volScalarField P(typedName("p"), 1.0 - exp(-vDotSweep*Dt));
+    volScalarField P(typedName("p"), 1.0 - exp(-vDotSweep * Dt));
 
     forAllIter(typename CloudType, this->owner(), iter)
     {
@@ -62,38 +60,32 @@ void Foam::SuppressionCollision<CloudType>::collide
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::SuppressionCollision<CloudType>::SuppressionCollision
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    StochasticCollisionModel<CloudType>(dict, owner, typeName),
-    suppressionCloud_(this->typeDict().lookup("suppressionCloud")),
-    suppressedParcelType_
-    (
-        this->typeDict().lookupOrDefault("suppressedParcelType", -1)
-    )
-{}
+Foam::SuppressionCollision<CloudType>::SuppressionCollision(
+    const dictionary& dict, CloudType& owner)
+: StochasticCollisionModel<CloudType>(dict, owner, typeName),
+  suppressionCloud_(this->typeDict().lookup("suppressionCloud")),
+  suppressedParcelType_(
+      this->typeDict().lookupOrDefault("suppressedParcelType", -1))
+{
+}
 
 
 template<class CloudType>
-Foam::SuppressionCollision<CloudType>::SuppressionCollision
-(
-    const SuppressionCollision<CloudType>& cm
-)
-:
-    StochasticCollisionModel<CloudType>(cm),
-    suppressionCloud_(cm.suppressionCloud_),
-    suppressedParcelType_(cm.suppressedParcelType_)
-{}
+Foam::SuppressionCollision<CloudType>::SuppressionCollision(
+    const SuppressionCollision<CloudType>& cm)
+: StochasticCollisionModel<CloudType>(cm),
+  suppressionCloud_(cm.suppressionCloud_),
+  suppressedParcelType_(cm.suppressedParcelType_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::SuppressionCollision<CloudType>::~SuppressionCollision()
-{}
+{
+}
 
 
 // ************************************************************************* //

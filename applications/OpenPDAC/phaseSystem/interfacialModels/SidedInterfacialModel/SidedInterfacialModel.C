@@ -29,42 +29,26 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ModelType>
-template<class ... Args>
-Foam::SidedInterfacialModel<ModelType>::SidedInterfacialModel
-(
+template<class... Args>
+Foam::SidedInterfacialModel<ModelType>::SidedInterfacialModel(
     const UPtrList<const dictionary>& subDicts,
     const phaseInterface& interface,
-    const Args& ... args
-)
-:
-    regIOobject
-    (
-        IOobject
-        (
-            IOobject::groupName(typeName, interface.name()),
-            interface.mesh().time().name(),
-            interface.mesh()
-        )
-    ),
-    interface_(interface)
+    const Args&... args)
+: regIOobject(IOobject(IOobject::groupName(typeName, interface.name()),
+                       interface.mesh().time().name(),
+                       interface.mesh())),
+  interface_(interface)
 {
     // Construct the models
     PtrList<phaseInterface> interfaces;
     PtrList<ModelType> models;
-    generateInterfacialModels
-    <
-        ModelType,
-        sidedPhaseInterface
-    >
-    (
-        interfaces,
-        models,
-        interface.fluid(),
-        subDicts,
-        wordHashSet(),
-        interface,
-        args ...
-    );
+    generateInterfacialModels<ModelType, sidedPhaseInterface>(interfaces,
+                                                              models,
+                                                              interface.fluid(),
+                                                              subDicts,
+                                                              wordHashSet(),
+                                                              interface,
+                                                              args...);
 
     // Unpack the interface and model lists to populate the models used for
     // either side of the interface
@@ -89,7 +73,8 @@ Foam::SidedInterfacialModel<ModelType>::SidedInterfacialModel
 
 template<class ModelType>
 Foam::SidedInterfacialModel<ModelType>::~SidedInterfacialModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
@@ -103,59 +88,43 @@ Foam::SidedInterfacialModel<ModelType>::interface() const
 
 
 template<class ModelType>
-bool Foam::SidedInterfacialModel<ModelType>::haveModelInThe
-(
-    const phaseModel& phase
-) const
+bool Foam::SidedInterfacialModel<ModelType>::haveModelInThe(
+    const phaseModel& phase) const
 {
-    return
-        interface_.index(phase) == 0
-      ? modelInPhase1_.valid()
-      : modelInPhase2_.valid();
+    return interface_.index(phase) == 0 ? modelInPhase1_.valid()
+                                        : modelInPhase2_.valid();
 }
 
 
 template<class ModelType>
-const ModelType& Foam::SidedInterfacialModel<ModelType>::modelInThe
-(
-    const phaseModel& phase
-) const
+const ModelType& Foam::SidedInterfacialModel<ModelType>::modelInThe(
+    const phaseModel& phase) const
 {
     if (!haveModelInThe(phase))
     {
-        FatalErrorInFunction
-            << "There is no " << type() << " active for the "
-            << phase.name() << " side of the "
-            << interface_.name() << " interface"
-            << exit(FatalError);
+        FatalErrorInFunction << "There is no " << type() << " active for the "
+                             << phase.name() << " side of the "
+                             << interface_.name() << " interface"
+                             << exit(FatalError);
     }
 
-    return
-        interface_.index(phase) == 0
-      ? modelInPhase1_()
-      : modelInPhase2_();
+    return interface_.index(phase) == 0 ? modelInPhase1_() : modelInPhase2_();
 }
 
 
 template<class ModelType>
-ModelType& Foam::SidedInterfacialModel<ModelType>::modelInThe
-(
-    const phaseModel& phase
-)
+ModelType&
+Foam::SidedInterfacialModel<ModelType>::modelInThe(const phaseModel& phase)
 {
     if (!haveModelInThe(phase))
     {
-        FatalErrorInFunction
-            << "There is no " << type() << " active for the "
-            << phase.name() << " side of the "
-            << interface_.name() << " interface"
-            << exit(FatalError);
+        FatalErrorInFunction << "There is no " << type() << " active for the "
+                             << phase.name() << " side of the "
+                             << interface_.name() << " interface"
+                             << exit(FatalError);
     }
 
-    return
-        interface_.index(phase) == 0
-      ? modelInPhase1_()
-      : modelInPhase2_();
+    return interface_.index(phase) == 0 ? modelInPhase1_() : modelInPhase2_();
 }
 
 

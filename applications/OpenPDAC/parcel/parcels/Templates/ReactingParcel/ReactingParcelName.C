@@ -30,9 +30,8 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(ReactingParcelName, 0);
+defineTypeNameAndDebug(ReactingParcelName, 0);
 }
 
 
 // ************************************************************************* //
-

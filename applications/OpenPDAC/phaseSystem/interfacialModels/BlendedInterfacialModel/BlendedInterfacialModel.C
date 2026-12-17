@@ -91,46 +91,34 @@ void Foam::BlendedInterfacialModel<ModelType>::check() const
 
     // Warnings associated with redundant model specification
 
-    if
-    (
-       !can1In2
-     && (
-            model1DispersedIn2_.valid()
-         || blendedInterfacialModel::valid(models1DispersedIn2Displaced_)
-        )
-    )
+    if (!can1In2
+        && (model1DispersedIn2_.valid()
+            || blendedInterfacialModel::valid(models1DispersedIn2Displaced_)))
     {
-        WarningInFunction
-            << "A " << ModelType::typeName << " was provided for "
-            << dispersedPhaseInterface(phase1, phase2).name()
-            << " but the associated blending does not permit " << phase2.name()
-            << " to be continuous so this model will not be used" << endl;
+        WarningInFunction << "A " << ModelType::typeName << " was provided for "
+                          << dispersedPhaseInterface(phase1, phase2).name()
+                          << " but the associated blending does not permit "
+                          << phase2.name()
+                          << " to be continuous so this model will not be used"
+                          << endl;
     }
 
-    if
-    (
-       !can2In1
-     && (
-            model2DispersedIn1_.valid()
-         || blendedInterfacialModel::valid(models2DispersedIn1Displaced_)
-        )
-    )
+    if (!can2In1
+        && (model2DispersedIn1_.valid()
+            || blendedInterfacialModel::valid(models2DispersedIn1Displaced_)))
     {
-        WarningInFunction
-            << "A " << ModelType::typeName << " was provided for "
-            << dispersedPhaseInterface(phase2, phase1).name()
-            << " but the associated blending does not permit " << phase1.name()
-            << " to be continuous so this model will not be used" << endl;
+        WarningInFunction << "A " << ModelType::typeName << " was provided for "
+                          << dispersedPhaseInterface(phase2, phase1).name()
+                          << " but the associated blending does not permit "
+                          << phase1.name()
+                          << " to be continuous so this model will not be used"
+                          << endl;
     }
 
-    if
-    (
-       !canS
-     && (
-            model1SegregatedWith2_.valid()
-         || blendedInterfacialModel::valid(models1SegregatedWith2Displaced_)
-        )
-    )
+    if (!canS
+        && (model1SegregatedWith2_.valid()
+            || blendedInterfacialModel::valid(
+                models1SegregatedWith2Displaced_)))
     {
         WarningInFunction
             << "A " << ModelType::typeName << " was provided for "
@@ -139,14 +127,10 @@ void Foam::BlendedInterfacialModel<ModelType>::check() const
             << " so this model will not be used" << endl;
     }
 
-    if
-    (
-        modelGeneral_.valid()
-     && (can1In2 || can2In1 || canS)
-     && (!can1In2 || model1DispersedIn2_.valid())
-     && (!can2In1 || model2DispersedIn1_.valid())
-     && (!canS || model1SegregatedWith2_.valid())
-    )
+    if (modelGeneral_.valid() && (can1In2 || can2In1 || canS)
+        && (!can1In2 || model1DispersedIn2_.valid())
+        && (!can2In1 || model2DispersedIn1_.valid())
+        && (!canS || model1SegregatedWith2_.valid()))
     {
         WarningInFunction
             << "A " << ModelType::typeName << " was provided for "
@@ -160,14 +144,10 @@ void Foam::BlendedInterfacialModel<ModelType>::check() const
     {
         const phaseModel& phaseD = interface_.fluid().phases()[phasei];
 
-        if
-        (
-            modelsGeneralDisplaced_.set(phasei)
-         && (can1In2 || can2In1 || canS)
-         && (!can1In2 || models1DispersedIn2Displaced_.set(phasei))
-         && (!can2In1 || models2DispersedIn1Displaced_.set(phasei))
-         && (!canS || models1SegregatedWith2Displaced_.set(phasei))
-        )
+        if (modelsGeneralDisplaced_.set(phasei) && (can1In2 || can2In1 || canS)
+            && (!can1In2 || models1DispersedIn2Displaced_.set(phasei))
+            && (!can2In1 || models2DispersedIn1Displaced_.set(phasei))
+            && (!canS || models1SegregatedWith2Displaced_.set(phasei)))
         {
             WarningInFunction
                 << "A " << ModelType::typeName << " was provided for "
@@ -220,8 +200,7 @@ void Foam::BlendedInterfacialModel<ModelType>::check() const
 
 template<class ModelType>
 template<class GeoMesh>
-void Foam::BlendedInterfacialModel<ModelType>::calculateBlendingCoeffs
-(
+void Foam::BlendedInterfacialModel<ModelType>::calculateBlendingCoeffs(
     const UPtrList<const volScalarField>& alphas,
     tmp<GeometricField<scalar, GeoMesh>>& fG,
     tmp<GeometricField<scalar, GeoMesh>>& f1D2,
@@ -230,52 +209,33 @@ void Foam::BlendedInterfacialModel<ModelType>::calculateBlendingCoeffs
     PtrList<GeometricField<scalar, GeoMesh>>& fGD,
     PtrList<GeometricField<scalar, GeoMesh>>& f1D2D,
     PtrList<GeometricField<scalar, GeoMesh>>& f2D1D,
-    PtrList<GeometricField<scalar, GeoMesh>>& fSD
-) const
+    PtrList<GeometricField<scalar, GeoMesh>>& fSD) const
 {
     typedef GeometricField<scalar, GeoMesh> scalarGeoField;
 
     // Create a constant field
     auto constant = [&](const scalar k)
     {
-        return
-            scalarGeoField::New
-            (
-                Foam::name(k),
-                alphas.first().mesh(),
-                dimensionedScalar(dimless, k)
-            );
+        return scalarGeoField::New(Foam::name(k),
+                                   alphas.first().mesh(),
+                                   dimensionedScalar(dimless, k));
     };
 
     // Get the dispersed blending functions
     tmp<scalarGeoField> F1D2, F2D1;
-    if
-    (
-        model1DispersedIn2_.valid()
-     || model1SegregatedWith2_.valid()
-     || blendedInterfacialModel::valid(models1DispersedIn2Displaced_)
-     || blendedInterfacialModel::valid(models1SegregatedWith2Displaced_)
-    )
+    if (model1DispersedIn2_.valid() || model1SegregatedWith2_.valid()
+        || blendedInterfacialModel::valid(models1DispersedIn2Displaced_)
+        || blendedInterfacialModel::valid(models1SegregatedWith2Displaced_))
     {
-        F1D2 =
-            blendedInterfacialModel::interpolate<scalarGeoField>
-            (
-                blending_->f1DispersedIn2(alphas)
-            );
+        F1D2 = blendedInterfacialModel::interpolate<scalarGeoField>(
+            blending_->f1DispersedIn2(alphas));
     }
-    if
-    (
-        model2DispersedIn1_.valid()
-     || model1SegregatedWith2_.valid()
-     || blendedInterfacialModel::valid(models2DispersedIn1Displaced_)
-     || blendedInterfacialModel::valid(models1SegregatedWith2Displaced_)
-    )
+    if (model2DispersedIn1_.valid() || model1SegregatedWith2_.valid()
+        || blendedInterfacialModel::valid(models2DispersedIn1Displaced_)
+        || blendedInterfacialModel::valid(models1SegregatedWith2Displaced_))
     {
-        F2D1 =
-            blendedInterfacialModel::interpolate<scalarGeoField>
-            (
-                blending_->f2DispersedIn1(alphas)
-            );
+        F2D1 = blendedInterfacialModel::interpolate<scalarGeoField>(
+            blending_->f2DispersedIn1(alphas));
     }
 
     // Construct non-displaced coefficients
@@ -293,45 +253,51 @@ void Foam::BlendedInterfacialModel<ModelType>::calculateBlendingCoeffs
         if (model1SegregatedWith2_.valid())
         {
             fS = constant(1);
-            if (f1D2.valid()) { fS.ref() -= f1D2(); }
-            if (f2D1.valid()) { fS.ref() -= f2D1(); }
+            if (f1D2.valid())
+            {
+                fS.ref() -= f1D2();
+            }
+            if (f2D1.valid())
+            {
+                fS.ref() -= f2D1();
+            }
         }
 
         if (modelGeneral_.valid())
         {
             fG = constant(1);
-            if (f1D2.valid()) { fG.ref() -= f1D2(); }
-            if (f2D1.valid()) { fG.ref() -= f2D1(); }
-            if (fS.valid()) { fG.ref() -= fS(); }
+            if (f1D2.valid())
+            {
+                fG.ref() -= f1D2();
+            }
+            if (f2D1.valid())
+            {
+                fG.ref() -= f2D1();
+            }
+            if (fS.valid())
+            {
+                fG.ref() -= fS();
+            }
         }
     }
 
     // Get the displaced blending function
     tmp<scalarGeoField> FD;
-    if
-    (
-        blendedInterfacialModel::valid(modelsGeneralDisplaced_)
-     || blendedInterfacialModel::valid(models1DispersedIn2Displaced_)
-     || blendedInterfacialModel::valid(models2DispersedIn1Displaced_)
-     || blendedInterfacialModel::valid(models1SegregatedWith2Displaced_)
-    )
+    if (blendedInterfacialModel::valid(modelsGeneralDisplaced_)
+        || blendedInterfacialModel::valid(models1DispersedIn2Displaced_)
+        || blendedInterfacialModel::valid(models2DispersedIn1Displaced_)
+        || blendedInterfacialModel::valid(models1SegregatedWith2Displaced_))
     {
-        FD =
-            blendedInterfacialModel::interpolate<scalarGeoField>
-            (
-                blending_->fDisplaced(alphas)
-            );
+        FD = blendedInterfacialModel::interpolate<scalarGeoField>(
+            blending_->fDisplaced(alphas));
     }
 
     // Construct displaced coefficients
     tmp<scalarGeoField> fDSum;
-    if
-    (
-        blendedInterfacialModel::valid(modelsGeneralDisplaced_)
-     || blendedInterfacialModel::valid(models1DispersedIn2Displaced_)
-     || blendedInterfacialModel::valid(models2DispersedIn1Displaced_)
-     || blendedInterfacialModel::valid(models1SegregatedWith2Displaced_)
-    )
+    if (blendedInterfacialModel::valid(modelsGeneralDisplaced_)
+        || blendedInterfacialModel::valid(models1DispersedIn2Displaced_)
+        || blendedInterfacialModel::valid(models2DispersedIn1Displaced_)
+        || blendedInterfacialModel::valid(models1SegregatedWith2Displaced_))
     {
         fDSum = constant(0);
 
@@ -348,43 +314,33 @@ void Foam::BlendedInterfacialModel<ModelType>::calculateBlendingCoeffs
             // possible that other forms may be desired in which case this
             // could be abstracted and controlled by the blending method.
             tmp<scalarGeoField> alpha;
-            if
-            (
-                models1DispersedIn2Displaced_.set(phasei)
-             || models2DispersedIn1Displaced_.set(phasei)
-             || models1SegregatedWith2Displaced_.set(phasei)
-             || modelsGeneralDisplaced_.set(phasei)
-            )
+            if (models1DispersedIn2Displaced_.set(phasei)
+                || models2DispersedIn1Displaced_.set(phasei)
+                || models1SegregatedWith2Displaced_.set(phasei)
+                || modelsGeneralDisplaced_.set(phasei))
             {
-                alpha =
-                    blendedInterfacialModel::interpolate<scalarGeoField>
-                    (
-                        alphas[phasei]
-                       /max
-                        (
-                            1
-                          - alphas[interface_.phase1().index()]
-                          - alphas[interface_.phase2().index()],
-                            phaseD.residualAlpha()
-                        )
-                    );
+                alpha = blendedInterfacialModel::interpolate<scalarGeoField>(
+                    alphas[phasei]
+                    / max(1 - alphas[interface_.phase1().index()]
+                              - alphas[interface_.phase2().index()],
+                          phaseD.residualAlpha()));
             }
 
             if (models1DispersedIn2Displaced_.set(phasei))
             {
-                f1D2D.set(phasei, alpha()*FD()*F1D2());
+                f1D2D.set(phasei, alpha() * FD() * F1D2());
                 fDSum.ref() += f1D2D[phasei];
             }
 
             if (models2DispersedIn1Displaced_.set(phasei))
             {
-                f2D1D.set(phasei, alpha()*FD()*F2D1());
+                f2D1D.set(phasei, alpha() * FD() * F2D1());
                 fDSum.ref() += f2D1D[phasei];
             }
 
             if (models1SegregatedWith2Displaced_.set(phasei))
             {
-                fSD.set(phasei, alpha()*FD());
+                fSD.set(phasei, alpha() * FD());
                 if (f1D2D.set(phasei)) fSD[phasei] -= f1D2D[phasei];
                 if (f2D1D.set(phasei)) fSD[phasei] -= f2D1D[phasei];
                 fDSum.ref() += fSD[phasei];
@@ -392,7 +348,7 @@ void Foam::BlendedInterfacialModel<ModelType>::calculateBlendingCoeffs
 
             if (modelsGeneralDisplaced_.set(phasei))
             {
-                fGD.set(phasei, alpha()*FD());
+                fGD.set(phasei, alpha() * FD());
                 if (f1D2D.set(phasei)) fGD[phasei] -= f1D2D[phasei];
                 if (f2D1D.set(phasei)) fGD[phasei] -= f2D1D[phasei];
                 if (fSD.set(phasei)) fGD[phasei] -= fSD[phasei];
@@ -413,10 +369,8 @@ void Foam::BlendedInterfacialModel<ModelType>::calculateBlendingCoeffs
 
 
 template<class ModelType>
-void Foam::BlendedInterfacialModel<ModelType>::postProcessBlendingCoefficients
-(
-    const word& format
-) const
+void Foam::BlendedInterfacialModel<ModelType>::postProcessBlendingCoefficients(
+    const word& format) const
 {
     using namespace constant::mathematical;
 
@@ -458,28 +412,25 @@ void Foam::BlendedInterfacialModel<ModelType>::postProcessBlendingCoefficients
         List<point> phaseNodes(nPhases);
         forAll(phaseNodes, phasei)
         {
-            const scalar theta = 2*pi*phasei/nPhases;
+            const scalar theta = 2 * pi * phasei / nPhases;
             phaseNodes[phasei] = point(cos(theta), sin(theta), 0);
         }
 
         // Create points within the polygon
         static const label nDivisions = 32;
         points.append(point::zero);
-        for (label divi = 0; divi < nDivisions; ++ divi)
+        for (label divi = 0; divi < nDivisions; ++divi)
         {
-            const scalar s = scalar(divi + 1)/nDivisions;
+            const scalar s = scalar(divi + 1) / nDivisions;
 
             forAll(phaseNodes, phasei)
             {
-                for (label i = 0; i < divi + 1; ++ i)
+                for (label i = 0; i < divi + 1; ++i)
                 {
-                    const scalar t = scalar(i)/(divi + 1);
+                    const scalar t = scalar(i) / (divi + 1);
 
-                    points.append
-                    (
-                        s*(1 - t)*phaseNodes[phasei]
-                      + s*t*phaseNodes[(phasei + 1) % nPhases]
-                    );
+                    points.append(s * (1 - t) * phaseNodes[phasei]
+                                  + s * t * phaseNodes[(phasei + 1) % nPhases]);
                 }
             }
         }
@@ -489,27 +440,25 @@ void Foam::BlendedInterfacialModel<ModelType>::postProcessBlendingCoefficients
         {
             faces.append(triFace(0, phasei + 1, (phasei + 1) % nPhases + 1));
         }
-        for (label divi = 1; divi < nDivisions; ++ divi)
+        for (label divi = 1; divi < nDivisions; ++divi)
         {
-            const label pointi0 = nPhases*(divi - 1)*divi/2 + 1;
-            const label pointi1 = nPhases*divi*(divi + 1)/2 + 1;
+            const label pointi0 = nPhases * (divi - 1) * divi / 2 + 1;
+            const label pointi1 = nPhases * divi * (divi + 1) / 2 + 1;
 
             forAll(phaseNodes, phasei)
             {
-                for (label i = 0; i < divi + 1; ++ i)
+                for (label i = 0; i < divi + 1; ++i)
                 {
                     const label pi00 =
-                        pointi0
-                      + ((phasei*divi + i) % (nPhases*divi));
+                        pointi0 + ((phasei * divi + i) % (nPhases * divi));
                     const label pi01 =
-                        pointi0
-                      + ((phasei*divi + i + 1) % (nPhases*divi));
+                        pointi0 + ((phasei * divi + i + 1) % (nPhases * divi));
                     const label pi10 =
                         pointi1
-                      + ((phasei*(divi + 1) + i) % (nPhases*(divi + 1)));
-                    const label pi11 =
-                        pointi1
-                      + ((phasei*(divi + 1) + i + 1) % (nPhases*(divi + 1)));
+                        + ((phasei * (divi + 1) + i) % (nPhases * (divi + 1)));
+                    const label pi11 = pointi1
+                                     + ((phasei * (divi + 1) + i + 1)
+                                        % (nPhases * (divi + 1)));
 
                     faces.append(triFace({pi00, pi10, pi11}));
                     if (i < divi) faces.append(triFace({pi00, pi11, pi01}));
@@ -539,16 +488,16 @@ void Foam::BlendedInterfacialModel<ModelType>::postProcessBlendingCoefficients
                 if (A0 < rootSmall)
                 {
                     fields[phasei][i] =
-                        great*mag(points[i] - node0)/mag(node - node0);
+                        great * mag(points[i] - node0) / mag(node - node0);
                 }
                 else if (A1 < rootSmall)
                 {
                     fields[phasei][i] =
-                        great*mag(points[i] - node1)/mag(node - node1);
+                        great * mag(points[i] - node1) / mag(node - node1);
                 }
                 else
                 {
-                    fields[phasei][i] = A/A0/A1;
+                    fields[phasei][i] = A / A0 / A1;
                 }
             }
         }
@@ -573,21 +522,14 @@ void Foam::BlendedInterfacialModel<ModelType>::postProcessBlendingCoefficients
         PtrList<volScalarField> alphas(nPhases);
         forAll(fluid.phases(), phasei)
         {
-            alphas.set
-            (
+            alphas.set(
                 phasei,
-                new volScalarField
-                (
-                    IOobject
-                    (
-                        fluid.phases()[phasei].volScalarField::name(),
-                        mesh.time().name(),
-                        mesh
-                    ),
+                new volScalarField(
+                    IOobject(fluid.phases()[phasei].volScalarField::name(),
+                             mesh.time().name(),
+                             mesh),
                     mesh,
-                    dimensionedScalar(dimless, fields[phasei][0])
-                )
-            );
+                    dimensionedScalar(dimless, fields[phasei][0])));
         }
 
         // Construct blending coefficient fields
@@ -597,12 +539,15 @@ void Foam::BlendedInterfacialModel<ModelType>::postProcessBlendingCoefficients
             PtrList<volScalarField> f1D2D(nPhases);
             PtrList<volScalarField> f2D1D(nPhases);
             PtrList<volScalarField> fSD(nPhases);
-            calculateBlendingCoeffs
-            (
-                alphas.convert<const volScalarField>(),
-                fG, f1D2, f2D1, fS,
-                fGD, f1D2D, f2D1D, fSD
-            );
+            calculateBlendingCoeffs(alphas.convert<const volScalarField>(),
+                                    fG,
+                                    f1D2,
+                                    f2D1,
+                                    fS,
+                                    fGD,
+                                    f1D2D,
+                                    f2D1D,
+                                    fSD);
 
             const phaseModel& phase1 = interface_.phase1();
             const phaseModel& phase2 = interface_.phase2();
@@ -640,39 +585,18 @@ void Foam::BlendedInterfacialModel<ModelType>::postProcessBlendingCoefficients
                 }
                 if (f1D2D.set(phasei))
                 {
-                    addField
-                    (
-                        dispersedDisplacedPhaseInterface
-                        (
-                            phase1,
-                            phase2,
-                            phaseD
-                        )
-                    );
+                    addField(dispersedDisplacedPhaseInterface(
+                        phase1, phase2, phaseD));
                 }
                 if (f2D1D.set(phasei))
                 {
-                    addField
-                    (
-                        dispersedDisplacedPhaseInterface
-                        (
-                            phase2,
-                            phase1,
-                            phaseD
-                        )
-                    );
+                    addField(dispersedDisplacedPhaseInterface(
+                        phase2, phase1, phaseD));
                 }
                 if (fSD.set(phasei))
                 {
-                    addField
-                    (
-                        segregatedDisplacedPhaseInterface
-                        (
-                            phase1,
-                            phase2,
-                            phaseD
-                        )
-                    );
+                    addField(segregatedDisplacedPhaseInterface(
+                        phase1, phase2, phaseD));
                 }
             }
         }
@@ -690,67 +614,69 @@ void Foam::BlendedInterfacialModel<ModelType>::postProcessBlendingCoefficients
             PtrList<volScalarField> f1D2D(nPhases);
             PtrList<volScalarField> f2D1D(nPhases);
             PtrList<volScalarField> fSD(nPhases);
-            calculateBlendingCoeffs
-            (
-                alphas.convert<const volScalarField>(),
-                fG, f1D2, f2D1, fS,
-                fGD, f1D2D, f2D1D, fSD
-            );
+            calculateBlendingCoeffs(alphas.convert<const volScalarField>(),
+                                    fG,
+                                    f1D2,
+                                    f2D1,
+                                    fS,
+                                    fGD,
+                                    f1D2D,
+                                    f2D1D,
+                                    fSD);
 
             label fieldi = nPhases;
 
             if (fG.valid())
             {
-                fields[fieldi ++][i] = fG()[0];
+                fields[fieldi++][i] = fG()[0];
             }
             if (f1D2.valid())
             {
-                fields[fieldi ++][i] = f1D2()[0];
+                fields[fieldi++][i] = f1D2()[0];
             }
             if (f2D1.valid())
             {
-                fields[fieldi ++][i] = f2D1()[0];
+                fields[fieldi++][i] = f2D1()[0];
             }
             if (fS.valid())
             {
-                fields[fieldi ++][i] = fS()[0];
+                fields[fieldi++][i] = fS()[0];
             }
 
             forAll(fluid.phases(), phasei)
             {
                 if (fGD.set(phasei))
                 {
-                    fields[fieldi ++][i] = fGD[phasei][0];
+                    fields[fieldi++][i] = fGD[phasei][0];
                 }
                 if (f1D2D.set(phasei))
                 {
-                    fields[fieldi ++][i] = f1D2D[phasei][0];
+                    fields[fieldi++][i] = f1D2D[phasei][0];
                 }
                 if (f2D1D.set(phasei))
                 {
-                    fields[fieldi ++][i] = f2D1D[phasei][0];
+                    fields[fieldi++][i] = f2D1D[phasei][0];
                 }
                 if (fSD.set(phasei))
                 {
-                    fields[fieldi ++][i] = fSD[phasei][0];
+                    fields[fieldi++][i] = fSD[phasei][0];
                 }
             }
         }
     }
 
     // Write
-    const fileName path =
-        fluid.mesh().time().globalPath()
-       /functionObjects::writeFile::outputPrefix
-       /ModelType::typeName;
-    Info<< "Writing blending coefficients to " << path/interface_.name()
-        << endl;
+    const fileName path = fluid.mesh().time().globalPath()
+                        / functionObjects::writeFile::outputPrefix
+                        / ModelType::typeName;
+    Info << "Writing blending coefficients to " << path / interface_.name()
+         << endl;
     if (nPhases <= 2)
     {
         // Strip out the first field and shuffle everything else up
         const autoPtr<scalarField> field0 = fields.set(0, nullptr);
         const word field0Name = fieldNames[0];
-        for (label fieldi = 1; fieldi < fields.size(); ++ fieldi)
+        for (label fieldi = 1; fieldi < fields.size(); ++fieldi)
         {
             fields.set(fieldi - 1, fields.set(fieldi, nullptr).ptr());
             fieldNames[fieldi - 1] = fieldNames[fieldi];
@@ -758,37 +684,23 @@ void Foam::BlendedInterfacialModel<ModelType>::postProcessBlendingCoefficients
         fields.resize(fields.size() - 1);
         fieldNames.resize(fieldNames.size() - 1);
 
-        setWriter::New
-        (
-            format,
-            IOstream::ASCII,
-            IOstream::UNCOMPRESSED
-        )->write
-        (
-            path,
-            interface_.name(),
-            coordSet(true, field0Name, field0),
-            fieldNames,
-            fields
-        );
+        setWriter::New(format, IOstream::ASCII, IOstream::UNCOMPRESSED)
+            ->write(path,
+                    interface_.name(),
+                    coordSet(true, field0Name, field0),
+                    fieldNames,
+                    fields);
     }
     else
     {
-        surfaceWriter::New
-        (
-            format,
-            IOstream::ASCII,
-            IOstream::UNCOMPRESSED
-        )->write
-        (
-            path,
-            interface_.name(),
-            points,
-            faces,
-            true,
-            fieldNames,
-            fields
-        );
+        surfaceWriter::New(format, IOstream::ASCII, IOstream::UNCOMPRESSED)
+            ->write(path,
+                    interface_.name(),
+                    points,
+                    faces,
+                    true,
+                    fieldNames,
+                    fields);
     }
 }
 
@@ -796,15 +708,13 @@ void Foam::BlendedInterfacialModel<ModelType>::postProcessBlendingCoefficients
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
 template<class ModelType>
-template<class Type, class GeoMesh, class ... Args>
+template<class Type, class GeoMesh, class... Args>
 Foam::tmp<Foam::GeometricField<Type, GeoMesh>>
-Foam::BlendedInterfacialModel<ModelType>::evaluate
-(
-    tmp<GeometricField<Type, GeoMesh>>(ModelType::*method)(Args ...) const,
+Foam::BlendedInterfacialModel<ModelType>::evaluate(
+    tmp<GeometricField<Type, GeoMesh>> (ModelType::*method)(Args...) const,
     const word& name,
     const dimensionSet& dims,
-    Args ... args
-) const
+    Args... args) const
 {
     check();
 
@@ -818,66 +728,65 @@ Foam::BlendedInterfacialModel<ModelType>::evaluate
     PtrList<scalarGeoField> f1D2D(nPhases);
     PtrList<scalarGeoField> f2D1D(nPhases);
     PtrList<scalarGeoField> fSD(nPhases);
-    calculateBlendingCoeffs
-    (
-        interface_.fluid().phases()
-       .PtrList<phaseModel>::convert<const volScalarField>(),
-        fG, f1D2, f2D1, fS,
-        fGD, f1D2D, f2D1D, fSD
-    );
+    calculateBlendingCoeffs(
+        interface_.fluid()
+            .phases()
+            .PtrList<phaseModel>::convert<const volScalarField>(),
+        fG,
+        f1D2,
+        f2D1,
+        fS,
+        fGD,
+        f1D2D,
+        f2D1D,
+        fSD);
 
     // Construct the result
     tmp<typeGeoField> x =
-        typeGeoField::New
-        (
-            ModelType::typeName + ":"
-          + IOobject::groupName(name, interface_.name()),
-            interface_.mesh(),
-            dimensioned<Type>(dims, Zero)
-        );
+        typeGeoField::New(ModelType::typeName + ":"
+                              + IOobject::groupName(name, interface_.name()),
+                          interface_.mesh(),
+                          dimensioned<Type>(dims, Zero));
 
     // Add the model contributions to the result
     if (modelGeneral_.valid())
     {
-        x.ref() += fG*(modelGeneral_().*method)(args ...);
+        x.ref() += fG * (modelGeneral_().*method)(args...);
     }
     if (model1DispersedIn2_.valid())
     {
-        x.ref() += f1D2*(model1DispersedIn2_().*method)(args ...);
+        x.ref() += f1D2 * (model1DispersedIn2_().*method)(args...);
     }
     if (model2DispersedIn1_.valid())
     {
-        x.ref() += f2D1*(model2DispersedIn1_().*method)(args ...);
+        x.ref() += f2D1 * (model2DispersedIn1_().*method)(args...);
     }
     if (model1SegregatedWith2_.valid())
     {
-        x.ref() += fS*(model1SegregatedWith2_().*method)(args ...);
+        x.ref() += fS * (model1SegregatedWith2_().*method)(args...);
     }
     forAll(interface_.fluid().phases(), phasei)
     {
         if (modelsGeneralDisplaced_.set(phasei))
         {
-            x.ref() +=
-                fGD[phasei]
-               *(modelsGeneralDisplaced_[phasei].*method)(args ...);
+            x.ref() += fGD[phasei]
+                     * (modelsGeneralDisplaced_[phasei].*method)(args...);
         }
         if (models1DispersedIn2Displaced_.set(phasei))
         {
-            x.ref() +=
-                f1D2D[phasei]
-               *(models1DispersedIn2Displaced_[phasei].*method)(args ...);
+            x.ref() += f1D2D[phasei]
+                     * (models1DispersedIn2Displaced_[phasei].*method)(args...);
         }
         if (models2DispersedIn1Displaced_.set(phasei))
         {
-            x.ref() +=
-                f2D1D[phasei]
-               *(models2DispersedIn1Displaced_[phasei].*method)(args ...);
+            x.ref() += f2D1D[phasei]
+                     * (models2DispersedIn1Displaced_[phasei].*method)(args...);
         }
         if (models1SegregatedWith2Displaced_.set(phasei))
         {
             x.ref() +=
                 fSD[phasei]
-               *(models1SegregatedWith2Displaced_[phasei].*method)(args ...);
+                * (models1SegregatedWith2Displaced_[phasei].*method)(args...);
         }
     }
 
@@ -886,16 +795,14 @@ Foam::BlendedInterfacialModel<ModelType>::evaluate
 
 
 template<class ModelType>
-template<class Type, class GeoMesh, class ... Args>
+template<class Type, class GeoMesh, class... Args>
 Foam::HashPtrTable<Foam::GeometricField<Type, GeoMesh>>
-Foam::BlendedInterfacialModel<ModelType>::evaluate
-(
-    HashPtrTable<GeometricField<Type, GeoMesh>>
-    (ModelType::*method)(Args ...) const,
+Foam::BlendedInterfacialModel<ModelType>::evaluate(
+    HashPtrTable<GeometricField<Type, GeoMesh>> (ModelType::*method)(Args...)
+        const,
     const word& name,
     const dimensionSet& dims,
-    Args ... args
-) const
+    Args... args) const
 {
     check();
 
@@ -909,98 +816,83 @@ Foam::BlendedInterfacialModel<ModelType>::evaluate
     PtrList<scalarGeoField> f1D2D(nPhases);
     PtrList<scalarGeoField> f2D1D(nPhases);
     PtrList<scalarGeoField> fSD(nPhases);
-    calculateBlendingCoeffs
-    (
-        interface_.fluid().phases()
-       .PtrList<phaseModel>::convert<const volScalarField>(),
-        fG, f1D2, f2D1, fS,
-        fGD, f1D2D, f2D1D, fSD
-    );
+    calculateBlendingCoeffs(
+        interface_.fluid()
+            .phases()
+            .PtrList<phaseModel>::convert<const volScalarField>(),
+        fG,
+        f1D2,
+        f2D1,
+        fS,
+        fGD,
+        f1D2D,
+        f2D1D,
+        fSD);
 
     // Construct the result
     HashPtrTable<typeGeoField> xs;
 
     // Add the model contributions to the result
-    auto addToXs = [&]
-    (
-        const scalarGeoField& f,
-        const HashPtrTable<typeGeoField>& dxs
-    )
+    auto addToXs =
+        [&](const scalarGeoField& f, const HashPtrTable<typeGeoField>& dxs)
     {
         forAllConstIter(typename HashPtrTable<typeGeoField>, dxs, dxIter)
         {
             if (xs.found(dxIter.key()))
             {
-                *xs[dxIter.key()] += f**dxIter();
+                *xs[dxIter.key()] += f * *dxIter();
             }
             else
             {
-                xs.insert
-                (
-                    dxIter.key(),
-                    typeGeoField::New
-                    (
-                        ModelType::typeName + ':'
-                      + IOobject::groupName
-                        (
-                            IOobject::groupName(name, dxIter.key()),
-                            interface_.name()
-                        ),
-                        f**dxIter()
-                    ).ptr()
-                );
+                xs.insert(dxIter.key(),
+                          typeGeoField::New(
+                              ModelType::typeName + ':'
+                                  + IOobject::groupName(
+                                      IOobject::groupName(name, dxIter.key()),
+                                      interface_.name()),
+                              f * *dxIter())
+                              .ptr());
             }
         }
     };
     if (modelGeneral_.valid())
     {
-        addToXs(fG, (modelGeneral_().*method)(args ...));
+        addToXs(fG, (modelGeneral_().*method)(args...));
     }
     if (model1DispersedIn2_.valid())
     {
-        addToXs(f1D2, (model1DispersedIn2_().*method)(args ...));
+        addToXs(f1D2, (model1DispersedIn2_().*method)(args...));
     }
     if (model2DispersedIn1_.valid())
     {
-        addToXs(f2D1, (model2DispersedIn1_().*method)(args ...));
+        addToXs(f2D1, (model2DispersedIn1_().*method)(args...));
     }
     if (model1SegregatedWith2_.valid())
     {
-        addToXs(fS, (model1SegregatedWith2_().*method)(args ...));
+        addToXs(fS, (model1SegregatedWith2_().*method)(args...));
     }
     forAll(interface_.fluid().phases(), phasei)
     {
         if (modelsGeneralDisplaced_.set(phasei))
         {
-            addToXs
-            (
-                fGD[phasei],
-                (modelsGeneralDisplaced_[phasei].*method)(args ...)
-            );
+            addToXs(fGD[phasei],
+                    (modelsGeneralDisplaced_[phasei].*method)(args...));
         }
         if (models1DispersedIn2Displaced_.set(phasei))
         {
-            addToXs
-            (
-                f1D2D[phasei],
-                (models1DispersedIn2Displaced_[phasei].*method)(args ...)
-            );
+            addToXs(f1D2D[phasei],
+                    (models1DispersedIn2Displaced_[phasei].*method)(args...));
         }
         if (models2DispersedIn1Displaced_.set(phasei))
         {
-            addToXs
-            (
-                f2D1D[phasei],
-                (models2DispersedIn1Displaced_[phasei].*method)(args ...)
-            );
+            addToXs(f2D1D[phasei],
+                    (models2DispersedIn1Displaced_[phasei].*method)(args...));
         }
         if (models1SegregatedWith2Displaced_.set(phasei))
         {
-            addToXs
-            (
+            addToXs(
                 fSD[phasei],
-                (models1SegregatedWith2Displaced_[phasei].*method)(args ...)
-            );
+                (models1SegregatedWith2Displaced_[phasei].*method)(args...));
         }
     }
 
@@ -1009,12 +901,9 @@ Foam::BlendedInterfacialModel<ModelType>::evaluate
 
 
 template<class ModelType>
-template<class ... Args>
-bool Foam::BlendedInterfacialModel<ModelType>::evaluate
-(
-    bool (ModelType::*method)(Args ...) const,
-    Args ... args
-) const
+template<class... Args>
+bool Foam::BlendedInterfacialModel<ModelType>::evaluate(
+    bool (ModelType::*method)(Args...) const, Args... args) const
 {
     check();
 
@@ -1022,19 +911,19 @@ bool Foam::BlendedInterfacialModel<ModelType>::evaluate
 
     if (modelGeneral_.valid())
     {
-        result = result || (modelGeneral_().*method)(args ...);
+        result = result || (modelGeneral_().*method)(args...);
     }
     if (model1DispersedIn2_.valid())
     {
-        result = result || (model1DispersedIn2_().*method)(args ...);
+        result = result || (model1DispersedIn2_().*method)(args...);
     }
     if (model2DispersedIn1_.valid())
     {
-        result = result || (model2DispersedIn1_().*method)(args ...);
+        result = result || (model2DispersedIn1_().*method)(args...);
     }
     if (model1SegregatedWith2_.valid())
     {
-        result = result || (model1SegregatedWith2_().*method)(args ...);
+        result = result || (model1SegregatedWith2_().*method)(args...);
     }
 
     forAll(interface_.fluid().phases(), phasei)
@@ -1042,26 +931,23 @@ bool Foam::BlendedInterfacialModel<ModelType>::evaluate
         if (modelsGeneralDisplaced_.set(phasei))
         {
             result =
-                result
-             || (modelsGeneralDisplaced_[phasei].*method)(args ...);
+                result || (modelsGeneralDisplaced_[phasei].*method)(args...);
         }
         if (models1DispersedIn2Displaced_.set(phasei))
         {
-            result =
-                result
-             || (models1DispersedIn2Displaced_[phasei].*method)(args ...);
+            result = result
+                  || (models1DispersedIn2Displaced_[phasei].*method)(args...);
         }
         if (models2DispersedIn1Displaced_.set(phasei))
         {
-            result =
-                result
-             || (models2DispersedIn1Displaced_[phasei].*method)(args ...);
+            result = result
+                  || (models2DispersedIn1Displaced_[phasei].*method)(args...);
         }
         if (models1SegregatedWith2Displaced_.set(phasei))
         {
             result =
                 result
-              || (models1SegregatedWith2Displaced_[phasei].*method)(args ...);
+                || (models1SegregatedWith2Displaced_[phasei].*method)(args...);
         }
     }
 
@@ -1070,12 +956,10 @@ bool Foam::BlendedInterfacialModel<ModelType>::evaluate
 
 
 template<class ModelType>
-template<class ... Args>
-Foam::hashedWordList Foam::BlendedInterfacialModel<ModelType>::evaluate
-(
-    const hashedWordList& (ModelType::*method)(Args ...) const,
-    Args ... args
-) const
+template<class... Args>
+Foam::hashedWordList Foam::BlendedInterfacialModel<ModelType>::evaluate(
+    const hashedWordList& (ModelType::*method)(Args...) const,
+    Args... args) const
 {
     check();
 
@@ -1083,50 +967,41 @@ Foam::hashedWordList Foam::BlendedInterfacialModel<ModelType>::evaluate
 
     if (modelGeneral_.valid())
     {
-        result.append((modelGeneral_().*method)(args ...));
+        result.append((modelGeneral_().*method)(args...));
     }
     if (model1DispersedIn2_.valid())
     {
-        result.append((model1DispersedIn2_().*method)(args ...));
+        result.append((model1DispersedIn2_().*method)(args...));
     }
     if (model2DispersedIn1_.valid())
     {
-        result.append((model2DispersedIn1_().*method)(args ...));
+        result.append((model2DispersedIn1_().*method)(args...));
     }
     if (model1SegregatedWith2_.valid())
     {
-        result.append((model1SegregatedWith2_().*method)(args ...));
+        result.append((model1SegregatedWith2_().*method)(args...));
     }
 
     forAll(interface_.fluid().phases(), phasei)
     {
         if (modelsGeneralDisplaced_.set(phasei))
         {
-            result.append
-            (
-                (modelsGeneralDisplaced_[phasei].*method)(args ...)
-            );
+            result.append((modelsGeneralDisplaced_[phasei].*method)(args...));
         }
         if (models1DispersedIn2Displaced_.set(phasei))
         {
-            result.append
-            (
-                (models1DispersedIn2Displaced_[phasei].*method)(args ...)
-            );
+            result.append(
+                (models1DispersedIn2Displaced_[phasei].*method)(args...));
         }
         if (models2DispersedIn1Displaced_.set(phasei))
         {
-            result.append
-            (
-                (models2DispersedIn1Displaced_[phasei].*method)(args ...)
-            );
+            result.append(
+                (models2DispersedIn1Displaced_[phasei].*method)(args...));
         }
         if (models1SegregatedWith2Displaced_.set(phasei))
         {
-            result.append
-            (
-                 (models1SegregatedWith2Displaced_[phasei].*method)(args ...)
-            );
+            result.append(
+                (models1SegregatedWith2Displaced_[phasei].*method)(args...));
         }
     }
 
@@ -1137,61 +1012,41 @@ Foam::hashedWordList Foam::BlendedInterfacialModel<ModelType>::evaluate
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ModelType>
-template<class ... Args>
-Foam::BlendedInterfacialModel<ModelType>::BlendedInterfacialModel
-(
+template<class... Args>
+Foam::BlendedInterfacialModel<ModelType>::BlendedInterfacialModel(
     const UPtrList<const dictionary>& subDicts,
     const phaseInterface& interface,
     const dictionary& blendingDict,
-    const Args& ... args
-)
-:
-    regIOobject
-    (
-        IOobject
-        (
-            IOobject::groupName(typeName, interface.name()),
-            interface.fluid().mesh().time().name(),
-            interface.fluid().mesh()
-        )
-    ),
-    interface_(interface),
-    blending_
-    (
-        blendingMethod::New(ModelType::typeName, blendingDict, interface)
-    ),
-    modelGeneral_(),
-    model1DispersedIn2_(),
-    model2DispersedIn1_(),
-    model1SegregatedWith2_(),
-    modelsGeneralDisplaced_(interface.fluid().phases().size()),
-    models1DispersedIn2Displaced_(interface.fluid().phases().size()),
-    models2DispersedIn1Displaced_(interface.fluid().phases().size()),
-    models1SegregatedWith2Displaced_(interface.fluid().phases().size()),
-    checkTimeIndex_(-1)
+    const Args&... args)
+: regIOobject(IOobject(IOobject::groupName(typeName, interface.name()),
+                       interface.fluid().mesh().time().name(),
+                       interface.fluid().mesh())),
+  interface_(interface),
+  blending_(blendingMethod::New(ModelType::typeName, blendingDict, interface)),
+  modelGeneral_(), model1DispersedIn2_(), model2DispersedIn1_(),
+  model1SegregatedWith2_(),
+  modelsGeneralDisplaced_(interface.fluid().phases().size()),
+  models1DispersedIn2Displaced_(interface.fluid().phases().size()),
+  models2DispersedIn1Displaced_(interface.fluid().phases().size()),
+  models1SegregatedWith2Displaced_(interface.fluid().phases().size()),
+  checkTimeIndex_(-1)
 {
     // Construct the models
     PtrList<phaseInterface> interfaces;
     PtrList<ModelType> models;
-    generateInterfacialModels
-    <
-        ModelType,
-        dispersedDisplacedPhaseInterface,
-        segregatedDisplacedPhaseInterface,
-        displacedPhaseInterface,
-        dispersedPhaseInterface,
-        segregatedPhaseInterface,
-        phaseInterface
-    >
-    (
-        interfaces,
-        models,
-        interface.fluid(),
-        subDicts,
-        wordHashSet({"blending"}),
-        interface,
-        args ...
-    );
+    generateInterfacialModels<ModelType,
+                              dispersedDisplacedPhaseInterface,
+                              segregatedDisplacedPhaseInterface,
+                              displacedPhaseInterface,
+                              dispersedPhaseInterface,
+                              segregatedPhaseInterface,
+                              phaseInterface>(interfaces,
+                                              models,
+                                              interface.fluid(),
+                                              subDicts,
+                                              wordHashSet({"blending"}),
+                                              interface,
+                                              args...);
 
     // Unpack the interface and model lists to populate the models used for the
     // different parts of the blending space
@@ -1207,14 +1062,12 @@ Foam::BlendedInterfacialModel<ModelType>::BlendedInterfacialModel
             const phaseModel& dispersed =
                 refCast<const dispersedPhaseInterface>(interface).dispersed();
 
-            modelPtrPtr =
-                interface_.index(dispersed) == 0
-              ? &model1DispersedIn2_
-              : &model2DispersedIn1_;
-            modelPtrsPtr =
-                interface_.index(dispersed) == 0
-              ? &models1DispersedIn2Displaced_
-              : &models2DispersedIn1Displaced_;
+            modelPtrPtr = interface_.index(dispersed) == 0
+                            ? &model1DispersedIn2_
+                            : &model2DispersedIn1_;
+            modelPtrsPtr = interface_.index(dispersed) == 0
+                             ? &models1DispersedIn2Displaced_
+                             : &models2DispersedIn1Displaced_;
         }
         else if (isA<segregatedPhaseInterface>(interface))
         {
@@ -1247,11 +1100,8 @@ Foam::BlendedInterfacialModel<ModelType>::BlendedInterfacialModel
 
         const label nPhases = interface_.fluid().phases().size();
 
-        if
-        (
-            (nPhases <= 2 && format != noSetWriter::typeName)
-         || (nPhases > 2 && format != noSurfaceWriter::typeName)
-        )
+        if ((nPhases <= 2 && format != noSetWriter::typeName)
+            || (nPhases > 2 && format != noSurfaceWriter::typeName))
         {
             postProcessBlendingCoefficients(format);
         }
@@ -1263,7 +1113,8 @@ Foam::BlendedInterfacialModel<ModelType>::BlendedInterfacialModel
 
 template<class ModelType>
 Foam::BlendedInterfacialModel<ModelType>::~BlendedInterfacialModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //

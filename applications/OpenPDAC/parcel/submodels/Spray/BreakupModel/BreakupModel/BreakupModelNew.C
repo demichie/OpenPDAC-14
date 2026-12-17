@@ -29,15 +29,12 @@ License
 
 template<class CloudType>
 Foam::autoPtr<Foam::BreakupModel<CloudType>>
-Foam::BreakupModel<CloudType>::New
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::BreakupModel<CloudType>::New(const dictionary& dict, CloudType& owner)
 {
     const word breakupModelType(dict.lookup("breakupModel"));
 
-    Info<< indentOrNl << "Selecting breakup model " << breakupModelType << endl;
+    Info << indentOrNl << "Selecting breakup model " << breakupModelType
+         << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(breakupModelType);
@@ -45,8 +42,7 @@ Foam::BreakupModel<CloudType>::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalIOErrorInFunction(dict)
-            << "Unknown breakup model type "
-            << breakupModelType << nl << nl
+            << "Unknown breakup model type " << breakupModelType << nl << nl
             << "Valid breakup model types are:" << nl
             << dictionaryConstructorTablePtr_->sortedToc()
             << exit(FatalIOError);

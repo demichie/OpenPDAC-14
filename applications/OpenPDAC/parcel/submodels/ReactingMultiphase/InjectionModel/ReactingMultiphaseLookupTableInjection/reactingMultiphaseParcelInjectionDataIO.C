@@ -28,9 +28,8 @@ License
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 Foam::reactingMultiphaseParcelInjectionData::
-reactingMultiphaseParcelInjectionData(Istream& is)
-:
-    reactingParcelInjectionData(is)
+    reactingMultiphaseParcelInjectionData(Istream& is)
+: reactingParcelInjectionData(is)
 {
     is.check("reading YGas's");
     is >> YGas_;
@@ -47,11 +46,8 @@ reactingMultiphaseParcelInjectionData(Istream& is)
 
 // * * * * * * * * * * * * * * * IOstream Operators  * * * * * * * * * * * * //
 
-Foam::Ostream& Foam::operator<<
-(
-    Ostream& os,
-    const reactingMultiphaseParcelInjectionData& data
-)
+Foam::Ostream&
+Foam::operator<<(Ostream& os, const reactingMultiphaseParcelInjectionData& data)
 {
     os << static_cast<const reactingParcelInjectionData&>(data);
 
@@ -61,11 +57,8 @@ Foam::Ostream& Foam::operator<<
 }
 
 
-Foam::Istream& Foam::operator>>
-(
-    Istream& is,
-    reactingMultiphaseParcelInjectionData& data
-)
+Foam::Istream& Foam::operator>>(Istream& is,
+                                reactingMultiphaseParcelInjectionData& data)
 {
     is >> static_cast<reactingParcelInjectionData&>(data);
 

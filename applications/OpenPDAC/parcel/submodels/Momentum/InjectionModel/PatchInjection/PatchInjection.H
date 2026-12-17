@@ -63,85 +63,70 @@ class distribution;
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class PatchInjection
-:
-    public InjectionModel<CloudType>,
-    public patchInjectionBase
+class PatchInjection : public InjectionModel<CloudType>,
+                       public patchInjectionBase
 {
     // Private Data
 
-        //- Injection duration [s]
-        const scalar duration_;
+    //- Injection duration [s]
+    const scalar duration_;
 
-        //- Mass flow rate relative to SOI [kg/s]
-        autoPtr<Function1<scalar>> massFlowRate_;
+    //- Mass flow rate relative to SOI [kg/s]
+    autoPtr<Function1<scalar>> massFlowRate_;
 
-        //- Number of parcels to introduce per second [1/s]
-        autoPtr<Function1<scalar>> parcelsPerSecond_;
+    //- Number of parcels to introduce per second [1/s]
+    autoPtr<Function1<scalar>> parcelsPerSecond_;
 
-        //- Fixed initial parcel velocity [m/s]
-        vector U0_;
+    //- Fixed initial parcel velocity [m/s]
+    vector U0_;
 
-        //- Name of the field from which to interpolate the initial parcel
-        //  velocity
-        word U0Name_;
+    //- Name of the field from which to interpolate the initial parcel
+    //  velocity
+    word U0Name_;
 
-        //- Initial parcel interpolation engine. Invalid if using a fixed
-        //  parcel velocity. Contains a null reference if using the carrier
-        //  velocity (as the track data interpolation can be used). Contains an
-        //  actual interpolation engine if using a different velocity.
-        tmpNrc<interpolation<vector>> U0InterpPtr_;
+    //- Initial parcel interpolation engine. Invalid if using a fixed
+    //  parcel velocity. Contains a null reference if using the carrier
+    //  velocity (as the track data interpolation can be used). Contains an
+    //  actual interpolation engine if using a different velocity.
+    tmpNrc<interpolation<vector>> U0InterpPtr_;
 
-        //- Parcel size distribution model
-        const autoPtr<distribution> sizeDistribution_;
+    //- Parcel size distribution model
+    const autoPtr<distribution> sizeDistribution_;
 
 
 protected:
-
     // Protected Member Functions
 
-        //- Pre injection hook
-        virtual void preInject
-        (
-            typename CloudType::parcelType::trackingData& td
-        );
+    //- Pre injection hook
+    virtual void preInject(typename CloudType::parcelType::trackingData& td);
 
-        //- Post injection hook
-        virtual void postInject
-        (
-            const label parcelsAdded,
-            const scalar massAdded,
-            typename CloudType::parcelType::trackingData& td
-        );
+    //- Post injection hook
+    virtual void postInject(const label parcelsAdded,
+                            const scalar massAdded,
+                            typename CloudType::parcelType::trackingData& td);
 
 
 public:
-
     //- Runtime type information
     TypeName("patchInjection");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        PatchInjection
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& modelName
-        );
+    //- Construct from dictionary
+    PatchInjection(const dictionary& dict,
+                   CloudType& owner,
+                   const word& modelName);
 
-        //- Construct copy
-        PatchInjection(const PatchInjection<CloudType>& im);
+    //- Construct copy
+    PatchInjection(const PatchInjection<CloudType>& im);
 
-        //- Construct and return a clone
-        virtual autoPtr<InjectionModel<CloudType>> clone() const
-        {
-            return autoPtr<InjectionModel<CloudType>>
-            (
-                new PatchInjection<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<InjectionModel<CloudType>> clone() const
+    {
+        return autoPtr<InjectionModel<CloudType>>(
+            new PatchInjection<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -150,52 +135,46 @@ public:
 
     // Member Functions
 
-        //- Inherit topoChange from patchInjectionBase
-        using patchInjectionBase::topoChange;
+    //- Inherit topoChange from patchInjectionBase
+    using patchInjectionBase::topoChange;
 
-        //- Set injector locations when mesh is updated
-        virtual void topoChange();
+    //- Set injector locations when mesh is updated
+    virtual void topoChange();
 
-        //- Return the end-of-injection time
-        virtual scalar timeEnd() const;
+    //- Return the end-of-injection time
+    virtual scalar timeEnd() const;
 
-        //- Number of parcels to introduce relative to SOI
-        virtual scalar nParcelsToInject(const scalar time0, const scalar time1);
+    //- Number of parcels to introduce relative to SOI
+    virtual scalar nParcelsToInject(const scalar time0, const scalar time1);
 
-        //- Parcel mass to introduce relative to SOI
-        virtual scalar massToInject(const scalar time0, const scalar time1);
+    //- Parcel mass to introduce relative to SOI
+    virtual scalar massToInject(const scalar time0, const scalar time1);
 
 
-        // Injection geometry
+    // Injection geometry
 
-            //- Inherit setPositionAndCell from patchInjectionBase
-            using patchInjectionBase::setPositionAndCell;
+    //- Inherit setPositionAndCell from patchInjectionBase
+    using patchInjectionBase::setPositionAndCell;
 
-            //- Set the injection position and owner cell, tetFace and tetPt
-            virtual void setPositionAndCell
-            (
-                const meshSearch& searchEngine,
-                const label parcelI,
-                const label nParcels,
-                const scalar time,
-                barycentric& coordinates,
-                label& celli,
-                label& tetFacei,
-                label& tetPti,
-                label& facei
-            );
+    //- Set the injection position and owner cell, tetFace and tetPt
+    virtual void setPositionAndCell(const meshSearch& searchEngine,
+                                    const label parcelI,
+                                    const label nParcels,
+                                    const scalar time,
+                                    barycentric& coordinates,
+                                    label& celli,
+                                    label& tetFacei,
+                                    label& tetPti,
+                                    label& facei);
 
-            virtual void setProperties
-            (
-                const label parcelI,
-                const label nParcels,
-                const scalar time,
-                typename CloudType::parcelType::trackingData& td,
-                typename CloudType::parcelType& parcel
-            );
+    virtual void setProperties(const label parcelI,
+                               const label nParcels,
+                               const scalar time,
+                               typename CloudType::parcelType::trackingData& td,
+                               typename CloudType::parcelType& parcel);
 
-            //- Flag to identify whether model fully describes the parcel
-            virtual bool fullyDescribed() const;
+    //- Flag to identify whether model fully describes the parcel
+    virtual bool fullyDescribed() const;
 };
 
 
@@ -206,7 +185,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "PatchInjection.C"
+#include "PatchInjection.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

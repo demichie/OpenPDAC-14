@@ -47,55 +47,43 @@ class reactingMultiphaseParcelInjectionData;
 
 // Forward declaration of friend functions
 
-Ostream& operator<<
-(
-    Ostream&,
-    const reactingMultiphaseParcelInjectionData&
-);
+Ostream& operator<<(Ostream&, const reactingMultiphaseParcelInjectionData&);
 
-Istream& operator>>
-(
-    Istream&,
-    reactingMultiphaseParcelInjectionData&
-);
+Istream& operator>>(Istream&, reactingMultiphaseParcelInjectionData&);
 
 /*---------------------------------------------------------------------------*\
             Class reactingMultiphaseParcelInjectionData Declaration
 \*---------------------------------------------------------------------------*/
 
-class reactingMultiphaseParcelInjectionData
-:
-    public reactingParcelInjectionData
+class reactingMultiphaseParcelInjectionData : public reactingParcelInjectionData
 {
 protected:
-
     // Parcel properties
 
-        //- List of gaseous mass fractions
-        scalarList YGas_;
+    //- List of gaseous mass fractions
+    scalarList YGas_;
 
-        //- List of liquid mass fractions
-        scalarList YLiquid_;
+    //- List of liquid mass fractions
+    scalarList YLiquid_;
 
-        //- List of solid mass fractions
-        scalarList YSolid_;
+    //- List of solid mass fractions
+    scalarList YSolid_;
 
 
 public:
-
     //- Runtime type information
     TypeName("reactingMultiphaseParcelInjectionData");
 
     // Constructors
 
-        //- Null constructor
-        reactingMultiphaseParcelInjectionData();
+    //- Null constructor
+    reactingMultiphaseParcelInjectionData();
 
-        //- Construct from dictionary
-        reactingMultiphaseParcelInjectionData(const dictionary& dict);
+    //- Construct from dictionary
+    reactingMultiphaseParcelInjectionData(const dictionary& dict);
 
-        //- Construct from Istream
-        reactingMultiphaseParcelInjectionData(Istream& is);
+    //- Construct from Istream
+    reactingMultiphaseParcelInjectionData(Istream& is);
 
 
     //-Destructor
@@ -104,43 +92,37 @@ public:
 
     // Access
 
-        //- Return const access to the list of gaseous mass fractions
-        inline const scalarList& YGas() const;
+    //- Return const access to the list of gaseous mass fractions
+    inline const scalarList& YGas() const;
 
-        //- Return const access to the list of liquid mass fractions
-        inline const scalarList& YLiquid() const;
+    //- Return const access to the list of liquid mass fractions
+    inline const scalarList& YLiquid() const;
 
-        //- Return const access to the list of solid mass fractions
-        inline const scalarList& YSolid() const;
+    //- Return const access to the list of solid mass fractions
+    inline const scalarList& YSolid() const;
 
 
     // Edit
 
-        //- Return access to the gaseous mass fractions
-        inline scalarList& YGas();
+    //- Return access to the gaseous mass fractions
+    inline scalarList& YGas();
 
-        //- Return access to the liquid mass fractions
-        inline scalarList& YLiquid();
+    //- Return access to the liquid mass fractions
+    inline scalarList& YLiquid();
 
-        //- Return access to the solid mass fractions
-        inline scalarList& YSolid();
+    //- Return access to the solid mass fractions
+    inline scalarList& YSolid();
 
 
     // I-O
 
-        //- Ostream operator
-        friend Ostream& operator<<
-        (
-            Ostream& os,
-            const reactingMultiphaseParcelInjectionData& data
-        );
+    //- Ostream operator
+    friend Ostream&
+    operator<<(Ostream& os, const reactingMultiphaseParcelInjectionData& data);
 
-        //- Istream operator
-        friend Istream& operator>>
-        (
-            Istream& is,
-            reactingMultiphaseParcelInjectionData& data
-        );
+    //- Istream operator
+    friend Istream& operator>>(Istream& is,
+                               reactingMultiphaseParcelInjectionData& data);
 };
 
 

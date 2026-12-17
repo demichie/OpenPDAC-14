@@ -29,57 +29,45 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(TimeScaleModel, 0);
-    defineRunTimeSelectionTable(TimeScaleModel, dictionary);
+defineTypeNameAndDebug(TimeScaleModel, 0);
+defineRunTimeSelectionTable(TimeScaleModel, dictionary);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::TimeScaleModel::TimeScaleModel
-(
-    const dictionary& dict
-)
-:
-    alphaPacked_(dict.template lookup<scalar>("alphaPacked")),
-    e_(dict.template lookup<scalar>("e"))
+Foam::TimeScaleModel::TimeScaleModel(const dictionary& dict)
+: alphaPacked_(dict.template lookup<scalar>("alphaPacked")),
+  e_(dict.template lookup<scalar>("e"))
 {
 }
 
 
-Foam::TimeScaleModel::TimeScaleModel
-(
-    const TimeScaleModel& cm
-)
-:
-    alphaPacked_(cm.alphaPacked_),
-    e_(cm.e_)
+Foam::TimeScaleModel::TimeScaleModel(const TimeScaleModel& cm)
+: alphaPacked_(cm.alphaPacked_), e_(cm.e_)
 {
 }
 
 
 // * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * * //
 
-Foam::autoPtr<Foam::TimeScaleModel> Foam::TimeScaleModel::New
-(
-    const dictionary& dict
-)
+Foam::autoPtr<Foam::TimeScaleModel>
+Foam::TimeScaleModel::New(const dictionary& dict)
 {
     word modelType(dict.lookup("type"));
 
-    Info<< indentOrNl << "Selecting time scale model " << modelType << endl;
+    Info << indentOrNl << "Selecting time scale model " << modelType << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(modelType);
 
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
-        FatalErrorInFunction
-            << "Unknown time scale model type " << modelType
-            << ", constructor not in hash table" << nl << nl
-            << "    Valid time scale model types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << abort(FatalError);
+        FatalErrorInFunction << "Unknown time scale model type " << modelType
+                             << ", constructor not in hash table" << nl << nl
+                             << "    Valid time scale model types are:" << nl
+                             << dictionaryConstructorTablePtr_->sortedToc()
+                             << abort(FatalError);
     }
 
     return autoPtr<TimeScaleModel>(cstrIter()(dict));
@@ -88,8 +76,7 @@ Foam::autoPtr<Foam::TimeScaleModel> Foam::TimeScaleModel::New
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::TimeScaleModel::~TimeScaleModel()
-{}
+Foam::TimeScaleModel::~TimeScaleModel() {}
 
 
 // ************************************************************************* //

@@ -56,26 +56,20 @@ namespace dragModels
                             Class WenYu Declaration
 \*---------------------------------------------------------------------------*/
 
-class WenYu
-:
-    public dispersedDragModel
+class WenYu : public dispersedDragModel
 {
 
 public:
-
     //- Runtime type information
     TypeName("WenYu");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        WenYu
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    //- Construct from a dictionary and an interface
+    WenYu(const dictionary& dict,
+          const phaseInterface& interface,
+          const bool registerObject);
 
 
     //- Destructor
@@ -84,8 +78,8 @@ public:
 
     // Member Functions
 
-        //- Drag coefficient
-        virtual tmp<volScalarField> CdRe() const;
+    //- Drag coefficient
+    virtual tmp<volScalarField> CdRe() const;
 };
 
 

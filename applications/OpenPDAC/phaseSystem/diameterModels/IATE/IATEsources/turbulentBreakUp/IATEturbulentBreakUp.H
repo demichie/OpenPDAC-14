@@ -57,38 +57,30 @@ namespace IATEsources
                       Class turbulentBreakUp Declaration
 \*---------------------------------------------------------------------------*/
 
-class turbulentBreakUp
-:
-    public IATEsource
+class turbulentBreakUp : public IATEsource
 {
     // Private Data
 
-        dimensionedScalar Cti_;
-        dimensionedScalar WeCr_;
+    dimensionedScalar Cti_;
+    dimensionedScalar WeCr_;
 
 
 public:
-
     //- Runtime type information
     TypeName("turbulentBreakUp");
 
     // Constructors
 
-        turbulentBreakUp
-        (
-            const IATE& iate,
-            const dictionary& dict
-        );
+    turbulentBreakUp(const IATE& iate, const dictionary& dict);
 
 
     //- Destructor
-    virtual ~turbulentBreakUp()
-    {}
+    virtual ~turbulentBreakUp() {}
 
 
     // Member Functions
 
-        virtual tmp<fvScalarMatrix> R(volScalarField& kappai) const;
+    virtual tmp<fvScalarMatrix> R(volScalarField& kappai) const;
 };
 
 

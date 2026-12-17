@@ -28,31 +28,27 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::NoAtomisation<CloudType>::NoAtomisation
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    AtomisationModel<CloudType>(owner)
-{}
+Foam::NoAtomisation<CloudType>::NoAtomisation(const dictionary& dict,
+                                              CloudType& owner)
+: AtomisationModel<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::NoAtomisation<CloudType>::NoAtomisation
-(
-    const NoAtomisation<CloudType>& am
-)
-:
-    AtomisationModel<CloudType>(am)
-{}
+Foam::NoAtomisation<CloudType>::NoAtomisation(
+    const NoAtomisation<CloudType>& am)
+: AtomisationModel<CloudType>(am)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::NoAtomisation<CloudType>::~NoAtomisation()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -72,25 +68,23 @@ bool Foam::NoAtomisation<CloudType>::calcChi() const
 
 
 template<class CloudType>
-void Foam::NoAtomisation<CloudType>::update
-(
-    const scalar dt,
-    scalar& d,
-    scalar& liquidCore,
-    scalar& tc,
-    const scalar rho,
-    const scalar mu,
-    const scalar sigma,
-    const scalar volFlowRate,
-    const scalar rhoAv,
-    const scalar Urel,
-    const vector& pos,
-    const vector& injectionPos,
-    const scalar pAmbient,
-    const scalar chi,
-    randomGenerator& rndGen
-) const
-{}
+void Foam::NoAtomisation<CloudType>::update(const scalar dt,
+                                            scalar& d,
+                                            scalar& liquidCore,
+                                            scalar& tc,
+                                            const scalar rho,
+                                            const scalar mu,
+                                            const scalar sigma,
+                                            const scalar volFlowRate,
+                                            const scalar rhoAv,
+                                            const scalar Urel,
+                                            const vector& pos,
+                                            const vector& injectionPos,
+                                            const scalar pAmbient,
+                                            const scalar chi,
+                                            randomGenerator& rndGen) const
+{
+}
 
 
 // ************************************************************************* //

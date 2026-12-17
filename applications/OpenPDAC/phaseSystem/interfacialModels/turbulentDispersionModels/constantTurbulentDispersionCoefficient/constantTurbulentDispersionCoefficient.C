@@ -32,13 +32,10 @@ namespace Foam
 {
 namespace turbulentDispersionModels
 {
-    defineTypeNameAndDebug(constantTurbulentDispersionCoefficient, 0);
-    addToRunTimeSelectionTable
-    (
-        turbulentDispersionModel,
-        constantTurbulentDispersionCoefficient,
-        dictionary
-    );
+defineTypeNameAndDebug(constantTurbulentDispersionCoefficient, 0);
+addToRunTimeSelectionTable(turbulentDispersionModel,
+                           constantTurbulentDispersionCoefficient,
+                           dictionary);
 }
 }
 
@@ -46,35 +43,29 @@ namespace turbulentDispersionModels
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::turbulentDispersionModels::constantTurbulentDispersionCoefficient::
-constantTurbulentDispersionCoefficient
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    dispersedTurbulentDispersionModel(dict, interface),
-    Ctd_("Ctd", dimless, dict)
-{}
+    constantTurbulentDispersionCoefficient(const dictionary& dict,
+                                           const phaseInterface& interface)
+: dispersedTurbulentDispersionModel(dict, interface), Ctd_("Ctd", dimless, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 Foam::turbulentDispersionModels::constantTurbulentDispersionCoefficient::
-~constantTurbulentDispersionCoefficient()
-{}
+    ~constantTurbulentDispersionCoefficient()
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::volScalarField>
-Foam::turbulentDispersionModels::constantTurbulentDispersionCoefficient::
-D() const
+Foam::turbulentDispersionModels::constantTurbulentDispersionCoefficient::D()
+    const
 {
-    return
-        Ctd_
-       *interface_.dispersed()
-       *interface_.continuous().rho()
-       *continuousTurbulence().k();
+    return Ctd_ * interface_.dispersed() * interface_.continuous().rho()
+         * continuousTurbulence().k();
 }
 
 

@@ -57,30 +57,23 @@ namespace turbulentDispersionModels
                            Class Gosman Declaration
 \*---------------------------------------------------------------------------*/
 
-class Gosman
-:
-    public dispersedTurbulentDispersionModel
+class Gosman : public dispersedTurbulentDispersionModel
 {
     // Private Data
 
-        //- Schmidt number
-        const dimensionedScalar sigma_;
+    //- Schmidt number
+    const dimensionedScalar sigma_;
 
 
 public:
-
     //- Runtime type information
     TypeName("Gosman");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        Gosman
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    Gosman(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -89,9 +82,9 @@ public:
 
     // Member Functions
 
-        //- Turbulent diffusivity
-        //  multiplying the gradient of the phase-fraction
-        virtual tmp<volScalarField> D() const;
+    //- Turbulent diffusivity
+    //  multiplying the gradient of the phase-fraction
+    virtual tmp<volScalarField> D() const;
 };
 
 

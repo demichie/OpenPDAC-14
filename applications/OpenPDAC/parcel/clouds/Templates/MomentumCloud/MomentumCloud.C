@@ -39,60 +39,33 @@ License
 template<class CloudType>
 void Foam::MomentumCloud<CloudType>::setModels()
 {
-    dispersionModel_.reset
-    (
-        DispersionModel<MomentumCloud<CloudType>>::New
-        (
-            subModelProperties_,
-            *this
-        ).ptr()
-    );
+    dispersionModel_.reset(DispersionModel<MomentumCloud<CloudType>>::New(
+                               subModelProperties_, *this)
+                               .ptr());
 
-    patchInteractionModel_.reset
-    (
-        PatchInteractionModel<MomentumCloud<CloudType>>::New
-        (
-            subModelProperties_,
-            *this
-        ).ptr()
-    );
+    patchInteractionModel_.reset(
+        PatchInteractionModel<MomentumCloud<CloudType>>::New(
+            subModelProperties_, *this)
+            .ptr());
 
-    stochasticCollisionModel_.reset
-    (
-        StochasticCollisionModel<MomentumCloud<CloudType>>::New
-        (
-            subModelProperties_,
-            *this
-        ).ptr()
-    );
+    stochasticCollisionModel_.reset(
+        StochasticCollisionModel<MomentumCloud<CloudType>>::New(
+            subModelProperties_, *this)
+            .ptr());
 
-    filmModel_.reset
-    (
-        SurfaceFilmModel<MomentumCloud<CloudType>>::New
-        (
-            subModelProperties_,
-            *this
-        ).ptr()
-    );
+    filmModel_.reset(SurfaceFilmModel<MomentumCloud<CloudType>>::New(
+                         subModelProperties_, *this)
+                         .ptr());
 
-    UIntegrator_.reset
-    (
-        integrationScheme::New
-        (
-            "U",
-            solution_.integrationSchemes()
-        ).ptr()
-    );
+    UIntegrator_.reset(
+        integrationScheme::New("U", solution_.integrationSchemes()).ptr());
 }
 
 
 template<class CloudType>
 template<class TrackCloudType>
-void Foam::MomentumCloud<CloudType>::solve
-(
-    TrackCloudType& cloud,
-    typename parcelType::trackingData& td
-)
+void Foam::MomentumCloud<CloudType>::solve(
+    TrackCloudType& cloud, typename parcelType::trackingData& td)
 {
     this->changeTimeStep();
 
@@ -163,10 +136,8 @@ void Foam::MomentumCloud<CloudType>::buildCellOccupancy()
 {
     if (cellOccupancyPtr_.empty())
     {
-        cellOccupancyPtr_.reset
-        (
-            new List<DynamicList<parcelType*>>(this->mesh().nCells())
-        );
+        cellOccupancyPtr_.reset(
+            new List<DynamicList<parcelType*>>(this->mesh().nCells()));
     }
     else if (cellOccupancyPtr_().size() != this->mesh().nCells())
     {
@@ -206,7 +177,7 @@ void Foam::MomentumCloud<CloudType>::updateCellOccupancy()
 template<class CloudType>
 void Foam::MomentumCloud<CloudType>::postEvolve()
 {
-    Info<< endl;
+    Info << endl;
 
     if (debug)
     {
@@ -223,13 +194,10 @@ void Foam::MomentumCloud<CloudType>::postEvolve()
 
     if (this->time().writeTime())
     {
-        outputProperties_.writeObject
-        (
-            IOstream::ASCII,
-            IOstream::currentVersion,
-            this->time().writeCompression(),
-            true
-        );
+        outputProperties_.writeObject(IOstream::ASCII,
+                                      IOstream::currentVersion,
+                                      this->time().writeCompression(),
+                                      true);
     }
 }
 
@@ -257,115 +225,54 @@ void Foam::MomentumCloud<CloudType>::cloudReset(MomentumCloud<CloudType>& c)
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::MomentumCloud<CloudType>::MomentumCloud
-(
-    const word& cloudName,
-    const volScalarField& rho,
-    const volVectorField& U,
-    const volScalarField& mu,
-    const dimensionedVector& g,
-    const bool readFields
-)
-:
-    CloudType(cloudName, rho, U, mu, g, false),
-    cloudCopyPtr_(nullptr),
-    particleProperties_
-    (
-        IOobject
-        (
-            cloudName + "Properties",
-            this->mesh().time().constant(),
-            this->mesh(),
-            IOobject::MUST_READ_IF_MODIFIED,
-            IOobject::NO_WRITE
-        )
-    ),
-    outputProperties_
-    (
-        IOobject
-        (
-            cloudName + "OutputProperties",
-            this->mesh().time().name(),
-            "uniform"/lagrangian::cloud::prefix/cloudName,
-            this->mesh(),
-            IOobject::READ_IF_PRESENT,
-            IOobject::NO_WRITE
-        )
-    ),
-    solution_(this->mesh(), particleProperties_.subDict("solution")),
-    constProps_(particleProperties_),
-    subModelProperties_
-    (
-        particleProperties_.subOrEmptyDict("subModels", true)
-    ),
-    cpuLoad_(particleProperties_.lookupOrDefault("cpuLoad", false)),
-    rndGen_(0),
-    stdNormal_(rndGen_.generator()),
-    cellOccupancyPtr_(),
-    cellLengthScale_(mag(cbrt(this->mesh().V()))),
-    rho_(rho),
-    U_(U),
-    mu_(mu),
-    g_(g),
-    pAmbient_(0.0),
-    forces_
-    (
-        *this,
-        this->mesh(),
-        subModelProperties_.subOrEmptyDict
-        (
-            "particleForces",
-            true
-        ),
-        true
-    ),
-    functions_
-    (
-        *this,
-        particleProperties_.subOrEmptyDict("cloudFunctions")
-    ),
-    injectors_
-    (
-        subModelProperties_.subOrEmptyDict("injectionModels"),
-        *this
-    ),
-    dispersionModel_(nullptr),
-    patchInteractionModel_(nullptr),
-    stochasticCollisionModel_(nullptr),
-    filmModel_(nullptr),
-    UIntegrator_(nullptr),
-    UTrans_
-    (
-        new volVectorField::Internal
-        (
-            IOobject
-            (
-                this->name() + ":UTrans",
-                this->time().name(),
-                this->parent(),
-                IOobject::READ_IF_PRESENT,
-                IOobject::AUTO_WRITE
-            ),
-            this->mesh(),
-            dimensionedVector(dimensions::momentum, Zero)
-        )
-    ),
-    UCoeff_
-    (
-        new volScalarField::Internal
-        (
-            IOobject
-            (
-                this->name() + ":UCoeff",
-                this->time().name(),
-                this->parent(),
-                IOobject::READ_IF_PRESENT,
-                IOobject::AUTO_WRITE
-            ),
-            this->mesh(),
-            dimensionedScalar(dimensions::mass, 0)
-        )
-    )
+Foam::MomentumCloud<CloudType>::MomentumCloud(const word& cloudName,
+                                              const volScalarField& rho,
+                                              const volVectorField& U,
+                                              const volScalarField& mu,
+                                              const dimensionedVector& g,
+                                              const bool readFields)
+: CloudType(cloudName, rho, U, mu, g, false), cloudCopyPtr_(nullptr),
+  particleProperties_(IOobject(cloudName + "Properties",
+                               this->mesh().time().constant(),
+                               this->mesh(),
+                               IOobject::MUST_READ_IF_MODIFIED,
+                               IOobject::NO_WRITE)),
+  outputProperties_(IOobject(cloudName + "OutputProperties",
+                             this->mesh().time().name(),
+                             "uniform" / lagrangian::cloud::prefix / cloudName,
+                             this->mesh(),
+                             IOobject::READ_IF_PRESENT,
+                             IOobject::NO_WRITE)),
+  solution_(this->mesh(), particleProperties_.subDict("solution")),
+  constProps_(particleProperties_),
+  subModelProperties_(particleProperties_.subOrEmptyDict("subModels", true)),
+  cpuLoad_(particleProperties_.lookupOrDefault("cpuLoad", false)), rndGen_(0),
+  stdNormal_(rndGen_.generator()), cellOccupancyPtr_(),
+  cellLengthScale_(mag(cbrt(this->mesh().V()))), rho_(rho), U_(U), mu_(mu),
+  g_(g), pAmbient_(0.0),
+  forces_(*this,
+          this->mesh(),
+          subModelProperties_.subOrEmptyDict("particleForces", true),
+          true),
+  functions_(*this, particleProperties_.subOrEmptyDict("cloudFunctions")),
+  injectors_(subModelProperties_.subOrEmptyDict("injectionModels"), *this),
+  dispersionModel_(nullptr), patchInteractionModel_(nullptr),
+  stochasticCollisionModel_(nullptr), filmModel_(nullptr),
+  UIntegrator_(nullptr), UTrans_(new volVectorField::Internal(
+                             IOobject(this->name() + ":UTrans",
+                                      this->time().name(),
+                                      this->parent(),
+                                      IOobject::READ_IF_PRESENT,
+                                      IOobject::AUTO_WRITE),
+                             this->mesh(),
+                             dimensionedVector(dimensions::momentum, Zero))),
+  UCoeff_(new volScalarField::Internal(IOobject(this->name() + ":UCoeff",
+                                                this->time().name(),
+                                                this->parent(),
+                                                IOobject::READ_IF_PRESENT,
+                                                IOobject::AUTO_WRITE),
+                                       this->mesh(),
+                                       dimensionedScalar(dimensions::mass, 0)))
 {
     setModels();
 
@@ -383,173 +290,101 @@ Foam::MomentumCloud<CloudType>::MomentumCloud
 
 
 template<class CloudType>
-Foam::MomentumCloud<CloudType>::MomentumCloud
-(
-    const word& cloudName,
-    const volScalarField& rho,
-    const volVectorField& U,
-    const dimensionedVector& g,
-    const fluidThermo& carrierThermo,
-    const bool readFields
-)
-:
-    MomentumCloud(cloudName, rho, U, carrierThermo.mu(), g, readFields)
-{}
+Foam::MomentumCloud<CloudType>::MomentumCloud(const word& cloudName,
+                                              const volScalarField& rho,
+                                              const volVectorField& U,
+                                              const dimensionedVector& g,
+                                              const fluidThermo& carrierThermo,
+                                              const bool readFields)
+: MomentumCloud(cloudName, rho, U, carrierThermo.mu(), g, readFields)
+{
+}
 
 
 template<class CloudType>
-Foam::MomentumCloud<CloudType>::MomentumCloud
-(
-    MomentumCloud<CloudType>& c,
-    const word& name
-)
-:
-    CloudType(c, name),
-    cloudCopyPtr_(nullptr),
-    particleProperties_(c.particleProperties_),
-    outputProperties_(c.outputProperties_),
-    solution_(c.solution_),
-    constProps_(c.constProps_),
-    subModelProperties_(c.subModelProperties_),
-    cpuLoad_(c.cpuLoad_),
-    rndGen_(c.rndGen_),
-    stdNormal_(c.stdNormal_),
-    cellOccupancyPtr_(nullptr),
-    cellLengthScale_(c.cellLengthScale_),
-    rho_(c.rho_),
-    U_(c.U_),
-    mu_(c.mu_),
-    g_(c.g_),
-    pAmbient_(c.pAmbient_),
-    forces_(c.forces_),
-    functions_(c.functions_),
-    injectors_(c.injectors_),
-    dispersionModel_(c.dispersionModel_->clone()),
-    patchInteractionModel_(c.patchInteractionModel_->clone()),
-    stochasticCollisionModel_(c.stochasticCollisionModel_->clone()),
-    filmModel_(c.filmModel_->clone()),
-    UIntegrator_(c.UIntegrator_->clone()),
-    UTrans_
-    (
-        new volVectorField::Internal
-        (
-            IOobject
-            (
-                this->name() + ":UTrans",
-                this->time().name(),
-                this->parent(),
-                IOobject::NO_READ,
-                IOobject::NO_WRITE,
-                false
-            ),
-            c.UTrans_()
-        )
-    ),
-    UCoeff_
-    (
-        new volScalarField::Internal
-        (
-            IOobject
-            (
-                name + ":UCoeff",
-                this->time().name(),
-                this->parent(),
-                IOobject::NO_READ,
-                IOobject::NO_WRITE,
-                false
-            ),
-            c.UCoeff_()
-        )
-    )
-{}
+Foam::MomentumCloud<CloudType>::MomentumCloud(MomentumCloud<CloudType>& c,
+                                              const word& name)
+: CloudType(c, name), cloudCopyPtr_(nullptr),
+  particleProperties_(c.particleProperties_),
+  outputProperties_(c.outputProperties_), solution_(c.solution_),
+  constProps_(c.constProps_), subModelProperties_(c.subModelProperties_),
+  cpuLoad_(c.cpuLoad_), rndGen_(c.rndGen_), stdNormal_(c.stdNormal_),
+  cellOccupancyPtr_(nullptr), cellLengthScale_(c.cellLengthScale_),
+  rho_(c.rho_), U_(c.U_), mu_(c.mu_), g_(c.g_), pAmbient_(c.pAmbient_),
+  forces_(c.forces_), functions_(c.functions_), injectors_(c.injectors_),
+  dispersionModel_(c.dispersionModel_->clone()),
+  patchInteractionModel_(c.patchInteractionModel_->clone()),
+  stochasticCollisionModel_(c.stochasticCollisionModel_->clone()),
+  filmModel_(c.filmModel_->clone()), UIntegrator_(c.UIntegrator_->clone()),
+  UTrans_(new volVectorField::Internal(IOobject(this->name() + ":UTrans",
+                                                this->time().name(),
+                                                this->parent(),
+                                                IOobject::NO_READ,
+                                                IOobject::NO_WRITE,
+                                                false),
+                                       c.UTrans_())),
+  UCoeff_(new volScalarField::Internal(IOobject(name + ":UCoeff",
+                                                this->time().name(),
+                                                this->parent(),
+                                                IOobject::NO_READ,
+                                                IOobject::NO_WRITE,
+                                                false),
+                                       c.UCoeff_()))
+{
+}
 
 
 template<class CloudType>
-Foam::MomentumCloud<CloudType>::MomentumCloud
-(
-    const fvMesh& mesh,
-    const word& name,
-    const MomentumCloud<CloudType>& c
-)
-:
-    CloudType(mesh, name, c),
-    cloudCopyPtr_(nullptr),
-    particleProperties_
-    (
-        IOobject
-        (
-            name + "Properties",
-            mesh.time().constant(),
-            mesh,
-            IOobject::NO_READ,
-            IOobject::NO_WRITE,
-            false
-        )
-    ),
-    outputProperties_
-    (
-        IOobject
-        (
-            name + "OutputProperties",
-            this->mesh().time().name(),
-            "uniform"/lagrangian::cloud::prefix/name,
-            this->mesh(),
-            IOobject::NO_READ,
-            IOobject::NO_WRITE,
-            false
-        )
-    ),
-    solution_(mesh),
-    constProps_(),
-    subModelProperties_(dictionary::null),
-    cpuLoad_(c.cpuLoad_),
-    rndGen_(0),
-    stdNormal_(rndGen_.generator()),
-    cellOccupancyPtr_(nullptr),
-    cellLengthScale_(c.cellLengthScale_),
-    rho_(c.rho_),
-    U_(c.U_),
-    mu_(c.mu_),
-    g_(c.g_),
-    pAmbient_(c.pAmbient_),
-    forces_(*this, mesh),
-    functions_(*this),
-    injectors_(*this),
-    dispersionModel_(nullptr),
-    patchInteractionModel_(nullptr),
-    stochasticCollisionModel_(nullptr),
-    filmModel_(nullptr),
-    UIntegrator_(nullptr),
-    UTrans_(nullptr),
-    UCoeff_(nullptr)
-{}
+Foam::MomentumCloud<CloudType>::MomentumCloud(const fvMesh& mesh,
+                                              const word& name,
+                                              const MomentumCloud<CloudType>& c)
+: CloudType(mesh, name, c), cloudCopyPtr_(nullptr),
+  particleProperties_(IOobject(name + "Properties",
+                               mesh.time().constant(),
+                               mesh,
+                               IOobject::NO_READ,
+                               IOobject::NO_WRITE,
+                               false)),
+  outputProperties_(IOobject(name + "OutputProperties",
+                             this->mesh().time().name(),
+                             "uniform" / lagrangian::cloud::prefix / name,
+                             this->mesh(),
+                             IOobject::NO_READ,
+                             IOobject::NO_WRITE,
+                             false)),
+  solution_(mesh), constProps_(), subModelProperties_(dictionary::null),
+  cpuLoad_(c.cpuLoad_), rndGen_(0), stdNormal_(rndGen_.generator()),
+  cellOccupancyPtr_(nullptr), cellLengthScale_(c.cellLengthScale_),
+  rho_(c.rho_), U_(c.U_), mu_(c.mu_), g_(c.g_), pAmbient_(c.pAmbient_),
+  forces_(*this, mesh), functions_(*this), injectors_(*this),
+  dispersionModel_(nullptr), patchInteractionModel_(nullptr),
+  stochasticCollisionModel_(nullptr), filmModel_(nullptr),
+  UIntegrator_(nullptr), UTrans_(nullptr), UCoeff_(nullptr)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::MomentumCloud<CloudType>::~MomentumCloud()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::MomentumCloud<CloudType>::setParcelThermoProperties
-(
-    parcelType& parcel
-)
+void Foam::MomentumCloud<CloudType>::setParcelThermoProperties(
+    parcelType& parcel)
 {
     parcel.rho() = constProps_.rho0();
 }
 
 
 template<class CloudType>
-void Foam::MomentumCloud<CloudType>::checkParcelProperties
-(
-    parcelType& parcel,
-    const label injectori
-)
+void Foam::MomentumCloud<CloudType>::checkParcelProperties(
+    parcelType& parcel, const label injectori)
 {
     if (parcel.typeId() == -1)
     {
@@ -561,13 +396,8 @@ void Foam::MomentumCloud<CloudType>::checkParcelProperties
 template<class CloudType>
 void Foam::MomentumCloud<CloudType>::storeState()
 {
-    cloudCopyPtr_.reset
-    (
-        static_cast<MomentumCloud<CloudType>*>
-        (
-            clone(this->name() + "Copy").ptr()
-        )
-    );
+    cloudCopyPtr_.reset(static_cast<MomentumCloud<CloudType>*>(
+        clone(this->name() + "Copy").ptr()));
 }
 
 
@@ -589,25 +419,20 @@ void Foam::MomentumCloud<CloudType>::resetSourceTerms()
 
 template<class CloudType>
 template<class Type>
-void Foam::MomentumCloud<CloudType>::relax
-(
+void Foam::MomentumCloud<CloudType>::relax(
     DimensionedField<Type, fvMesh>& field,
     const DimensionedField<Type, fvMesh>& field0,
-    const word& name
-) const
+    const word& name) const
 {
     const scalar coeff = solution_.relaxCoeff(name);
-    field = field0 + coeff*(field - field0);
+    field = field0 + coeff * (field - field0);
 }
 
 
 template<class CloudType>
 template<class Type>
-void Foam::MomentumCloud<CloudType>::scale
-(
-    DimensionedField<Type, fvMesh>& field,
-    const word& name
-) const
+void Foam::MomentumCloud<CloudType>::scale(
+    DimensionedField<Type, fvMesh>& field, const word& name) const
 {
     const scalar coeff = solution_.relaxCoeff(name);
     field *= coeff;
@@ -615,10 +440,8 @@ void Foam::MomentumCloud<CloudType>::scale
 
 
 template<class CloudType>
-void Foam::MomentumCloud<CloudType>::relaxSources
-(
-    const MomentumCloud<CloudType>& cloudOldTime
-)
+void Foam::MomentumCloud<CloudType>::relaxSources(
+    const MomentumCloud<CloudType>& cloudOldTime)
 {
     this->relax(UTrans_(), cloudOldTime.UTrans_(), "U");
     this->relax(UCoeff_(), cloudOldTime.UCoeff_(), "U");
@@ -640,15 +463,15 @@ void Foam::MomentumCloud<CloudType>::preEvolve()
     // with topology change due to lazy evaluation of valid mesh dimensions
     label nGeometricD = this->mesh().nGeometricD();
 
-    Info<< nl << "Solving " << nGeometricD << "-D cloud " << this->name()
-        << endl;
+    Info << nl << "Solving " << nGeometricD << "-D cloud " << this->name()
+         << endl;
 
     this->dispersion().cacheFields(true);
     forces_.cacheFields(true);
     updateCellOccupancy();
 
-    pAmbient_ = constProps_.dict().template
-        lookupOrDefault<scalar>("pAmbient", pAmbient_);
+    pAmbient_ = constProps_.dict().template lookupOrDefault<scalar>("pAmbient",
+                                                                    pAmbient_);
 
     functions_.preEvolve();
 }
@@ -668,11 +491,8 @@ void Foam::MomentumCloud<CloudType>::evolve()
 
 template<class CloudType>
 template<class TrackCloudType>
-void Foam::MomentumCloud<CloudType>::motion
-(
-    TrackCloudType& cloud,
-    typename parcelType::trackingData& td
-)
+void Foam::MomentumCloud<CloudType>::motion(
+    TrackCloudType& cloud, typename parcelType::trackingData& td)
 {
     CloudType::move(cloud, td);
 
@@ -681,13 +501,10 @@ void Foam::MomentumCloud<CloudType>::motion
 
 
 template<class CloudType>
-void Foam::MomentumCloud<CloudType>::patchData
-(
-    const parcelType& p,
-    const polyPatch& pp,
-    vector& nw,
-    vector& Up
-) const
+void Foam::MomentumCloud<CloudType>::patchData(const parcelType& p,
+                                               const polyPatch& pp,
+                                               vector& nw,
+                                               vector& Up) const
 {
     p.patchData(this->mesh(), nw, Up);
     Up /= this->mesh().time().deltaTValue();
@@ -711,9 +528,9 @@ void Foam::MomentumCloud<CloudType>::patchData
             const vector& Uw0 =
                 U_.oldTime().boundaryField()[patchi][patchFacei];
 
-            const vector Uw = Uw0 + p.stepFraction()*(Uw1 - Uw0);
+            const vector Uw = Uw0 + p.stepFraction() * (Uw1 - Uw0);
 
-            const tensor nnw = nw*nw;
+            const tensor nnw = nw * nw;
 
             Up = (nnw & Up) + Uw - (nnw & Uw);
         }
@@ -769,17 +586,16 @@ void Foam::MomentumCloud<CloudType>::info()
     scalar linearKineticEnergy = linearKineticEnergyOfSystem();
     reduce(linearKineticEnergy, sumOp<scalar>());
 
-    Info<< "Cloud: " << this->name() << nl
-        << "    Current number of parcels       = "
-        << returnReduce(this->size(), sumOp<label>()) << nl
-        << "    Current mass in system          = "
-        << returnReduce(massInSystem(), sumOp<scalar>()) << nl
-        << "    Linear momentum                 = "
-        << linearMomentum << nl
-        << "   |Linear momentum|                = "
-        << mag(linearMomentum) << nl
-        << "    Linear kinetic energy           = "
-        << linearKineticEnergy << nl;
+    Info << "Cloud: " << this->name() << nl
+         << "    Current number of parcels       = "
+         << returnReduce(this->size(), sumOp<label>()) << nl
+         << "    Current mass in system          = "
+         << returnReduce(massInSystem(), sumOp<scalar>()) << nl
+         << "    Linear momentum                 = " << linearMomentum << nl
+         << "   |Linear momentum|                = " << mag(linearMomentum)
+         << nl
+         << "    Linear kinetic energy           = " << linearKineticEnergy
+         << nl;
 
     injectors_.info(Info);
     this->surfaceFilm().info(Info);

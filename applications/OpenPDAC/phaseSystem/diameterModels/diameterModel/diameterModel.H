@@ -53,39 +53,30 @@ class diameterModel
 {
     // Private Data
 
-        //- The phase that this model applies
-        const phaseModel& phase_;
+    //- The phase that this model applies
+    const phaseModel& phase_;
 
 
 public:
-
     //- Runtime type information
     TypeName("diameterModel");
 
 
     // Declare runtime construction
 
-        declareRunTimeSelectionTable
-        (
-            autoPtr,
-            diameterModel,
-            dictionary,
-            (
-                const dictionary& diameterProperties,
-                const phaseModel& phase
-            ),
-            (diameterProperties, phase)
-        );
+    declareRunTimeSelectionTable(autoPtr,
+                                 diameterModel,
+                                 dictionary,
+                                 (const dictionary& diameterProperties,
+                                  const phaseModel& phase),
+                                 (diameterProperties, phase));
 
 
     // Constructors
 
-        //- Construct from dictionary and phase
-        diameterModel
-        (
-            const dictionary& diameterProperties,
-            const phaseModel& phase
-        );
+    //- Construct from dictionary and phase
+    diameterModel(const dictionary& diameterProperties,
+                  const phaseModel& phase);
 
 
     //- Destructor
@@ -94,36 +85,30 @@ public:
 
     // Selectors
 
-        //- Select from dictionary and phase
-        static autoPtr<diameterModel> New
-        (
-            const dictionary& diameterProperties,
-            const phaseModel& phase
-        );
+    //- Select from dictionary and phase
+    static autoPtr<diameterModel> New(const dictionary& diameterProperties,
+                                      const phaseModel& phase);
 
 
     // Member Functions
 
-        //- Return the phase
-        const phaseModel& phase() const
-        {
-            return phase_;
-        }
+    //- Return the phase
+    const phaseModel& phase() const { return phase_; }
 
-        //- Return the diameter
-        virtual tmp<volScalarField> d() const = 0;
+    //- Return the diameter
+    virtual tmp<volScalarField> d() const = 0;
 
-        //- Return the surface area per unit volume
-        virtual tmp<volScalarField> Av() const = 0;
+    //- Return the surface area per unit volume
+    virtual tmp<volScalarField> Av() const = 0;
 
-        //- Correct the model
-        virtual void correct();
+    //- Correct the model
+    virtual void correct();
 
-        //- Read diameter properties dictionary
-        virtual bool read();
+    //- Read diameter properties dictionary
+    virtual bool read();
 
-        //- Read diameter properties dictionary
-        virtual bool read(const dictionary& diameterProperties) = 0;
+    //- Read diameter properties dictionary
+    virtual bool read(const dictionary& diameterProperties) = 0;
 };
 
 

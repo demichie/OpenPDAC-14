@@ -30,16 +30,11 @@ License
 
 template<class Type>
 Foam::PairCollisionRecord<Type>::PairCollisionRecord(Istream& is)
-:
-    origProcOfOther_(readLabel(is)),
-    origIdOfOther_(readLabel(is)),
-    data_(is)
+: origProcOfOther_(readLabel(is)), origIdOfOther_(readLabel(is)), data_(is)
 {
     // Check state of Istream
-    is.check
-    (
-        "Foam::PairCollisionRecord<Type>::PairCollisionRecord(Foam::Istream&)"
-    );
+    is.check(
+        "Foam::PairCollisionRecord<Type>::PairCollisionRecord(Foam::Istream&)");
 }
 
 
@@ -48,36 +43,27 @@ Foam::PairCollisionRecord<Type>::PairCollisionRecord(Istream& is)
 template<class Type>
 Foam::Istream& Foam::operator>>(Istream& is, PairCollisionRecord<Type>& pCR)
 {
-    is  >> pCR.origProcOfOther_ >> pCR.origIdOfOther_ >> pCR.data_;
+    is >> pCR.origProcOfOther_ >> pCR.origIdOfOther_ >> pCR.data_;
 
     // Check state of Istream
-    is.check
-    (
+    is.check(
         "Foam::Istream&"
-        "Foam::operator>>(Foam::Istream&, Foam::PairCollisionRecord<Type>&)"
-    );
+        "Foam::operator>>(Foam::Istream&, Foam::PairCollisionRecord<Type>&)");
 
     return is;
 }
 
 
 template<class Type>
-Foam::Ostream& Foam::operator<<
-(
-    Ostream& os,
-    const PairCollisionRecord<Type>& pCR
-)
+Foam::Ostream& Foam::operator<<(Ostream& os,
+                                const PairCollisionRecord<Type>& pCR)
 {
-    os  << pCR.origProcOfOther_
-        << token::SPACE << pCR.origIdOfOther_
-        << token::SPACE << pCR.data_;
+    os << pCR.origProcOfOther_ << token::SPACE << pCR.origIdOfOther_
+       << token::SPACE << pCR.data_;
 
     // Check state of Ostream
-    os.check
-    (
-        "Foam::Ostream& Foam::operator<<(Foam::Ostream&, "
-        "const Foam::PairCollisionRecord<Type>&)"
-    );
+    os.check("Foam::Ostream& Foam::operator<<(Foam::Ostream&, "
+             "const Foam::PairCollisionRecord<Type>&)");
 
     return os;
 }

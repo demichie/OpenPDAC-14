@@ -66,124 +66,97 @@ TemplateName(CollidingCloud);
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class CollidingCloud
-:
-    public CloudType,
-    public CollidingCloudName
+class CollidingCloud : public CloudType, public CollidingCloudName
 {
 public:
-
     // Public Typedefs
 
-        //- Type of cloud this cloud was instantiated for
-        typedef CloudType cloudType;
+    //- Type of cloud this cloud was instantiated for
+    typedef CloudType cloudType;
 
-        //- Type of parcel the cloud was instantiated for
-        typedef typename CloudType::particleType parcelType;
+    //- Type of parcel the cloud was instantiated for
+    typedef typename CloudType::particleType parcelType;
 
-        //- Convenience typedef for this cloud type
-        typedef CollidingCloud<CloudType> collidingCloudType;
+    //- Convenience typedef for this cloud type
+    typedef CollidingCloud<CloudType> collidingCloudType;
 
 
 private:
-
     // Private Data
 
-        //- Cloud copy pointer
-        autoPtr<CollidingCloud<CloudType>> cloudCopyPtr_;
+    //- Cloud copy pointer
+    autoPtr<CollidingCloud<CloudType>> cloudCopyPtr_;
 
 
 protected:
-
     // Protected data
 
-        //- Thermo parcel constant properties
-        typename parcelType::constantProperties constProps_;
+    //- Thermo parcel constant properties
+    typename parcelType::constantProperties constProps_;
 
 
-        // References to the cloud sub-models
+    // References to the cloud sub-models
 
-            //- Collision model
-            autoPtr<CollisionModel<CollidingCloud<CloudType>>>
-                collisionModel_;
-
-
-        // Initialisation
-
-            //- Set cloud sub-models
-            void setModels();
+    //- Collision model
+    autoPtr<CollisionModel<CollidingCloud<CloudType>>> collisionModel_;
 
 
-        // Cloud evolution functions
+    // Initialisation
 
-            //- Reset state of cloud
-            void cloudReset(CollidingCloud<CloudType>& c);
+    //- Set cloud sub-models
+    void setModels();
+
+
+    // Cloud evolution functions
+
+    //- Reset state of cloud
+    void cloudReset(CollidingCloud<CloudType>& c);
 
 
 public:
-
     // Constructors
 
-        //- Construct given carrier fields
-        CollidingCloud
-        (
-            const word& cloudName,
-            const volScalarField& rho,
-            const volVectorField& U,
-            const volScalarField& mu,
-            const dimensionedVector& g,
-            const bool readFields = true
-        );
+    //- Construct given carrier fields
+    CollidingCloud(const word& cloudName,
+                   const volScalarField& rho,
+                   const volVectorField& U,
+                   const volScalarField& mu,
+                   const dimensionedVector& g,
+                   const bool readFields = true);
 
-        //- Construct given carrier fields and thermo
-        CollidingCloud
-        (
-            const word& cloudName,
-            const volScalarField& rho,
-            const volVectorField& U,
-            const dimensionedVector& g,
-            const fluidThermo& carrierThermo,
-            const bool readFields = true
-        );
+    //- Construct given carrier fields and thermo
+    CollidingCloud(const word& cloudName,
+                   const volScalarField& rho,
+                   const volVectorField& U,
+                   const dimensionedVector& g,
+                   const fluidThermo& carrierThermo,
+                   const bool readFields = true);
 
-        //- Copy constructor with new name
-        CollidingCloud
-        (
-            CollidingCloud<CloudType>& c,
-            const word& name
-        );
+    //- Copy constructor with new name
+    CollidingCloud(CollidingCloud<CloudType>& c, const word& name);
 
-        //- Copy constructor with new name - creates bare cloud
-        CollidingCloud
-        (
-            const fvMesh& mesh,
-            const word& name,
-            const CollidingCloud<CloudType>& c
-        );
+    //- Copy constructor with new name - creates bare cloud
+    CollidingCloud(const fvMesh& mesh,
+                   const word& name,
+                   const CollidingCloud<CloudType>& c);
 
-        //- Disallow default bitwise copy construction
-        CollidingCloud(const CollidingCloud&) = delete;
+    //- Disallow default bitwise copy construction
+    CollidingCloud(const CollidingCloud&) = delete;
 
-        //- Construct and return clone based on (this) with new name
-        virtual autoPtr<lagrangian::Cloud<parcelType>> clone(const word& name)
-        {
-            return autoPtr<lagrangian::Cloud<parcelType>>
-            (
-                new CollidingCloud(*this, name)
-            );
-        }
+    //- Construct and return clone based on (this) with new name
+    virtual autoPtr<lagrangian::Cloud<parcelType>> clone(const word& name)
+    {
+        return autoPtr<lagrangian::Cloud<parcelType>>(
+            new CollidingCloud(*this, name));
+    }
 
-        //- Construct and return bare clone based on (this) with new name
-        virtual autoPtr<lagrangian::Cloud<parcelType>> cloneBare
-        (
-            const word& name
-        ) const
-        {
-            return autoPtr<lagrangian::Cloud<parcelType>>
-            (
-                new CollidingCloud(this->mesh(), name, *this)
-            );
-        }
+    //- Construct and return bare clone based on (this) with new name
+    virtual autoPtr<lagrangian::Cloud<parcelType>>
+    cloneBare(const word& name) const
+    {
+        return autoPtr<lagrangian::Cloud<parcelType>>(
+            new CollidingCloud(this->mesh(), name, *this));
+    }
 
 
     //- Destructor
@@ -192,62 +165,55 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return a reference to the cloud copy
-            inline const CollidingCloud& cloudCopy() const;
+    //- Return a reference to the cloud copy
+    inline const CollidingCloud& cloudCopy() const;
 
-            //- Return the constant properties
-            inline const typename parcelType::constantProperties&
-                constProps() const;
-
-
-            // Sub-models
-
-                //- Return const access to the collision model
-                inline const CollisionModel<CollidingCloud<CloudType>>&
-                    collision() const;
-
-                //- Return reference to the collision model
-                inline CollisionModel<CollidingCloud<CloudType>>&
-                    collision();
-
-        // Check
-
-            //- Total rotational kinetic energy in the system
-            inline scalar rotationalKineticEnergyOfSystem() const;
+    //- Return the constant properties
+    inline const typename parcelType::constantProperties& constProps() const;
 
 
-        // Cloud evolution functions
+    // Sub-models
 
-            //- Store the current cloud state
-            void storeState();
+    //- Return const access to the collision model
+    inline const CollisionModel<CollidingCloud<CloudType>>& collision() const;
 
-            //- Reset the current cloud to the previously stored state
-            void restoreState();
+    //- Return reference to the collision model
+    inline CollisionModel<CollidingCloud<CloudType>>& collision();
 
-            //- Evolve the cloud
-            void evolve();
+    // Check
 
-            //- Particle motion
-            template<class TrackCloudType>
-            void motion
-            (
-                TrackCloudType& cloud,
-                typename parcelType::trackingData& td
-            );
+    //- Total rotational kinetic energy in the system
+    inline scalar rotationalKineticEnergyOfSystem() const;
 
 
-        // I-O
+    // Cloud evolution functions
 
-            //- Print cloud information
-            void info();
+    //- Store the current cloud state
+    void storeState();
+
+    //- Reset the current cloud to the previously stored state
+    void restoreState();
+
+    //- Evolve the cloud
+    void evolve();
+
+    //- Particle motion
+    template<class TrackCloudType>
+    void motion(TrackCloudType& cloud, typename parcelType::trackingData& td);
+
+
+    // I-O
+
+    //- Print cloud information
+    void info();
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const CollidingCloud&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const CollidingCloud&) = delete;
 };
 
 
@@ -262,7 +228,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "CollidingCloud.C"
+#include "CollidingCloud.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

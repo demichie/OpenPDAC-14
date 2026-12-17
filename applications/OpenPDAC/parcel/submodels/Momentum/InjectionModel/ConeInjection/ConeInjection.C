@@ -35,11 +35,8 @@ template<class CloudType>
 void Foam::ConeInjection<CloudType>::setInjectionMethod()
 {
     const word injectionMethod =
-        this->typeDict().template lookupOrDefault<word>
-        (
-            "injectionMethod",
-            word::null
-        );
+        this->typeDict().template lookupOrDefault<word>("injectionMethod",
+                                                        word::null);
 
     if (injectionMethod == "point" || injectionMethod == word::null)
     {
@@ -51,10 +48,8 @@ void Foam::ConeInjection<CloudType>::setInjectionMethod()
     {
         injectionMethod_ = imDisc;
 
-        dInner_ =
-            this->typeDict().template lookup<scalar>("dInner", dimLength);
-        dOuter_ =
-            this->typeDict().template lookup<scalar>("dOuter", dimLength);
+        dInner_ = this->typeDict().template lookup<scalar>("dInner", dimLength);
+        dOuter_ = this->typeDict().template lookup<scalar>("dOuter", dimLength);
     }
     else
     {
@@ -69,61 +64,40 @@ template<class CloudType>
 void Foam::ConeInjection<CloudType>::setFlowType()
 {
     const word flowType =
-        this->typeDict().template lookupOrDefault<word>
-        (
-            "flowType",
-            word::null
-        );
+        this->typeDict().template lookupOrDefault<word>("flowType", word::null);
 
     if (flowType == "constantVelocity" || flowType == word::null)
     {
         flowType_ = ftConstantVelocity;
 
-        Umag_.reset
-        (
-            Function1<scalar>::New
-            (
-                "Umag",
-                this->owner().time().userUnits(),
-                dimVelocity,
-                this->typeDict()
-            ).ptr()
-        );
+        Umag_.reset(Function1<scalar>::New("Umag",
+                                           this->owner().time().userUnits(),
+                                           dimVelocity,
+                                           this->typeDict())
+                        .ptr());
     }
     else if (flowType == "pressureDrivenVelocity")
     {
         flowType_ = ftPressureDrivenVelocity;
 
-        Pinj_.reset
-        (
-            Function1<scalar>::New
-            (
-                "Pinj",
-                this->owner().time().userUnits(),
-                dimPressure,
-                this->typeDict()
-            ).ptr()
-        );
+        Pinj_.reset(Function1<scalar>::New("Pinj",
+                                           this->owner().time().userUnits(),
+                                           dimPressure,
+                                           this->typeDict())
+                        .ptr());
     }
     else if (flowType == "flowRateAndDischarge")
     {
         flowType_ = ftFlowRateAndDischarge;
 
-        dInner_ =
-            this->typeDict().template lookup<scalar>("dInner", dimLength);
-        dOuter_ =
-            this->typeDict().template lookup<scalar>("dOuter", dimLength);
+        dInner_ = this->typeDict().template lookup<scalar>("dInner", dimLength);
+        dOuter_ = this->typeDict().template lookup<scalar>("dOuter", dimLength);
 
-        Cd_.reset
-        (
-            Function1<scalar>::New
-            (
-                "Cd",
-                this->owner().time().userUnits(),
-                dimless,
-                this->typeDict()
-            ).ptr()
-        );
+        Cd_.reset(Function1<scalar>::New("Cd",
+                                         this->owner().time().userUnits(),
+                                         dimless,
+                                         this->typeDict())
+                      .ptr());
     }
     else
     {
@@ -138,78 +112,38 @@ void Foam::ConeInjection<CloudType>::setFlowType()
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ConeInjection<CloudType>::ConeInjection
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    InjectionModel<CloudType>(dict, owner, modelName, typeName),
-    injectionMethod_(imPoint),
-    flowType_(ftConstantVelocity),
-    position_
-    (
-        Function1<vector>::New
-        (
-            "position",
-            this->owner().time().userUnits(),
-            dimLength,
-            this->typeDict()
-        )
-    ),
-    direction_
-    (
-        Function1<vector>::New
-        (
-            "direction",
-            this->owner().time().userUnits(),
-            dimless,
-            this->typeDict()
-        )
-    ),
-    injectorCoordinates_(barycentric::uniform(NaN)),
-    injectorCell_(-1),
-    injectorTetFace_(-1),
-    injectorTetPt_(-1),
-    duration_(this->readDuration(dict, owner)),
-    massFlowRate_(this->readMassFlowRate(dict, owner, duration_)),
-    parcelsPerSecond_(this->readParcelsPerSecond(dict, owner)),
-    thetaInner_
-    (
-        Function1<scalar>::New
-        (
-            "thetaInner",
-            this->owner().time().userUnits(),
-            units::degrees,
-            this->typeDict()
-        )
-    ),
-    thetaOuter_
-    (
-        Function1<scalar>::New
-        (
-            "thetaOuter",
-            this->owner().time().userUnits(),
-            units::degrees,
-            this->typeDict()
-        )
-    ),
-    sizeDistribution_
-    (
-        distribution::New
-        (
-            dimLength,
-            this->typeDict().subDict("sizeDistribution"),
-            this->sizeSampleQ(),
-            owner.rndGen().generator()
-        )
-    ),
-    dInner_(vGreat),
-    dOuter_(vGreat),
-    Umag_(nullptr),
-    Cd_(nullptr),
-    Pinj_(nullptr)
+Foam::ConeInjection<CloudType>::ConeInjection(const dictionary& dict,
+                                              CloudType& owner,
+                                              const word& modelName)
+: InjectionModel<CloudType>(dict, owner, modelName, typeName),
+  injectionMethod_(imPoint), flowType_(ftConstantVelocity),
+  position_(Function1<vector>::New("position",
+                                   this->owner().time().userUnits(),
+                                   dimLength,
+                                   this->typeDict())),
+  direction_(Function1<vector>::New("direction",
+                                    this->owner().time().userUnits(),
+                                    dimless,
+                                    this->typeDict())),
+  injectorCoordinates_(barycentric::uniform(NaN)), injectorCell_(-1),
+  injectorTetFace_(-1), injectorTetPt_(-1),
+  duration_(this->readDuration(dict, owner)),
+  massFlowRate_(this->readMassFlowRate(dict, owner, duration_)),
+  parcelsPerSecond_(this->readParcelsPerSecond(dict, owner)),
+  thetaInner_(Function1<scalar>::New("thetaInner",
+                                     this->owner().time().userUnits(),
+                                     units::degrees,
+                                     this->typeDict())),
+  thetaOuter_(Function1<scalar>::New("thetaOuter",
+                                     this->owner().time().userUnits(),
+                                     units::degrees,
+                                     this->typeDict())),
+  sizeDistribution_(
+      distribution::New(dimLength,
+                        this->typeDict().subDict("sizeDistribution"),
+                        this->sizeSampleQ(),
+                        owner.rndGen().generator())),
+  dInner_(vGreat), dOuter_(vGreat), Umag_(nullptr), Cd_(nullptr), Pinj_(nullptr)
 {
     setInjectionMethod();
 
@@ -220,39 +154,30 @@ Foam::ConeInjection<CloudType>::ConeInjection
 
 
 template<class CloudType>
-Foam::ConeInjection<CloudType>::ConeInjection
-(
-    const ConeInjection<CloudType>& im
-)
-:
-    InjectionModel<CloudType>(im),
-    injectionMethod_(im.injectionMethod_),
-    flowType_(im.flowType_),
-    position_(im.position_, false),
-    direction_(im.direction_, false),
-    injectorCoordinates_(im.injectorCoordinates_),
-    injectorCell_(im.injectorCell_),
-    injectorTetFace_(im.injectorTetFace_),
-    injectorTetPt_(im.injectorTetPt_),
-    duration_(im.duration_),
-    massFlowRate_(im.massFlowRate_, false),
-    parcelsPerSecond_(im.parcelsPerSecond_, false),
-    thetaInner_(im.thetaInner_, false),
-    thetaOuter_(im.thetaOuter_, false),
-    sizeDistribution_(im.sizeDistribution_, false),
-    dInner_(im.dInner_),
-    dOuter_(im.dOuter_),
-    Umag_(im.Umag_, false),
-    Cd_(im.Cd_, false),
-    Pinj_(im.Pinj_, false)
-{}
+Foam::ConeInjection<CloudType>::ConeInjection(
+    const ConeInjection<CloudType>& im)
+: InjectionModel<CloudType>(im), injectionMethod_(im.injectionMethod_),
+  flowType_(im.flowType_), position_(im.position_, false),
+  direction_(im.direction_, false),
+  injectorCoordinates_(im.injectorCoordinates_),
+  injectorCell_(im.injectorCell_), injectorTetFace_(im.injectorTetFace_),
+  injectorTetPt_(im.injectorTetPt_), duration_(im.duration_),
+  massFlowRate_(im.massFlowRate_, false),
+  parcelsPerSecond_(im.parcelsPerSecond_, false),
+  thetaInner_(im.thetaInner_, false), thetaOuter_(im.thetaOuter_, false),
+  sizeDistribution_(im.sizeDistribution_, false), dInner_(im.dInner_),
+  dOuter_(im.dOuter_), Umag_(im.Umag_, false), Cd_(im.Cd_, false),
+  Pinj_(im.Pinj_, false)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ConeInjection<CloudType>::~ConeInjection()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -264,15 +189,12 @@ void Foam::ConeInjection<CloudType>::topoChange()
     {
         vector position = position_->value(0);
 
-        this->findCellAtPosition
-        (
-            meshSearch::New(this->owner().mesh()),
-            position,
-            injectorCoordinates_,
-            injectorCell_,
-            injectorTetFace_,
-            injectorTetPt_
-        );
+        this->findCellAtPosition(meshSearch::New(this->owner().mesh()),
+                                 position,
+                                 injectorCoordinates_,
+                                 injectorCell_,
+                                 injectorTetFace_,
+                                 injectorTetPt_);
     }
 }
 
@@ -285,11 +207,8 @@ Foam::scalar Foam::ConeInjection<CloudType>::timeEnd() const
 
 
 template<class CloudType>
-Foam::scalar Foam::ConeInjection<CloudType>::nParcelsToInject
-(
-    const scalar t0,
-    const scalar t1
-)
+Foam::scalar Foam::ConeInjection<CloudType>::nParcelsToInject(const scalar t0,
+                                                              const scalar t1)
 {
     if (t1 >= 0 && t0 < duration_)
     {
@@ -303,11 +222,8 @@ Foam::scalar Foam::ConeInjection<CloudType>::nParcelsToInject
 
 
 template<class CloudType>
-Foam::scalar Foam::ConeInjection<CloudType>::massToInject
-(
-    const scalar t0,
-    const scalar t1
-)
+Foam::scalar Foam::ConeInjection<CloudType>::massToInject(const scalar t0,
+                                                          const scalar t1)
 {
     if (t1 >= 0 && t0 < duration_)
     {
@@ -321,8 +237,7 @@ Foam::scalar Foam::ConeInjection<CloudType>::massToInject
 
 
 template<class CloudType>
-void Foam::ConeInjection<CloudType>::setPositionAndCell
-(
+void Foam::ConeInjection<CloudType>::setPositionAndCell(
     const meshSearch& searchEngine,
     const label parcelI,
     const label,
@@ -331,8 +246,7 @@ void Foam::ConeInjection<CloudType>::setPositionAndCell
     label& celli,
     label& tetFacei,
     label& tetPti,
-    label& facei
-)
+    label& facei)
 {
     randomGenerator& rndGen = this->owner().rndGen();
 
@@ -340,70 +254,52 @@ void Foam::ConeInjection<CloudType>::setPositionAndCell
 
     switch (injectionMethod_)
     {
-        case imPoint:
+    case imPoint:
+    {
+        const point pos = position_->value(t);
+        if (position_->constant())
         {
-            const point pos = position_->value(t);
-            if (position_->constant())
-            {
-                coordinates = injectorCoordinates_;
-                celli = injectorCell_;
-                tetFacei = injectorTetFace_;
-                tetPti = injectorTetPt_;
-            }
-            else
-            {
-                this->findCellAtPosition
-                (
-                    searchEngine,
-                    pos,
-                    coordinates,
-                    celli,
-                    tetFacei,
-                    tetPti,
-                    false
-                );
-            }
-            break;
+            coordinates = injectorCoordinates_;
+            celli = injectorCell_;
+            tetFacei = injectorTetFace_;
+            tetPti = injectorTetPt_;
         }
-        case imDisc:
+        else
         {
-            const scalar beta = twoPi*this->globalScalar01(rndGen);
-            const scalar frac = this->globalScalar01(rndGen);
-            const vector n = normalised(direction_->value(t));
-            const vector t1 = normalised(perpendicular(n));
-            const vector t2 = normalised(n ^ t1);
-            const vector tanVec = t1*cos(beta) + t2*sin(beta);
-            const scalar d = sqrt((1 - frac)*sqr(dInner_) + frac*sqr(dOuter_));
-            const point pos = position_->value(t) + d/2*tanVec;
-            this->findCellAtPosition
-            (
-                searchEngine,
-                pos,
-                coordinates,
-                celli,
-                tetFacei,
-                tetPti,
-                false
-            );
-            break;
+            this->findCellAtPosition(
+                searchEngine, pos, coordinates, celli, tetFacei, tetPti, false);
         }
-        default:
-        {
-            break;
-        }
+        break;
+    }
+    case imDisc:
+    {
+        const scalar beta = twoPi * this->globalScalar01(rndGen);
+        const scalar frac = this->globalScalar01(rndGen);
+        const vector n = normalised(direction_->value(t));
+        const vector t1 = normalised(perpendicular(n));
+        const vector t2 = normalised(n ^ t1);
+        const vector tanVec = t1 * cos(beta) + t2 * sin(beta);
+        const scalar d = sqrt((1 - frac) * sqr(dInner_) + frac * sqr(dOuter_));
+        const point pos = position_->value(t) + d / 2 * tanVec;
+        this->findCellAtPosition(
+            searchEngine, pos, coordinates, celli, tetFacei, tetPti, false);
+        break;
+    }
+    default:
+    {
+        break;
+    }
     }
 }
 
 
 template<class CloudType>
-void Foam::ConeInjection<CloudType>::setProperties
-(
+void Foam::ConeInjection<CloudType>::setProperties(
     const label parcelI,
     const label,
     const scalar time,
     typename CloudType::parcelType::trackingData& td,
-    typename CloudType::parcelType& parcel
-)
+    typename CloudType::parcelType& parcel)
 {
     const polyMesh& mesh = this->owner().mesh();
 
@@ -420,74 +316,65 @@ void Foam::ConeInjection<CloudType>::setProperties
     vector tanVec = vector::max;
     switch (injectionMethod_)
     {
-        case imPoint:
-        {
-            const scalar beta = twoPi*rndGen.scalar01();
-            const scalar frac = rndGen.scalar01();
-            const vector n = normalised(direction_->value(t));
-            const vector t1 = normalised(perpendicular(n));
-            const vector t2 = normalised(n ^ t1);
-            tanVec = t1*cos(beta) + t2*sin(beta);
-            theta =
-                sqrt
-                (
-                    (1 - frac)*sqr(thetaInner_->value(t))
-                  + frac*sqr(thetaOuter_->value(t))
-                );
-            break;
-        }
-        case imDisc:
-        {
-            const scalar r = mag(parcel.position(mesh) - position_->value(t));
-            const scalar frac = (2*r - dInner_)/(dOuter_ - dInner_);
-            tanVec = normalised(parcel.position(mesh) - position_->value(t));
-            theta =
-                (1 - frac)*thetaInner_->value(t)
-              + frac*thetaOuter_->value(t);
-            break;
-        }
-        default:
-        {
-            break;
-        }
+    case imPoint:
+    {
+        const scalar beta = twoPi * rndGen.scalar01();
+        const scalar frac = rndGen.scalar01();
+        const vector n = normalised(direction_->value(t));
+        const vector t1 = normalised(perpendicular(n));
+        const vector t2 = normalised(n ^ t1);
+        tanVec = t1 * cos(beta) + t2 * sin(beta);
+        theta = sqrt((1 - frac) * sqr(thetaInner_->value(t))
+                     + frac * sqr(thetaOuter_->value(t)));
+        break;
+    }
+    case imDisc:
+    {
+        const scalar r = mag(parcel.position(mesh) - position_->value(t));
+        const scalar frac = (2 * r - dInner_) / (dOuter_ - dInner_);
+        tanVec = normalised(parcel.position(mesh) - position_->value(t));
+        theta =
+            (1 - frac) * thetaInner_->value(t) + frac * thetaOuter_->value(t);
+        break;
+    }
+    default:
+    {
+        break;
+    }
     }
 
     // The direction of injection
-    const vector dirVec =
-        normalised
-        (
-            cos(theta)*normalised(direction_->value(t))
-          + sin(theta)*tanVec
-        );
+    const vector dirVec = normalised(
+        cos(theta) * normalised(direction_->value(t)) + sin(theta) * tanVec);
 
     // Set the velocity
     switch (flowType_)
     {
-        case ftConstantVelocity:
-        {
-            parcel.U() = Umag_->value(t)*dirVec;
-            break;
-        }
-        case ftPressureDrivenVelocity:
-        {
-            const scalar pAmbient = this->owner().pAmbient();
-            const scalar rho = parcel.rho();
-            const scalar Umag = ::sqrt(2*(Pinj_->value(t) - pAmbient)/rho);
-            parcel.U() = Umag*dirVec;
-            break;
-        }
-        case ftFlowRateAndDischarge:
-        {
-            const scalar A = 0.25*pi*(sqr(dOuter_) - sqr(dInner_));
-            const scalar Umag =
-                massFlowRate_->value(t)/(parcel.rho()*Cd_->value(t)*A);
-            parcel.U() = Umag*dirVec;
-            break;
-        }
-        default:
-        {
-            break;
-        }
+    case ftConstantVelocity:
+    {
+        parcel.U() = Umag_->value(t) * dirVec;
+        break;
+    }
+    case ftPressureDrivenVelocity:
+    {
+        const scalar pAmbient = this->owner().pAmbient();
+        const scalar rho = parcel.rho();
+        const scalar Umag = ::sqrt(2 * (Pinj_->value(t) - pAmbient) / rho);
+        parcel.U() = Umag * dirVec;
+        break;
+    }
+    case ftFlowRateAndDischarge:
+    {
+        const scalar A = 0.25 * pi * (sqr(dOuter_) - sqr(dInner_));
+        const scalar Umag =
+            massFlowRate_->value(t) / (parcel.rho() * Cd_->value(t) * A);
+        parcel.U() = Umag * dirVec;
+        break;
+    }
+    default:
+    {
+        break;
+    }
     }
 
     // Set the particle diameter

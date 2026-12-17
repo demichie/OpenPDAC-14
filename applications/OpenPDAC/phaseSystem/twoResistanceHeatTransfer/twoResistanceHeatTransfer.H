@@ -91,141 +91,119 @@ namespace fv
               Class twoResistanceHeatTransfer Declaration
 \*---------------------------------------------------------------------------*/
 
-class twoResistanceHeatTransfer
-:
-    public fvModel
+class twoResistanceHeatTransfer : public fvModel
 {
 private:
-
     // Private Type Definitions
 
-        //- Table of heat transfer models
-        typedef
-            HashPtrTable
-            <
-                blendedSidedHeatTransferModel,
-                phaseInterfaceKey,
-                phaseInterfaceKey::hash
-            > modelsTable;
+    //- Table of heat transfer models
+    typedef HashPtrTable<blendedSidedHeatTransferModel,
+                         phaseInterfaceKey,
+                         phaseInterfaceKey::hash>
+        modelsTable;
 
-        //- Table of heat transfer coefficients
-        typedef
-            HashTable
-            <
-                Pair<tmp<volScalarField>>,
-                phaseInterfaceKey,
-                phaseInterfaceKey::hash
-            > KsTable;
+    //- Table of heat transfer coefficients
+    typedef HashTable<Pair<tmp<volScalarField>>,
+                      phaseInterfaceKey,
+                      phaseInterfaceKey::hash>
+        KsTable;
 
 
     // Private Data
 
-        //- Phase system
-        const phaseSystem& fluid_;
+    //- Phase system
+    const phaseSystem& fluid_;
 
-        //- Blended-sided heat transfer coefficient models
-        modelsTable models_;
+    //- Blended-sided heat transfer coefficient models
+    modelsTable models_;
 
-        //- Names of the affected energy fields
-        wordList heNames_;
+    //- Names of the affected energy fields
+    wordList heNames_;
 
-        //- Counter for the evaluations of the energy equation sources
-        mutable label energyEquationIndex_;
+    //- Counter for the evaluations of the energy equation sources
+    mutable label energyEquationIndex_;
 
-        //- Cached heat transfer coefficients
-        mutable KsTable Ks_;
+    //- Cached heat transfer coefficients
+    mutable KsTable Ks_;
 
 
     // Private Member Functions
 
-        //- Non-virtual read
-        void readCoeffs(const dictionary& dict);
+    //- Non-virtual read
+    void readCoeffs(const dictionary& dict);
 
-        //- Get the heat transfer coefficients
-        const KsTable& Ks() const;
+    //- Get the heat transfer coefficients
+    const KsTable& Ks() const;
 
 
 public:
-
     //- Runtime type information
     TypeName("twoResistanceHeatTransfer");
 
 
     // Constructors
 
-        //- Construct from explicit source name and mesh
-        twoResistanceHeatTransfer
-        (
-            const word& name,
-            const word& modelType,
-            const fvMesh& mesh,
-            const dictionary& dict
-        );
+    //- Construct from explicit source name and mesh
+    twoResistanceHeatTransfer(const word& name,
+                              const word& modelType,
+                              const fvMesh& mesh,
+                              const dictionary& dict);
 
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return the heat transfer coefficients between a pair of phases
-            Pair<tmp<volScalarField>> Ks
-            (
-                const phaseModel& phase1,
-                const phaseModel& phase2
-            ) const;
+    //- Return the heat transfer coefficients between a pair of phases
+    Pair<tmp<volScalarField>> Ks(const phaseModel& phase1,
+                                 const phaseModel& phase2) const;
 
-            //- Return the heat transfer coefficients between a pair of phases
-            //  with a specified residual volume fraction
-            Pair<tmp<volScalarField>> Ks
-            (
-                const phaseModel& phase1,
-                const phaseModel& phase2,
-                const scalar residualAlpha
-            ) const;
+    //- Return the heat transfer coefficients between a pair of phases
+    //  with a specified residual volume fraction
+    Pair<tmp<volScalarField>> Ks(const phaseModel& phase1,
+                                 const phaseModel& phase2,
+                                 const scalar residualAlpha) const;
 
 
-        // Checks
+    // Checks
 
-            //- Return the list of fields for which the fvModel adds source term
-            //  to the transport equation
-            virtual wordList addSupFields() const;
+    //- Return the list of fields for which the fvModel adds source term
+    //  to the transport equation
+    virtual wordList addSupFields() const;
 
 
-        // Sources
+    // Sources
 
-            //- Add a source term to the phase-compressible energy equation
-            void addSup
-            (
-                const volScalarField& alpha,
+    //- Add a source term to the phase-compressible energy equation
+    void addSup(const volScalarField& alpha,
                 const volScalarField& rho,
                 const volScalarField& he,
-                fvMatrix<scalar>& eqn
-            ) const;
+                fvMatrix<scalar>& eqn) const;
 
 
-        // Mesh changes
+    // Mesh changes
 
-            //- Update for mesh motion
-            virtual bool movePoints();
+    //- Update for mesh motion
+    virtual bool movePoints();
 
-            //- Update topology using the given map
-            virtual void topoChange(const polyTopoChangeMap&);
+    //- Update topology using the given map
+    virtual void topoChange(const polyTopoChangeMap&);
 
-            //- Update from another mesh using the given map
-            virtual void mapMesh(const polyMeshMap&);
+    //- Update from another mesh using the given map
+    virtual void mapMesh(const polyMeshMap&);
 
-            //- Redistribute or update using the given distribution map
-            virtual void distribute(const polyDistributionMap&);
-
-
-        //- Correct the fvModel
-        virtual void correct();
+    //- Redistribute or update using the given distribution map
+    virtual void distribute(const polyDistributionMap&);
 
 
-        // IO
+    //- Correct the fvModel
+    virtual void correct();
 
-            //- Read source dictionary
-            virtual bool read(const dictionary& dict);
+
+    // IO
+
+    //- Read source dictionary
+    virtual bool read(const dictionary& dict);
 };
 
 

@@ -48,21 +48,15 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class BasePhaseModel>
-class MulticomponentPhaseModel
-:
-    public BasePhaseModel
+class MulticomponentPhaseModel : public BasePhaseModel
 {
 public:
-
     // Constructors
 
-        MulticomponentPhaseModel
-        (
-            const phaseSystem& fluid,
-            const word& phaseName,
-            const bool referencePhase,
-            const label index
-        );
+    MulticomponentPhaseModel(const phaseSystem& fluid,
+                             const word& phaseName,
+                             const bool referencePhase,
+                             const label index);
 
 
     //- Destructor
@@ -71,33 +65,33 @@ public:
 
     // Member Functions
 
-        //- Correct the species fractions
-        virtual void correctSpecies();
+    //- Correct the species fractions
+    virtual void correctSpecies();
 
 
-        // Species
+    // Species
 
-            //- Return whether the phase is pure (i.e., not multi-component)
-            virtual bool pure() const;
+    //- Return whether the phase is pure (i.e., not multi-component)
+    virtual bool pure() const;
 
-            //- Return the species fraction equation
-            virtual tmp<fvScalarMatrix> YiEqn(volScalarField& Yi);
+    //- Return the species fraction equation
+    virtual tmp<fvScalarMatrix> YiEqn(volScalarField& Yi);
 
-            //- Return the species mass fractions
-            virtual const PtrList<volScalarField>& Y() const;
+    //- Return the species mass fractions
+    virtual const PtrList<volScalarField>& Y() const;
 
-            //- Return a species mass fraction by index
-            virtual const volScalarField& Y(const label speciei) const;
+    //- Return a species mass fraction by index
+    virtual const volScalarField& Y(const label speciei) const;
 
-            //- Return a species mass fraction by name
-            virtual const volScalarField& Y(const word& name) const;
+    //- Return a species mass fraction by name
+    virtual const volScalarField& Y(const word& name) const;
 
-            //- Access the species mass fractions
-            virtual PtrList<volScalarField>& YRef();
+    //- Access the species mass fractions
+    virtual PtrList<volScalarField>& YRef();
 
-            //- Should the given specie be solved for? I.e., is it active and
-            //  not the default specie?
-            virtual bool solveSpecie(const label speciei) const;
+    //- Should the given specie be solved for? I.e., is it active and
+    //  not the default specie?
+    virtual bool solveSpecie(const label speciei) const;
 };
 
 
@@ -108,7 +102,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "MulticomponentPhaseModel.C"
+#include "MulticomponentPhaseModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

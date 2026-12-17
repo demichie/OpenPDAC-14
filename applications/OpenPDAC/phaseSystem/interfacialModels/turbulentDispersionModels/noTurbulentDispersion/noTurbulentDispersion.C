@@ -32,35 +32,28 @@ namespace Foam
 {
 namespace turbulentDispersionModels
 {
-    defineTypeNameAndDebug(noTurbulentDispersion, 0);
-    addToRunTimeSelectionTable
-    (
-        turbulentDispersionModel,
-        noTurbulentDispersion,
-        dictionary
-    );
+defineTypeNameAndDebug(noTurbulentDispersion, 0);
+addToRunTimeSelectionTable(turbulentDispersionModel,
+                           noTurbulentDispersion,
+                           dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::turbulentDispersionModels::noTurbulentDispersion::noTurbulentDispersion
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    turbulentDispersionModel(dict, interface),
-    interface_(interface)
-{}
+Foam::turbulentDispersionModels::noTurbulentDispersion::noTurbulentDispersion(
+    const dictionary& dict, const phaseInterface& interface)
+: turbulentDispersionModel(dict, interface), interface_(interface)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::turbulentDispersionModels::noTurbulentDispersion::
-~noTurbulentDispersion()
-{}
+Foam::turbulentDispersionModels::noTurbulentDispersion::~noTurbulentDispersion()
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -68,12 +61,8 @@ Foam::turbulentDispersionModels::noTurbulentDispersion::
 Foam::tmp<Foam::volScalarField>
 Foam::turbulentDispersionModels::noTurbulentDispersion::D() const
 {
-    return volScalarField::New
-    (
-        "D",
-        interface_.mesh(),
-        dimensionedScalar(dimD, 0)
-    );
+    return volScalarField::New(
+        "D", interface_.mesh(), dimensionedScalar(dimD, 0));
 }
 
 

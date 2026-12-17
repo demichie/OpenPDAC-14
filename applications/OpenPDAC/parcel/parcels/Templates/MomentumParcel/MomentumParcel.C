@@ -38,11 +38,8 @@ Foam::label Foam::MomentumParcel<ParcelType>::maxTrackAttempts = 1;
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::MomentumParcel<ParcelType>::setCellValues
-(
-    TrackCloudType& cloud,
-    trackingData& td
-)
+void Foam::MomentumParcel<ParcelType>::setCellValues(TrackCloudType& cloud,
+                                                     trackingData& td)
 {
     tetIndices tetIs = this->currentTetIndices(td.mesh);
 
@@ -52,9 +49,9 @@ void Foam::MomentumParcel<ParcelType>::setCellValues
     {
         if (debug)
         {
-            WarningInFunction
-                << "Limiting observed density in cell " << this->cell()
-                << " to " << cloud.constProps().rhoMin() <<  nl << endl;
+            WarningInFunction << "Limiting observed density in cell "
+                              << this->cell() << " to "
+                              << cloud.constProps().rhoMin() << nl << endl;
         }
 
         td.rhoc() = cloud.constProps().rhoMin();
@@ -68,46 +65,29 @@ void Foam::MomentumParcel<ParcelType>::setCellValues
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::MomentumParcel<ParcelType>::calcDispersion
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar dt
-)
+void Foam::MomentumParcel<ParcelType>::calcDispersion(TrackCloudType& cloud,
+                                                      trackingData& td,
+                                                      const scalar dt)
 {
-    td.Uc() = cloud.dispersion().update
-    (
-        dt,
-        this->cell(),
-        U_,
-        td.Uc(),
-        UTurb_,
-        tTurb_
-    );
+    td.Uc() = cloud.dispersion().update(
+        dt, this->cell(), U_, td.Uc(), UTurb_, tTurb_);
 }
 
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::MomentumParcel<ParcelType>::cellValueSourceCorrection
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar dt
-)
+void Foam::MomentumParcel<ParcelType>::cellValueSourceCorrection(
+    TrackCloudType& cloud, trackingData& td, const scalar dt)
 {
-    td.Uc() += cloud.UTransRef()[this->cell()]/massCell(td);
+    td.Uc() += cloud.UTransRef()[this->cell()] / massCell(td);
 }
 
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::MomentumParcel<ParcelType>::calc
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar dt
-)
+void Foam::MomentumParcel<ParcelType>::calc(TrackCloudType& cloud,
+                                            trackingData& td,
+                                            const scalar dt)
 {
     // Define local properties at beginning of time step
     // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -144,28 +124,26 @@ void Foam::MomentumParcel<ParcelType>::calc
     if (cloud.solution().coupled())
     {
         // Update momentum transfer
-        cloud.UTransRef()[this->cell()] += np0*dUTrans;
+        cloud.UTransRef()[this->cell()] += np0 * dUTrans;
 
         // Update momentum transfer coefficient
-        cloud.UCoeffRef()[this->cell()] += np0*Spu;
+        cloud.UCoeffRef()[this->cell()] += np0 * Spu;
     }
 }
 
 
 template<class ParcelType>
 template<class TrackCloudType>
-const Foam::vector Foam::MomentumParcel<ParcelType>::calcVelocity
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar dt,
-    const scalar Re,
-    const scalar mu,
-    const scalar mass,
-    const vector& Su,
-    vector& dUTrans,
-    scalar& Spu
-) const
+const Foam::vector
+Foam::MomentumParcel<ParcelType>::calcVelocity(TrackCloudType& cloud,
+                                               trackingData& td,
+                                               const scalar dt,
+                                               const scalar Re,
+                                               const scalar mu,
+                                               const scalar mass,
+                                               const vector& Su,
+                                               vector& dUTrans,
+                                               scalar& Spu) const
 {
     const typename TrackCloudType::parcelType& p =
         static_cast<const typename TrackCloudType::parcelType&>(*this);
@@ -203,21 +181,21 @@ const Foam::vector Foam::MomentumParcel<ParcelType>::calcVelocity
 
     // Shortcut splitting assuming no implicit non-coupled force ...
     // Calculate the integration coefficients
-    const vector acp = (Fcp.Sp()*td.Uc() + Fcp.Su())/massEff;
-    const vector ancp = (Fncp.Su() + Su)/massEff;
-    const scalar bcp = Fcp.Sp()/massEff;
+    const vector acp = (Fcp.Sp() * td.Uc() + Fcp.Su()) / massEff;
+    const vector ancp = (Fncp.Su() + Su) / massEff;
+    const scalar bcp = Fcp.Sp() / massEff;
 
     // Integrate to find the new parcel velocity
     const vector deltaU = cloud.UIntegrator().delta(U_, dt, acp + ancp, bcp);
-    const vector deltaUncp = ancp*dt;
+    const vector deltaUncp = ancp * dt;
     const vector deltaUcp = deltaU - deltaUncp;
 
     // Calculate the new velocity and the momentum transfer terms
     vector Unew = U_ + deltaU;
 
-    dUTrans -= massEff*deltaUcp;
+    dUTrans -= massEff * deltaUcp;
 
-    Spu = dt*Fcp.Sp();
+    Spu = dt * Fcp.Sp();
 
     // Apply correction to velocity and dUTrans for reduced-D cases
     const polyMesh& mesh = cloud.pMesh();
@@ -231,35 +209,21 @@ const Foam::vector Foam::MomentumParcel<ParcelType>::calcVelocity
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
-Foam::MomentumParcel<ParcelType>::MomentumParcel
-(
-    const MomentumParcel<ParcelType>& p
-)
-:
-    ParcelType(p),
-    moving_(p.moving_),
-    typeId_(p.typeId_),
-    nParticle_(p.nParticle_),
-    d_(p.d_),
-    dTarget_(p.dTarget_),
-    U_(p.U_),
-    rho_(p.rho_),
-    phi_(p.phi_),
-    age_(p.age_),
-    tTurb_(p.tTurb_),
-    UTurb_(p.UTurb_)
-{}
+Foam::MomentumParcel<ParcelType>::MomentumParcel(
+    const MomentumParcel<ParcelType>& p)
+: ParcelType(p), moving_(p.moving_), typeId_(p.typeId_),
+  nParticle_(p.nParticle_), d_(p.d_), dTarget_(p.dTarget_), U_(p.U_),
+  rho_(p.rho_), phi_(p.phi_), age_(p.age_), tTurb_(p.tTurb_), UTurb_(p.UTurb_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class ParcelType>
 template<class TrackCloudType>
-bool Foam::MomentumParcel<ParcelType>::move
-(
-    TrackCloudType& cloud,
-    trackingData& td
-)
+bool Foam::MomentumParcel<ParcelType>::move(TrackCloudType& cloud,
+                                            trackingData& td)
 {
     typename TrackCloudType::parcelType& p =
         static_cast<typename TrackCloudType::parcelType&>(*this);
@@ -272,12 +236,8 @@ bool Foam::MomentumParcel<ParcelType>::move
     const scalarField& cellLengthScale = cloud.cellLengthScale();
     const scalar maxCo = cloud.solution().maxCo();
 
-    while
-    (
-        ttd.keepParticle
-     && ttd.sendToProc == -1
-     && p.stepFraction() < ttd.stepFractionRange().second()
-    )
+    while (ttd.keepParticle && ttd.sendToProc == -1
+           && p.stepFraction() < ttd.stepFractionRange().second())
     {
         if (p.moving() && p.onFace())
         {
@@ -289,7 +249,7 @@ bool Foam::MomentumParcel<ParcelType>::move
         const scalar sfrac = p.stepFraction();
 
         // Total displacement over the time-step
-        const vector s = ttd.trackTime()*U_;
+        const vector s = ttd.trackTime() * U_;
 
         // Cell length scale
         const scalar l = cellLengthScale[p.cell()];
@@ -302,11 +262,11 @@ bool Foam::MomentumParcel<ParcelType>::move
         // maxCo times the total value.
         scalar f = ttd.stepFractionRange().second() - p.stepFraction();
         f = min(f, maxCo);
-        f = min(f, maxCo/min(max(mag(s)/l, rootSmall), rootGreat));
+        f = min(f, maxCo / min(max(mag(s) / l, rootSmall), rootGreat));
         if (p.moving())
         {
             // Track to the next face
-            p.trackToFace(td.mesh, f*s - d, f);
+            p.trackToFace(td.mesh, f * s - d, f);
         }
         else
         {
@@ -318,7 +278,7 @@ bool Foam::MomentumParcel<ParcelType>::move
             p.stepFraction() += f;
         }
 
-        const scalar dt = (p.stepFraction() - sfrac)*ttd.trackTime();
+        const scalar dt = (p.stepFraction() - sfrac) * ttd.trackTime();
 
         // Avoid problems with extremely small timesteps
         if (dt > rootVSmall)
@@ -344,7 +304,7 @@ bool Foam::MomentumParcel<ParcelType>::move
         {
             cloud.functions().preFace(p);
 
-            p.hitFace(f*s - d, f, cloud, ttd);
+            p.hitFace(f * s - d, f, cloud, ttd);
         }
     }
 
@@ -353,10 +313,8 @@ bool Foam::MomentumParcel<ParcelType>::move
 
 
 template<class ParcelType>
-void Foam::MomentumParcel<ParcelType>::transformProperties
-(
-    const transformer& transform
-)
+void Foam::MomentumParcel<ParcelType>::transformProperties(
+    const transformer& transform)
 {
     ParcelType::transformProperties(transform);
 
@@ -366,11 +324,8 @@ void Foam::MomentumParcel<ParcelType>::transformProperties
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::MomentumParcel<ParcelType>::correctAfterParallelTransfer
-(
-    TrackCloudType& cloud,
-    trackingData& td
-)
+void Foam::MomentumParcel<ParcelType>::correctAfterParallelTransfer(
+    TrackCloudType& cloud, trackingData& td)
 {
     ParcelType::correctAfterParallelTransfer(cloud, td);
 
@@ -385,11 +340,8 @@ void Foam::MomentumParcel<ParcelType>::correctAfterParallelTransfer
 
 template<class ParcelType>
 template<class TrackCloudType>
-bool Foam::MomentumParcel<ParcelType>::hitPatch
-(
-    TrackCloudType& cloud,
-    trackingData& td
-)
+bool Foam::MomentumParcel<ParcelType>::hitPatch(TrackCloudType& cloud,
+                                                trackingData& td)
 {
     typename TrackCloudType::parcelType& p =
         static_cast<typename TrackCloudType::parcelType&>(*this);
@@ -416,11 +368,8 @@ bool Foam::MomentumParcel<ParcelType>::hitPatch
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::MomentumParcel<ParcelType>::hitWedgePatch
-(
-    TrackCloudType& cloud,
-    trackingData& td
-)
+void Foam::MomentumParcel<ParcelType>::hitWedgePatch(TrackCloudType& cloud,
+                                                     trackingData& td)
 {
     ParcelType::hitWedgePatch(cloud, td);
 
@@ -435,11 +384,8 @@ void Foam::MomentumParcel<ParcelType>::hitWedgePatch
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::MomentumParcel<ParcelType>::hitSymmetryPlanePatch
-(
-    TrackCloudType& cloud,
-    trackingData& td
-)
+void Foam::MomentumParcel<ParcelType>::hitSymmetryPlanePatch(
+    TrackCloudType& cloud, trackingData& td)
 {
     ParcelType::hitSymmetryPlanePatch(cloud, td);
 
@@ -454,11 +400,8 @@ void Foam::MomentumParcel<ParcelType>::hitSymmetryPlanePatch
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::MomentumParcel<ParcelType>::hitSymmetryPatch
-(
-    TrackCloudType& cloud,
-    trackingData& td
-)
+void Foam::MomentumParcel<ParcelType>::hitSymmetryPatch(TrackCloudType& cloud,
+                                                        trackingData& td)
 {
     ParcelType::hitSymmetryPatch(cloud, td);
 
@@ -473,11 +416,8 @@ void Foam::MomentumParcel<ParcelType>::hitSymmetryPatch
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::MomentumParcel<ParcelType>::hitCyclicPatch
-(
-    TrackCloudType& cloud,
-    trackingData& td
-)
+void Foam::MomentumParcel<ParcelType>::hitCyclicPatch(TrackCloudType& cloud,
+                                                      trackingData& td)
 {
     ParcelType::hitCyclicPatch(cloud, td);
 
@@ -492,24 +432,15 @@ void Foam::MomentumParcel<ParcelType>::hitCyclicPatch
 
 template<class ParcelType>
 template<class TrackCloudType>
-bool Foam::MomentumParcel<ParcelType>::hitNonConformalCyclicPatch
-(
+bool Foam::MomentumParcel<ParcelType>::hitNonConformalCyclicPatch(
     const vector& displacement,
     const scalar fraction,
     const label patchi,
     TrackCloudType& cloud,
-    trackingData& td
-)
+    trackingData& td)
 {
-    const bool result =
-        ParcelType::hitNonConformalCyclicPatch
-        (
-            displacement,
-            fraction,
-            patchi,
-            cloud,
-            td
-        );
+    const bool result = ParcelType::hitNonConformalCyclicPatch(
+        displacement, fraction, patchi, cloud, td);
 
     if (td.sendToProc == -1 && result)
     {
@@ -527,11 +458,8 @@ bool Foam::MomentumParcel<ParcelType>::hitNonConformalCyclicPatch
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::MomentumParcel<ParcelType>::hitWallPatch
-(
-    TrackCloudType&,
-    trackingData& td
-)
+void Foam::MomentumParcel<ParcelType>::hitWallPatch(TrackCloudType&,
+                                                    trackingData& td)
 {
     const polyPatch& pp = td.mesh.boundary()[this->patch(td.mesh)];
 
@@ -545,11 +473,8 @@ void Foam::MomentumParcel<ParcelType>::hitWallPatch
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::MomentumParcel<ParcelType>::hitBasicPatch
-(
-    TrackCloudType& cloud,
-    trackingData& td
-)
+void Foam::MomentumParcel<ParcelType>::hitBasicPatch(TrackCloudType& cloud,
+                                                     trackingData& td)
 {
     ParcelType::hitBasicPatch(cloud, td);
 

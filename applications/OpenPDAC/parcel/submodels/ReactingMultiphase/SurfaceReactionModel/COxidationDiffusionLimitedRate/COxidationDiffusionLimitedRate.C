@@ -31,21 +31,14 @@ using namespace Foam::constant;
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::COxidationDiffusionLimitedRate<CloudType>::COxidationDiffusionLimitedRate
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    SurfaceReactionModel<CloudType>(dict, owner, typeName),
-    Sb_(this->typeDict().template lookup<scalar>("Sb")),
-    D_(this->typeDict().template lookup<scalar>("D")),
-    CsLocalId_(-1),
-    O2GlobalId_(owner.composition().carrierId("O2")),
-    CO2GlobalId_(owner.composition().carrierId("CO2")),
-    WC_(0.0),
-    WO2_(0.0),
-    HcCO2_(0.0)
+Foam::COxidationDiffusionLimitedRate<CloudType>::COxidationDiffusionLimitedRate(
+    const dictionary& dict, CloudType& owner)
+: SurfaceReactionModel<CloudType>(dict, owner, typeName),
+  Sb_(this->typeDict().template lookup<scalar>("Sb")),
+  D_(this->typeDict().template lookup<scalar>("D")), CsLocalId_(-1),
+  O2GlobalId_(owner.composition().carrierId("O2")),
+  CO2GlobalId_(owner.composition().carrierId("CO2")), WC_(0.0), WO2_(0.0),
+  HcCO2_(0.0)
 {
     // Determine Cs ids
     label idSolid = owner.composition().idSolid();
@@ -67,41 +60,34 @@ Foam::COxidationDiffusionLimitedRate<CloudType>::COxidationDiffusionLimitedRate
 
     const scalar YCloc = owner.composition().Y0(idSolid)[CsLocalId_];
     const scalar YSolidTot = owner.composition().YMixture0()[idSolid];
-    Info<< "    C(s): particle mass fraction = " << YCloc*YSolidTot << endl;
+    Info << "    C(s): particle mass fraction = " << YCloc * YSolidTot << endl;
 }
 
 
 template<class CloudType>
-Foam::COxidationDiffusionLimitedRate<CloudType>::COxidationDiffusionLimitedRate
-(
-    const COxidationDiffusionLimitedRate<CloudType>& srm
-)
-:
-    SurfaceReactionModel<CloudType>(srm),
-    Sb_(srm.Sb_),
-    D_(srm.D_),
-    CsLocalId_(srm.CsLocalId_),
-    O2GlobalId_(srm.O2GlobalId_),
-    CO2GlobalId_(srm.CO2GlobalId_),
-    WC_(srm.WC_),
-    WO2_(srm.WO2_),
-    HcCO2_(srm.HcCO2_)
-{}
+Foam::COxidationDiffusionLimitedRate<CloudType>::COxidationDiffusionLimitedRate(
+    const COxidationDiffusionLimitedRate<CloudType>& srm)
+: SurfaceReactionModel<CloudType>(srm), Sb_(srm.Sb_), D_(srm.D_),
+  CsLocalId_(srm.CsLocalId_), O2GlobalId_(srm.O2GlobalId_),
+  CO2GlobalId_(srm.CO2GlobalId_), WC_(srm.WC_), WO2_(srm.WO2_),
+  HcCO2_(srm.HcCO2_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::COxidationDiffusionLimitedRate<CloudType>::
-~COxidationDiffusionLimitedRate()
-{}
+Foam::COxidationDiffusionLimitedRate<
+    CloudType>::~COxidationDiffusionLimitedRate()
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::scalar Foam::COxidationDiffusionLimitedRate<CloudType>::calculate
-(
+Foam::scalar Foam::COxidationDiffusionLimitedRate<CloudType>::calculate(
     const scalar dt,
     const label celli,
     const scalar d,
@@ -118,12 +104,11 @@ Foam::scalar Foam::COxidationDiffusionLimitedRate<CloudType>::calculate
     scalarField& dMassGas,
     scalarField& dMassLiquid,
     scalarField& dMassSolid,
-    scalarField& dMassSRCarrier
-) const
+    scalarField& dMassSRCarrier) const
 {
     // Fraction of remaining combustible material
     const label idSolid = this->owner().composition().idSolid();
-    const scalar fComb = YMixture[idSolid]*YSolid[CsLocalId_];
+    const scalar fComb = YMixture[idSolid] * YSolid[CsLocalId_];
 
     // Surface reaction active combustible fraction is consumed
     if (fComb < small)
@@ -139,13 +124,14 @@ Foam::scalar Foam::COxidationDiffusionLimitedRate<CloudType>::calculate
     const scalar YO2 = carrierThermo.Y(O2GlobalId_)[celli];
 
     // Change in C mass [kg]
-    scalar dmC = 4.0*mathematical::pi*d*D_*YO2*Tc*rhoc/(Sb_*(T + Tc))*dt;
+    scalar dmC = 4.0 * mathematical::pi * d * D_ * YO2 * Tc * rhoc
+               / (Sb_ * (T + Tc)) * dt;
 
     // Limit mass transfer by availability of C
-    dmC = min(mass*fComb, dmC);
+    dmC = min(mass * fComb, dmC);
 
     // Change in O2 mass [kg]
-    const scalar dmO2 = dmC/WC_*Sb_*WO2_;
+    const scalar dmO2 = dmC / WC_ * Sb_ * WO2_;
 
     // Mass of newly created CO2 [kg]
     const scalar dmCO2 = dmC + dmO2;
@@ -162,7 +148,7 @@ Foam::scalar Foam::COxidationDiffusionLimitedRate<CloudType>::calculate
     // carrier sensible enthalpy exchange handled via change in mass
 
     // Heat of reaction [J]
-    return dmC*hsC - dmCO2*HcCO2_;
+    return dmC * hsC - dmCO2 * HcCO2_;
 }
 
 

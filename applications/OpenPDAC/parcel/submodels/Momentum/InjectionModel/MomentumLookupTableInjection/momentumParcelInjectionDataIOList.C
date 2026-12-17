@@ -29,11 +29,7 @@ License
 
 namespace Foam
 {
-    defineTemplateTypeNameAndDebug
-    (
-        GlobalIOList<momentumParcelInjectionData>,
-        0
-    );
+defineTemplateTypeNameAndDebug(GlobalIOList<momentumParcelInjectionData>, 0);
 }
 
 

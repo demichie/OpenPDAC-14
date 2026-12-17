@@ -48,49 +48,37 @@ class reactingParcelInjectionData;
 
 // Forward declaration of friend functions
 
-Ostream& operator<<
-(
-    Ostream&,
-    const reactingParcelInjectionData&
-);
+Ostream& operator<<(Ostream&, const reactingParcelInjectionData&);
 
-Istream& operator>>
-(
-    Istream&,
-    reactingParcelInjectionData&
-);
+Istream& operator>>(Istream&, reactingParcelInjectionData&);
 
 /*---------------------------------------------------------------------------*\
                  Class reactingParcelInjectionData Declaration
 \*---------------------------------------------------------------------------*/
 
-class reactingParcelInjectionData
-:
-    public thermoParcelInjectionData
+class reactingParcelInjectionData : public thermoParcelInjectionData
 {
 protected:
-
     // Parcel properties
 
-        //- List of mass fractions
-        scalarList Y_;
+    //- List of mass fractions
+    scalarList Y_;
 
 
 public:
-
     //- Runtime type information
     TypeName("reactingParcelInjectionData");
 
     // Constructors
 
-        //- Null constructor
-        reactingParcelInjectionData();
+    //- Null constructor
+    reactingParcelInjectionData();
 
-        //- Construct from dictionary
-        reactingParcelInjectionData(const dictionary& dict);
+    //- Construct from dictionary
+    reactingParcelInjectionData(const dictionary& dict);
 
-        //- Construct from Istream
-        reactingParcelInjectionData(Istream& is);
+    //- Construct from Istream
+    reactingParcelInjectionData(Istream& is);
 
 
     //-Destructor
@@ -99,31 +87,24 @@ public:
 
     // Access
 
-        //- Return const access to the list of mass fractions
-        inline const scalarList& Y() const;
+    //- Return const access to the list of mass fractions
+    inline const scalarList& Y() const;
 
 
     // Edit
 
-        //- Return access to the mass fractions
-        inline scalarList& Y();
+    //- Return access to the mass fractions
+    inline scalarList& Y();
 
 
     // I-O
 
-        //- Ostream operator
-        friend Ostream& operator<<
-        (
-            Ostream& os,
-            const reactingParcelInjectionData& data
-        );
+    //- Ostream operator
+    friend Ostream& operator<<(Ostream& os,
+                               const reactingParcelInjectionData& data);
 
-        //- Istream operator
-        friend Istream& operator>>
-        (
-            Istream& is,
-            reactingParcelInjectionData& data
-        );
+    //- Istream operator
+    friend Istream& operator>>(Istream& is, reactingParcelInjectionData& data);
 };
 
 

@@ -32,10 +32,8 @@ License
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::CellZoneInjection<CloudType>::setPositions
-(
-    const labelList& cellZoneCells
-)
+void Foam::CellZoneInjection<CloudType>::setPositions(
+    const labelList& cellZoneCells)
 {
     const fvMesh& mesh = this->owner().mesh();
 
@@ -55,7 +53,7 @@ void Foam::CellZoneInjection<CloudType>::setPositions
         const label celli = cellZoneCells[i];
 
         // Calc number of particles to add
-        const scalar newParticles = mesh.V()[celli]*numberDensity_;
+        const scalar newParticles = mesh.V()[celli] * numberDensity_;
         newParticlesTotal += newParticles;
         label addParticles = floor(newParticles);
         addParticlesTotal += addParticles;
@@ -78,7 +76,7 @@ void Foam::CellZoneInjection<CloudType>::setPositions
         for (label tetI = 1; tetI < cellTetIs.size(); tetI++)
         {
             cTetVFrac[tetI] =
-                cTetVFrac[tetI-1] + cellTetIs[tetI].tet(mesh).mag();
+                cTetVFrac[tetI - 1] + cellTetIs[tetI].tet(mesh).mag();
         }
         cTetVFrac /= cTetVFrac.last();
 
@@ -107,39 +105,27 @@ void Foam::CellZoneInjection<CloudType>::setPositions
     // particles, and leave remote ones with invalid data.
     globalIndex globalPositions(injectorCoordinates.size());
 
-    List<barycentric> allInjectorCoordinates
-    (
-        globalPositions.size(),
-        barycentric::uniform(NaN)
-    );
+    List<barycentric> allInjectorCoordinates(globalPositions.size(),
+                                             barycentric::uniform(NaN));
     List<label> allInjectorCells(globalPositions.size(), -1);
     List<label> allInjectorTetFaces(globalPositions.size(), -1);
     List<label> allInjectorTetPts(globalPositions.size(), -1);
 
-    SubList<barycentric>
-    (
-        allInjectorCoordinates,
-        globalPositions.localSize(Pstream::myProcNo()),
-        globalPositions.offset(Pstream::myProcNo())
-    ) = injectorCoordinates;
-    SubList<label>
-    (
-        allInjectorCells,
-        globalPositions.localSize(Pstream::myProcNo()),
-        globalPositions.offset(Pstream::myProcNo())
-    ) = injectorCells;
-    SubList<label>
-    (
-        allInjectorTetFaces,
-        globalPositions.localSize(Pstream::myProcNo()),
-        globalPositions.offset(Pstream::myProcNo())
-    ) = injectorTetFaces;
-    SubList<label>
-    (
-        allInjectorTetPts,
-        globalPositions.localSize(Pstream::myProcNo()),
-        globalPositions.offset(Pstream::myProcNo())
-    ) = injectorTetPts;
+    SubList<barycentric>(allInjectorCoordinates,
+                         globalPositions.localSize(Pstream::myProcNo()),
+                         globalPositions.offset(Pstream::myProcNo())) =
+        injectorCoordinates;
+    SubList<label>(allInjectorCells,
+                   globalPositions.localSize(Pstream::myProcNo()),
+                   globalPositions.offset(Pstream::myProcNo())) = injectorCells;
+    SubList<label>(allInjectorTetFaces,
+                   globalPositions.localSize(Pstream::myProcNo()),
+                   globalPositions.offset(Pstream::myProcNo())) =
+        injectorTetFaces;
+    SubList<label>(allInjectorTetPts,
+                   globalPositions.localSize(Pstream::myProcNo()),
+                   globalPositions.offset(Pstream::myProcNo())) =
+        injectorTetPts;
 
     // Transfer data
     injectorCoordinates_.transfer(allInjectorCoordinates);
@@ -152,78 +138,53 @@ void Foam::CellZoneInjection<CloudType>::setPositions
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::CellZoneInjection<CloudType>::CellZoneInjection
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    InjectionModel<CloudType>(dict, owner, modelName, typeName),
-    cellZoneName_(this->typeDict().lookup("cellZone")),
-    massTotal_(this->readMassTotal(dict, owner)),
-    numberDensity_(this->typeDict().template lookup<scalar>("numberDensity")),
-    sfericity_(this->typeDict().template lookup<scalar>("sfericity")),
-    injectorCoordinates_(),
-    injectorCells_(),
-    injectorTetFaces_(),
-    injectorTetPts_(),
-    diameters_(),
-    densities_(),
-    U0_(this->typeDict().lookup("U0")),
-    sizeDistribution_
-    (
-        distribution::New
-        (
-            dimLength,
-            this->typeDict().subDict("sizeDistribution"),
-            this->sizeSampleQ(),
-            owner.rndGen().generator()
-        )
-    ),
-    densityDistribution_
-    (
-        distribution::New
-        (
-            dimMass,
-            this->typeDict().subDict("densityDistribution"),
-            this->sizeSampleQ(),
-            owner.rndGen().generator()
-        )
-    )
+Foam::CellZoneInjection<CloudType>::CellZoneInjection(const dictionary& dict,
+                                                      CloudType& owner,
+                                                      const word& modelName)
+: InjectionModel<CloudType>(dict, owner, modelName, typeName),
+  cellZoneName_(this->typeDict().lookup("cellZone")),
+  massTotal_(this->readMassTotal(dict, owner)),
+  numberDensity_(this->typeDict().template lookup<scalar>("numberDensity")),
+  sfericity_(this->typeDict().template lookup<scalar>("sfericity")),
+  injectorCoordinates_(), injectorCells_(), injectorTetFaces_(),
+  injectorTetPts_(), diameters_(), densities_(),
+  U0_(this->typeDict().lookup("U0")),
+  sizeDistribution_(
+      distribution::New(dimLength,
+                        this->typeDict().subDict("sizeDistribution"),
+                        this->sizeSampleQ(),
+                        owner.rndGen().generator())),
+  densityDistribution_(
+      distribution::New(dimMass,
+                        this->typeDict().subDict("densityDistribution"),
+                        this->sizeSampleQ(),
+                        owner.rndGen().generator()))
 {
     topoChange();
 }
 
 
 template<class CloudType>
-Foam::CellZoneInjection<CloudType>::CellZoneInjection
-(
-    const CellZoneInjection<CloudType>& im
-)
-:
-    InjectionModel<CloudType>(im),
-    cellZoneName_(im.cellZoneName_),
-    massTotal_(im.massTotal_),
-    numberDensity_(im.numberDensity_),
-    sfericity_(im.sfericity_),
-    injectorCoordinates_(im.injectorCoordinates_),
-    injectorCells_(im.injectorCells_),
-    injectorTetFaces_(im.injectorTetFaces_),
-    injectorTetPts_(im.injectorTetPts_),
-    diameters_(im.diameters_),
-    densities_(im.densities_),
-    U0_(im.U0_),
-    sizeDistribution_(im.sizeDistribution_, false),
-    densityDistribution_(im.sizeDistribution_, false)
-{}
+Foam::CellZoneInjection<CloudType>::CellZoneInjection(
+    const CellZoneInjection<CloudType>& im)
+: InjectionModel<CloudType>(im), cellZoneName_(im.cellZoneName_),
+  massTotal_(im.massTotal_), numberDensity_(im.numberDensity_),
+  sfericity_(im.sfericity_), injectorCoordinates_(im.injectorCoordinates_),
+  injectorCells_(im.injectorCells_), injectorTetFaces_(im.injectorTetFaces_),
+  injectorTetPts_(im.injectorTetPts_), diameters_(im.diameters_),
+  densities_(im.densities_), U0_(im.U0_),
+  sizeDistribution_(im.sizeDistribution_, false),
+  densityDistribution_(im.sizeDistribution_, false)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::CellZoneInjection<CloudType>::~CellZoneInjection()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -239,8 +200,8 @@ void Foam::CellZoneInjection<CloudType>::topoChange()
     {
         FatalErrorInFunction
             << "Unknown cell zone name: " << cellZoneName_
-            << ". Valid cell zones are: " << mesh.cellZones().toc()
-            << nl << exit(FatalError);
+            << ". Valid cell zones are: " << mesh.cellZones().toc() << nl
+            << exit(FatalError);
     }
 
     const labelList& cellZoneCells = mesh.cellZones()[zoneI];
@@ -248,22 +209,21 @@ void Foam::CellZoneInjection<CloudType>::topoChange()
     const scalar nCellsTotal = returnReduce(nCells, sumOp<label>());
     const scalar VCells = sum(scalarField(mesh.V(), cellZoneCells));
     const scalar VCellsTotal = returnReduce(VCells, sumOp<scalar>());
-    Info<< "    cell zone size      = " << nCellsTotal << endl;
-    Info<< "    cell zone volume    = " << VCellsTotal << endl;
+    Info << "    cell zone size      = " << nCellsTotal << endl;
+    Info << "    cell zone volume    = " << VCellsTotal << endl;
 
-    if ((nCellsTotal == 0) || (VCellsTotal*numberDensity_ < 1))
+    if ((nCellsTotal == 0) || (VCellsTotal * numberDensity_ < 1))
     {
-        WarningInFunction
-            << "Number of particles to be added to cellZone " << cellZoneName_
-            << " is zero" << endl;
+        WarningInFunction << "Number of particles to be added to cellZone "
+                          << cellZoneName_ << " is zero" << endl;
     }
     else
     {
         setPositions(cellZoneCells);
 
-        Info<< "    number density      = " << numberDensity_ << nl
-            << "    number of particles = " << injectorCoordinates_.size()
-            << endl;
+        Info << "    number density      = " << numberDensity_ << nl
+             << "    number of particles = " << injectorCoordinates_.size()
+             << endl;
 
         // Construct parcel diameters
         diameters_.setSize(injectorCoordinates_.size());
@@ -278,7 +238,6 @@ void Foam::CellZoneInjection<CloudType>::topoChange()
         {
             densities_[i] = densityDistribution_->sample();
         }
-        
     }
 }
 
@@ -292,11 +251,9 @@ Foam::scalar Foam::CellZoneInjection<CloudType>::timeEnd() const
 
 
 template<class CloudType>
-Foam::scalar Foam::CellZoneInjection<CloudType>::nParcelsToInject
-(
-    const scalar t0,
-    const scalar t1
-)
+Foam::scalar
+Foam::CellZoneInjection<CloudType>::nParcelsToInject(const scalar t0,
+                                                     const scalar t1)
 {
     // All parcels introduced at SOI
     if (0 >= t0 && 0 < t1)
@@ -311,11 +268,8 @@ Foam::scalar Foam::CellZoneInjection<CloudType>::nParcelsToInject
 
 
 template<class CloudType>
-Foam::scalar Foam::CellZoneInjection<CloudType>::massToInject
-(
-    const scalar t0,
-    const scalar t1
-)
+Foam::scalar Foam::CellZoneInjection<CloudType>::massToInject(const scalar t0,
+                                                              const scalar t1)
 {
     // All parcels introduced at SOI
     if (0 >= t0 && 0 < t1)
@@ -330,8 +284,7 @@ Foam::scalar Foam::CellZoneInjection<CloudType>::massToInject
 
 
 template<class CloudType>
-void Foam::CellZoneInjection<CloudType>::setPositionAndCell
-(
+void Foam::CellZoneInjection<CloudType>::setPositionAndCell(
     const meshSearch& searchEngine,
     const label parcelI,
     const label nParcels,
@@ -340,8 +293,7 @@ void Foam::CellZoneInjection<CloudType>::setPositionAndCell
     label& celli,
     label& tetFacei,
     label& tetPti,
-    label& facei
-)
+    label& facei)
 {
     coordinates = injectorCoordinates_[parcelI];
     celli = injectorCells_[parcelI];
@@ -351,14 +303,12 @@ void Foam::CellZoneInjection<CloudType>::setPositionAndCell
 
 
 template<class CloudType>
-void Foam::CellZoneInjection<CloudType>::setProperties
-(
+void Foam::CellZoneInjection<CloudType>::setProperties(
     const label parcelI,
     const label,
     const scalar,
     typename CloudType::parcelType::trackingData& td,
-    typename CloudType::parcelType& parcel
-)
+    typename CloudType::parcelType& parcel)
 {
     // set particle velocity
     parcel.U() = U0_;
@@ -368,9 +318,8 @@ void Foam::CellZoneInjection<CloudType>::setProperties
 
     // set particle density
     parcel.rho() = densities_[parcelI];
-    
+
     parcel.phi() = sfericity_;
-    
 }
 
 

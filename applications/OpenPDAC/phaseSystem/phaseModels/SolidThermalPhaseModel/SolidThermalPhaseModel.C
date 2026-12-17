@@ -31,27 +31,24 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
-Foam::SolidThermalPhaseModel<BasePhaseModel>::SolidThermalPhaseModel
-(
+Foam::SolidThermalPhaseModel<BasePhaseModel>::SolidThermalPhaseModel(
     const phaseSystem& fluid,
     const word& phaseName,
     const bool referencePhase,
-    const label index
-)
-:
-    BasePhaseModel(fluid, phaseName, referencePhase, index),
-    thermophysicalTransport_
-    (
-        phaseSolidThermophysicalTransportModel::New(*this, this->thermo_)
-    )
-{}
+    const label index)
+: BasePhaseModel(fluid, phaseName, referencePhase, index),
+  thermophysicalTransport_(
+      phaseSolidThermophysicalTransportModel::New(*this, this->thermo_))
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
 Foam::SolidThermalPhaseModel<BasePhaseModel>::~SolidThermalPhaseModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -73,8 +70,8 @@ void Foam::SolidThermalPhaseModel<BasePhaseModel>::correctThermo()
 
 
 template<class BasePhaseModel>
-void Foam::SolidThermalPhaseModel<BasePhaseModel>::
-predictThermophysicalTransport()
+void Foam::SolidThermalPhaseModel<
+    BasePhaseModel>::predictThermophysicalTransport()
 {
     BasePhaseModel::predictThermophysicalTransport();
     thermophysicalTransport_->predict();
@@ -82,8 +79,8 @@ predictThermophysicalTransport()
 
 
 template<class BasePhaseModel>
-void Foam::SolidThermalPhaseModel<BasePhaseModel>::
-correctThermophysicalTransport()
+void Foam::SolidThermalPhaseModel<
+    BasePhaseModel>::correctThermophysicalTransport()
 {
     BasePhaseModel::correctThermophysicalTransport();
     thermophysicalTransport_->correct();
@@ -115,13 +112,8 @@ Foam::SolidThermalPhaseModel<BasePhaseModel>::heEqn()
 
     volScalarField& he = this->thermo_->he();
 
-    tmp<fvScalarMatrix> tEEqn
-    (
-        fvm::ddt(alpha, rho, he)
-      + this->divq(he)
-     ==
-        alpha*this->Qdot()
-    );
+    tmp<fvScalarMatrix> tEEqn(fvm::ddt(alpha, rho, he) + this->divq(he)
+                              == alpha * this->Qdot());
 
     return tEEqn;
 }

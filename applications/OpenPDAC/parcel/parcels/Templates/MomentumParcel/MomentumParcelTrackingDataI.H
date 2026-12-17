@@ -25,43 +25,19 @@ License
 
 template<class ParcelType>
 template<class TrackCloudType>
-inline Foam::MomentumParcel<ParcelType>::trackingData::trackingData
-(
-    const TrackCloudType& cloud
-)
-:
-    ParcelType::trackingData(cloud),
-    rhoInterp_
-    (
-        interpolation<scalar>::New
-        (
-            cloud.solution().interpolationSchemes(),
-            cloud.rho()
-        )
-    ),
-    UInterp_
-    (
-        interpolation<vector>::New
-        (
-            cloud.solution().interpolationSchemes(),
-            cloud.U()
-        )
-    ),
-    muInterp_
-    (
-        interpolation<scalar>::New
-        (
-            cloud.solution().interpolationSchemes(),
-            cloud.mu()
-        )
-    ),
-    rhoc_(Zero),
-    Uc_(Zero),
-    muc_(Zero),
-    g_(cloud.g().value()),
-    trackTime_(cloud.solution().trackTime()),
-    stepFractionRange_(0, 1)
-{}
+inline Foam::MomentumParcel<ParcelType>::trackingData::trackingData(
+    const TrackCloudType& cloud)
+: ParcelType::trackingData(cloud),
+  rhoInterp_(interpolation<scalar>::New(cloud.solution().interpolationSchemes(),
+                                        cloud.rho())),
+  UInterp_(interpolation<vector>::New(cloud.solution().interpolationSchemes(),
+                                      cloud.U())),
+  muInterp_(interpolation<scalar>::New(cloud.solution().interpolationSchemes(),
+                                       cloud.mu())),
+  rhoc_(Zero), Uc_(Zero), muc_(Zero), g_(cloud.g().value()),
+  trackTime_(cloud.solution().trackTime()), stepFractionRange_(0, 1)
+{
+}
 
 
 template<class ParcelType>
@@ -89,8 +65,7 @@ Foam::MomentumParcel<ParcelType>::trackingData::muInterp() const
 
 
 template<class ParcelType>
-inline Foam::scalar
-Foam::MomentumParcel<ParcelType>::trackingData::rhoc() const
+inline Foam::scalar Foam::MomentumParcel<ParcelType>::trackingData::rhoc() const
 {
     return rhoc_;
 }
@@ -149,8 +124,7 @@ Foam::MomentumParcel<ParcelType>::trackingData::trackTime() const
 
 
 template<class ParcelType>
-inline Foam::scalar&
-Foam::MomentumParcel<ParcelType>::trackingData::trackTime()
+inline Foam::scalar& Foam::MomentumParcel<ParcelType>::trackingData::trackTime()
 {
     return trackTime_;
 }

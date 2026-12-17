@@ -28,16 +28,14 @@ License
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::wallDependentModel::wallDependentModel(const fvMesh& mesh)
-:
-    mesh_(mesh)
-{}
+Foam::wallDependentModel::wallDependentModel(const fvMesh& mesh) : mesh_(mesh)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::wallDependentModel::~wallDependentModel()
-{}
+Foam::wallDependentModel::~wallDependentModel() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //

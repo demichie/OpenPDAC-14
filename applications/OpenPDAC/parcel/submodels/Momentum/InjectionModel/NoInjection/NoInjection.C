@@ -29,29 +29,27 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::NoInjection<CloudType>::NoInjection
-(
-    const dictionary&,
-    CloudType& owner,
-    const word&
-)
-:
-    InjectionModel<CloudType>(owner)
-{}
+Foam::NoInjection<CloudType>::NoInjection(const dictionary&,
+                                          CloudType& owner,
+                                          const word&)
+: InjectionModel<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
 Foam::NoInjection<CloudType>::NoInjection(const NoInjection<CloudType>& im)
-:
-    InjectionModel<CloudType>(im.owner_)
-{}
+: InjectionModel<CloudType>(im.owner_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::NoInjection<CloudType>::~NoInjection()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -64,52 +62,42 @@ Foam::scalar Foam::NoInjection<CloudType>::timeEnd() const
 
 
 template<class CloudType>
-Foam::scalar Foam::NoInjection<CloudType>::nParcelsToInject
-(
-    const scalar,
-    const scalar
-)
+Foam::scalar Foam::NoInjection<CloudType>::nParcelsToInject(const scalar,
+                                                            const scalar)
 {
     return 0;
 }
 
 
 template<class CloudType>
-Foam::scalar Foam::NoInjection<CloudType>::massToInject
-(
-    const scalar,
-    const scalar
-)
+Foam::scalar Foam::NoInjection<CloudType>::massToInject(const scalar,
+                                                        const scalar)
 {
     return 0;
 }
 
 
 template<class CloudType>
-void Foam::NoInjection<CloudType>::setPositionAndCell
-(
-    const meshSearch&,
-    const label,
-    const label,
-    const scalar,
-    barycentric&,
-    label&,
-    label&,
-    label&,
-    label&
-)
-{}
+void Foam::NoInjection<CloudType>::setPositionAndCell(const meshSearch&,
+                                                      const label,
+                                                      const label,
+                                                      const scalar,
+                                                      barycentric&,
+                                                      label&,
+                                                      label&,
+                                                      label&,
+                                                      label&)
+{
+}
 
 
 template<class CloudType>
-void Foam::NoInjection<CloudType>::setProperties
-(
+void Foam::NoInjection<CloudType>::setProperties(
     const label,
     const label,
     const scalar,
     typename CloudType::parcelType::trackingData& td,
-    typename CloudType::parcelType& parcel
-)
+    typename CloudType::parcelType& parcel)
 {
     // set particle velocity
     parcel.U() = Zero;

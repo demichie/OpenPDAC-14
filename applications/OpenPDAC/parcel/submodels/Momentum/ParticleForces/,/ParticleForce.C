@@ -28,30 +28,18 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ParticleForce<CloudType>::ParticleForce
-(
-    CloudType& owner,
-    const fvMesh& mesh,
-    const dictionary& dict,
-    const word& forceType,
-    const bool readCoeffs
-)
-:
-    owner_(owner),
-    mesh_(mesh),
-    coeffs_
-    (
-        readCoeffs
-      ? dict.optionalTypeDict(forceType)
-      : dictionary::null
-    )
+Foam::ParticleForce<CloudType>::ParticleForce(CloudType& owner,
+                                              const fvMesh& mesh,
+                                              const dictionary& dict,
+                                              const word& forceType,
+                                              const bool readCoeffs)
+: owner_(owner), mesh_(mesh),
+  coeffs_(readCoeffs ? dict.optionalTypeDict(forceType) : dictionary::null)
 {
     if (readCoeffs && coeffs_.isNull())
     {
-        FatalIOErrorInFunction
-        (
-            dict
-        )   << "Force " << forceType << " must be specified as a dictionary"
+        FatalIOErrorInFunction(dict)
+            << "Force " << forceType << " must be specified as a dictionary"
             << exit(FatalIOError);
     }
 }
@@ -59,37 +47,35 @@ Foam::ParticleForce<CloudType>::ParticleForce
 
 template<class CloudType>
 Foam::ParticleForce<CloudType>::ParticleForce(const ParticleForce& pf)
-:
-    owner_(pf.owner_),
-    mesh_(pf.mesh_),
-    coeffs_(pf.coeffs_)
-{}
+: owner_(pf.owner_), mesh_(pf.mesh_), coeffs_(pf.coeffs_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ParticleForce<CloudType>::~ParticleForce()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
 void Foam::ParticleForce<CloudType>::cacheFields(const bool store)
-{}
+{
+}
 
 
 template<class CloudType>
-Foam::forceSuSp Foam::ParticleForce<CloudType>::calcCoupled
-(
+Foam::forceSuSp Foam::ParticleForce<CloudType>::calcCoupled(
     const typename CloudType::parcelType&,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
     const scalar mass,
     const scalar Re,
-    const scalar muc
-) const
+    const scalar muc) const
 {
     forceSuSp value;
     value.Su() = Zero;
@@ -100,15 +86,13 @@ Foam::forceSuSp Foam::ParticleForce<CloudType>::calcCoupled
 
 
 template<class CloudType>
-Foam::forceSuSp Foam::ParticleForce<CloudType>::calcNonCoupled
-(
+Foam::forceSuSp Foam::ParticleForce<CloudType>::calcNonCoupled(
     const typename CloudType::parcelType&,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
     const scalar mass,
     const scalar Re,
-    const scalar muc
-) const
+    const scalar muc) const
 {
     forceSuSp value;
     value.Su() = Zero;
@@ -119,12 +103,10 @@ Foam::forceSuSp Foam::ParticleForce<CloudType>::calcNonCoupled
 
 
 template<class CloudType>
-Foam::scalar Foam::ParticleForce<CloudType>::massAdd
-(
+Foam::scalar Foam::ParticleForce<CloudType>::massAdd(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
-    const scalar mass
-) const
+    const scalar mass) const
 {
     return 0.0;
 }

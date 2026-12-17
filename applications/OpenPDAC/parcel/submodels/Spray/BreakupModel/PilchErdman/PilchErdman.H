@@ -75,38 +75,33 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class PilchErdman
-:
-    public BreakupModel<CloudType>
+class PilchErdman : public BreakupModel<CloudType>
 {
     // Private Data
 
-        scalar B1_;
-        scalar B2_;
+    scalar B1_;
+    scalar B2_;
 
 
 public:
-
     //- Runtime type information
     TypeName("PilchErdman");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        PilchErdman(const dictionary&, CloudType&);
+    //- Construct from dictionary
+    PilchErdman(const dictionary&, CloudType&);
 
-        //- Construct copy
-        PilchErdman(const PilchErdman<CloudType>& bum);
+    //- Construct copy
+    PilchErdman(const PilchErdman<CloudType>& bum);
 
-        //- Construct and return a clone
-        virtual autoPtr<BreakupModel<CloudType>> clone() const
-        {
-            return autoPtr<BreakupModel<CloudType>>
-            (
-                new PilchErdman<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<BreakupModel<CloudType>> clone() const
+    {
+        return autoPtr<BreakupModel<CloudType>>(
+            new PilchErdman<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -115,32 +110,29 @@ public:
 
     // Member Functions
 
-        //- Update the parcel properties
-        virtual bool update
-        (
-            const scalar dt,
-            const vector& g,
-            scalar& d,
-            scalar& tc,
-            scalar& ms,
-            scalar& nParticle,
-            scalar& KHindex,
-            scalar& y,
-            scalar& yDot,
-            const scalar d0,
-            const scalar rho,
-            const scalar mu,
-            const scalar sigma,
-            const vector& U,
-            const scalar rhoc,
-            const scalar muc,
-            const vector& Urel,
-            const scalar Urmag,
-            const scalar tMom,
-            const label injectori,
-            scalar& dChild,
-            scalar& massChild
-        );
+    //- Update the parcel properties
+    virtual bool update(const scalar dt,
+                        const vector& g,
+                        scalar& d,
+                        scalar& tc,
+                        scalar& ms,
+                        scalar& nParticle,
+                        scalar& KHindex,
+                        scalar& y,
+                        scalar& yDot,
+                        const scalar d0,
+                        const scalar rho,
+                        const scalar mu,
+                        const scalar sigma,
+                        const vector& U,
+                        const scalar rhoc,
+                        const scalar muc,
+                        const vector& Urel,
+                        const scalar Urmag,
+                        const scalar tMom,
+                        const label injectori,
+                        scalar& dChild,
+                        scalar& massChild);
 };
 
 
@@ -151,7 +143,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "PilchErdman.C"
+#include "PilchErdman.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

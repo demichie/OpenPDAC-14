@@ -32,55 +32,38 @@ namespace Foam
 {
 namespace wallDampingModels
 {
-    defineTypeNameAndDebug(cosine, 0);
-    addToRunTimeSelectionTable
-    (
-        wallDampingModel,
-        cosine,
-        dictionary
-    );
+defineTypeNameAndDebug(cosine, 0);
+addToRunTimeSelectionTable(wallDampingModel, cosine, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField>
-Foam::wallDampingModels::cosine::limiter() const
+Foam::tmp<Foam::volScalarField> Foam::wallDampingModels::cosine::limiter() const
 {
-    return
-    (
-        0.5
-      - 0.5*cos
-        (
-            constant::mathematical::pi
-           *min
-            (
-                max(yWall() - zeroWallDist_, dimensionedScalar(dimLength, 0))
-               /(Cd_*interface_.dispersed().d()),
-                scalar(1)
-            )
-        )
-    );
+    return (0.5
+            - 0.5
+                  * cos(constant::mathematical::pi
+                        * min(max(yWall() - zeroWallDist_,
+                                  dimensionedScalar(dimLength, 0))
+                                  / (Cd_ * interface_.dispersed().d()),
+                              scalar(1))));
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::wallDampingModels::cosine::cosine
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    wallDampingModel(dict, interface)
-{}
+Foam::wallDampingModels::cosine::cosine(const dictionary& dict,
+                                        const phaseInterface& interface)
+: wallDampingModel(dict, interface)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::wallDampingModels::cosine::~cosine()
-{}
+Foam::wallDampingModels::cosine::~cosine() {}
 
 
 // ************************************************************************* //

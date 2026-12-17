@@ -58,54 +58,45 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class DensityDistribution
-:
-    public CloudFunctionObject<CloudType>
+class DensityDistribution : public CloudFunctionObject<CloudType>
 {
     // Private Data
 
-        //- Number of points to plot
-        const label nPoints_;
+    //- Number of points to plot
+    const label nPoints_;
 
-        //- Set formatter
-        autoPtr<setWriter> formatter_;
+    //- Set formatter
+    autoPtr<setWriter> formatter_;
 
 
 protected:
-
     // Protected Member Functions
 
-        //- Write post-processing info
-        virtual void write();
+    //- Write post-processing info
+    virtual void write();
 
 
 public:
-
     //- Runtime type information
     TypeName("DensityDistribution");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        DensityDistribution
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& modelName
-        );
+    //- Construct from dictionary
+    DensityDistribution(const dictionary& dict,
+                        CloudType& owner,
+                        const word& modelName);
 
-        //- Construct copy
-        DensityDistribution(const DensityDistribution<CloudType>& vf);
+    //- Construct copy
+    DensityDistribution(const DensityDistribution<CloudType>& vf);
 
-        //- Construct and return a clone
-        virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
-        {
-            return autoPtr<CloudFunctionObject<CloudType>>
-            (
-                new DensityDistribution<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
+    {
+        return autoPtr<CloudFunctionObject<CloudType>>(
+            new DensityDistribution<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -120,7 +111,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "DensityDistribution.C"
+#include "DensityDistribution.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

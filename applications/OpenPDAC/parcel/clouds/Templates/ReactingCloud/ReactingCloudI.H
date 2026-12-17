@@ -76,8 +76,7 @@ Foam::ReactingCloud<CloudType>::rhoTrans(const label i)
 
 
 template<class CloudType>
-inline
-const Foam::PtrList<Foam::DimensionedField<Foam::scalar, Foam::fvMesh>>&
+inline const Foam::PtrList<Foam::DimensionedField<Foam::scalar, Foam::fvMesh>>&
 Foam::ReactingCloud<CloudType>::rhoTrans() const
 {
     return rhoTrans_;
@@ -93,50 +92,41 @@ Foam::ReactingCloud<CloudType>::rhoTrans()
 
 
 template<class CloudType>
-inline Foam::tmp<Foam::fvScalarMatrix> Foam::ReactingCloud<CloudType>::SYi
-(
-    const label i,
-    const volScalarField& Yi
-) const
+inline Foam::tmp<Foam::fvScalarMatrix>
+Foam::ReactingCloud<CloudType>::SYi(const label i,
+                                    const volScalarField& Yi) const
 {
     if (this->solution().coupled())
     {
         if (this->solution().semiImplicit("Yi"))
         {
-            tmp<volScalarField> trhoTrans
-            (
-                volScalarField::New
-                (
-                    this->name() + ":rhoTrans",
-                    this->mesh(),
-                    dimensionedScalar(dimMass/dimTime/dimVolume, 0)
-                )
-            );
+            tmp<volScalarField> trhoTrans(volScalarField::New(
+                this->name() + ":rhoTrans",
+                this->mesh(),
+                dimensionedScalar(dimMass / dimTime / dimVolume, 0)));
 
             volScalarField& sourceField = trhoTrans.ref();
 
             sourceField.primitiveFieldRef() =
-                rhoTrans_[i]
-               /(this->time().deltaTValue()*this->mesh().V());
+                rhoTrans_[i] / (this->time().deltaTValue() * this->mesh().V());
 
             const dimensionedScalar Yismall(dimless, small);
 
-            return
-                fvm::Sp(neg(sourceField)*sourceField/(Yi + Yismall), Yi)
-              + pos0(sourceField)*sourceField;
+            return fvm::Sp(neg(sourceField) * sourceField / (Yi + Yismall), Yi)
+                 + pos0(sourceField) * sourceField;
         }
         else
         {
-            tmp<fvScalarMatrix> tfvm(new fvScalarMatrix(Yi, dimMass/dimTime));
+            tmp<fvScalarMatrix> tfvm(new fvScalarMatrix(Yi, dimMass / dimTime));
             fvScalarMatrix& fvm = tfvm.ref();
 
-            fvm.source() = -rhoTrans_[i]/this->time().deltaTValue();
+            fvm.source() = -rhoTrans_[i] / this->time().deltaTValue();
 
             return tfvm;
         }
     }
 
-    return tmp<fvScalarMatrix>(new fvScalarMatrix(Yi, dimMass/dimTime));
+    return tmp<fvScalarMatrix>(new fvScalarMatrix(Yi, dimMass / dimTime));
 }
 
 
@@ -144,19 +134,10 @@ template<class CloudType>
 inline Foam::tmp<Foam::DimensionedField<Foam::scalar, Foam::fvMesh>>
 Foam::ReactingCloud<CloudType>::Srho() const
 {
-    tmp<volScalarField::Internal> trhoTrans
-    (
-        volScalarField::Internal::New
-        (
-            this->name() + ":rhoTrans",
-            this->mesh(),
-            dimensionedScalar
-            (
-                rhoTrans_[0].dimensions()/dimTime/dimVolume,
-                0
-            )
-        )
-    );
+    tmp<volScalarField::Internal> trhoTrans(volScalarField::Internal::New(
+        this->name() + ":rhoTrans",
+        this->mesh(),
+        dimensionedScalar(rhoTrans_[0].dimensions() / dimTime / dimVolume, 0)));
 
     if (this->solution().coupled())
     {
@@ -166,7 +147,7 @@ Foam::ReactingCloud<CloudType>::Srho() const
             sourceField += rhoTrans_[i];
         }
 
-        sourceField /= this->time().deltaTValue()*this->mesh().V();
+        sourceField /= this->time().deltaTValue() * this->mesh().V();
     }
 
     return trhoTrans;
@@ -181,37 +162,31 @@ Foam::ReactingCloud<CloudType>::Srho(const volScalarField& rho) const
     {
         if (this->solution().semiImplicit("rho"))
         {
-            tmp<volScalarField> trhoTrans =
-                volScalarField::New
-                (
-                    this->name() + ":rhoTrans",
-                    this->mesh(),
-                    dimensionedScalar(dimMass/dimTime/dimVolume, 0)
-                );
+            tmp<volScalarField> trhoTrans = volScalarField::New(
+                this->name() + ":rhoTrans",
+                this->mesh(),
+                dimensionedScalar(dimMass / dimTime / dimVolume, 0));
 
             scalarField& sourceField = trhoTrans.ref();
             forAll(rhoTrans_, i)
             {
                 sourceField += rhoTrans_[i];
             }
-            sourceField /= this->time().deltaTValue()*this->mesh().V();
+            sourceField /= this->time().deltaTValue() * this->mesh().V();
 
-            return
-                fvm::Sp(neg(trhoTrans())*trhoTrans()/rho, rho)
-              + pos0(trhoTrans())*trhoTrans();
+            return fvm::Sp(neg(trhoTrans()) * trhoTrans() / rho, rho)
+                 + pos0(trhoTrans()) * trhoTrans();
         }
         else
         {
-            tmp<fvScalarMatrix> tfvm(new fvScalarMatrix(rho, dimMass/dimTime));
+            tmp<fvScalarMatrix> tfvm(
+                new fvScalarMatrix(rho, dimMass / dimTime));
             fvScalarMatrix& fvm = tfvm.ref();
 
             tmp<volScalarField> trhoTransV =
-                volScalarField::New
-                (
-                    this->name() + ":rhoTransV",
-                    this->mesh(),
-                    dimensionedScalar(dimMass/dimTime, 0)
-                );
+                volScalarField::New(this->name() + ":rhoTransV",
+                                    this->mesh(),
+                                    dimensionedScalar(dimMass / dimTime, 0));
 
             scalarField& sourceField = trhoTransV.ref();
             forAll(rhoTrans_, i)
@@ -226,7 +201,7 @@ Foam::ReactingCloud<CloudType>::Srho(const volScalarField& rho) const
         }
     }
 
-    return tmp<fvScalarMatrix>(new fvScalarMatrix(rho, dimMass/dimTime));
+    return tmp<fvScalarMatrix>(new fvScalarMatrix(rho, dimMass / dimTime));
 }
 
 

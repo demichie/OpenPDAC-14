@@ -33,45 +33,38 @@ using namespace Foam::constant::mathematical;
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::StochasticDispersionRAS<CloudType>::StochasticDispersionRAS
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    DispersionRASModel<CloudType>(dict, owner)
-{}
+Foam::StochasticDispersionRAS<CloudType>::StochasticDispersionRAS(
+    const dictionary& dict, CloudType& owner)
+: DispersionRASModel<CloudType>(dict, owner)
+{
+}
 
 
 template<class CloudType>
-Foam::StochasticDispersionRAS<CloudType>::StochasticDispersionRAS
-(
-    const StochasticDispersionRAS<CloudType>& dm
-)
-:
-    DispersionRASModel<CloudType>(dm)
-{}
+Foam::StochasticDispersionRAS<CloudType>::StochasticDispersionRAS(
+    const StochasticDispersionRAS<CloudType>& dm)
+: DispersionRASModel<CloudType>(dm)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::StochasticDispersionRAS<CloudType>::~StochasticDispersionRAS()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::vector Foam::StochasticDispersionRAS<CloudType>::update
-(
-    const scalar dt,
-    const label celli,
-    const vector& U,
-    const vector& Uc,
-    vector& UTurb,
-    scalar& tTurb
-)
+Foam::vector Foam::StochasticDispersionRAS<CloudType>::update(const scalar dt,
+                                                              const label celli,
+                                                              const vector& U,
+                                                              const vector& Uc,
+                                                              vector& UTurb,
+                                                              scalar& tTurb)
 {
     const polyMesh& mesh = this->owner().mesh();
 
@@ -87,7 +80,7 @@ Foam::vector Foam::StochasticDispersionRAS<CloudType>::update
     const scalar UrelMag = mag(U - Uc - UTurb);
 
     const scalar tTurbLoc =
-        min(k/epsilon, cps*pow(k, 1.5)/epsilon/(UrelMag + small));
+        min(k / epsilon, cps * pow(k, 1.5) / epsilon / (UrelMag + small));
 
 
     // Parcel is perturbed by the turbulence
@@ -99,18 +92,18 @@ Foam::vector Foam::StochasticDispersionRAS<CloudType>::update
         {
             tTurb = 0;
 
-            const scalar sigma = sqrt(2*k/3.0);
+            const scalar sigma = sqrt(2 * k / 3.0);
 
             // Calculate a random direction dir distributed uniformly
             // in spherical coordinates
 
-            const scalar theta = rndGen.scalar01()*twoPi;
-            const scalar u = 2*rndGen.scalar01() - 1;
+            const scalar theta = rndGen.scalar01() * twoPi;
+            const scalar u = 2 * rndGen.scalar01() - 1;
 
             const scalar a = sqrt(1 - sqr(u));
-            const vector dir(a*cos(theta), a*sin(theta), u);
+            const vector dir(a * cos(theta), a * sin(theta), u);
 
-            UTurb = sigma*mag(stdNormal.sample())*dir;
+            UTurb = sigma * mag(stdNormal.sample()) * dir;
 
             meshTools::constrainDirection(mesh, mesh.solutionD(), UTurb);
         }

@@ -29,36 +29,29 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class Type>
-Foam::AveragingMethods::Basic<Type>::Basic
-(
-    const IOobject& io,
-    const dictionary& dict,
-    const fvMesh& mesh
-)
-:
-    AveragingMethod<Type>(io, dict, mesh, labelList(1, mesh.nCells())),
-    data_(FieldField<Field, Type>::operator[](0)),
-    dataGrad_(mesh.nCells())
-{}
+Foam::AveragingMethods::Basic<Type>::Basic(const IOobject& io,
+                                           const dictionary& dict,
+                                           const fvMesh& mesh)
+: AveragingMethod<Type>(io, dict, mesh, labelList(1, mesh.nCells())),
+  data_(FieldField<Field, Type>::operator[](0)), dataGrad_(mesh.nCells())
+{
+}
 
 
 template<class Type>
-Foam::AveragingMethods::Basic<Type>::Basic
-(
-    const Basic<Type>& am
-)
-:
-    AveragingMethod<Type>(am),
-    data_(FieldField<Field, Type>::operator[](0)),
-    dataGrad_(am.dataGrad_)
-{}
+Foam::AveragingMethods::Basic<Type>::Basic(const Basic<Type>& am)
+: AveragingMethod<Type>(am), data_(FieldField<Field, Type>::operator[](0)),
+  dataGrad_(am.dataGrad_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class Type>
 Foam::AveragingMethods::Basic<Type>::~Basic()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
@@ -66,20 +59,14 @@ Foam::AveragingMethods::Basic<Type>::~Basic()
 template<class Type>
 void Foam::AveragingMethods::Basic<Type>::updateGrad()
 {
-    VolField<Type> tempData
-    (
-        IOobject
-        (
-            "BasicAverage::Data",
-            this->mesh_,
-            IOobject::NO_READ,
-            IOobject::NO_WRITE,
-            false
-        ),
-        this->mesh_,
-        dimensioned<Type>("zero", dimless, Zero),
-        zeroGradientFvPatchField<Type>::typeName
-    );
+    VolField<Type> tempData(IOobject("BasicAverage::Data",
+                                     this->mesh_,
+                                     IOobject::NO_READ,
+                                     IOobject::NO_WRITE,
+                                     false),
+                            this->mesh_,
+                            dimensioned<Type>("zero", dimless, Zero),
+                            zeroGradientFvPatchField<Type>::typeName);
     tempData.primitiveFieldRef() = data_;
     tempData.correctBoundaryConditions();
     dataGrad_ = fvc::grad(tempData)->primitiveField();
@@ -89,23 +76,17 @@ void Foam::AveragingMethods::Basic<Type>::updateGrad()
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class Type>
-void Foam::AveragingMethods::Basic<Type>::add
-(
-    const barycentric& coordinates,
-    const tetIndices& tetIs,
-    const Type& value
-)
+void Foam::AveragingMethods::Basic<Type>::add(const barycentric& coordinates,
+                                              const tetIndices& tetIs,
+                                              const Type& value)
 {
-    data_[tetIs.cell()] += value/this->mesh_.V()[tetIs.cell()];
+    data_[tetIs.cell()] += value / this->mesh_.V()[tetIs.cell()];
 }
 
 
 template<class Type>
-Type Foam::AveragingMethods::Basic<Type>::interpolate
-(
-    const barycentric& coordinates,
-    const tetIndices& tetIs
-) const
+Type Foam::AveragingMethods::Basic<Type>::interpolate(
+    const barycentric& coordinates, const tetIndices& tetIs) const
 {
     return data_[tetIs.cell()];
 }
@@ -113,11 +94,8 @@ Type Foam::AveragingMethods::Basic<Type>::interpolate
 
 template<class Type>
 typename Foam::AveragingMethods::Basic<Type>::GradType
-Foam::AveragingMethods::Basic<Type>::interpolateGrad
-(
-    const barycentric& coordinates,
-    const tetIndices& tetIs
-) const
+Foam::AveragingMethods::Basic<Type>::interpolateGrad(
+    const barycentric& coordinates, const tetIndices& tetIs) const
 {
     return dataGrad_[tetIs.cell()];
 }

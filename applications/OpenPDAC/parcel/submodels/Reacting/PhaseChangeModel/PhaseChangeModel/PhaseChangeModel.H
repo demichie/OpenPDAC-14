@@ -51,85 +51,71 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class PhaseChangeModel
-:
-    public CloudSubModelBase<CloudType>
+class PhaseChangeModel : public CloudSubModelBase<CloudType>
 {
 public:
-
     // Public enumerations
 
-        //- Enthalpy transfer type
-        enum enthalpyTransferType
-        {
-            etLatentHeat,
-            etEnthalpyDifference
-        };
+    //- Enthalpy transfer type
+    enum enthalpyTransferType
+    {
+        etLatentHeat,
+        etEnthalpyDifference
+    };
 
-        //- Name representations of enthalpy transfer types
-        static const Foam::wordList enthalpyTransferTypeNames;
+    //- Name representations of enthalpy transfer types
+    static const Foam::wordList enthalpyTransferTypeNames;
 
 
 protected:
-
     // Protected data
 
-        //- Enthalpy transfer type enumeration
-        enthalpyTransferType enthalpyTransfer_;
+    //- Enthalpy transfer type enumeration
+    enthalpyTransferType enthalpyTransfer_;
 
 
-        // Counters
+    // Counters
 
-            //- Mass of lagrangian phase converted
-            scalar dMass_;
+    //- Mass of lagrangian phase converted
+    scalar dMass_;
 
 
     // Protected Member Functions
 
-        //- Convert word to enthalpy transfer type
-        enthalpyTransferType wordToEnthalpyTransfer(const word& etName) const;
+    //- Convert word to enthalpy transfer type
+    enthalpyTransferType wordToEnthalpyTransfer(const word& etName) const;
 
-        //- Sherwood number
-        scalar Sh() const;
+    //- Sherwood number
+    scalar Sh() const;
 
 
 public:
-
     //- Runtime type information
     TypeName("phaseChangeModel");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        PhaseChangeModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            CloudType& owner
-        ),
-        (dict, owner)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 PhaseChangeModel,
+                                 dictionary,
+                                 (const dictionary& dict, CloudType& owner),
+                                 (dict, owner));
 
 
     // Constructors
 
-        //- Construct null from owner
-        PhaseChangeModel(CloudType& owner);
+    //- Construct null from owner
+    PhaseChangeModel(CloudType& owner);
 
-        //- Construct from dictionary
-        PhaseChangeModel
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& type
-        );
+    //- Construct from dictionary
+    PhaseChangeModel(const dictionary& dict,
+                     CloudType& owner,
+                     const word& type);
 
-        //- Construct copy
-        PhaseChangeModel(const PhaseChangeModel<CloudType>& pcm);
+    //- Construct copy
+    PhaseChangeModel(const PhaseChangeModel<CloudType>& pcm);
 
-        //- Construct and return a clone
-        virtual autoPtr<PhaseChangeModel<CloudType>> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<PhaseChangeModel<CloudType>> clone() const = 0;
 
 
     //- Destructor
@@ -137,62 +123,52 @@ public:
 
 
     //- Selector
-    static autoPtr<PhaseChangeModel<CloudType>> New
-    (
-        const dictionary& dict,
-        CloudType& owner
-    );
+    static autoPtr<PhaseChangeModel<CloudType>> New(const dictionary& dict,
+                                                    CloudType& owner);
 
 
     // Access
 
-        //- Return the enthalpy transfer type enumeration
-        const enthalpyTransferType& enthalpyTransfer() const;
+    //- Return the enthalpy transfer type enumeration
+    const enthalpyTransferType& enthalpyTransfer() const;
 
 
     // Member Functions
 
-        //- Update model
-        virtual void calculate
-        (
-            const typename CloudType::parcelType& p,
-            const typename CloudType::parcelType::trackingData& td,
-            const scalar dt,
-            const scalar Re,
-            const scalar Pr,
-            const scalar d,
-            const scalar nu,
-            const scalar T,
-            const scalar Ts,
-            const scalar pc,
-            const scalar Tc,
-            const scalarField& X,
-            scalarField& dMassPC
-        ) const = 0;
+    //- Update model
+    virtual void
+    calculate(const typename CloudType::parcelType& p,
+              const typename CloudType::parcelType::trackingData& td,
+              const scalar dt,
+              const scalar Re,
+              const scalar Pr,
+              const scalar d,
+              const scalar nu,
+              const scalar T,
+              const scalar Ts,
+              const scalar pc,
+              const scalar Tc,
+              const scalarField& X,
+              scalarField& dMassPC) const = 0;
 
-        //- Return the enthalpy per unit mass
-        virtual scalar dh
-        (
-            const label idc,
-            const label idl,
-            const scalar p,
-            const scalar T
-        ) const;
+    //- Return the enthalpy per unit mass
+    virtual scalar
+    dh(const label idc, const label idl, const scalar p, const scalar T) const;
 
-        //- Return vapourisation temperature
-        virtual scalar Tvap(const scalarField& X) const;
+    //- Return vapourisation temperature
+    virtual scalar Tvap(const scalarField& X) const;
 
-        //- Return maximum/limiting temperature
-        virtual scalar TMax(const scalar p, const scalarField& X) const;
+    //- Return maximum/limiting temperature
+    virtual scalar TMax(const scalar p, const scalarField& X) const;
 
-        //- Add to phase change mass
-        void addToPhaseChangeMass(const scalar dMass);
+    //- Add to phase change mass
+    void addToPhaseChangeMass(const scalar dMass);
 
 
-        // I-O
+    // I-O
 
-            //- Write injection info to stream
-            virtual void info(Ostream& os);
+    //- Write injection info to stream
+    virtual void info(Ostream& os);
 };
 
 
@@ -205,18 +181,12 @@ public:
 #define makePhaseChangeModel(CloudType)                                        \
                                                                                \
     typedef Foam::CloudType::reactingCloudType reactingCloudType;              \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::PhaseChangeModel<reactingCloudType>,                             \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::PhaseChangeModel<reactingCloudType>, 0);                         \
     namespace Foam                                                             \
     {                                                                          \
-        defineTemplateRunTimeSelectionTable                                    \
-        (                                                                      \
-            PhaseChangeModel<reactingCloudType>,                               \
-            dictionary                                                         \
-        );                                                                     \
+    defineTemplateRunTimeSelectionTable(PhaseChangeModel<reactingCloudType>,   \
+                                        dictionary);                           \
     }
 
 
@@ -233,7 +203,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "PhaseChangeModel.C"
+#include "PhaseChangeModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

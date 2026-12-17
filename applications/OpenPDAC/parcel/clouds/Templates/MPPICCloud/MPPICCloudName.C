@@ -29,7 +29,7 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(MPPICCloudName, 0);
+defineTypeNameAndDebug(MPPICCloudName, 0);
 }
 
 

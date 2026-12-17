@@ -44,33 +44,28 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class RanzMarshall
-:
-    public HeatTransferModel<CloudType>
+class RanzMarshall : public HeatTransferModel<CloudType>
 {
 
 public:
-
     //- Runtime type information
     TypeName("RanzMarshall");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        RanzMarshall(const dictionary& dict, CloudType& cloud);
+    //- Construct from dictionary
+    RanzMarshall(const dictionary& dict, CloudType& cloud);
 
-        //- Construct copy
-        RanzMarshall(const RanzMarshall<CloudType>& im);
+    //- Construct copy
+    RanzMarshall(const RanzMarshall<CloudType>& im);
 
-        //- Construct and return a clone
-        virtual autoPtr<HeatTransferModel<CloudType>> clone() const
-        {
-            return autoPtr<HeatTransferModel<CloudType>>
-            (
-                new RanzMarshall<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<HeatTransferModel<CloudType>> clone() const
+    {
+        return autoPtr<HeatTransferModel<CloudType>>(
+            new RanzMarshall<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -79,14 +74,10 @@ public:
 
     // Member Functions
 
-        // Evaluation
+    // Evaluation
 
-            //- Nusselt number
-            virtual scalar Nu
-            (
-                const scalar Re,
-                const scalar Pr
-            ) const;
+    //- Nusselt number
+    virtual scalar Nu(const scalar Re, const scalar Pr) const;
 };
 
 
@@ -97,7 +88,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "RanzMarshall.C"
+#include "RanzMarshall.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

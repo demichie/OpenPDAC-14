@@ -29,42 +29,27 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ParticleForceList<CloudType>::ParticleForceList
-(
-    CloudType& owner,
-    const fvMesh& mesh
-)
-:
-    PtrList<ParticleForce<CloudType>>(),
-    owner_(owner),
-    mesh_(mesh),
-    dict_(dictionary::null),
-    calcCoupled_(true),
-    calcNonCoupled_(true)
-{}
+Foam::ParticleForceList<CloudType>::ParticleForceList(CloudType& owner,
+                                                      const fvMesh& mesh)
+: PtrList<ParticleForce<CloudType>>(), owner_(owner), mesh_(mesh),
+  dict_(dictionary::null), calcCoupled_(true), calcNonCoupled_(true)
+{
+}
 
 
 template<class CloudType>
-Foam::ParticleForceList<CloudType>::ParticleForceList
-(
-    CloudType& owner,
-    const fvMesh& mesh,
-    const dictionary& dict,
-    const bool readFields
-)
-:
-    PtrList<ParticleForce<CloudType>>(),
-    owner_(owner),
-    mesh_(mesh),
-    dict_(dict),
-    calcCoupled_(true),
-    calcNonCoupled_(true)
+Foam::ParticleForceList<CloudType>::ParticleForceList(CloudType& owner,
+                                                      const fvMesh& mesh,
+                                                      const dictionary& dict,
+                                                      const bool readFields)
+: PtrList<ParticleForce<CloudType>>(), owner_(owner), mesh_(mesh), dict_(dict),
+  calcCoupled_(true), calcNonCoupled_(true)
 {
     if (readFields)
     {
         wordList modelNames(dict.toc());
 
-        Info<< "Constructing particle forces" << endl;
+        Info << "Constructing particle forces" << endl;
 
         if (modelNames.size() > 0)
         {
@@ -76,62 +61,42 @@ Foam::ParticleForceList<CloudType>::ParticleForceList
                 const word& model = iter().keyword();
                 if (iter().isDict())
                 {
-                    this->set
-                    (
-                        i++,
-                        ParticleForce<CloudType>::New
-                        (
-                            owner,
-                            mesh,
-                            iter().dict(),
-                            model
-                        )
-                    );
+                    this->set(i++,
+                              ParticleForce<CloudType>::New(
+                                  owner, mesh, iter().dict(), model));
                 }
                 else
                 {
-                    this->set
-                    (
-                        i++,
-                        ParticleForce<CloudType>::New
-                        (
-                            owner,
-                            mesh,
-                            dictionary::null,
-                            model
-                        )
-                    );
+                    this->set(i++,
+                              ParticleForce<CloudType>::New(
+                                  owner, mesh, dictionary::null, model));
                 }
             }
         }
         else
         {
-            Info<< "    none" << endl;
+            Info << "    none" << endl;
         }
     }
 }
 
 
 template<class CloudType>
-Foam::ParticleForceList<CloudType>::ParticleForceList
-(
-    const ParticleForceList& pf
-)
-:
-    PtrList<ParticleForce<CloudType>>(pf),
-    owner_(pf.owner_),
-    mesh_(pf.mesh_),
-    dict_(pf.dict_),
-    calcCoupled_(pf.calcCoupled_),
-    calcNonCoupled_(pf.calcNonCoupled_)
-{}
+Foam::ParticleForceList<CloudType>::ParticleForceList(
+    const ParticleForceList& pf)
+: PtrList<ParticleForce<CloudType>>(pf), owner_(pf.owner_), mesh_(pf.mesh_),
+  dict_(pf.dict_), calcCoupled_(pf.calcCoupled_),
+  calcNonCoupled_(pf.calcNonCoupled_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ParticleForceList<CloudType>::~ParticleForceList()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -147,15 +112,13 @@ void Foam::ParticleForceList<CloudType>::cacheFields(const bool store)
 
 
 template<class CloudType>
-Foam::forceSuSp Foam::ParticleForceList<CloudType>::calcCoupled
-(
+Foam::forceSuSp Foam::ParticleForceList<CloudType>::calcCoupled(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
     const scalar mass,
     const scalar Re,
-    const scalar muc
-) const
+    const scalar muc) const
 {
     forceSuSp value(Zero, 0.0);
 
@@ -172,15 +135,13 @@ Foam::forceSuSp Foam::ParticleForceList<CloudType>::calcCoupled
 
 
 template<class CloudType>
-Foam::forceSuSp Foam::ParticleForceList<CloudType>::calcNonCoupled
-(
+Foam::forceSuSp Foam::ParticleForceList<CloudType>::calcNonCoupled(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
     const scalar mass,
     const scalar Re,
-    const scalar muc
-) const
+    const scalar muc) const
 {
     forceSuSp value(Zero, 0.0);
 
@@ -198,12 +159,10 @@ Foam::forceSuSp Foam::ParticleForceList<CloudType>::calcNonCoupled
 
 
 template<class CloudType>
-Foam::scalar Foam::ParticleForceList<CloudType>::massEff
-(
+Foam::scalar Foam::ParticleForceList<CloudType>::massEff(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
-    const scalar mass
-) const
+    const scalar mass) const
 {
     scalar massEff = mass;
     forAll(*this, i)

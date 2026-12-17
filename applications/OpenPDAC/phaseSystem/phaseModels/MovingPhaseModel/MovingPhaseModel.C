@@ -47,44 +47,28 @@ Foam::MovingPhaseModel<BasePhaseModel>::phi(const volVectorField& U) const
 {
     word phiName(IOobject::groupName("phi", this->name()));
 
-    typeIOobject<surfaceScalarField> phiHeader
-    (
-        phiName,
-        U.mesh().time().name(),
-        U.mesh(),
-        IOobject::NO_READ
-    );
+    typeIOobject<surfaceScalarField> phiHeader(
+        phiName, U.mesh().time().name(), U.mesh(), IOobject::NO_READ);
 
     if (phiHeader.headerOk())
     {
-        Info<< "Reading face flux field " << phiName << endl;
+        Info << "Reading face flux field " << phiName << endl;
 
-        return tmp<surfaceScalarField>
-        (
-            new surfaceScalarField
-            (
-                IOobject
-                (
-                    phiName,
-                    U.mesh().time().name(),
-                    U.mesh(),
-                    IOobject::MUST_READ,
-                    IOobject::AUTO_WRITE
-                ),
-                U.mesh(),
-                dimensions::volumetricFlux
-            )
-        );
+        return tmp<surfaceScalarField>(
+            new surfaceScalarField(IOobject(phiName,
+                                            U.mesh().time().name(),
+                                            U.mesh(),
+                                            IOobject::MUST_READ,
+                                            IOobject::AUTO_WRITE),
+                                   U.mesh(),
+                                   dimensions::volumetricFlux));
     }
     else
     {
-        Info<< indentOrNl << "Calculating face flux field " << phiName << endl;
+        Info << indentOrNl << "Calculating face flux field " << phiName << endl;
 
-        wordList phiTypes
-        (
-            U.boundaryField().size(),
-            calculatedFvPatchScalarField::typeName
-        );
+        wordList phiTypes(U.boundaryField().size(),
+                          calculatedFvPatchScalarField::typeName);
 
         forAll(U.boundaryField(), patchi)
         {
@@ -94,55 +78,38 @@ Foam::MovingPhaseModel<BasePhaseModel>::phi(const volVectorField& U) const
             }
         }
 
-        return tmp<surfaceScalarField>
-        (
-            new surfaceScalarField
-            (
-                IOobject
-                (
-                    phiName,
-                    U.mesh().time().name(),
-                    U.mesh(),
-                    IOobject::NO_READ,
-                    IOobject::AUTO_WRITE
-                ),
-                fvc::flux(U),
-                phiTypes
-            )
-        );
+        return tmp<surfaceScalarField>(
+            new surfaceScalarField(IOobject(phiName,
+                                            U.mesh().time().name(),
+                                            U.mesh(),
+                                            IOobject::NO_READ,
+                                            IOobject::AUTO_WRITE),
+                                   fvc::flux(U),
+                                   phiTypes));
     }
 }
 
 
 template<class BasePhaseModel>
-Foam::wordList Foam::MovingPhaseModel<BasePhaseModel>::alphaPhiTypes
-(
-    const volVectorField& U
-) const
+Foam::wordList Foam::MovingPhaseModel<BasePhaseModel>::alphaPhiTypes(
+    const volVectorField& U) const
 {
-    wordList alphaPhiTypes
-    (
-        U.boundaryField().size(),
-        calculatedFvsPatchScalarField::typeName
-    );
+    wordList alphaPhiTypes(U.boundaryField().size(),
+                           calculatedFvsPatchScalarField::typeName);
 
     forAll(U.boundaryField(), patchi)
     {
         const fvPatchVectorField& UPf = U.boundaryField()[patchi];
 
-        if
-        (
+        if (
             // Check for fixedValue with a value of 0 for backward compatibility
-            (
-                isType<fixedValueFvPatchVectorField>(UPf)
-             && gSum(UPf) == vector::zero
-            )
+            (isType<fixedValueFvPatchVectorField>(UPf)
+             && gSum(UPf) == vector::zero)
             // Check for wall patch type
-         || isType<wallFvPatch>(this->mesh().boundary()[patchi])
-         || isA<noSlipFvPatchVectorField>(UPf)
-         || isA<slipFvPatchVectorField>(UPf)
-         || isA<partialSlipFvPatchVectorField>(UPf)
-        )
+            || isType<wallFvPatch>(this->mesh().boundary()[patchi])
+            || isA<noSlipFvPatchVectorField>(UPf)
+            || isA<slipFvPatchVectorField>(UPf)
+            || isA<partialSlipFvPatchVectorField>(UPf))
         {
             alphaPhiTypes[patchi] = zeroFixedValueFvsPatchScalarField::typeName;
         }
@@ -155,100 +122,58 @@ Foam::wordList Foam::MovingPhaseModel<BasePhaseModel>::alphaPhiTypes
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
-Foam::MovingPhaseModel<BasePhaseModel>::MovingPhaseModel
-(
+Foam::MovingPhaseModel<BasePhaseModel>::MovingPhaseModel(
     const phaseSystem& fluid,
     const word& phaseName,
     const bool referencePhase,
-    const label index
-)
-:
-    BasePhaseModel(fluid, phaseName, referencePhase, index),
-    U_
-    (
-        IOobject
-        (
-            IOobject::groupName("U", this->name()),
-            fluid.mesh().time().name(),
+    const label index)
+: BasePhaseModel(fluid, phaseName, referencePhase, index),
+  U_(IOobject(IOobject::groupName("U", this->name()),
+              fluid.mesh().time().name(),
+              fluid.mesh(),
+              IOobject::MUST_READ,
+              IOobject::AUTO_WRITE),
+     fluid.mesh(),
+     dimensions::velocity),
+  phi_(phi(U_)),
+  alphaPhi_(IOobject(IOobject::groupName("alphaPhi", this->name()),
+                     fluid.mesh().time().name(),
+                     fluid.mesh(),
+                     IOobject::READ_IF_PRESENT,
+                     IOobject::NO_WRITE),
             fluid.mesh(),
-            IOobject::MUST_READ,
-            IOobject::AUTO_WRITE
-        ),
-        fluid.mesh(),
-        dimensions::velocity
-    ),
-    phi_(phi(U_)),
-    alphaPhi_
-    (
-        IOobject
-        (
-            IOobject::groupName("alphaPhi", this->name()),
-            fluid.mesh().time().name(),
-            fluid.mesh(),
-            IOobject::READ_IF_PRESENT,
-            IOobject::NO_WRITE
-        ),
-        fluid.mesh(),
-        dimensionedScalar(dimensionSet(0, 3, -1, 0, 0), 0),
-        alphaPhiTypes(U_)
-    ),
-    alphaRhoPhi_
-    (
-        IOobject
-        (
-            IOobject::groupName("alphaRhoPhi", this->name()),
-            fluid.mesh().time().name(),
-            fluid.mesh(),
-            IOobject::READ_IF_PRESENT,
-            IOobject::AUTO_WRITE
-        ),
-        fluid.mesh(),
-        dimensionedScalar(dimensionSet(1, 0, -1, 0, 0), 0),
-        alphaPhiTypes(U_)
-    ),
-    Uf_(nullptr),
-    divU_(nullptr),
-    momentumTransport_
-    (
-        phaseCompressible::momentumTransportModel::New
-        (
-            *this,
-            this->rho(),
-            U_,
-            alphaRhoPhi_,
-            phi_,
-            *this
-        )
-    ),
-    continuityError_
-    (
-        IOobject
-        (
-            IOobject::groupName("continuityError", this->name()),
-            fluid.mesh().time().name(),
-            fluid.mesh()
-        ),
-        fluid.mesh(),
-        dimensionedScalar(dimDensity/dimTime, 0)
-    ),
-    K_(nullptr)
+            dimensionedScalar(dimensionSet(0, 3, -1, 0, 0), 0),
+            alphaPhiTypes(U_)),
+  alphaRhoPhi_(IOobject(IOobject::groupName("alphaRhoPhi", this->name()),
+                        fluid.mesh().time().name(),
+                        fluid.mesh(),
+                        IOobject::READ_IF_PRESENT,
+                        IOobject::AUTO_WRITE),
+               fluid.mesh(),
+               dimensionedScalar(dimensionSet(1, 0, -1, 0, 0), 0),
+               alphaPhiTypes(U_)),
+  Uf_(nullptr), divU_(nullptr),
+  momentumTransport_(phaseCompressible::momentumTransportModel::New(
+      *this, this->rho(), U_, alphaRhoPhi_, phi_, *this)),
+  continuityError_(
+      IOobject(IOobject::groupName("continuityError", this->name()),
+               fluid.mesh().time().name(),
+               fluid.mesh()),
+      fluid.mesh(),
+      dimensionedScalar(dimDensity / dimTime, 0)),
+  K_(nullptr)
 {
     phi_.writeOpt() = IOobject::AUTO_WRITE;
 
     if (fluid.mesh().dynamic() || this->fluid().MRF().size())
     {
-        Uf_ = new surfaceVectorField
-        (
-            IOobject
-            (
-                IOobject::groupName("Uf", this->name()),
-                fluid.mesh().time().name(),
-                fluid.mesh(),
-                IOobject::READ_IF_PRESENT,
-                IOobject::AUTO_WRITE
-            ),
-            fvc::interpolate(U_)
-        );
+        Uf_ = new surfaceVectorField(
+            IOobject(IOobject::groupName("Uf", this->name()),
+                     fluid.mesh().time().name(),
+                     fluid.mesh(),
+                     IOobject::READ_IF_PRESENT,
+                     IOobject::AUTO_WRITE),
+            fvc::interpolate(U_));
     }
 
     correctKinematics();
@@ -259,16 +184,15 @@ Foam::MovingPhaseModel<BasePhaseModel>::MovingPhaseModel
 
 template<class BasePhaseModel>
 Foam::MovingPhaseModel<BasePhaseModel>::~MovingPhaseModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
-void Foam::MovingPhaseModel<BasePhaseModel>::correctContinuityError
-(
-    const volScalarField& source
-)
+void Foam::MovingPhaseModel<BasePhaseModel>::correctContinuityError(
+    const volScalarField& source)
 {
     volScalarField& rho = this->rho();
     continuityError_ = fvc::ddt(*this, rho) + fvc::div(alphaRhoPhi_) - source;
@@ -289,7 +213,7 @@ void Foam::MovingPhaseModel<BasePhaseModel>::correctKinematics()
 
     if (K_.valid())
     {
-        K_.ref() = 0.5*magSqr(this->U());
+        K_.ref() = 0.5 * magSqr(this->U());
     }
 }
 
@@ -318,13 +242,11 @@ void Foam::MovingPhaseModel<BasePhaseModel>::correctUf()
     if (Uf_.valid())
     {
         Uf_() = fvc::interpolate(U_);
-        surfaceVectorField n(mesh.Sf()/mesh.magSf());
-        Uf_() +=
-          n*(
-                this->fluid().MRF().absolute(fvc::absolute(phi_, U_))
-               /mesh.magSf()
-              - (n & Uf_())
-            );
+        surfaceVectorField n(mesh.Sf() / mesh.magSf());
+        Uf_() += n
+               * (this->fluid().MRF().absolute(fvc::absolute(phi_, U_))
+                      / mesh.magSf()
+                  - (n & Uf_()));
     }
 }
 
@@ -337,39 +259,30 @@ bool Foam::MovingPhaseModel<BasePhaseModel>::stationary() const
 
 
 template<class BasePhaseModel>
-Foam::tmp<Foam::fvVectorMatrix>
-Foam::MovingPhaseModel<BasePhaseModel>::UEqn()
+Foam::tmp<Foam::fvVectorMatrix> Foam::MovingPhaseModel<BasePhaseModel>::UEqn()
 {
     const volScalarField& alpha = *this;
     const volScalarField& rho = this->rho();
 
-    return
-    (
-        fvm::ddt(alpha, rho, U_)
-      + fvm::div(alphaRhoPhi_, U_)
-      + fvm::SuSp(-this->continuityError(), U_)
-      + this->fluid().MRF().DDt(alpha*rho, U_)
-      + momentumTransport_->divDevTau(U_)
-    );
+    return (fvm::ddt(alpha, rho, U_) + fvm::div(alphaRhoPhi_, U_)
+            + fvm::SuSp(-this->continuityError(), U_)
+            + this->fluid().MRF().DDt(alpha * rho, U_)
+            + momentumTransport_->divDevTau(U_));
 }
 
 
 template<class BasePhaseModel>
-Foam::tmp<Foam::fvVectorMatrix>
-Foam::MovingPhaseModel<BasePhaseModel>::UfEqn()
+Foam::tmp<Foam::fvVectorMatrix> Foam::MovingPhaseModel<BasePhaseModel>::UfEqn()
 {
     // As the "normal" U-eqn but without the ddt terms
 
     const volScalarField& alpha = *this;
     const volScalarField& rho = this->rho();
 
-    return
-    (
-        fvm::div(alphaRhoPhi_, U_)
-      + fvm::SuSp(fvc::ddt(*this, rho) - this->continuityError(), U_)
-      + this->fluid().MRF().DDt(alpha*rho, U_)
-      + momentumTransport_->divDevTau(U_)
-    );
+    return (fvm::div(alphaRhoPhi_, U_)
+            + fvm::SuSp(fvc::ddt(*this, rho) - this->continuityError(), U_)
+            + this->fluid().MRF().DDt(alpha * rho, U_)
+            + momentumTransport_->divDevTau(U_));
 }
 
 
@@ -382,16 +295,14 @@ Foam::MovingPhaseModel<BasePhaseModel>::U() const
 
 
 template<class BasePhaseModel>
-Foam::volVectorField&
-Foam::MovingPhaseModel<BasePhaseModel>::URef()
+Foam::volVectorField& Foam::MovingPhaseModel<BasePhaseModel>::URef()
 {
     return U_;
 }
 
 
 template<class BasePhaseModel>
-const Foam::volVectorField&
-Foam::MovingPhaseModel<BasePhaseModel>::URef() const
+const Foam::volVectorField& Foam::MovingPhaseModel<BasePhaseModel>::URef() const
 {
     return U_;
 }
@@ -406,8 +317,7 @@ Foam::MovingPhaseModel<BasePhaseModel>::phi() const
 
 
 template<class BasePhaseModel>
-Foam::surfaceScalarField&
-Foam::MovingPhaseModel<BasePhaseModel>::phiRef()
+Foam::surfaceScalarField& Foam::MovingPhaseModel<BasePhaseModel>::phiRef()
 {
     return phi_;
 }
@@ -430,8 +340,7 @@ Foam::MovingPhaseModel<BasePhaseModel>::Uf() const
 
 
 template<class BasePhaseModel>
-Foam::surfaceVectorField&
-Foam::MovingPhaseModel<BasePhaseModel>::UfRef()
+Foam::surfaceVectorField& Foam::MovingPhaseModel<BasePhaseModel>::UfRef()
 {
     if (Uf_.valid())
     {
@@ -439,9 +348,8 @@ Foam::MovingPhaseModel<BasePhaseModel>::UfRef()
     }
     else
     {
-        FatalErrorInFunction
-            << "Uf has not been allocated."
-            << exit(FatalError);
+        FatalErrorInFunction << "Uf has not been allocated."
+                             << exit(FatalError);
 
         return const_cast<surfaceVectorField&>(surfaceVectorField::null());
     }
@@ -458,9 +366,8 @@ Foam::MovingPhaseModel<BasePhaseModel>::UfRef() const
     }
     else
     {
-        FatalErrorInFunction
-            << "Uf has not been allocated."
-            << exit(FatalError);
+        FatalErrorInFunction << "Uf has not been allocated."
+                             << exit(FatalError);
 
         return const_cast<surfaceVectorField&>(surfaceVectorField::null());
     }
@@ -476,8 +383,7 @@ Foam::MovingPhaseModel<BasePhaseModel>::alphaPhi() const
 
 
 template<class BasePhaseModel>
-Foam::surfaceScalarField&
-Foam::MovingPhaseModel<BasePhaseModel>::alphaPhiRef()
+Foam::surfaceScalarField& Foam::MovingPhaseModel<BasePhaseModel>::alphaPhiRef()
 {
     return alphaPhi_;
 }
@@ -522,9 +428,8 @@ Foam::MovingPhaseModel<BasePhaseModel>::UgradU() const
     const tmp<surfaceScalarField> taphi(fvc::absolute(phi_, U_));
     const surfaceScalarField& aphi(taphi());
 
-    return
-        fvm::div(aphi, U_) - fvm::Sp(fvc::div(aphi), U_)
-      + this->fluid().MRF().DDt(U_);
+    return fvm::div(aphi, U_) - fvm::Sp(fvc::div(aphi), U_)
+         + this->fluid().MRF().DDt(U_);
 }
 
 
@@ -550,12 +455,8 @@ Foam::MovingPhaseModel<BasePhaseModel>::K() const
 {
     if (!K_.valid())
     {
-        K_ =
-            new volScalarField
-            (
-                IOobject::groupName("K", this->name()),
-                0.5*magSqr(this->U())
-            );
+        K_ = new volScalarField(IOobject::groupName("K", this->name()),
+                                0.5 * magSqr(this->U()));
     }
 
     return tmp<volScalarField>(K_());
@@ -606,10 +507,8 @@ template<class BasePhaseModel>
 const Foam::phasePressureStabilizationModel*
 Foam::MovingPhaseModel<BasePhaseModel>::pressureStabilization() const
 {
-    return dynamic_cast<const phasePressureStabilizationModel*>
-    (
-        &momentumTransport_()
-    );
+    return dynamic_cast<const phasePressureStabilizationModel*>(
+        &momentumTransport_());
 }
 
 

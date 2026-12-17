@@ -70,129 +70,105 @@ TemplateName(ReactingCloud);
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class ReactingCloud
-:
-    public CloudType,
-    public ReactingCloudName
+class ReactingCloud : public CloudType, public ReactingCloudName
 {
 public:
-
     // Public Typedefs
 
-        //- Type of cloud this cloud was instantiated for
-        typedef CloudType cloudType;
+    //- Type of cloud this cloud was instantiated for
+    typedef CloudType cloudType;
 
-        //- Type of parcel the cloud was instantiated for
-        typedef typename CloudType::particleType parcelType;
+    //- Type of parcel the cloud was instantiated for
+    typedef typename CloudType::particleType parcelType;
 
-        //- Convenience typedef for this cloud type
-        typedef ReactingCloud<CloudType> reactingCloudType;
+    //- Convenience typedef for this cloud type
+    typedef ReactingCloud<CloudType> reactingCloudType;
 
 
 private:
-
     // Private Data
 
-        //- Cloud copy pointer
-        autoPtr<ReactingCloud<CloudType>> cloudCopyPtr_;
-
+    //- Cloud copy pointer
+    autoPtr<ReactingCloud<CloudType>> cloudCopyPtr_;
 
 
 protected:
-
     // Protected data
 
-        //- Parcel constant properties
-        typename parcelType::constantProperties constProps_;
+    //- Parcel constant properties
+    typename parcelType::constantProperties constProps_;
 
 
-        // References to the cloud sub-models
+    // References to the cloud sub-models
 
-            //- Reacting phase change model
-            autoPtr<PhaseChangeModel<ReactingCloud<CloudType>>>
-                phaseChangeModel_;
+    //- Reacting phase change model
+    autoPtr<PhaseChangeModel<ReactingCloud<CloudType>>> phaseChangeModel_;
 
 
-        // Sources
+    // Sources
 
-            //- Mass transfer fields - one per carrier phase specie
-            PtrList<volScalarField::Internal> rhoTrans_;
+    //- Mass transfer fields - one per carrier phase specie
+    PtrList<volScalarField::Internal> rhoTrans_;
 
 
     // Protected Member Functions
 
-        // New parcel helper functions
+    // New parcel helper functions
 
-            //- Check that size of a composition field is valid
-            void checkSuppliedComposition
-            (
-                const scalarField& YSupplied,
-                const scalarField& Y,
-                const word& YName
-            );
+    //- Check that size of a composition field is valid
+    void checkSuppliedComposition(const scalarField& YSupplied,
+                                  const scalarField& Y,
+                                  const word& YName);
 
 
-        // Initialisation
+    // Initialisation
 
-            //- Set cloud sub-models
-            void setModels();
+    //- Set cloud sub-models
+    void setModels();
 
 
-        // Cloud evolution functions
+    // Cloud evolution functions
 
-            //- Reset state of cloud
-            void cloudReset(ReactingCloud<CloudType>& c);
+    //- Reset state of cloud
+    void cloudReset(ReactingCloud<CloudType>& c);
 
 
 public:
-
     // Constructors
 
-        //- Construct given carrier fields and thermo
-        ReactingCloud
-        (
-            const word& cloudName,
-            const volScalarField& rho,
-            const volVectorField& U,
-            const dimensionedVector& g,
-            const fluidThermo& carrierThermo,
-            const bool readFields = true
-        );
+    //- Construct given carrier fields and thermo
+    ReactingCloud(const word& cloudName,
+                  const volScalarField& rho,
+                  const volVectorField& U,
+                  const dimensionedVector& g,
+                  const fluidThermo& carrierThermo,
+                  const bool readFields = true);
 
-        //- Copy constructor with new name
-        ReactingCloud(ReactingCloud<CloudType>& c, const word& name);
+    //- Copy constructor with new name
+    ReactingCloud(ReactingCloud<CloudType>& c, const word& name);
 
-        //- Copy constructor with new name - creates bare cloud
-        ReactingCloud
-        (
-            const fvMesh& mesh,
-            const word& name,
-            const ReactingCloud<CloudType>& c
-        );
+    //- Copy constructor with new name - creates bare cloud
+    ReactingCloud(const fvMesh& mesh,
+                  const word& name,
+                  const ReactingCloud<CloudType>& c);
 
-        //- Disallow default bitwise copy construction
-        ReactingCloud(const ReactingCloud&) = delete;
+    //- Disallow default bitwise copy construction
+    ReactingCloud(const ReactingCloud&) = delete;
 
-        //- Construct and return clone based on (this) with new name
-        virtual autoPtr<lagrangian::Cloud<parcelType>> clone(const word& name)
-        {
-            return autoPtr<lagrangian::Cloud<parcelType>>
-            (
-                new ReactingCloud(*this, name)
-            );
-        }
+    //- Construct and return clone based on (this) with new name
+    virtual autoPtr<lagrangian::Cloud<parcelType>> clone(const word& name)
+    {
+        return autoPtr<lagrangian::Cloud<parcelType>>(
+            new ReactingCloud(*this, name));
+    }
 
-        //- Construct and return bare clone based on (this) with new name
-        virtual autoPtr<lagrangian::Cloud<parcelType>> cloneBare
-        (
-            const word& name
-        ) const
-        {
-            return autoPtr<lagrangian::Cloud<parcelType>>
-            (
-                new ReactingCloud(this->mesh(), name, *this)
-            );
-        }
+    //- Construct and return bare clone based on (this) with new name
+    virtual autoPtr<lagrangian::Cloud<parcelType>>
+    cloneBare(const word& name) const
+    {
+        return autoPtr<lagrangian::Cloud<parcelType>>(
+            new ReactingCloud(this->mesh(), name, *this));
+    }
 
 
     //- Destructor
@@ -201,105 +177,90 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return a reference to the cloud copy
-            inline const ReactingCloud& cloudCopy() const;
+    //- Return a reference to the cloud copy
+    inline const ReactingCloud& cloudCopy() const;
 
-            //- Return the constant properties
-            inline const typename parcelType::constantProperties&
-                constProps() const;
+    //- Return the constant properties
+    inline const typename parcelType::constantProperties& constProps() const;
 
-            //- Return access to the constant properties
-            inline typename parcelType::constantProperties& constProps();
-
-
-            // Sub-models
-
-                //- Return const access to reacting phase change model
-                inline const PhaseChangeModel<ReactingCloud<CloudType>>&
-                    phaseChange() const;
-
-                //- Return reference to reacting phase change model
-                inline PhaseChangeModel<ReactingCloud<CloudType>>&
-                    phaseChange();
+    //- Return access to the constant properties
+    inline typename parcelType::constantProperties& constProps();
 
 
-            // Sources
+    // Sub-models
 
-                //- Mass
+    //- Return const access to reacting phase change model
+    inline const PhaseChangeModel<ReactingCloud<CloudType>>&
+    phaseChange() const;
 
-                    //- Return reference to mass source for field i
-                    inline volScalarField::Internal&
-                        rhoTrans(const label i);
-
-                    //- Return const access to mass source fields
-                    inline const PtrList<volScalarField::Internal>&
-                        rhoTrans() const;
-
-                    //- Return reference to mass source fields
-                    inline PtrList<volScalarField::Internal>&
-                        rhoTrans();
-
-                    //- Return mass source term for specie i - specie eqn
-                    inline tmp<fvScalarMatrix> SYi
-                    (
-                        const label i,
-                        const volScalarField& Yi
-                    ) const;
-
-                    //- Return tmp total mass source for carrier phase
-                    //  - fully explicit
-                    inline tmp<volScalarField::Internal> Srho() const;
-
-                    //- Return total mass source term [kg/m^3/s]
-                    inline tmp<fvScalarMatrix> Srho
-                    (
-                        const volScalarField& rho
-                    ) const;
+    //- Return reference to reacting phase change model
+    inline PhaseChangeModel<ReactingCloud<CloudType>>& phaseChange();
 
 
-        // Cloud evolution functions
+    // Sources
 
-            //- Set parcel thermo properties
-            void setParcelThermoProperties(parcelType& parcel);
+    //- Mass
 
-            //- Check parcel properties
-            void checkParcelProperties
-            (
-                parcelType& parcel,
-                const label injectori
-            );
+    //- Return reference to mass source for field i
+    inline volScalarField::Internal& rhoTrans(const label i);
 
-            //- Store the current cloud state
-            void storeState();
+    //- Return const access to mass source fields
+    inline const PtrList<volScalarField::Internal>& rhoTrans() const;
 
-            //- Reset the current cloud to the previously stored state
-            void restoreState();
+    //- Return reference to mass source fields
+    inline PtrList<volScalarField::Internal>& rhoTrans();
 
-            //- Reset the cloud source terms
-            void resetSourceTerms();
+    //- Return mass source term for specie i - specie eqn
+    inline tmp<fvScalarMatrix> SYi(const label i,
+                                   const volScalarField& Yi) const;
 
-            //- Apply relaxation to (steady state) cloud sources
-            void relaxSources(const ReactingCloud<CloudType>& cloudOldTime);
+    //- Return tmp total mass source for carrier phase
+    //  - fully explicit
+    inline tmp<volScalarField::Internal> Srho() const;
 
-            //- Apply scaling to (transient) cloud sources
-            void scaleSources();
-
-            //- Evolve the cloud
-            void evolve();
+    //- Return total mass source term [kg/m^3/s]
+    inline tmp<fvScalarMatrix> Srho(const volScalarField& rho) const;
 
 
-        // I-O
+    // Cloud evolution functions
 
-            //- Print cloud information
-            void info();
+    //- Set parcel thermo properties
+    void setParcelThermoProperties(parcelType& parcel);
+
+    //- Check parcel properties
+    void checkParcelProperties(parcelType& parcel, const label injectori);
+
+    //- Store the current cloud state
+    void storeState();
+
+    //- Reset the current cloud to the previously stored state
+    void restoreState();
+
+    //- Reset the cloud source terms
+    void resetSourceTerms();
+
+    //- Apply relaxation to (steady state) cloud sources
+    void relaxSources(const ReactingCloud<CloudType>& cloudOldTime);
+
+    //- Apply scaling to (transient) cloud sources
+    void scaleSources();
+
+    //- Evolve the cloud
+    void evolve();
+
+
+    // I-O
+
+    //- Print cloud information
+    void info();
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const ReactingCloud&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const ReactingCloud&) = delete;
 };
 
 
@@ -314,7 +275,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ReactingCloud.C"
+#include "ReactingCloud.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

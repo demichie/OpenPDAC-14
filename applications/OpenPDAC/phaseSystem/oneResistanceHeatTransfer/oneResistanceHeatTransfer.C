@@ -34,8 +34,8 @@ namespace Foam
 {
 namespace fv
 {
-    defineTypeNameAndDebug(oneResistanceHeatTransfer, 0);
-    addToRunTimeSelectionTable(fvModel, oneResistanceHeatTransfer, dictionary);
+defineTypeNameAndDebug(oneResistanceHeatTransfer, 0);
+addToRunTimeSelectionTable(fvModel, oneResistanceHeatTransfer, dictionary);
 }
 }
 
@@ -45,16 +45,9 @@ void Foam::fv::oneResistanceHeatTransfer::readCoeffs(const dictionary& dict)
 {
     // Read and construct the models
     models_.clear();
-    modelsTable tModels
-    (
-        generateBlendedInterfacialModels<blendedHeatTransferModel>
-        (
-            fluid_,
-            dict,
-            fvModel::keywords,
-            false
-        )
-    );
+    modelsTable tModels(
+        generateBlendedInterfacialModels<blendedHeatTransferModel>(
+            fluid_, dict, fvModel::keywords, false));
     models_.transfer(tModels);
 
     // Set the list of affected energy field names
@@ -77,11 +70,7 @@ Foam::fv::oneResistanceHeatTransfer::Ks() const
     {
         forAllConstIter(modelsTable, models_, modelIter)
         {
-            Ks_.insert
-            (
-                modelIter()->interface(),
-                modelIter()->K()
-            );
+            Ks_.insert(modelIter()->interface(), modelIter()->K());
         }
     }
 
@@ -91,20 +80,14 @@ Foam::fv::oneResistanceHeatTransfer::Ks() const
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::fv::oneResistanceHeatTransfer::oneResistanceHeatTransfer
-(
+Foam::fv::oneResistanceHeatTransfer::oneResistanceHeatTransfer(
     const word& name,
     const word& modelType,
     const fvMesh& mesh,
-    const dictionary& dict
-)
-:
-    fvModel(name, modelType, mesh, dict),
-    fluid_(mesh().lookupObject<phaseSystem>(phaseSystem::propertiesName)),
-    models_(),
-    heNames_(),
-    energyEquationIndex_(-1),
-    Ks_()
+    const dictionary& dict)
+: fvModel(name, modelType, mesh, dict),
+  fluid_(mesh().lookupObject<phaseSystem>(phaseSystem::propertiesName)),
+  models_(), heNames_(), energyEquationIndex_(-1), Ks_()
 {
     readCoeffs(coeffs(dict));
 }
@@ -112,18 +95,14 @@ Foam::fv::oneResistanceHeatTransfer::oneResistanceHeatTransfer
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField> Foam::fv::oneResistanceHeatTransfer::K
-(
-    const phaseModel& phase1,
-    const phaseModel& phase2
-) const
+Foam::tmp<Foam::volScalarField>
+Foam::fv::oneResistanceHeatTransfer::K(const phaseModel& phase1,
+                                       const phaseModel& phase2) const
 {
     auto iter = Ks().find(phaseInterface(phase1, phase2));
 
-    return
-        iter == Ks().end()
-      ? tmp<volScalarField>()
-      : tmp<volScalarField>((*iter)());
+    return iter == Ks().end() ? tmp<volScalarField>()
+                              : tmp<volScalarField>((*iter)());
 }
 
 
@@ -133,18 +112,15 @@ Foam::wordList Foam::fv::oneResistanceHeatTransfer::addSupFields() const
 }
 
 
-void Foam::fv::oneResistanceHeatTransfer::addSup
-(
-    const volScalarField& alpha,
-    const volScalarField& rho,
-    const volScalarField& he,
-    fvMatrix<scalar>& eqn
-) const
+void Foam::fv::oneResistanceHeatTransfer::addSup(const volScalarField& alpha,
+                                                 const volScalarField& rho,
+                                                 const volScalarField& he,
+                                                 fvMatrix<scalar>& eqn) const
 {
     // Ensure that the coefficients are up-to date if this is the first call in
     // the current phase loop
     if (energyEquationIndex_ % heNames_.size() == 0) Ks_.clear();
-    energyEquationIndex_ ++;
+    energyEquationIndex_++;
 
     // Add sources to the energy equation of this phase
     const phaseModel& phase = fluid_.phases()[eqn.psi().group()];
@@ -166,34 +142,31 @@ void Foam::fv::oneResistanceHeatTransfer::addSup
         const word continuousPhaseName = phase.fluid().continuousPhaseName();
         const word phaseName = phase.name();
 
-        const volScalarField stabilisedK
-        (            
-           phaseName == continuousPhaseName
-           ? otherPhase/max(otherPhase, otherPhase.residualAlpha())*K
-           : phase/max(phase, phase.residualAlpha())*K
-        );
+        const volScalarField stabilisedK(
+            phaseName == continuousPhaseName
+                ? otherPhase / max(otherPhase, otherPhase.residualAlpha()) * K
+                : phase / max(phase, phase.residualAlpha()) * K);
 
-        eqn += stabilisedK*(otherT - T + he/Cpv) - fvm::Sp(stabilisedK/Cpv, he);
+        eqn += stabilisedK * (otherT - T + he / Cpv)
+             - fvm::Sp(stabilisedK / Cpv, he);
     }
 }
 
 
-bool Foam::fv::oneResistanceHeatTransfer::movePoints()
-{
-    return true;
-}
+bool Foam::fv::oneResistanceHeatTransfer::movePoints() { return true; }
 
 
 void Foam::fv::oneResistanceHeatTransfer::topoChange(const polyTopoChangeMap&)
-{}
+{
+}
 
 
-void Foam::fv::oneResistanceHeatTransfer::mapMesh(const polyMeshMap&)
-{}
+void Foam::fv::oneResistanceHeatTransfer::mapMesh(const polyMeshMap&) {}
 
 
 void Foam::fv::oneResistanceHeatTransfer::distribute(const polyDistributionMap&)
-{}
+{
+}
 
 
 void Foam::fv::oneResistanceHeatTransfer::correct()

@@ -28,85 +28,65 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::StandardWallInteraction<CloudType>::StandardWallInteraction
-(
-    const dictionary& dict,
-    CloudType& cloud
-)
-:
-    PatchInteractionModel<CloudType>(dict, cloud, typeName),
-    interactionType_
-    (
-        this->wordToInteractionType(this->typeDict().lookup("type"))
-    ),
-    e_(0),
-    mu_(0),
-    nEscape_(0),
-    massEscape_(0),
-    nStick_(0),
-    massStick_(0)
+Foam::StandardWallInteraction<CloudType>::StandardWallInteraction(
+    const dictionary& dict, CloudType& cloud)
+: PatchInteractionModel<CloudType>(dict, cloud, typeName),
+  interactionType_(
+      this->wordToInteractionType(this->typeDict().lookup("type"))),
+  e_(0), mu_(0), nEscape_(0), massEscape_(0), nStick_(0), massStick_(0)
 {
     switch (interactionType_)
     {
-        case PatchInteractionModel<CloudType>::itOther:
-        {
-            FatalErrorInFunction
-                << "Unknown patch interaction type "
-                << this->typeDict().template lookup<word>("type")
-                << ". Valid types are:"
-                << PatchInteractionModel<CloudType>::interactionTypeNames_
-                << nl << exit(FatalError);
+    case PatchInteractionModel<CloudType>::itOther:
+    {
+        FatalErrorInFunction
+            << "Unknown patch interaction type "
+            << this->typeDict().template lookup<word>("type")
+            << ". Valid types are:"
+            << PatchInteractionModel<CloudType>::interactionTypeNames_ << nl
+            << exit(FatalError);
 
-            break;
-        }
+        break;
+    }
 
-        case PatchInteractionModel<CloudType>::itRebound:
-        {
-            e_ = this->typeDict().template lookupOrDefault<scalar>("e", 1);
-            mu_ = this->typeDict().template lookupOrDefault<scalar>("mu", 0);
+    case PatchInteractionModel<CloudType>::itRebound:
+    {
+        e_ = this->typeDict().template lookupOrDefault<scalar>("e", 1);
+        mu_ = this->typeDict().template lookupOrDefault<scalar>("mu", 0);
 
-            break;
-        }
-        default:
+        break;
+    }
+    default:
 
-        {}
+    {
+    }
     }
 }
 
 
 template<class CloudType>
-Foam::StandardWallInteraction<CloudType>::StandardWallInteraction
-(
-    const StandardWallInteraction<CloudType>& pim
-)
-:
-    PatchInteractionModel<CloudType>(pim),
-    interactionType_(pim.interactionType_),
-    e_(pim.e_),
-    mu_(pim.mu_),
-    nEscape_(pim.nEscape_),
-    massEscape_(pim.massEscape_),
-    nStick_(pim.nStick_),
-    massStick_(pim.massStick_)
-{}
+Foam::StandardWallInteraction<CloudType>::StandardWallInteraction(
+    const StandardWallInteraction<CloudType>& pim)
+: PatchInteractionModel<CloudType>(pim), interactionType_(pim.interactionType_),
+  e_(pim.e_), mu_(pim.mu_), nEscape_(pim.nEscape_),
+  massEscape_(pim.massEscape_), nStick_(pim.nStick_), massStick_(pim.massStick_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::StandardWallInteraction<CloudType>::~StandardWallInteraction()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-bool Foam::StandardWallInteraction<CloudType>::correct
-(
-    typename CloudType::parcelType& p,
-    const polyPatch& pp,
-    bool& keepParticle
-)
+bool Foam::StandardWallInteraction<CloudType>::correct(
+    typename CloudType::parcelType& p, const polyPatch& pp, bool& keepParticle)
 {
     if (!isA<wallPolyPatch>(pp))
     {
@@ -115,63 +95,63 @@ bool Foam::StandardWallInteraction<CloudType>::correct
 
     switch (interactionType_)
     {
-        case PatchInteractionModel<CloudType>::itNone:
+    case PatchInteractionModel<CloudType>::itNone:
+    {
+        return false;
+    }
+
+    case PatchInteractionModel<CloudType>::itEscape:
+    {
+        keepParticle = false;
+        p.moving() = false;
+        p.U() = Zero;
+        nEscape_++;
+        massEscape_ += p.mass() * p.nParticle();
+
+        return true;
+    }
+
+    case PatchInteractionModel<CloudType>::itStick:
+    {
+        keepParticle = true;
+        p.moving() = false;
+        p.U() = Zero;
+        nStick_++;
+
+        return true;
+    }
+
+    case PatchInteractionModel<CloudType>::itRebound:
+    {
+        keepParticle = true;
+        p.moving() = true;
+
+        vector nw, Up;
+        this->owner().patchData(p, pp, nw, Up);
+
+        // Make motion relative to patch velocity
+        p.U() -= Up;
+
+        const scalar Un = p.U() & nw;
+        const vector Ut = p.U() - Un * nw;
+
+        if (Un > 0)
         {
-            return false;
+            p.U() -= (1 + e_) * Un * nw;
         }
 
-        case PatchInteractionModel<CloudType>::itEscape:
-        {
-            keepParticle = false;
-            p.moving() = false;
-            p.U() = Zero;
-            nEscape_++;
-            massEscape_ += p.mass()*p.nParticle();
+        p.U() -= mu_ * Ut;
 
-            return true;
-        }
+        // Return velocity to global space
+        p.U() += Up;
 
-        case PatchInteractionModel<CloudType>::itStick:
-        {
-            keepParticle = true;
-            p.moving() = false;
-            p.U() = Zero;
-            nStick_++;
+        return true;
+    }
 
-            return true;
-        }
-
-        case PatchInteractionModel<CloudType>::itRebound:
-        {
-            keepParticle = true;
-            p.moving() = true;
-
-            vector nw, Up;
-            this->owner().patchData(p, pp, nw, Up);
-
-            // Make motion relative to patch velocity
-            p.U() -= Up;
-
-            const scalar Un = p.U() & nw;
-            const vector Ut = p.U() - Un*nw;
-
-            if (Un > 0)
-            {
-                p.U() -= (1 + e_)*Un*nw;
-            }
-
-            p.U() -= mu_*Ut;
-
-            // Return velocity to global space
-            p.U() += Up;
-
-            return true;
-        }
-
-        default:
-        {
-            return false;
-        }
+    default:
+    {
+        return false;
+    }
     }
 }
 
@@ -191,9 +171,9 @@ void Foam::StandardWallInteraction<CloudType>::info(Ostream& os)
     scalar mps0 = this->template getBaseProperty<scalar>("massStick");
     scalar mps = mps0 + returnReduce(massStick_, sumOp<scalar>());
 
-    os  << "    Parcel fate (number, mass)" << nl
-        << "      - escape                      = " << npe << ", " << mpe << nl
-        << "      - stick                       = " << nps << ", " << mps << nl;
+    os << "    Parcel fate (number, mass)" << nl
+       << "      - escape                      = " << npe << ", " << mpe << nl
+       << "      - stick                       = " << nps << ", " << mps << nl;
 
     if (this->writeTime())
     {

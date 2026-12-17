@@ -32,11 +32,8 @@ License
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::SprayParcel<ParcelType>::setCellValues
-(
-    TrackCloudType& cloud,
-    trackingData& td
-)
+void Foam::SprayParcel<ParcelType>::setCellValues(TrackCloudType& cloud,
+                                                  trackingData& td)
 {
     ParcelType::setCellValues(cloud, td);
 }
@@ -44,12 +41,8 @@ void Foam::SprayParcel<ParcelType>::setCellValues
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::SprayParcel<ParcelType>::cellValueSourceCorrection
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar dt
-)
+void Foam::SprayParcel<ParcelType>::cellValueSourceCorrection(
+    TrackCloudType& cloud, trackingData& td, const scalar dt)
 {
     ParcelType::cellValueSourceCorrection(cloud, td, dt);
 }
@@ -57,16 +50,12 @@ void Foam::SprayParcel<ParcelType>::cellValueSourceCorrection
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::SprayParcel<ParcelType>::calc
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar dt
-)
+void Foam::SprayParcel<ParcelType>::calc(TrackCloudType& cloud,
+                                         trackingData& td,
+                                         const scalar dt)
 {
     typedef typename TrackCloudType::thermoCloudType thermoCloudType;
-    const CompositionModel<thermoCloudType>& composition =
-        cloud.composition();
+    const CompositionModel<thermoCloudType>& composition = cloud.composition();
 
     // Check if parcel belongs to liquid core
     if (liquidCore() > 0.5)
@@ -82,7 +71,7 @@ void Foam::SprayParcel<ParcelType>::calc
     scalar TMax = composition.liquids().Tc(X0);
     const scalar T0 = this->T();
     const scalar pc0 = td.pc();
-    if (composition.liquids().pv(pc0, T0, X0) >= pc0*0.999)
+    if (composition.liquids().pv(pc0, T0, X0) >= pc0 * 0.999)
     {
         // Set TMax to boiling temperature
         TMax = composition.liquids().pvInvert(pc0, X0);
@@ -99,13 +88,13 @@ void Foam::SprayParcel<ParcelType>::calc
     const scalar mass0 = this->mass();
     mu_ = composition.liquids().mu(pc0, T0, X0);
 
-    ParcelType::calc(cloud,td, dt);
+    ParcelType::calc(cloud, td, dt);
 
     if (td.keepParticle)
     {
         // Reduce the stripped parcel mass due to evaporation
         // assuming the number of particles remains unchanged
-        this->ms() -= this->ms()*(mass0 - this->mass())/mass0;
+        this->ms() -= this->ms() * (mass0 - this->mass()) / mass0;
 
         // Update Cp, sigma, density and diameter due to change in temperature
         // and/or composition
@@ -121,7 +110,7 @@ void Foam::SprayParcel<ParcelType>::calc
 
         mu_ = composition.liquids().mu(td.pc(), T1, X1);
 
-        scalar d1 = this->d()*cbrt(rho0/rho1);
+        scalar d1 = this->d() * cbrt(rho0 / rho1);
         this->d() = d1;
 
         if (liquidCore() > 0.5)
@@ -131,7 +120,7 @@ void Foam::SprayParcel<ParcelType>::calc
             // Preserve the total mass/volume by increasing the number of
             // particles in parcels due to breakup
             scalar d2 = this->d();
-            this->nParticle() *= pow3(d1/d2);
+            this->nParticle() *= pow3(d1 / d2);
         }
         else
         {
@@ -146,30 +135,25 @@ void Foam::SprayParcel<ParcelType>::calc
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::SprayParcel<ParcelType>::calcAtomisation
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar dt
-)
+void Foam::SprayParcel<ParcelType>::calcAtomisation(TrackCloudType& cloud,
+                                                    trackingData& td,
+                                                    const scalar dt)
 {
     if (injector_ == -1) return;
 
     typedef typename TrackCloudType::thermoCloudType thermoCloudType;
-    const CompositionModel<thermoCloudType>& composition =
-        cloud.composition();
+    const CompositionModel<thermoCloudType>& composition = cloud.composition();
 
     typedef typename TrackCloudType::sprayCloudType sprayCloudType;
-    const AtomisationModel<sprayCloudType>& atomisation =
-        cloud.atomisation();
+    const AtomisationModel<sprayCloudType>& atomisation = cloud.atomisation();
 
     // Average molecular weight of carrier mix - assumes perfect gas
-    scalar Wc = td.rhoc()*RR*td.Tc()/td.pc();
-    scalar R = RR/Wc;
+    scalar Wc = td.rhoc() * RR * td.Tc() / td.pc();
+    scalar R = RR / Wc;
     scalar Tav = atomisation.Taverage(this->T(), td.Tc());
 
     // Calculate average gas density based on average temperature
-    scalar rhoAv = td.pc()/(R*Tav);
+    scalar rhoAv = td.pc() / (R * Tav);
 
     scalar soi = cloud.injectors()[injector_].timeStart();
     scalar currentTime = cloud.time().value();
@@ -183,10 +167,11 @@ void Foam::SprayParcel<ParcelType>::calcAtomisation
     scalar t0 = max(0.0, currentTime - this->age() - soi);
     scalar t1 = min(t0 + dt, cloud.injectors()[injector_].timeEnd() - soi);
 
-    scalar rho0 = mass0_/this->volume(d0_);
+    scalar rho0 = mass0_ / this->volume(d0_);
 
     // This should be the vol flow rate from when the parcel was injected
-    scalar volFlowRate = cloud.injectors()[injector_].massToInject(t0, t1)/rho0;
+    scalar volFlowRate =
+        cloud.injectors()[injector_].massToInject(t0, t1) / rho0;
 
     scalar chi = 0.0;
     if (atomisation.calcChi())
@@ -194,35 +179,29 @@ void Foam::SprayParcel<ParcelType>::calcAtomisation
         chi = this->chi(cloud, td, composition.liquids().X(this->Y()));
     }
 
-    atomisation.update
-    (
-        dt,
-        this->d(),
-        this->liquidCore(),
-        this->tc(),
-        this->rho(),
-        mu_,
-        sigma_,
-        volFlowRate,
-        rhoAv,
-        Urel,
-        pos,
-        injectionPos,
-        cloud.pAmbient(),
-        chi,
-        cloud.rndGen()
-    );
+    atomisation.update(dt,
+                       this->d(),
+                       this->liquidCore(),
+                       this->tc(),
+                       this->rho(),
+                       mu_,
+                       sigma_,
+                       volFlowRate,
+                       rhoAv,
+                       Urel,
+                       pos,
+                       injectionPos,
+                       cloud.pAmbient(),
+                       chi,
+                       cloud.rndGen());
 }
 
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::SprayParcel<ParcelType>::calcBreakup
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar dt
-)
+void Foam::SprayParcel<ParcelType>::calcBreakup(TrackCloudType& cloud,
+                                                trackingData& td,
+                                                const scalar dt)
 {
     const typename TrackCloudType::parcelType& p =
         static_cast<const typename TrackCloudType::parcelType&>(*this);
@@ -237,12 +216,12 @@ void Foam::SprayParcel<ParcelType>::calcBreakup
     }
 
     // Average molecular weight of carrier mix - assumes perfect gas
-    scalar Wc = td.rhoc()*RR*td.Tc()/td.pc();
-    scalar R = RR/Wc;
+    scalar Wc = td.rhoc() * RR * td.Tc() / td.pc();
+    scalar R = RR / Wc;
     scalar Tav = cloud.atomisation().Taverage(this->T(), td.Tc());
 
     // Calculate average gas density based on average temperature
-    scalar rhoAv = td.pc()/(R*Tav);
+    scalar rhoAv = td.pc() / (R * Tav);
     scalar muAv = td.muc();
     vector Urel = this->U() - td.Uc();
     scalar Urmag = mag(Urel);
@@ -251,42 +230,36 @@ void Foam::SprayParcel<ParcelType>::calcBreakup
     const scalar mass = p.mass();
     const forceSuSp Fcp = forces.calcCoupled(p, ttd, dt, mass, Re, muAv);
     const forceSuSp Fncp = forces.calcNonCoupled(p, ttd, dt, mass, Re, muAv);
-    this->tMom() = mass/(Fcp.Sp() + Fncp.Sp());
+    this->tMom() = mass / (Fcp.Sp() + Fncp.Sp());
 
     const vector g = cloud.g().value();
 
     scalar parcelMassChild = 0.0;
     scalar dChild = 0.0;
-    if
-    (
-        cloud.breakup().update
-        (
-            dt,
-            g,
-            this->d(),
-            this->tc(),
-            this->ms(),
-            this->nParticle(),
-            this->KHindex(),
-            this->y(),
-            this->yDot(),
-            this->d0(),
-            this->rho(),
-            mu_,
-            sigma_,
-            this->U(),
-            rhoAv,
-            muAv,
-            Urel,
-            Urmag,
-            this->tMom(),
-            injector_,
-            dChild,
-            parcelMassChild
-        )
-    )
+    if (cloud.breakup().update(dt,
+                               g,
+                               this->d(),
+                               this->tc(),
+                               this->ms(),
+                               this->nParticle(),
+                               this->KHindex(),
+                               this->y(),
+                               this->yDot(),
+                               this->d0(),
+                               this->rho(),
+                               mu_,
+                               sigma_,
+                               this->U(),
+                               rhoAv,
+                               muAv,
+                               Urel,
+                               Urmag,
+                               this->tMom(),
+                               injector_,
+                               dChild,
+                               parcelMassChild))
     {
-        scalar Re = rhoAv*Urmag*dChild/muAv;
+        scalar Re = rhoAv * Urmag * dChild / muAv;
 
         // Add child parcel as copy of parent
         SprayParcel<ParcelType>* child = new SprayParcel<ParcelType>(*this);
@@ -295,7 +268,7 @@ void Foam::SprayParcel<ParcelType>::calcBreakup
         child->d0() = dChild;
         const scalar massChild = child->mass();
         child->mass0() = massChild;
-        child->nParticle() = parcelMassChild/massChild;
+        child->nParticle() = parcelMassChild / massChild;
 
         const forceSuSp Fcp =
             forces.calcCoupled(*child, ttd, dt, massChild, Re, muAv);
@@ -310,7 +283,7 @@ void Foam::SprayParcel<ParcelType>::calcBreakup
         child->tc() = 0.0;
         child->ms() = -great;
         child->injector() = this->injector();
-        child->tMom() = massChild/(Fcp.Sp() + Fncp.Sp());
+        child->tMom() = massChild / (Fcp.Sp() + Fncp.Sp());
         child->calcDispersion(cloud, td, dt);
 
         cloud.addParticle(child);
@@ -320,18 +293,14 @@ void Foam::SprayParcel<ParcelType>::calcBreakup
 
 template<class ParcelType>
 template<class TrackCloudType>
-Foam::scalar Foam::SprayParcel<ParcelType>::chi
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalarField& X
-) const
+Foam::scalar Foam::SprayParcel<ParcelType>::chi(TrackCloudType& cloud,
+                                                trackingData& td,
+                                                const scalarField& X) const
 {
     // Modifications to take account of the flash boiling on primary break-up
 
     typedef typename TrackCloudType::thermoCloudType thermoCloudType;
-    const CompositionModel<thermoCloudType>& composition =
-        cloud.composition();
+    const CompositionModel<thermoCloudType>& composition = cloud.composition();
 
     scalar chi = 0.0;
     scalar T0 = this->T();
@@ -342,7 +311,7 @@ Foam::scalar Foam::SprayParcel<ParcelType>::chi
 
     forAll(composition.liquids(), i)
     {
-        if (pv >= 0.999*pAmb)
+        if (pv >= 0.999 * pAmb)
         {
             // Liquid is boiling - calc boiling temperature
 
@@ -350,10 +319,10 @@ Foam::scalar Foam::SprayParcel<ParcelType>::chi
             scalar TBoil = liq.pvInvert(p0);
 
             scalar hl = liq.hl(pAmb, TBoil);
-            scalar iTp = liq.ha(pAmb, T0) - pAmb/liq.rho(pAmb, T0);
-            scalar iTb = liq.ha(pAmb, TBoil) - pAmb/liq.rho(pAmb, TBoil);
+            scalar iTp = liq.ha(pAmb, T0) - pAmb / liq.rho(pAmb, T0);
+            scalar iTb = liq.ha(pAmb, TBoil) - pAmb / liq.rho(pAmb, TBoil);
 
-            chi += X[i]*(iTp - iTb)/hl;
+            chi += X[i] * (iTp - iTb) / hl;
         }
     }
 
@@ -365,44 +334,42 @@ Foam::scalar Foam::SprayParcel<ParcelType>::chi
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::SprayParcel<ParcelType>::solveTABEq
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar dt
-)
+void Foam::SprayParcel<ParcelType>::solveTABEq(TrackCloudType& cloud,
+                                               trackingData& td,
+                                               const scalar dt)
 {
     const scalar& TABCmu = cloud.breakup().TABCmu();
     const scalar& TABtwoWeCrit = cloud.breakup().TABtwoWeCrit();
     const scalar& TABComega = cloud.breakup().TABComega();
 
-    scalar r = 0.5*this->d();
-    scalar r2 = r*r;
-    scalar r3 = r*r2;
+    scalar r = 0.5 * this->d();
+    scalar r2 = r * r;
+    scalar r3 = r * r2;
 
     // Inverse of characteristic viscous damping time
-    scalar rtd = 0.5*TABCmu*mu_/(this->rho()*r2);
+    scalar rtd = 0.5 * TABCmu * mu_ / (this->rho() * r2);
 
     // Oscillation frequency (squared)
-    scalar omega2 = TABComega*sigma_/(this->rho()*r3) - rtd*rtd;
+    scalar omega2 = TABComega * sigma_ / (this->rho() * r3) - rtd * rtd;
 
     if (omega2 > 0)
     {
         scalar omega = sqrt(omega2);
         scalar We =
-            this->We(td.rhoc(), this->U(), td.Uc(), r, sigma_)/TABtwoWeCrit;
+            this->We(td.rhoc(), this->U(), td.Uc(), r, sigma_) / TABtwoWeCrit;
 
         // Initial values for y and yDot
         scalar y0 = this->y() - We;
-        scalar yDot0 = this->yDot() + y0*rtd;
+        scalar yDot0 = this->yDot() + y0 * rtd;
 
         // Update distortion parameters
-        scalar c = cos(omega*dt);
-        scalar s = sin(omega*dt);
-        scalar e = exp(-rtd*dt);
+        scalar c = cos(omega * dt);
+        scalar s = sin(omega * dt);
+        scalar e = exp(-rtd * dt);
 
-        this->y() = We + e*(y0*c + (yDot0/omega)*s);
-        this->yDot() = (We - this->y())*rtd + e*(yDot0*c - omega*y0*s);
+        this->y() = We + e * (y0 * c + (yDot0 / omega) * s);
+        this->yDot() =
+            (We - this->y()) * rtd + e * (yDot0 * c - omega * y0 * s);
     }
     else
     {
@@ -417,22 +384,12 @@ void Foam::SprayParcel<ParcelType>::solveTABEq
 
 template<class ParcelType>
 Foam::SprayParcel<ParcelType>::SprayParcel(const SprayParcel<ParcelType>& p)
-:
-    ParcelType(p),
-    d0_(p.d0_),
-    mass0_(p.mass0_),
-    position0_(p.position0_),
-    sigma_(p.sigma_),
-    mu_(p.mu_),
-    liquidCore_(p.liquidCore_),
-    KHindex_(p.KHindex_),
-    y_(p.y_),
-    yDot_(p.yDot_),
-    tc_(p.tc_),
-    ms_(p.ms_),
-    injector_(p.injector_),
-    tMom_(p.tMom_)
-{}
+: ParcelType(p), d0_(p.d0_), mass0_(p.mass0_), position0_(p.position0_),
+  sigma_(p.sigma_), mu_(p.mu_), liquidCore_(p.liquidCore_),
+  KHindex_(p.KHindex_), y_(p.y_), yDot_(p.yDot_), tc_(p.tc_), ms_(p.ms_),
+  injector_(p.injector_), tMom_(p.tMom_)
+{
+}
 
 
 // * * * * * * * * * * * * * * IOStream operators  * * * * * * * * * * * * * //

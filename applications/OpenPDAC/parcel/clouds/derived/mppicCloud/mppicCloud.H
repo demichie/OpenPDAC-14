@@ -42,19 +42,8 @@ Description
 
 namespace Foam
 {
-    typedef ParcelCloud
-    <
-        MPPICCloud
-        <
-            MomentumCloud
-            <
-                ParcelCloudBase
-                <
-                    mppicParcel
-                >
-            >
-        >
-    > mppicCloud;
+typedef ParcelCloud<MPPICCloud<MomentumCloud<ParcelCloudBase<mppicParcel>>>>
+    mppicCloud;
 }
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

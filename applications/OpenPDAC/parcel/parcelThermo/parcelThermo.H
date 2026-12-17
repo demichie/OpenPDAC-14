@@ -60,22 +60,21 @@ class parcelThermo
 {
     // Private Data
 
-        //- Additional liquid properties data
-        autoPtr<liquidMixtureProperties> liquids_;
+    //- Additional liquid properties data
+    autoPtr<liquidMixtureProperties> liquids_;
 
-        //- Additional solid properties data
-        autoPtr<solidMixtureProperties> solids_;
+    //- Additional solid properties data
+    autoPtr<solidMixtureProperties> solids_;
 
 
 public:
-
     // Constructors
 
-        //- Construct from carrier thermo
-        parcelThermo(const fluidThermo& carrierThermo);
+    //- Construct from carrier thermo
+    parcelThermo(const fluidThermo& carrierThermo);
 
-        //- Copy constructor
-        parcelThermo(const parcelThermo&);
+    //- Copy constructor
+    parcelThermo(const parcelThermo&);
 
 
     //- Destructor
@@ -84,25 +83,17 @@ public:
 
     // Member Functions
 
-        //- Return reference to the global (additional) liquids
-        const liquidMixtureProperties& liquids() const;
+    //- Return reference to the global (additional) liquids
+    const liquidMixtureProperties& liquids() const;
 
-        //- Return reference to the global (additional) solids
-        const solidMixtureProperties& solids() const;
+    //- Return reference to the global (additional) solids
+    const solidMixtureProperties& solids() const;
 
-        //- Index of liquid component
-        label liquidId
-        (
-            const word& cmptName,
-            bool allowNotFound = false
-        ) const;
+    //- Index of liquid component
+    label liquidId(const word& cmptName, bool allowNotFound = false) const;
 
-        //- Index of solid component
-        label solidId
-        (
-            const word& cmptName,
-            bool allowNotFound = false
-        ) const;
+    //- Index of solid component
+    label solidId(const word& cmptName, bool allowNotFound = false) const;
 };
 
 

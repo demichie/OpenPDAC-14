@@ -38,16 +38,13 @@ License
                                                                                \
     typedef Foam::CloudType::momentumCloudType CloudType##momentumCloudType;   \
                                                                                \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::DispersionRASModel<CloudType##momentumCloudType>,                \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::DispersionRASModel<CloudType##momentumCloudType>, 0);            \
                                                                                \
     makeDispersionModel(CloudType);                                            \
     makeDispersionModelType(NoDispersion, CloudType);                          \
     makeDispersionModelType(GradientDispersionRAS, CloudType);                 \
-    makeDispersionModelType(StochasticDispersionRAS, CloudType);               \
+    makeDispersionModelType(StochasticDispersionRAS, CloudType);
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

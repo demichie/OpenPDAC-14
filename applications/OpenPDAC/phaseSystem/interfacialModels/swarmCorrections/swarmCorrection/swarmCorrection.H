@@ -55,41 +55,30 @@ namespace Foam
 class swarmCorrection
 {
 protected:
-
     // Protected data
 
-        //- Interface
-        const dispersedPhaseInterface interface_;
+    //- Interface
+    const dispersedPhaseInterface interface_;
 
 
 public:
-
     //- Runtime type information
     TypeName("swarmCorrection");
 
 
     // Declare runtime construction
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        swarmCorrection,
-        dictionary,
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        ),
-        (dict, interface)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 swarmCorrection,
+                                 dictionary,
+                                 (const dictionary& dict,
+                                  const phaseInterface& interface),
+                                 (dict, interface));
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        swarmCorrection
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    swarmCorrection(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -98,17 +87,14 @@ public:
 
     // Selectors
 
-        static autoPtr<swarmCorrection> New
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    static autoPtr<swarmCorrection> New(const dictionary& dict,
+                                        const phaseInterface& interface);
 
 
     // Member Functions
 
-        //- Swarm correction coefficient
-        virtual tmp<volScalarField> Cs() const = 0;
+    //- Swarm correction coefficient
+    virtual tmp<volScalarField> Cs() const = 0;
 };
 
 

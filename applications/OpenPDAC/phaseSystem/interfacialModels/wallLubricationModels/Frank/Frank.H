@@ -64,36 +64,29 @@ namespace wallLubricationModels
                             Class Frank Declaration
 \*---------------------------------------------------------------------------*/
 
-class Frank
-:
-    public dispersedWallLubricationModel
+class Frank : public dispersedWallLubricationModel
 {
     // Private Data
 
-        //- Coefficient d
-        const dimensionedScalar Cwd_;
+    //- Coefficient d
+    const dimensionedScalar Cwd_;
 
-        //- Coefficient c
-        const dimensionedScalar Cwc_;
+    //- Coefficient c
+    const dimensionedScalar Cwc_;
 
-        //- Power p
-        const scalar p_;
+    //- Power p
+    const scalar p_;
 
 
 public:
-
     //- Runtime type information
     TypeName("Frank");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        Frank
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    Frank(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -102,9 +95,9 @@ public:
 
     // Member Functions
 
-        //- Return phase-intensive wall lubrication force. Note that this is
-        //  signed relative to dispersed-continuous, not phase1-phase2.
-        virtual tmp<volVectorField> Fi() const;
+    //- Return phase-intensive wall lubrication force. Note that this is
+    //  signed relative to dispersed-continuous, not phase1-phase2.
+    virtual tmp<volVectorField> Fi() const;
 };
 
 

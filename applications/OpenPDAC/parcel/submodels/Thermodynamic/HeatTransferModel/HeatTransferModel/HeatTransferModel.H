@@ -51,53 +51,41 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class HeatTransferModel
-:
-    public CloudSubModelBase<CloudType>
+class HeatTransferModel : public CloudSubModelBase<CloudType>
 {
     // Private Data
 
-        //- Apply Bird's correction to the htc
-        const Switch BirdCorrection_;
+    //- Apply Bird's correction to the htc
+    const Switch BirdCorrection_;
 
 
 public:
-
     //- Runtime type information
     TypeName("heatTransferModel");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        HeatTransferModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            CloudType& owner
-        ),
-        (dict, owner)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 HeatTransferModel,
+                                 dictionary,
+                                 (const dictionary& dict, CloudType& owner),
+                                 (dict, owner));
 
 
     // Constructors
 
-        //- Construct null from owner
-        HeatTransferModel(CloudType& owner);
+    //- Construct null from owner
+    HeatTransferModel(CloudType& owner);
 
-        //- Construct from dictionary
-        HeatTransferModel
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& type
-        );
+    //- Construct from dictionary
+    HeatTransferModel(const dictionary& dict,
+                      CloudType& owner,
+                      const word& type);
 
-        //- Construct copy
-        HeatTransferModel(const HeatTransferModel<CloudType>& htm);
+    //- Construct copy
+    HeatTransferModel(const HeatTransferModel<CloudType>& htm);
 
-        //- Construct and return a clone
-        virtual autoPtr<HeatTransferModel<CloudType>> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<HeatTransferModel<CloudType>> clone() const = 0;
 
 
     //- Destructor
@@ -105,39 +93,29 @@ public:
 
 
     //- Selector
-    static autoPtr<HeatTransferModel<CloudType>> New
-    (
-        const dictionary& dict,
-        CloudType& owner
-    );
+    static autoPtr<HeatTransferModel<CloudType>> New(const dictionary& dict,
+                                                     CloudType& owner);
 
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return the Bird htc correction flag
-            const Switch& BirdCorrection() const;
+    //- Return the Bird htc correction flag
+    const Switch& BirdCorrection() const;
 
 
-        // Evaluation
+    // Evaluation
 
-            //- Nusselt number
-            virtual scalar Nu
-            (
-                const scalar Re,
-                const scalar Pr
-            ) const = 0;
+    //- Nusselt number
+    virtual scalar Nu(const scalar Re, const scalar Pr) const = 0;
 
-            //- Return heat transfer coefficient
-            virtual scalar htc
-            (
-                const scalar dp,
-                const scalar Re,
-                const scalar Pr,
-                const scalar kappa,
-                const scalar NCpW
-            ) const;
+    //- Return heat transfer coefficient
+    virtual scalar htc(const scalar dp,
+                       const scalar Re,
+                       const scalar Pr,
+                       const scalar kappa,
+                       const scalar NCpW) const;
 };
 
 
@@ -150,18 +128,12 @@ public:
 #define makeHeatTransferModel(CloudType)                                       \
                                                                                \
     typedef Foam::CloudType::thermoCloudType thermoCloudType;                  \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::HeatTransferModel<thermoCloudType>,                              \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::HeatTransferModel<thermoCloudType>, 0);                          \
     namespace Foam                                                             \
     {                                                                          \
-        defineTemplateRunTimeSelectionTable                                    \
-        (                                                                      \
-            HeatTransferModel<thermoCloudType>,                                \
-            dictionary                                                         \
-        );                                                                     \
+    defineTemplateRunTimeSelectionTable(HeatTransferModel<thermoCloudType>,    \
+                                        dictionary);                           \
     }
 
 
@@ -170,15 +142,15 @@ public:
     typedef Foam::CloudType::thermoCloudType thermoCloudType;                  \
     defineNamedTemplateTypeNameAndDebug(Foam::SS<thermoCloudType>, 0);         \
                                                                                \
-    Foam::HeatTransferModel<thermoCloudType>::                                 \
-        adddictionaryConstructorToTable<Foam::SS<thermoCloudType>>             \
-            add##SS##CloudType##thermoCloudType##ConstructorToTable_;
+    Foam::HeatTransferModel<thermoCloudType>::adddictionaryConstructorToTable< \
+        Foam::SS<thermoCloudType>>                                             \
+        add##SS##CloudType##thermoCloudType##ConstructorToTable_;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "HeatTransferModel.C"
+#include "HeatTransferModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -29,10 +29,8 @@ License
 // * * * * * * * * * * * * * Static Member Functions * * * * * * * * * * * * //
 
 template<class Type>
-Foam::autoPtr<Foam::labelList> Foam::AveragingMethods::Dual<Type>::size
-(
-    const fvMesh& mesh
-)
+Foam::autoPtr<Foam::labelList>
+Foam::AveragingMethods::Dual<Type>::size(const fvMesh& mesh)
 {
     autoPtr<labelList> s(new labelList(2));
     s()[0] = mesh.nCells();
@@ -44,18 +42,13 @@ Foam::autoPtr<Foam::labelList> Foam::AveragingMethods::Dual<Type>::size
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class Type>
-Foam::AveragingMethods::Dual<Type>::Dual
-(
-    const IOobject& io,
-    const dictionary& dict,
-    const fvMesh& mesh
-)
-:
-    AveragingMethod<Type>(io, dict, mesh, size(mesh)),
-    volumeCell_(mesh.V()),
-    volumeDual_(mesh.nPoints(), 0.0),
-    dataCell_(FieldField<Field, Type>::operator[](0)),
-    dataDual_(FieldField<Field, Type>::operator[](1))
+Foam::AveragingMethods::Dual<Type>::Dual(const IOobject& io,
+                                         const dictionary& dict,
+                                         const fvMesh& mesh)
+: AveragingMethod<Type>(io, dict, mesh, size(mesh)), volumeCell_(mesh.V()),
+  volumeDual_(mesh.nPoints(), 0.0),
+  dataCell_(FieldField<Field, Type>::operator[](0)),
+  dataDual_(FieldField<Field, Type>::operator[](1))
 {
     forAll(this->mesh_.C(), celli)
     {
@@ -72,34 +65,27 @@ Foam::AveragingMethods::Dual<Type>::Dual
         }
     }
 
-    mesh.globalData().syncPointData
-    (
-        volumeDual_,
-        plusEqOp<scalar>(),
-        distributionMap::transform()
-    );
+    mesh.globalData().syncPointData(
+        volumeDual_, plusEqOp<scalar>(), distributionMap::transform());
 }
 
 
 template<class Type>
-Foam::AveragingMethods::Dual<Type>::Dual
-(
-    const Dual<Type>& am
-)
-:
-    AveragingMethod<Type>(am),
-    volumeCell_(am.volumeCell_),
-    volumeDual_(am.volumeDual_),
-    dataCell_(FieldField<Field, Type>::operator[](0)),
-    dataDual_(FieldField<Field, Type>::operator[](1))
-{}
+Foam::AveragingMethods::Dual<Type>::Dual(const Dual<Type>& am)
+: AveragingMethod<Type>(am), volumeCell_(am.volumeCell_),
+  volumeDual_(am.volumeDual_),
+  dataCell_(FieldField<Field, Type>::operator[](0)),
+  dataDual_(FieldField<Field, Type>::operator[](1))
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class Type>
 Foam::AveragingMethods::Dual<Type>::~Dual()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
@@ -107,94 +93,66 @@ Foam::AveragingMethods::Dual<Type>::~Dual()
 template<class Type>
 void Foam::AveragingMethods::Dual<Type>::syncDualData()
 {
-    this->mesh_.globalData().syncPointData
-    (
-        dataDual_,
-        plusEqOp<Type>(),
-        distributionMap::transform()
-    );
+    this->mesh_.globalData().syncPointData(
+        dataDual_, plusEqOp<Type>(), distributionMap::transform());
 }
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class Type>
-void Foam::AveragingMethods::Dual<Type>::add
-(
-    const barycentric& coordinates,
-    const tetIndices& tetIs,
-    const Type& value
-)
+void Foam::AveragingMethods::Dual<Type>::add(const barycentric& coordinates,
+                                             const tetIndices& tetIs,
+                                             const Type& value)
 {
     const triFace triIs(tetIs.faceTriIs(this->mesh_));
 
     dataCell_[tetIs.cell()] +=
-        coordinates[0]*value
-      / (0.25*volumeCell_[tetIs.cell()]);
+        coordinates[0] * value / (0.25 * volumeCell_[tetIs.cell()]);
 
-    for(label i = 0; i < 3; i ++)
+    for (label i = 0; i < 3; i++)
     {
         dataDual_[triIs[i]] +=
-            coordinates[i+1]*value
-          / (0.25*volumeDual_[triIs[i]]);
+            coordinates[i + 1] * value / (0.25 * volumeDual_[triIs[i]]);
     }
 }
 
 
 template<class Type>
-Type Foam::AveragingMethods::Dual<Type>::interpolate
-(
-    const barycentric& coordinates,
-    const tetIndices& tetIs
-) const
+Type Foam::AveragingMethods::Dual<Type>::interpolate(
+    const barycentric& coordinates, const tetIndices& tetIs) const
 {
     const triFace triIs(tetIs.faceTriIs(this->mesh_));
 
-    return
-        coordinates[0]*dataCell_[tetIs.cell()]
-      + coordinates[1]*dataDual_[triIs[0]]
-      + coordinates[2]*dataDual_[triIs[1]]
-      + coordinates[3]*dataDual_[triIs[2]];
+    return coordinates[0] * dataCell_[tetIs.cell()]
+         + coordinates[1] * dataDual_[triIs[0]]
+         + coordinates[2] * dataDual_[triIs[1]]
+         + coordinates[3] * dataDual_[triIs[2]];
 }
 
 
 template<class Type>
 typename Foam::AveragingMethods::Dual<Type>::GradType
-Foam::AveragingMethods::Dual<Type>::interpolateGrad
-(
-    const barycentric& coordinates,
-    const tetIndices& tetIs
-) const
+Foam::AveragingMethods::Dual<Type>::interpolateGrad(
+    const barycentric& coordinates, const tetIndices& tetIs) const
 {
     const triFace triIs(tetIs.faceTriIs(this->mesh_));
 
     const label celli(tetIs.cell());
 
-    const tensor T
-    (
-        inv
-        (
-            tensor
-            (
-                this->mesh_.points()[triIs[0]] - this->mesh_.C()[celli],
-                this->mesh_.points()[triIs[1]] - this->mesh_.C()[celli],
-                this->mesh_.points()[triIs[2]] - this->mesh_.C()[celli]
-            )
-        )
-    );
+    const tensor T(
+        inv(tensor(this->mesh_.points()[triIs[0]] - this->mesh_.C()[celli],
+                   this->mesh_.points()[triIs[1]] - this->mesh_.C()[celli],
+                   this->mesh_.points()[triIs[2]] - this->mesh_.C()[celli])));
 
-    const vector t( - T.T().x() - T.T().y() - T.T().z());
+    const vector t(-T.T().x() - T.T().y() - T.T().z());
 
-    const GradType S
-    (
-        dataDual_[triIs[0]],
-        dataDual_[triIs[1]],
-        dataDual_[triIs[2]]
-    );
+    const GradType S(
+        dataDual_[triIs[0]], dataDual_[triIs[1]], dataDual_[triIs[2]]);
 
     const Type s(dataCell_[celli]);
 
-    return (T & S) + (t*s);
+    return (T & S) + (t * s);
 }
 
 
@@ -208,10 +166,8 @@ void Foam::AveragingMethods::Dual<Type>::average()
 
 
 template<class Type>
-void Foam::AveragingMethods::Dual<Type>::average
-(
-    const AveragingMethod<scalar>& weight
-)
+void Foam::AveragingMethods::Dual<Type>::average(
+    const AveragingMethod<scalar>& weight)
 {
     syncDualData();
 

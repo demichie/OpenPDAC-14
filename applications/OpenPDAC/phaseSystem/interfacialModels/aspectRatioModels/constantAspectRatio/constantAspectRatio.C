@@ -32,34 +32,24 @@ namespace Foam
 {
 namespace aspectRatioModels
 {
-    defineTypeNameAndDebug(constantAspectRatio, 0);
-    addToRunTimeSelectionTable
-    (
-        aspectRatioModel,
-        constantAspectRatio,
-        dictionary
-    );
+defineTypeNameAndDebug(constantAspectRatio, 0);
+addToRunTimeSelectionTable(aspectRatioModel, constantAspectRatio, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::aspectRatioModels::constantAspectRatio::constantAspectRatio
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    aspectRatioModel(dict, interface),
-    E0_("E0", dimless, dict)
-{}
+Foam::aspectRatioModels::constantAspectRatio::constantAspectRatio(
+    const dictionary& dict, const phaseInterface& interface)
+: aspectRatioModel(dict, interface), E0_("E0", dimless, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::aspectRatioModels::constantAspectRatio::~constantAspectRatio()
-{}
+Foam::aspectRatioModels::constantAspectRatio::~constantAspectRatio() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
@@ -67,12 +57,8 @@ Foam::aspectRatioModels::constantAspectRatio::~constantAspectRatio()
 Foam::tmp<Foam::volScalarField>
 Foam::aspectRatioModels::constantAspectRatio::E() const
 {
-    return volScalarField::New
-    (
-        aspectRatioModel::typeName + ":E",
-        interface_.mesh(),
-        E0_
-    );
+    return volScalarField::New(
+        aspectRatioModel::typeName + ":E", interface_.mesh(), E0_);
 }
 
 

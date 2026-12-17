@@ -51,28 +51,20 @@ namespace liftModels
                           Class dispersedLiftModel Declaration
 \*---------------------------------------------------------------------------*/
 
-class dispersedLiftModel
-:
-    public liftModel
+class dispersedLiftModel : public liftModel
 {
 protected:
-
     // Protected data
 
-        //- Interface
-        const dispersedPhaseInterface interface_;
+    //- Interface
+    const dispersedPhaseInterface interface_;
 
 
 public:
-
     // Constructors
 
-        // Construct from a dictionary and an interface
-        dispersedLiftModel
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    // Construct from a dictionary and an interface
+    dispersedLiftModel(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -81,18 +73,18 @@ public:
 
     // Member Functions
 
-        //- Lift coefficient
-        virtual tmp<volScalarField> Cl() const = 0;
+    //- Lift coefficient
+    virtual tmp<volScalarField> Cl() const = 0;
 
-        //- Return phase-intensive lift force. Note that this is
-        //  signed relative to dispersed-continuous, not phase1-phase2.
-        virtual tmp<volVectorField> Fi() const;
+    //- Return phase-intensive lift force. Note that this is
+    //  signed relative to dispersed-continuous, not phase1-phase2.
+    virtual tmp<volVectorField> Fi() const;
 
-        //- Return lift force
-        virtual tmp<volVectorField> F() const;
+    //- Return lift force
+    virtual tmp<volVectorField> F() const;
 
-        //- Return face lift force
-        virtual tmp<surfaceScalarField> Ff() const;
+    //- Return face lift force
+    virtual tmp<surfaceScalarField> Ff() const;
 };
 
 

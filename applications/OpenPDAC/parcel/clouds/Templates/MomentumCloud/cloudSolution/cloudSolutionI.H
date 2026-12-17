@@ -23,10 +23,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-inline const Foam::fvMesh& Foam::cloudSolution::mesh() const
-{
-    return mesh_;
-}
+inline const Foam::fvMesh& Foam::cloudSolution::mesh() const { return mesh_; }
 
 
 inline const Foam::dictionary& Foam::cloudSolution::dict() const
@@ -71,22 +68,13 @@ inline Foam::label Foam::cloudSolution::calcFrequency() const
 }
 
 
-inline Foam::scalar Foam::cloudSolution::maxCo() const
-{
-    return maxCo_;
-}
+inline Foam::scalar Foam::cloudSolution::maxCo() const { return maxCo_; }
 
 
-inline Foam::label Foam::cloudSolution::iter() const
-{
-    return iter_;
-}
+inline Foam::label Foam::cloudSolution::iter() const { return iter_; }
 
 
-inline Foam::label Foam::cloudSolution::nextIter()
-{
-    return ++iter_;
-}
+inline Foam::label Foam::cloudSolution::nextIter() { return ++iter_; }
 
 
 inline Foam::scalar Foam::cloudSolution::trackTime() const
@@ -95,10 +83,7 @@ inline Foam::scalar Foam::cloudSolution::trackTime() const
 }
 
 
-inline Foam::Switch& Foam::cloudSolution::coupled()
-{
-    return coupled_;
-}
+inline Foam::Switch& Foam::cloudSolution::coupled() { return coupled_; }
 
 
 inline const Foam::Switch Foam::cloudSolution::coupled() const

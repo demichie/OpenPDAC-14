@@ -51,29 +51,22 @@ namespace virtualMassModels
                     Class dispersedVirtualMassModel Declaration
 \*---------------------------------------------------------------------------*/
 
-class dispersedVirtualMassModel
-:
-    public virtualMassModel
+class dispersedVirtualMassModel : public virtualMassModel
 {
 protected:
-
     // Protected data
 
-        //- Interface
-        const dispersedPhaseInterface interface_;
+    //- Interface
+    const dispersedPhaseInterface interface_;
 
 
 public:
-
     // Constructors
 
-        // Construct from a dictionary and an interface
-        dispersedVirtualMassModel
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    // Construct from a dictionary and an interface
+    dispersedVirtualMassModel(const dictionary& dict,
+                              const phaseInterface& interface,
+                              const bool registerObject);
 
 
     //- Destructor
@@ -82,20 +75,20 @@ public:
 
     // Member Functions
 
-        //- Return the virtual mass coefficient
-        virtual tmp<volScalarField> Cvm() const = 0;
+    //- Return the virtual mass coefficient
+    virtual tmp<volScalarField> Cvm() const = 0;
 
-        //- Return the phase-intensive virtual mass coefficient Ki
-        //  used in the momentum equation
-        //    ddt(alpha1*rho1*U1) + ... = ... alphad*K*(DU1_Dt - DU2_Dt)
-        //    ddt(alpha2*rho2*U2) + ... = ... alphad*K*(DU1_Dt - DU2_Dt)
-        virtual tmp<volScalarField> Ki() const;
+    //- Return the phase-intensive virtual mass coefficient Ki
+    //  used in the momentum equation
+    //    ddt(alpha1*rho1*U1) + ... = ... alphad*K*(DU1_Dt - DU2_Dt)
+    //    ddt(alpha2*rho2*U2) + ... = ... alphad*K*(DU1_Dt - DU2_Dt)
+    virtual tmp<volScalarField> Ki() const;
 
-        //- Return the virtual mass coefficient K
-        //  used in the momentum equation
-        //    ddt(alpha1*rho1*U1) + ... = ... K*(DU1_Dt - DU2_Dt)
-        //    ddt(alpha2*rho2*U2) + ... = ... K*(DU1_Dt - DU2_Dt)
-        virtual tmp<volScalarField> K() const;
+    //- Return the virtual mass coefficient K
+    //  used in the momentum equation
+    //    ddt(alpha1*rho1*U1) + ... = ... K*(DU1_Dt - DU2_Dt)
+    //    ddt(alpha2*rho2*U2) + ... = ... K*(DU1_Dt - DU2_Dt)
+    virtual tmp<volScalarField> K() const;
 };
 
 

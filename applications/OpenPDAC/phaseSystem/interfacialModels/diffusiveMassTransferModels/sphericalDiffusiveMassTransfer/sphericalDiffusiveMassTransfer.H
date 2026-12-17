@@ -49,30 +49,24 @@ namespace diffusiveMassTransferModels
                Class sphericalDiffusiveMassTransfer Declaration
 \*---------------------------------------------------------------------------*/
 
-class sphericalDiffusiveMassTransfer
-:
-    public diffusiveMassTransferModel
+class sphericalDiffusiveMassTransfer : public diffusiveMassTransferModel
 {
     // Private Data
 
-        //- Interface
-        const dispersedPhaseInterface interface_;
+    //- Interface
+    const dispersedPhaseInterface interface_;
 
 
 public:
-
     //- Runtime type information
     TypeName("spherical");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        sphericalDiffusiveMassTransfer
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    sphericalDiffusiveMassTransfer(const dictionary& dict,
+                                   const phaseInterface& interface);
 
 
     //- Destructor
@@ -81,8 +75,8 @@ public:
 
     // Member Functions
 
-        //- The implicit mass transfer coefficient
-        virtual tmp<volScalarField> K() const;
+    //- The implicit mass transfer coefficient
+    virtual tmp<volScalarField> K() const;
 };
 
 

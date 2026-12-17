@@ -47,47 +47,35 @@ namespace Foam
                     Class dispersedPhaseInterface Declaration
 \*---------------------------------------------------------------------------*/
 
-class dispersedPhaseInterface
-:
-    virtual public phaseInterface
+class dispersedPhaseInterface : virtual public phaseInterface
 {
 private:
-
     // Private Data
 
-        //- Dispersed phase
-        const phaseModel& dispersed_;
+    //- Dispersed phase
+    const phaseModel& dispersed_;
 
 
 protected:
-
     // Protected Member Functions
 
-        //- Return true if the phase interfaces are the same
-        virtual bool same(const phaseInterface& interface, bool strict) const;
+    //- Return true if the phase interfaces are the same
+    virtual bool same(const phaseInterface& interface, bool strict) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("dispersedPhaseInterface");
 
 
     // Constructors
 
-        //- Construct from phases
-        dispersedPhaseInterface
-        (
-            const phaseModel& dispersed,
-            const phaseModel& continuous
-        );
+    //- Construct from phases
+    dispersedPhaseInterface(const phaseModel& dispersed,
+                            const phaseModel& continuous);
 
-        //- Construct from fluid and name
-        dispersedPhaseInterface
-        (
-            const phaseSystem& fluid,
-            const word& name
-        );
+    //- Construct from fluid and name
+    dispersedPhaseInterface(const phaseSystem& fluid, const word& name);
 
 
     //- Destructor
@@ -96,54 +84,51 @@ public:
 
     // Static Member Functions
 
-        //- Return the separator that delimits this interface's name
-        static word separator()
-        {
-            return "dispersedIn";
-        }
+    //- Return the separator that delimits this interface's name
+    static word separator() { return "dispersedIn"; }
 
 
     // Member Functions
 
-        //- Name
-        virtual word name() const;
+    //- Name
+    virtual word name() const;
 
 
-        // Access
+    // Access
 
-            //- Dispersed phase
-            const phaseModel& dispersed() const;
+    //- Dispersed phase
+    const phaseModel& dispersed() const;
 
-            //- Continuous phase
-            const phaseModel& continuous() const;
+    //- Continuous phase
+    const phaseModel& continuous() const;
 
-            //- Return the sign. +1 if the dispersed phase is first. -1 if the
-            //  continuous phase is first.
-            scalar sign() const;
+    //- Return the sign. +1 if the dispersed phase is first. -1 if the
+    //  continuous phase is first.
+    scalar sign() const;
 
 
-        // Properties
+    // Properties
 
-            //- Relative velocity
-            tmp<volVectorField> Ur() const;
+    //- Relative velocity
+    tmp<volVectorField> Ur() const;
 
-            //- Reynolds number
-            tmp<volScalarField> Re() const;
+    //- Reynolds number
+    tmp<volScalarField> Re() const;
 
-            //- Prandtl number
-            tmp<volScalarField> Pr() const;
+    //- Prandtl number
+    tmp<volScalarField> Pr() const;
 
-            //- Eotvos number
-            tmp<volScalarField> Eo() const;
+    //- Eotvos number
+    tmp<volScalarField> Eo() const;
 
-            //- Eotvos number for given diameter
-            tmp<volScalarField> Eo(const volScalarField& d) const;
+    //- Eotvos number for given diameter
+    tmp<volScalarField> Eo(const volScalarField& d) const;
 
-            //- Morton Number
-            tmp<volScalarField> Mo() const;
+    //- Morton Number
+    tmp<volScalarField> Mo() const;
 
-            //- Takahashi Number
-            tmp<volScalarField> Ta() const;
+    //- Takahashi Number
+    tmp<volScalarField> Ta() const;
 };
 
 

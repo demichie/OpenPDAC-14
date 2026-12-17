@@ -29,15 +29,11 @@ License
 
 template<class CloudType>
 Foam::autoPtr<Foam::CollisionModel<CloudType>>
-Foam::CollisionModel<CloudType>::New
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::CollisionModel<CloudType>::New(const dictionary& dict, CloudType& owner)
 {
     const word modelType(dict.lookup("collisionModel"));
 
-    Info<< indentOrNl << "Selecting collision model " << modelType << endl;
+    Info << indentOrNl << "Selecting collision model " << modelType << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(modelType);
@@ -45,11 +41,9 @@ Foam::CollisionModel<CloudType>::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalErrorInFunction
-            << "Unknown collision model type "
-            << modelType << nl << nl
+            << "Unknown collision model type " << modelType << nl << nl
             << "Valid collision model types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+            << dictionaryConstructorTablePtr_->sortedToc() << exit(FatalError);
     }
 
     return autoPtr<CollisionModel<CloudType>>(cstrIter()(dict, owner));

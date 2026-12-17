@@ -31,59 +31,36 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::PatchFlowRateInjection<CloudType>::PatchFlowRateInjection
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    InjectionModel<CloudType>(dict, owner, modelName,typeName),
-    patchInjectionBase(owner.mesh(), this->typeDict().lookup("patchName")),
-    phiName_(this->typeDict().template lookupOrDefault<word>("phi", "phi")),
-    rhoName_(this->typeDict().template lookupOrDefault<word>("rho", "rho")),
-    duration_(this->readDuration(dict, owner)),
-    volumeRatio_
-    (
-        this->typeDict().found("concentration")
-     || this->typeDict().found("volumeRatio")
-      ? Function1<scalar>::New
-        (
-            this->typeDict().found("volumeRatio")
-          ? "volumeRatio"
-          : "concentration",
-            this->owner().time().userUnits(),
-            dimless,
-            this->typeDict()
-        )
-      : autoPtr<Function1<scalar>>()
-    ),
-    massRatio_
-    (
-        this->typeDict().found("massRatio")
-      ? Function1<scalar>::New
-        (
-            "massRatio",
-            this->owner().time().userUnits(),
-            dimless,
-            this->typeDict()
-        )
-      : autoPtr<Function1<scalar>>()
-    ),
-    parcelConcentration_
-    (
-        this->typeDict().template lookup<scalar>("parcelConcentration")
-    ),
-    sizeDistribution_
-    (
-        distribution::New
-        (
-            dimLength,
-            this->typeDict().subDict("sizeDistribution"),
-            this->sizeSampleQ(),
-            owner.rndGen().generator()
-        )
-    )
+Foam::PatchFlowRateInjection<CloudType>::PatchFlowRateInjection(
+    const dictionary& dict, CloudType& owner, const word& modelName)
+: InjectionModel<CloudType>(dict, owner, modelName, typeName),
+  patchInjectionBase(owner.mesh(), this->typeDict().lookup("patchName")),
+  phiName_(this->typeDict().template lookupOrDefault<word>("phi", "phi")),
+  rhoName_(this->typeDict().template lookupOrDefault<word>("rho", "rho")),
+  duration_(this->readDuration(dict, owner)),
+  volumeRatio_(
+      this->typeDict().found("concentration")
+              || this->typeDict().found("volumeRatio")
+          ? Function1<scalar>::New(this->typeDict().found("volumeRatio")
+                                       ? "volumeRatio"
+                                       : "concentration",
+                                   this->owner().time().userUnits(),
+                                   dimless,
+                                   this->typeDict())
+          : autoPtr<Function1<scalar>>()),
+  massRatio_(this->typeDict().found("massRatio")
+                 ? Function1<scalar>::New("massRatio",
+                                          this->owner().time().userUnits(),
+                                          dimless,
+                                          this->typeDict())
+                 : autoPtr<Function1<scalar>>()),
+  parcelConcentration_(
+      this->typeDict().template lookup<scalar>("parcelConcentration")),
+  sizeDistribution_(
+      distribution::New(dimLength,
+                        this->typeDict().subDict("sizeDistribution"),
+                        this->sizeSampleQ(),
+                        owner.rndGen().generator()))
 {
     if (volumeRatio_.valid() && massRatio_.valid())
     {
@@ -97,35 +74,30 @@ Foam::PatchFlowRateInjection<CloudType>::PatchFlowRateInjection
     {
         FatalIOErrorInFunction(this->typeDict())
             << "keyword volumeRatio or massRatio is "
-            << "undefined in dictionary "
-            << this->typeDict().name() << exit(FatalIOError);
+            << "undefined in dictionary " << this->typeDict().name()
+            << exit(FatalIOError);
     }
 }
 
 
 template<class CloudType>
-Foam::PatchFlowRateInjection<CloudType>::PatchFlowRateInjection
-(
-    const PatchFlowRateInjection<CloudType>& im
-)
-:
-    InjectionModel<CloudType>(im),
-    patchInjectionBase(im),
-    phiName_(im.phiName_),
-    rhoName_(im.rhoName_),
-    duration_(im.duration_),
-    volumeRatio_(im.volumeRatio_, false),
-    massRatio_(im.massRatio_, false),
-    parcelConcentration_(im.parcelConcentration_),
-    sizeDistribution_(im.sizeDistribution_, false)
-{}
+Foam::PatchFlowRateInjection<CloudType>::PatchFlowRateInjection(
+    const PatchFlowRateInjection<CloudType>& im)
+: InjectionModel<CloudType>(im), patchInjectionBase(im), phiName_(im.phiName_),
+  rhoName_(im.rhoName_), duration_(im.duration_),
+  volumeRatio_(im.volumeRatio_, false), massRatio_(im.massRatio_, false),
+  parcelConcentration_(im.parcelConcentration_),
+  sizeDistribution_(im.sizeDistribution_, false)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::PatchFlowRateInjection<CloudType>::~PatchFlowRateInjection()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -147,7 +119,7 @@ Foam::scalar Foam::PatchFlowRateInjection<CloudType>::timeEnd() const
 template<class CloudType>
 Foam::scalar Foam::PatchFlowRateInjection<CloudType>::volumetricFlowRate() const
 {
-   const polyMesh& mesh = this->owner().mesh();
+    const polyMesh& mesh = this->owner().mesh();
 
     const surfaceScalarField& phi =
         mesh.lookupObject<surfaceScalarField>(phiName_);
@@ -160,11 +132,10 @@ Foam::scalar Foam::PatchFlowRateInjection<CloudType>::volumetricFlowRate() const
     }
     else
     {
-        const volScalarField& rho =
-            mesh.lookupObject<volScalarField>(rhoName_);
+        const volScalarField& rho = mesh.lookupObject<volScalarField>(rhoName_);
         const scalarField& rhop = rho.boundaryField()[patchId_];
 
-        flowRateIn = max(scalar(0), -sum(phip/rhop));
+        flowRateIn = max(scalar(0), -sum(phip / rhop));
     }
 
     reduce(flowRateIn, sumOp<scalar>());
@@ -176,7 +147,7 @@ Foam::scalar Foam::PatchFlowRateInjection<CloudType>::volumetricFlowRate() const
 template<class CloudType>
 Foam::scalar Foam::PatchFlowRateInjection<CloudType>::massFlowRate() const
 {
-   const polyMesh& mesh = this->owner().mesh();
+    const polyMesh& mesh = this->owner().mesh();
 
     const surfaceScalarField& phi =
         mesh.lookupObject<surfaceScalarField>(phiName_);
@@ -185,11 +156,10 @@ Foam::scalar Foam::PatchFlowRateInjection<CloudType>::massFlowRate() const
     scalar flowRateIn;
     if (phi.dimensions() == dimVolumetricFlux)
     {
-        const volScalarField& rho =
-            mesh.lookupObject<volScalarField>(rhoName_);
+        const volScalarField& rho = mesh.lookupObject<volScalarField>(rhoName_);
         const scalarField& rhop = rho.boundaryField()[patchId_];
 
-        flowRateIn = max(scalar(0), -sum(phip*rhop));
+        flowRateIn = max(scalar(0), -sum(phip * rhop));
     }
     else
     {
@@ -203,28 +173,22 @@ Foam::scalar Foam::PatchFlowRateInjection<CloudType>::massFlowRate() const
 
 
 template<class CloudType>
-Foam::scalar Foam::PatchFlowRateInjection<CloudType>::nParcelsToInject
-(
-    const scalar t0,
-    const scalar t1
-)
+Foam::scalar
+Foam::PatchFlowRateInjection<CloudType>::nParcelsToInject(const scalar t0,
+                                                          const scalar t1)
 {
     if (t1 >= 0 && t0 < duration_)
     {
-        const scalar tMid = (t0 + t1)/2;
+        const scalar tMid = (t0 + t1) / 2;
 
         const scalar volumeFlowRateToInject =
             volumeRatio_.valid()
-          ? volumeRatio_->value(tMid)
-           *volumetricFlowRate()
-          : massRatio_->value(tMid)
-           *massFlowRate()
-           /this->owner().constProps().rho0();
+                ? volumeRatio_->value(tMid) * volumetricFlowRate()
+                : massRatio_->value(tMid) * massFlowRate()
+                      / this->owner().constProps().rho0();
 
-        return
-            parcelConcentration_
-           *volumeFlowRateToInject
-           *(min(t1, duration_) - max(t0, 0));
+        return parcelConcentration_ * volumeFlowRateToInject
+             * (min(t1, duration_) - max(t0, 0));
     }
     else
     {
@@ -234,27 +198,21 @@ Foam::scalar Foam::PatchFlowRateInjection<CloudType>::nParcelsToInject
 
 
 template<class CloudType>
-Foam::scalar Foam::PatchFlowRateInjection<CloudType>::massToInject
-(
-    const scalar t0,
-    const scalar t1
-)
+Foam::scalar
+Foam::PatchFlowRateInjection<CloudType>::massToInject(const scalar t0,
+                                                      const scalar t1)
 {
     if (t1 >= 0 && t0 < duration_)
     {
-        const scalar tMid = (t0 + t1)/2;
+        const scalar tMid = (t0 + t1) / 2;
 
         const scalar massFlowRateToInject =
             volumeRatio_.valid()
-          ? volumeRatio_->value(tMid)
-           *volumetricFlowRate()
-           *this->owner().constProps().rho0()
-          : massRatio_->value(tMid)
-           *massFlowRate();
+                ? volumeRatio_->value(tMid) * volumetricFlowRate()
+                      * this->owner().constProps().rho0()
+                : massRatio_->value(tMid) * massFlowRate();
 
-        return
-            massFlowRateToInject
-           *(min(t1, duration_) - max(t0, 0));
+        return massFlowRateToInject * (min(t1, duration_) - max(t0, 0));
     }
     else
     {
@@ -264,8 +222,7 @@ Foam::scalar Foam::PatchFlowRateInjection<CloudType>::massToInject
 
 
 template<class CloudType>
-void Foam::PatchFlowRateInjection<CloudType>::setPositionAndCell
-(
+void Foam::PatchFlowRateInjection<CloudType>::setPositionAndCell(
     const meshSearch&,
     const label,
     const label,
@@ -274,31 +231,25 @@ void Foam::PatchFlowRateInjection<CloudType>::setPositionAndCell
     label& celli,
     label& tetFacei,
     label& tetPti,
-    label& facei
-)
+    label& facei)
 {
-    patchInjectionBase::setPositionAndCell
-    (
-        this->owner().mesh(),
-        this->owner().rndGen(),
-        coordinates,
-        celli,
-        tetFacei,
-        tetPti,
-        facei
-    );
+    patchInjectionBase::setPositionAndCell(this->owner().mesh(),
+                                           this->owner().rndGen(),
+                                           coordinates,
+                                           celli,
+                                           tetFacei,
+                                           tetPti,
+                                           facei);
 }
 
 
 template<class CloudType>
-void Foam::PatchFlowRateInjection<CloudType>::setProperties
-(
+void Foam::PatchFlowRateInjection<CloudType>::setProperties(
     const label,
     const label,
     const scalar,
     typename CloudType::parcelType::trackingData& td,
-    typename CloudType::parcelType& parcel
-)
+    typename CloudType::parcelType& parcel)
 {
     // Set particle velocity to carrier velocity
     parcel.U() = this->owner().U()[parcel.cell()];

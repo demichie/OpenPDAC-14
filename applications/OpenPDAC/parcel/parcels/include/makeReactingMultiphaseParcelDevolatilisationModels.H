@@ -39,11 +39,7 @@ License
     makeDevolatilisationModel(CloudType);                                      \
     makeDevolatilisationModelType(ConstantRateDevolatilisation, CloudType);    \
     makeDevolatilisationModelType(NoDevolatilisation, CloudType);              \
-    makeDevolatilisationModelType                                              \
-    (                                                                          \
-        SingleKineticRateDevolatilisation,                                     \
-        CloudType                                                              \
-    );
+    makeDevolatilisationModelType(SingleKineticRateDevolatilisation, CloudType);
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

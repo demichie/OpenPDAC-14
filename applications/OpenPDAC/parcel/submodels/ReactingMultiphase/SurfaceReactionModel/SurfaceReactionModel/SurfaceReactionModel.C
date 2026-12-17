@@ -28,54 +28,41 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::SurfaceReactionModel<CloudType>::SurfaceReactionModel
-(
-    CloudType& owner
-)
-:
-    CloudSubModelBase<CloudType>(owner),
-    dMass_(0.0)
-{}
+Foam::SurfaceReactionModel<CloudType>::SurfaceReactionModel(CloudType& owner)
+: CloudSubModelBase<CloudType>(owner), dMass_(0.0)
+{
+}
 
 
 template<class CloudType>
-Foam::SurfaceReactionModel<CloudType>::SurfaceReactionModel
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& type
-)
-:
-    CloudSubModelBase<CloudType>(owner, dict, typeName, type),
-    dMass_(0.0)
-{}
+Foam::SurfaceReactionModel<CloudType>::SurfaceReactionModel(
+    const dictionary& dict, CloudType& owner, const word& type)
+: CloudSubModelBase<CloudType>(owner, dict, typeName, type), dMass_(0.0)
+{
+}
 
 
 template<class CloudType>
-Foam::SurfaceReactionModel<CloudType>::SurfaceReactionModel
-(
-    const SurfaceReactionModel<CloudType>& srm
-)
-:
-    CloudSubModelBase<CloudType>(srm),
-    dMass_(srm.dMass_)
-{}
+Foam::SurfaceReactionModel<CloudType>::SurfaceReactionModel(
+    const SurfaceReactionModel<CloudType>& srm)
+: CloudSubModelBase<CloudType>(srm), dMass_(srm.dMass_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::SurfaceReactionModel<CloudType>::~SurfaceReactionModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::SurfaceReactionModel<CloudType>::addToSurfaceReactionMass
-(
-    const scalar dMass
-)
+void Foam::SurfaceReactionModel<CloudType>::addToSurfaceReactionMass(
+    const scalar dMass)
 {
     dMass_ += dMass;
 }
@@ -87,7 +74,7 @@ void Foam::SurfaceReactionModel<CloudType>::info(Ostream& os)
     const scalar mass0 = this->template getBaseProperty<scalar>("mass");
     const scalar massTotal = mass0 + returnReduce(dMass_, sumOp<scalar>());
 
-    Info<< "    Mass transfer surface reaction  = " << massTotal << nl;
+    Info << "    Mass transfer surface reaction  = " << massTotal << nl;
 
     if (this->writeTime())
     {

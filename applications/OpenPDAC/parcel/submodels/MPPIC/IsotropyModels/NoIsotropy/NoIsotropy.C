@@ -28,38 +28,35 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::IsotropyModels::NoIsotropy<CloudType>::NoIsotropy
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    IsotropyModel<CloudType>(owner)
-{}
+Foam::IsotropyModels::NoIsotropy<CloudType>::NoIsotropy(const dictionary& dict,
+                                                        CloudType& owner)
+: IsotropyModel<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::IsotropyModels::NoIsotropy<CloudType>::NoIsotropy
-(
-    const NoIsotropy<CloudType>& cm
-)
-:
-    IsotropyModel<CloudType>(cm)
-{}
+Foam::IsotropyModels::NoIsotropy<CloudType>::NoIsotropy(
+    const NoIsotropy<CloudType>& cm)
+: IsotropyModel<CloudType>(cm)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::IsotropyModels::NoIsotropy<CloudType>::~NoIsotropy()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
 void Foam::IsotropyModels::NoIsotropy<CloudType>::calculate()
-{}
+{
+}
 
 
 // ************************************************************************* //

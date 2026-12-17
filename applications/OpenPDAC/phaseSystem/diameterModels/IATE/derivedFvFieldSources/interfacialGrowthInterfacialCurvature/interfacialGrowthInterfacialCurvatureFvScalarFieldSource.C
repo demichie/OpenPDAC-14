@@ -30,42 +30,35 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::interfacialGrowthInterfacialCurvatureFvScalarFieldSource::
-interfacialGrowthInterfacialCurvatureFvScalarFieldSource
-(
-    const DimensionedField<scalar, fvMesh>& iF,
-    const dictionary& dict
-)
-:
-    fvScalarFieldSource(iF, dict)
-{}
+    interfacialGrowthInterfacialCurvatureFvScalarFieldSource(
+        const DimensionedField<scalar, fvMesh>& iF, const dictionary& dict)
+: fvScalarFieldSource(iF, dict)
+{
+}
 
 
 Foam::interfacialGrowthInterfacialCurvatureFvScalarFieldSource::
-interfacialGrowthInterfacialCurvatureFvScalarFieldSource
-(
-    const interfacialGrowthInterfacialCurvatureFvScalarFieldSource& field,
-    const DimensionedField<scalar, fvMesh>& iF
-)
-:
-    fvScalarFieldSource(field, iF)
-{}
+    interfacialGrowthInterfacialCurvatureFvScalarFieldSource(
+        const interfacialGrowthInterfacialCurvatureFvScalarFieldSource& field,
+        const DimensionedField<scalar, fvMesh>& iF)
+: fvScalarFieldSource(field, iF)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 Foam::interfacialGrowthInterfacialCurvatureFvScalarFieldSource::
-~interfacialGrowthInterfacialCurvatureFvScalarFieldSource()
-{}
+    ~interfacialGrowthInterfacialCurvatureFvScalarFieldSource()
+{
+}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::DimensionedField<Foam::scalar, Foam::fvMesh>>
-Foam::interfacialGrowthInterfacialCurvatureFvScalarFieldSource::sourceValue
-(
-    const fvSource& model,
-    const DimensionedField<scalar, fvMesh>& source
-) const
+Foam::interfacialGrowthInterfacialCurvatureFvScalarFieldSource::sourceValue(
+    const fvSource& model, const DimensionedField<scalar, fvMesh>& source) const
 {
     NotImplemented;
     return tmp<DimensionedField<scalar, fvMesh>>(nullptr);
@@ -73,31 +66,23 @@ Foam::interfacialGrowthInterfacialCurvatureFvScalarFieldSource::sourceValue
 
 
 Foam::tmp<Foam::DimensionedField<Foam::scalar, Foam::fvMesh>>
-Foam::interfacialGrowthInterfacialCurvatureFvScalarFieldSource::internalCoeff
-(
-    const fvSource& model,
-    const DimensionedField<scalar, fvMesh>& source
-) const
+Foam::interfacialGrowthInterfacialCurvatureFvScalarFieldSource::internalCoeff(
+    const fvSource& model, const DimensionedField<scalar, fvMesh>& source) const
 {
-    return - pos0(source)/3;
+    return -pos0(source) / 3;
 }
 
 
 Foam::tmp<Foam::DimensionedField<Foam::scalar, Foam::fvMesh>>
-Foam::interfacialGrowthInterfacialCurvatureFvScalarFieldSource::sourceCoeff
-(
-    const fvSource& model,
-    const DimensionedField<scalar, fvMesh>& source
-) const
+Foam::interfacialGrowthInterfacialCurvatureFvScalarFieldSource::sourceCoeff(
+    const fvSource& model, const DimensionedField<scalar, fvMesh>& source) const
 {
-    return - neg(source)*this->internalField()/3;
+    return -neg(source) * this->internalField() / 3;
 }
 
 
-void Foam::interfacialGrowthInterfacialCurvatureFvScalarFieldSource::write
-(
-    Ostream& os
-) const
+void Foam::interfacialGrowthInterfacialCurvatureFvScalarFieldSource::write(
+    Ostream& os) const
 {
     fvScalarFieldSource::write(os);
 }
@@ -107,11 +92,8 @@ void Foam::interfacialGrowthInterfacialCurvatureFvScalarFieldSource::write
 
 namespace Foam
 {
-    makeTypeFieldSource
-    (
-        fvScalarFieldSource,
-        interfacialGrowthInterfacialCurvatureFvScalarFieldSource
-    );
+makeTypeFieldSource(fvScalarFieldSource,
+                    interfacialGrowthInterfacialCurvatureFvScalarFieldSource);
 }
 
 // ************************************************************************* //

@@ -27,16 +27,14 @@ License
 
 // * * * * * * * * * * * * * * * * Selector  * * * * * * * * * * * * * * * * //
 
-Foam::autoPtr<Foam::wallDampingModel> Foam::wallDampingModel::New
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
+Foam::autoPtr<Foam::wallDampingModel>
+Foam::wallDampingModel::New(const dictionary& dict,
+                            const phaseInterface& interface)
 {
     const word wallDampingModelType(dict.lookup("type"));
 
-    Info<< indentOrNl << "Selecting " << typeName << ' '
-        << wallDampingModelType << endl;
+    Info << indentOrNl << "Selecting " << typeName << ' '
+         << wallDampingModelType << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(wallDampingModelType);
@@ -44,8 +42,8 @@ Foam::autoPtr<Foam::wallDampingModel> Foam::wallDampingModel::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalIOErrorInFunction(dict)
-            << "Unknown wallDampingModel type "
-            << wallDampingModelType << endl << endl
+            << "Unknown wallDampingModel type " << wallDampingModelType << endl
+            << endl
             << "Valid wallDampingModel types are : " << endl
             << dictionaryConstructorTablePtr_->sortedToc()
             << exit(FatalIOError);

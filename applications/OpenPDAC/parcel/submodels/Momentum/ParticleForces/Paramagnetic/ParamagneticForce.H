@@ -51,49 +51,41 @@ class fvMesh;
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class ParamagneticForce
-:
-    public ParticleForce<CloudType>
+class ParamagneticForce : public ParticleForce<CloudType>
 {
     // Private Data
 
-        //- Name of paramagnetic field strength field - default = "HdotGradH"
-        const word HdotGradHName_;
+    //- Name of paramagnetic field strength field - default = "HdotGradH"
+    const word HdotGradHName_;
 
-        //- HdotGradH interpolator
-        const interpolation<vector>* HdotGradHInterpPtr_;
+    //- HdotGradH interpolator
+    const interpolation<vector>* HdotGradHInterpPtr_;
 
-        //- Magnetic susceptibility of particle
-        const scalar magneticSusceptibility_;
+    //- Magnetic susceptibility of particle
+    const scalar magneticSusceptibility_;
 
 
 public:
-
     //- Runtime type information
     TypeName("paramagnetic");
 
 
     // Constructors
 
-        //- Construct from mesh
-        ParamagneticForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict
-        );
+    //- Construct from mesh
+    ParamagneticForce(CloudType& owner,
+                      const fvMesh& mesh,
+                      const dictionary& dict);
 
-        //- Construct copy
-        ParamagneticForce(const ParamagneticForce& gf);
+    //- Construct copy
+    ParamagneticForce(const ParamagneticForce& gf);
 
-        //- Construct and return a clone
-        virtual autoPtr<ParticleForce<CloudType>> clone() const
-        {
-            return autoPtr<ParticleForce<CloudType>>
-            (
-                new ParamagneticForce<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<ParticleForce<CloudType>> clone() const
+    {
+        return autoPtr<ParticleForce<CloudType>>(
+            new ParamagneticForce<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -102,30 +94,28 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return the name of paramagnetic field strength field
-            const word& HdotGradHName() const;
+    //- Return the name of paramagnetic field strength field
+    const word& HdotGradHName() const;
 
-            //- Return the magnetic susceptibility of particle
-            scalar magneticSusceptibility() const;
+    //- Return the magnetic susceptibility of particle
+    scalar magneticSusceptibility() const;
 
 
-        // Evaluation
+    // Evaluation
 
-            //- Cache fields
-            virtual void cacheFields(const bool store);
+    //- Cache fields
+    virtual void cacheFields(const bool store);
 
-            //- Calculate the non-coupled force
-            virtual forceSuSp calcNonCoupled
-            (
-                const typename CloudType::parcelType& p,
-                const typename CloudType::parcelType::trackingData& td,
-                const scalar dt,
-                const scalar mass,
-                const scalar Re,
-                const scalar muc
-            ) const;
+    //- Calculate the non-coupled force
+    virtual forceSuSp
+    calcNonCoupled(const typename CloudType::parcelType& p,
+                   const typename CloudType::parcelType::trackingData& td,
+                   const scalar dt,
+                   const scalar mass,
+                   const scalar Re,
+                   const scalar muc) const;
 };
 
 
@@ -138,7 +128,7 @@ public:
 #include "ParamagneticForceI.H"
 
 #ifdef NoRepository
-    #include "ParamagneticForce.C"
+#include "ParamagneticForce.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -50,24 +50,17 @@ namespace swarmCorrections
                            Class noSwarm Declaration
 \*---------------------------------------------------------------------------*/
 
-class noSwarm
-:
-    public swarmCorrection
+class noSwarm : public swarmCorrection
 {
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        noSwarm
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    noSwarm(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -76,8 +69,8 @@ public:
 
     // Member Functions
 
-        //- Swarm correction coefficient
-        tmp<volScalarField> Cs() const;
+    //- Swarm correction coefficient
+    tmp<volScalarField> Cs() const;
 };
 
 

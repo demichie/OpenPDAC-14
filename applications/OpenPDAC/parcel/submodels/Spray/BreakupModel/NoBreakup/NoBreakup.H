@@ -43,32 +43,27 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class NoBreakup
-:
-    public BreakupModel<CloudType>
+class NoBreakup : public BreakupModel<CloudType>
 {
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        NoBreakup(const dictionary&, CloudType&);
+    //- Construct from dictionary
+    NoBreakup(const dictionary&, CloudType&);
 
-        //- Construct copy
-        NoBreakup(const NoBreakup<CloudType>& bum);
+    //- Construct copy
+    NoBreakup(const NoBreakup<CloudType>& bum);
 
-        //- Construct and return a clone
-        virtual autoPtr<BreakupModel<CloudType>> clone() const
-        {
-            return autoPtr<BreakupModel<CloudType>>
-            (
-                new NoBreakup<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<BreakupModel<CloudType>> clone() const
+    {
+        return autoPtr<BreakupModel<CloudType>>(
+            new NoBreakup<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -77,32 +72,29 @@ public:
 
     // Member Functions
 
-        //- Update the parcel properties
-        virtual bool update
-        (
-            const scalar dt,
-            const vector& g,
-            scalar& d,
-            scalar& tc,
-            scalar& ms,
-            scalar& nParticle,
-            scalar& KHindex,
-            scalar& y,
-            scalar& yDot,
-            const scalar d0,
-            const scalar rho,
-            const scalar mu,
-            const scalar sigma,
-            const vector& U,
-            const scalar rhoc,
-            const scalar muc,
-            const vector& Urel,
-            const scalar Urmag,
-            const scalar tMom,
-            const label injectori,
-            scalar& dChild,
-            scalar& massChild
-        );
+    //- Update the parcel properties
+    virtual bool update(const scalar dt,
+                        const vector& g,
+                        scalar& d,
+                        scalar& tc,
+                        scalar& ms,
+                        scalar& nParticle,
+                        scalar& KHindex,
+                        scalar& y,
+                        scalar& yDot,
+                        const scalar d0,
+                        const scalar rho,
+                        const scalar mu,
+                        const scalar sigma,
+                        const vector& U,
+                        const scalar rhoc,
+                        const scalar muc,
+                        const vector& Urel,
+                        const scalar Urmag,
+                        const scalar tMom,
+                        const label injectori,
+                        scalar& dChild,
+                        scalar& massChild);
 };
 
 
@@ -113,7 +105,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "NoBreakup.C"
+#include "NoBreakup.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

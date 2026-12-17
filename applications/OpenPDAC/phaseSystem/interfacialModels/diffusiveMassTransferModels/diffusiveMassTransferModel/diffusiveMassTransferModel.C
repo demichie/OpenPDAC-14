@@ -29,28 +29,14 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(diffusiveMassTransferModel, 0);
-    defineBlendedInterfacialModelTypeNameAndDebug
-    (
-        diffusiveMassTransferModel,
-        0
-    );
-    defineSidedInterfacialModelTypeNameAndDebug
-    (
-        blendedDiffusiveMassTransferModel,
-        0
-    );
-    defineSidedInterfacialModelTypeNameAndDebug
-    (
-        diffusiveMassTransferModel,
-        0
-    );
-    defineBlendedInterfacialModelTypeNameAndDebug
-    (
-        sidedDiffusiveMassTransferModel,
-        0
-    );
-    defineRunTimeSelectionTable(diffusiveMassTransferModel, dictionary);
+defineTypeNameAndDebug(diffusiveMassTransferModel, 0);
+defineBlendedInterfacialModelTypeNameAndDebug(diffusiveMassTransferModel, 0);
+defineSidedInterfacialModelTypeNameAndDebug(blendedDiffusiveMassTransferModel,
+                                            0);
+defineSidedInterfacialModelTypeNameAndDebug(diffusiveMassTransferModel, 0);
+defineBlendedInterfacialModelTypeNameAndDebug(sidedDiffusiveMassTransferModel,
+                                              0);
+defineRunTimeSelectionTable(diffusiveMassTransferModel, dictionary);
 }
 
 const Foam::dimensionSet Foam::diffusiveMassTransferModel::dimK(0, -2, 0, 0, 0);
@@ -58,18 +44,15 @@ const Foam::dimensionSet Foam::diffusiveMassTransferModel::dimK(0, -2, 0, 0, 0);
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::diffusiveMassTransferModel::diffusiveMassTransferModel
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-{}
+Foam::diffusiveMassTransferModel::diffusiveMassTransferModel(
+    const dictionary& dict, const phaseInterface& interface)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::diffusiveMassTransferModel::~diffusiveMassTransferModel()
-{}
+Foam::diffusiveMassTransferModel::~diffusiveMassTransferModel() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -77,13 +60,8 @@ Foam::diffusiveMassTransferModel::~diffusiveMassTransferModel()
 Foam::tmp<Foam::volScalarField>
 Foam::blendedDiffusiveMassTransferModel::K() const
 {
-    return
-        evaluate
-        (
-            &diffusiveMassTransferModel::K,
-            "K",
-            diffusiveMassTransferModel::dimK
-        );
+    return evaluate(
+        &diffusiveMassTransferModel::K, "K", diffusiveMassTransferModel::dimK);
 }
 
 
@@ -95,19 +73,14 @@ Foam::sidedDiffusiveMassTransferModel::KinThe(const phaseModel& phase) const
 
 
 Foam::tmp<Foam::volScalarField>
-Foam::blendedSidedDiffusiveMassTransferModel::KinThe
-(
-    const phaseModel& phase
-) const
+Foam::blendedSidedDiffusiveMassTransferModel::KinThe(
+    const phaseModel& phase) const
 {
-    return
-        evaluate<scalar, fvMesh, const phaseModel&>
-        (
-            &sidedDiffusiveMassTransferModel::KinThe,
-            "K",
-            diffusiveMassTransferModel::dimK,
-            phase
-        );
+    return evaluate<scalar, fvMesh, const phaseModel&>(
+        &sidedDiffusiveMassTransferModel::KinThe,
+        "K",
+        diffusiveMassTransferModel::dimK,
+        phase);
 }
 
 

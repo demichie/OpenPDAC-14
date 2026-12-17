@@ -58,34 +58,28 @@ namespace dragModels
                      Class GidaspowErgunWenYu Declaration
 \*---------------------------------------------------------------------------*/
 
-class GidaspowErgunWenYu
-:
-    public dispersedDragModel
+class GidaspowErgunWenYu : public dispersedDragModel
 {
     // Private Data
 
-        //- Ergun drag model
-        Ergun Ergun_;
+    //- Ergun drag model
+    Ergun Ergun_;
 
-        //- Wen Yu drag model
-        WenYu WenYu_;
+    //- Wen Yu drag model
+    WenYu WenYu_;
 
 
 public:
-
     //- Runtime type information
     TypeName("GidaspowErgunWenYu");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        GidaspowErgunWenYu
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    //- Construct from a dictionary and an interface
+    GidaspowErgunWenYu(const dictionary& dict,
+                       const phaseInterface& interface,
+                       const bool registerObject);
 
 
     //- Destructor
@@ -94,8 +88,8 @@ public:
 
     // Member Functions
 
-        //- Drag coefficient
-        virtual tmp<volScalarField> CdRe() const;
+    //- Drag coefficient
+    virtual tmp<volScalarField> CdRe() const;
 };
 
 

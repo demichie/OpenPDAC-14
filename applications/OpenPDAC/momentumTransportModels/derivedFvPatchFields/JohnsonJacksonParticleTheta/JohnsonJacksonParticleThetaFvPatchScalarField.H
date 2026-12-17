@@ -63,91 +63,74 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 class JohnsonJacksonParticleThetaFvPatchScalarField
-:
-    public mixedFvPatchScalarField
+: public mixedFvPatchScalarField
 {
     // Private Data
 
-        //- Particle-wall restitution coefficient
-        const scalar restitutionCoefficient_;
+    //- Particle-wall restitution coefficient
+    const scalar restitutionCoefficient_;
 
-        //- Specularity coefficient
-        scalar specularityCoefficient_;
+    //- Specularity coefficient
+    scalar specularityCoefficient_;
 
-        // Only allocated for the optional local wall-power audit.
-        scalarField input_, loss_, mechanical_, conductivity_;
-
+    // Only allocated for the optional local wall-power audit.
+    scalarField input_, loss_, mechanical_, conductivity_;
 
 
 public:
-
     //- Runtime type information
     TypeName("JohnsonJacksonParticleTheta");
 
 
     // Constructors
 
-        //- Construct from patch, internal field and dictionary
-        JohnsonJacksonParticleThetaFvPatchScalarField
-        (
-            const fvPatch&,
-            const DimensionedField<scalar, fvMesh>&,
-            const dictionary&
-        );
+    //- Construct from patch, internal field and dictionary
+    JohnsonJacksonParticleThetaFvPatchScalarField(
+        const fvPatch&,
+        const DimensionedField<scalar, fvMesh>&,
+        const dictionary&);
 
-        //- Construct by mapping onto a new patch
-        JohnsonJacksonParticleThetaFvPatchScalarField
-        (
-            const JohnsonJacksonParticleThetaFvPatchScalarField&,
-            const fvPatch&,
-            const DimensionedField<scalar, fvMesh>&,
-            const fieldMapper&
-        );
+    //- Construct by mapping onto a new patch
+    JohnsonJacksonParticleThetaFvPatchScalarField(
+        const JohnsonJacksonParticleThetaFvPatchScalarField&,
+        const fvPatch&,
+        const DimensionedField<scalar, fvMesh>&,
+        const fieldMapper&);
 
-        //- Disallow copy without setting internal field reference
-        JohnsonJacksonParticleThetaFvPatchScalarField
-        (
-            const JohnsonJacksonParticleThetaFvPatchScalarField&
-        ) = delete;
+    //- Disallow copy without setting internal field reference
+    JohnsonJacksonParticleThetaFvPatchScalarField(
+        const JohnsonJacksonParticleThetaFvPatchScalarField&) = delete;
 
-        //- Copy constructor setting internal field reference
-        JohnsonJacksonParticleThetaFvPatchScalarField
-        (
-            const JohnsonJacksonParticleThetaFvPatchScalarField&,
-            const DimensionedField<scalar, fvMesh>&
-        );
+    //- Copy constructor setting internal field reference
+    JohnsonJacksonParticleThetaFvPatchScalarField(
+        const JohnsonJacksonParticleThetaFvPatchScalarField&,
+        const DimensionedField<scalar, fvMesh>&);
 
-        //- Construct and return a clone setting internal field reference
-        virtual tmp<fvPatchScalarField> clone
-        (
-            const DimensionedField<scalar, fvMesh>& iF
-        ) const
-        {
-            return tmp<fvPatchScalarField>
-            (
-                new JohnsonJacksonParticleThetaFvPatchScalarField(*this, iF)
-            );
-        }
+    //- Construct and return a clone setting internal field reference
+    virtual tmp<fvPatchScalarField>
+    clone(const DimensionedField<scalar, fvMesh>& iF) const
+    {
+        return tmp<fvPatchScalarField>(
+            new JohnsonJacksonParticleThetaFvPatchScalarField(*this, iF));
+    }
 
 
     // Member Functions
 
-        virtual void evaluate
-        (
-            const Pstream::commsTypes = Pstream::commsTypes::blocking
-        );
+    virtual void
+    evaluate(const Pstream::commsTypes = Pstream::commsTypes::blocking);
 
-        //- Update the coefficients
-        virtual void updateCoeffs();
+    //- Update the coefficients
+    virtual void updateCoeffs();
 
-        //- Write
-        virtual void write(Ostream&) const;
+    //- Write
+    virtual void write(Ostream&) const;
 
 
     // Member Operators
 
-        //- Inherit assignment
-        using mixedFvPatchScalarField::operator=;
+    //- Inherit assignment
+    using mixedFvPatchScalarField::operator=;
 };
 
 

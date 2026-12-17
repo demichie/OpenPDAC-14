@@ -44,49 +44,43 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class SuppressionCollision
-:
-    public StochasticCollisionModel<CloudType>
+class SuppressionCollision : public StochasticCollisionModel<CloudType>
 {
 protected:
-
     // Protected data
 
-        //- Name of cloud used for suppression
-        const word suppressionCloud_;
+    //- Name of cloud used for suppression
+    const word suppressionCloud_;
 
-        //- Suppressed parcel type - optional
-        const label suppressedParcelType_;
+    //- Suppressed parcel type - optional
+    const label suppressedParcelType_;
 
 
-   // Protected Member Functions
+    // Protected Member Functions
 
-        //- Update the model
-        virtual void collide(typename CloudType::parcelType::trackingData& td);
+    //- Update the model
+    virtual void collide(typename CloudType::parcelType::trackingData& td);
 
 
 public:
-
     //- Runtime type information
     TypeName("suppressionCollision");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        SuppressionCollision(const dictionary& dict, CloudType& owner);
+    //- Construct from dictionary
+    SuppressionCollision(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        SuppressionCollision(const SuppressionCollision<CloudType>& cm);
+    //- Construct copy
+    SuppressionCollision(const SuppressionCollision<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<StochasticCollisionModel<CloudType>> clone() const
-        {
-            return autoPtr<StochasticCollisionModel<CloudType>>
-            (
-                new SuppressionCollision<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<StochasticCollisionModel<CloudType>> clone() const
+    {
+        return autoPtr<StochasticCollisionModel<CloudType>>(
+            new SuppressionCollision<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -101,7 +95,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "SuppressionCollision.C"
+#include "SuppressionCollision.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

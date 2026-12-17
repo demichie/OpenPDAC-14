@@ -41,38 +41,31 @@ const Foam::word Foam::parcelCloudList::cloudNamesName("clouds");
 
 Foam::wordList Foam::parcelCloudList::cloudNames(const objectRegistry& db)
 {
-    typeIOobject<wordGlobalIOList> cloudNamesIO
-    (
-        cloudNamesName,
-        db.time().constant(),
-        db,
-        IOobject::MUST_READ,
-        IOobject::NO_WRITE
-    );
+    typeIOobject<wordGlobalIOList> cloudNamesIO(cloudNamesName,
+                                                db.time().constant(),
+                                                db,
+                                                IOobject::MUST_READ,
+                                                IOobject::NO_WRITE);
 
     if (cloudNamesIO.headerOk())
     {
         return wordGlobalIOList(cloudNamesIO);
     }
 
-    typeIOobject<IOdictionary> cloudIO
-    (
-        defaultCloudName + "Properties",
-        db.time().constant(),
-        db,
-        IOobject::MUST_READ,
-        IOobject::NO_WRITE
-    );
+    typeIOobject<IOdictionary> cloudIO(defaultCloudName + "Properties",
+                                       db.time().constant(),
+                                       db,
+                                       IOobject::MUST_READ,
+                                       IOobject::NO_WRITE);
 
     if (cloudIO.headerOk())
     {
         return wordList(1, defaultCloudName);
     }
 
-    FatalErrorInFunction
-        << "Cloud properties were not found in either "
-        << cloudNamesIO.relativeObjectPath() << " or "
-        << cloudIO.relativeObjectPath() << exit(FatalError);
+    FatalErrorInFunction << "Cloud properties were not found in either "
+                         << cloudNamesIO.relativeObjectPath() << " or "
+                         << cloudIO.relativeObjectPath() << exit(FatalError);
 
     return wordList::null();
 }
@@ -80,17 +73,12 @@ Foam::wordList Foam::parcelCloudList::cloudNames(const objectRegistry& db)
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::parcelCloudList::parcelCloudList
-(
-    const wordList& cloudNames,
-    const volScalarField& rho,
-    const volVectorField& U,
-    const volScalarField& mu,
-    const dimensionedVector& g
-)
-:
-    PtrList<parcelCloud>(),
-    mesh_(rho.mesh())
+Foam::parcelCloudList::parcelCloudList(const wordList& cloudNames,
+                                       const volScalarField& rho,
+                                       const volVectorField& U,
+                                       const volScalarField& mu,
+                                       const dimensionedVector& g)
+: PtrList<parcelCloud>(), mesh_(rho.mesh())
 {
     this->setSize(cloudNames.size());
 
@@ -101,17 +89,12 @@ Foam::parcelCloudList::parcelCloudList
 }
 
 
-Foam::parcelCloudList::parcelCloudList
-(
-    const wordList& cloudNames,
-    const volScalarField& rho,
-    const volVectorField& U,
-    const dimensionedVector& g,
-    const fluidThermo& carrierThermo
-)
-:
-    PtrList<parcelCloud>(),
-    mesh_(rho.mesh())
+Foam::parcelCloudList::parcelCloudList(const wordList& cloudNames,
+                                       const volScalarField& rho,
+                                       const volVectorField& U,
+                                       const dimensionedVector& g,
+                                       const fluidThermo& carrierThermo)
+: PtrList<parcelCloud>(), mesh_(rho.mesh())
 {
     this->setSize(cloudNames.size());
 
@@ -122,50 +105,38 @@ Foam::parcelCloudList::parcelCloudList
 }
 
 
-Foam::parcelCloudList::parcelCloudList
-(
-    const volScalarField& rho,
-    const volVectorField& U,
-    const volScalarField& mu,
-    const dimensionedVector& g
-)
-:
-    parcelCloudList(cloudNames(rho.mesh()), rho, U, mu, g)
-{}
+Foam::parcelCloudList::parcelCloudList(const volScalarField& rho,
+                                       const volVectorField& U,
+                                       const volScalarField& mu,
+                                       const dimensionedVector& g)
+: parcelCloudList(cloudNames(rho.mesh()), rho, U, mu, g)
+{
+}
 
 
-Foam::parcelCloudList::parcelCloudList
-(
-    const volScalarField& rho,
-    const volVectorField& U,
-    const dimensionedVector& g,
-    const fluidThermo& carrierThermo
-)
-:
-    parcelCloudList(cloudNames(rho.mesh()), rho, U, g, carrierThermo)
-{}
+Foam::parcelCloudList::parcelCloudList(const volScalarField& rho,
+                                       const volVectorField& U,
+                                       const dimensionedVector& g,
+                                       const fluidThermo& carrierThermo)
+: parcelCloudList(cloudNames(rho.mesh()), rho, U, g, carrierThermo)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::parcelCloudList::~parcelCloudList()
-{}
+Foam::parcelCloudList::~parcelCloudList() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
 const Foam::tmp<Foam::volScalarField> Foam::parcelCloudList::alpha() const
 {
-    tmp<volScalarField> ttheta
-    (
-        volScalarField::New
-        (
-            cloudNamesName + ":alpha",
-            mesh_,
-            dimensionedScalar(dimless, 0),
-            extrapolatedCalculatedFvPatchScalarField::typeName
-        )
-    );
+    tmp<volScalarField> ttheta(volScalarField::New(
+        cloudNamesName + ":alpha",
+        mesh_,
+        dimensionedScalar(dimless, 0),
+        extrapolatedCalculatedFvPatchScalarField::typeName));
     forAll(*this, i)
     {
         ttheta.ref() += operator[](i).alpha();
@@ -174,15 +145,11 @@ const Foam::tmp<Foam::volScalarField> Foam::parcelCloudList::alpha() const
 }
 
 
-Foam::tmp<Foam::fvVectorMatrix> Foam::parcelCloudList::SU
-(
-    const volVectorField& U
-) const
+Foam::tmp<Foam::fvVectorMatrix>
+Foam::parcelCloudList::SU(const volVectorField& U) const
 {
-    tmp<fvVectorMatrix> tSU
-    (
-        new fvVectorMatrix(U, dimensions::mass*dimAcceleration)
-    );
+    tmp<fvVectorMatrix> tSU(
+        new fvVectorMatrix(U, dimensions::mass * dimAcceleration));
 
     forAll(*this, i)
     {
@@ -195,15 +162,10 @@ Foam::tmp<Foam::fvVectorMatrix> Foam::parcelCloudList::SU
 
 Foam::tmp<Foam::volVectorField::Internal> Foam::parcelCloudList::UTrans() const
 {
-    tmp<volVectorField::Internal> tUTrans
-    (
-        volVectorField::Internal::New
-        (
-            cloudNamesName + ":UTrans",
-            mesh_,
-            dimensionedVector(dimensions::momentum, Zero)
-        )
-    );
+    tmp<volVectorField::Internal> tUTrans(volVectorField::Internal::New(
+        cloudNamesName + ":UTrans",
+        mesh_,
+        dimensionedVector(dimensions::momentum, Zero)));
     forAll(*this, i)
     {
         tUTrans.ref() += operator[](i).UTrans();
@@ -214,15 +176,10 @@ Foam::tmp<Foam::volVectorField::Internal> Foam::parcelCloudList::UTrans() const
 
 Foam::tmp<Foam::volScalarField::Internal> Foam::parcelCloudList::UCoeff() const
 {
-    tmp<volScalarField::Internal> tUCoeff
-    (
-        volScalarField::Internal::New
-        (
-            cloudNamesName + ":UCoeff",
-            mesh_,
-            dimensionedScalar(dimensions::mass, Zero)
-        )
-    );
+    tmp<volScalarField::Internal> tUCoeff(volScalarField::Internal::New(
+        cloudNamesName + ":UCoeff",
+        mesh_,
+        dimensionedScalar(dimensions::mass, Zero)));
     forAll(*this, i)
     {
         tUCoeff.ref() += operator[](i).UCoeff();
@@ -231,12 +188,11 @@ Foam::tmp<Foam::volScalarField::Internal> Foam::parcelCloudList::UCoeff() const
 }
 
 
-Foam::tmp<Foam::fvScalarMatrix> Foam::parcelCloudList::Sh
-(
-    const volScalarField& hs
-) const
+Foam::tmp<Foam::fvScalarMatrix>
+Foam::parcelCloudList::Sh(const volScalarField& hs) const
 {
-    tmp<fvScalarMatrix> tSh(new fvScalarMatrix(hs, dimEnergy/dimensions::time));
+    tmp<fvScalarMatrix> tSh(
+        new fvScalarMatrix(hs, dimEnergy / dimensions::time));
     forAll(*this, i)
     {
         tSh.ref() += operator[](i).Sh(hs);
@@ -247,15 +203,10 @@ Foam::tmp<Foam::fvScalarMatrix> Foam::parcelCloudList::Sh
 
 Foam::tmp<Foam::volScalarField::Internal> Foam::parcelCloudList::hsTrans() const
 {
-    tmp<volScalarField::Internal> thsTrans
-    (
-        volScalarField::Internal::New
-        (
-            cloudNamesName + ":hsTrans",
-            mesh_,
-            dimensionedScalar(dimEnergy, Zero)
-        )
-    );
+    tmp<volScalarField::Internal> thsTrans(
+        volScalarField::Internal::New(cloudNamesName + ":hsTrans",
+                                      mesh_,
+                                      dimensionedScalar(dimEnergy, Zero)));
     forAll(*this, i)
     {
         thsTrans.ref() += operator[](i).hsTrans();
@@ -266,15 +217,10 @@ Foam::tmp<Foam::volScalarField::Internal> Foam::parcelCloudList::hsTrans() const
 
 Foam::tmp<Foam::volScalarField::Internal> Foam::parcelCloudList::hsCoeff() const
 {
-    tmp<volScalarField::Internal> thsCoeff
-    (
-        volScalarField::Internal::New
-        (
-            cloudNamesName + ":hsCoeff",
-            mesh_,
-            dimensionedScalar(dimEnergy/dimTemperature, Zero)
-        )
-    );
+    tmp<volScalarField::Internal> thsCoeff(volScalarField::Internal::New(
+        cloudNamesName + ":hsCoeff",
+        mesh_,
+        dimensionedScalar(dimEnergy / dimTemperature, Zero)));
     forAll(*this, i)
     {
         thsCoeff.ref() += operator[](i).hsCoeff();
@@ -285,21 +231,12 @@ Foam::tmp<Foam::volScalarField::Internal> Foam::parcelCloudList::hsCoeff() const
 
 Foam::tmp<Foam::volScalarField> Foam::parcelCloudList::Ep() const
 {
-    tmp<volScalarField> tEp
-    (
-        volScalarField::New
-        (
-            cloudNamesName + ":radiation:Ep",
-            mesh_,
-            dimensionedScalar
-            (
-                dimensions::mass
-               /dimensions::length
-               /pow3(dimensions::time),
-               Zero
-            )
-        )
-    );
+    tmp<volScalarField> tEp(volScalarField::New(
+        cloudNamesName + ":radiation:Ep",
+        mesh_,
+        dimensionedScalar(dimensions::mass / dimensions::length
+                              / pow3(dimensions::time),
+                          Zero)));
     forAll(*this, i)
     {
         tEp.ref() += operator[](i).Ep();
@@ -310,35 +247,24 @@ Foam::tmp<Foam::volScalarField> Foam::parcelCloudList::Ep() const
 
 Foam::tmp<Foam::volScalarField> Foam::parcelCloudList::ap() const
 {
-    tmp<volScalarField> tap
-    (
-        volScalarField::New
-        (
-            cloudNamesName + ":radiation:ap",
-            mesh_,
-            dimensionedScalar(dimless/dimensions::length, 0)
-        )
-    );
+    tmp<volScalarField> tap(volScalarField::New(
+        cloudNamesName + ":radiation:ap",
+        mesh_,
+        dimensionedScalar(dimless / dimensions::length, 0)));
     forAll(*this, i)
     {
         tap.ref() += operator[](i).ap();
     }
     return tap;
-
 }
 
 
 Foam::tmp<Foam::volScalarField> Foam::parcelCloudList::sigmap() const
 {
-    tmp<volScalarField> tsigmap
-    (
-        volScalarField::New
-        (
-            cloudNamesName + ":radiation:sigmap",
-            mesh_,
-            dimensionedScalar(dimless/dimensions::length, 0)
-        )
-    );
+    tmp<volScalarField> tsigmap(volScalarField::New(
+        cloudNamesName + ":radiation:sigmap",
+        mesh_,
+        dimensionedScalar(dimless / dimensions::length, 0)));
     forAll(*this, i)
     {
         tsigmap.ref() += operator[](i).sigmap();
@@ -347,16 +273,11 @@ Foam::tmp<Foam::volScalarField> Foam::parcelCloudList::sigmap() const
 }
 
 
-Foam::tmp<Foam::fvScalarMatrix> Foam::parcelCloudList::SYi
-(
-    const label speciei,
-    const volScalarField& Yi
-) const
+Foam::tmp<Foam::fvScalarMatrix>
+Foam::parcelCloudList::SYi(const label speciei, const volScalarField& Yi) const
 {
-    tmp<fvScalarMatrix> tSYi
-    (
-        new fvScalarMatrix(Yi, dimensions::mass/dimensions::time)
-    );
+    tmp<fvScalarMatrix> tSYi(
+        new fvScalarMatrix(Yi, dimensions::mass / dimensions::time));
 
     forAll(*this, i)
     {
@@ -367,16 +288,11 @@ Foam::tmp<Foam::fvScalarMatrix> Foam::parcelCloudList::SYi
 }
 
 
-Foam::tmp<Foam::fvScalarMatrix> Foam::parcelCloudList::Srho
-(
-    const volScalarField& rho
-) const
+Foam::tmp<Foam::fvScalarMatrix>
+Foam::parcelCloudList::Srho(const volScalarField& rho) const
 {
-    tmp<fvScalarMatrix> tSrho(new fvScalarMatrix
-    (
-        rho,
-        dimensions::mass/dimensions::time)
-    );
+    tmp<fvScalarMatrix> tSrho(
+        new fvScalarMatrix(rho, dimensions::mass / dimensions::time));
 
     forAll(*this, i)
     {
@@ -389,15 +305,10 @@ Foam::tmp<Foam::fvScalarMatrix> Foam::parcelCloudList::Srho
 
 Foam::tmp<Foam::volScalarField::Internal> Foam::parcelCloudList::Srho() const
 {
-    tmp<volScalarField::Internal> tSrho
-    (
-        volScalarField::Internal::New
-        (
-            cloudNamesName + ":Srho",
-            mesh_,
-            dimensionedScalar(dimensions::density/dimensions::time, Zero)
-        )
-    );
+    tmp<volScalarField::Internal> tSrho(volScalarField::Internal::New(
+        cloudNamesName + ":Srho",
+        mesh_,
+        dimensionedScalar(dimensions::density / dimensions::time, Zero)));
     forAll(*this, i)
     {
         tSrho.ref() += operator[](i).Srho();

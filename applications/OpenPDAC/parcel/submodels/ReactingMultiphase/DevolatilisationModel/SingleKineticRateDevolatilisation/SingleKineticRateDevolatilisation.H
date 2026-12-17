@@ -68,141 +68,112 @@ namespace Foam
 
 template<class CloudType>
 class SingleKineticRateDevolatilisation
-:
-    public DevolatilisationModel<CloudType>
+: public DevolatilisationModel<CloudType>
 {
     // Helper class to store specie-local volatile data
     class volatileData
     {
         // Private Data
 
-            //- Specie name
-            word name_;
+        //- Specie name
+        word name_;
 
-            //- Activation energy
-            scalar A1_;
+        //- Activation energy
+        scalar A1_;
 
-            //- Pre-exponential factor
-            scalar E_;
+        //- Pre-exponential factor
+        scalar E_;
 
 
     public:
-
         // Constructors
 
-            //- Null constructor
-            volatileData()
-            :
-                name_(word::null),
-                A1_(0.0),
-                E_(0.0)
-            {}
+        //- Null constructor
+        volatileData() : name_(word::null), A1_(0.0), E_(0.0) {}
 
-            //- Construct from Istream
-            volatileData(Istream& is)
-            :
-                name_(is),
-                A1_(readScalar(is)),
-                E_(readScalar(is))
-            {}
+        //- Construct from Istream
+        volatileData(Istream& is)
+        : name_(is), A1_(readScalar(is)), E_(readScalar(is))
+        {
+        }
 
 
         //- Destructor
-        ~volatileData()
-        {}
+        ~volatileData() {}
 
 
         // Public Member Functions
 
-            // Access
+        // Access
 
-                //- Return const access to the name
-                const word& name() const
-                {
-                    return name_;
-                }
+        //- Return const access to the name
+        const word& name() const { return name_; }
 
-                //- Return const access to the activation energy
-                scalar A1() const
-                {
-                    return A1_;
-                }
+        //- Return const access to the activation energy
+        scalar A1() const { return A1_; }
 
-                //- Return const access to the pre-exponential factor
-                scalar E() const
-                {
-                    return E_;
-                }
+        //- Return const access to the pre-exponential factor
+        scalar E() const { return E_; }
 
 
         // IOstream Operators
 
-            //- Read from Istream
-            friend Istream& operator>>(Istream& is, volatileData& vd)
-            {
-                is.readBeginList("volatileData");
-                is  >>  vd.name_  >> vd.A1_  >> vd.E_;
-                is.readEndList("volatileData");
+        //- Read from Istream
+        friend Istream& operator>>(Istream& is, volatileData& vd)
+        {
+            is.readBeginList("volatileData");
+            is >> vd.name_ >> vd.A1_ >> vd.E_;
+            is.readEndList("volatileData");
 
-                return is;
-            }
+            return is;
+        }
 
-            //- Write to Ostream
-            friend Ostream& operator<<(Ostream& os, const volatileData& vd)
-            {
-                os  << token::BEGIN_LIST
-                    << vd.name_ << token::SPACE
-                    << vd.A1_ << token::SPACE
-                    << vd.E_
-                    << token::END_LIST;
+        //- Write to Ostream
+        friend Ostream& operator<<(Ostream& os, const volatileData& vd)
+        {
+            os << token::BEGIN_LIST << vd.name_ << token::SPACE << vd.A1_
+               << token::SPACE << vd.E_ << token::END_LIST;
 
-                return os;
-            }
+            return os;
+        }
     };
 
 
     // Private Data
 
-        // Model constants
+    // Model constants
 
-            //- List of volatile data - (name A1 E)
-            List<volatileData> volatileData_;
+    //- List of volatile data - (name A1 E)
+    List<volatileData> volatileData_;
 
-            //- List of initial volatile mass fractions
-            List<scalar> YVolatile0_;
+    //- List of initial volatile mass fractions
+    List<scalar> YVolatile0_;
 
-            //- Mapping between local and cloud gaseous species
-            List<label> volatileToGasMap_;
+    //- Mapping between local and cloud gaseous species
+    List<label> volatileToGasMap_;
 
-            //- Volatile residual coefficient (0-1)
-            //  When the fraction of volatiles are depleted below this
-            //  threshold, reaction can occur
-            const scalar residualCoeff_;
+    //- Volatile residual coefficient (0-1)
+    //  When the fraction of volatiles are depleted below this
+    //  threshold, reaction can occur
+    const scalar residualCoeff_;
 
 
 public:
-
     //- Runtime type information
     TypeName("singleKineticRateDevolatilisation");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        SingleKineticRateDevolatilisation
-        (
-            const dictionary& dict,
-            CloudType& owner
-        );
+    //- Construct from dictionary
+    SingleKineticRateDevolatilisation(const dictionary& dict, CloudType& owner);
 
-        //- Construct and return a clone
-        virtual autoPtr<DevolatilisationModel<CloudType>> clone() const
-        {
-            return autoPtr<DevolatilisationModel<CloudType>>
-            (
-                new SingleKineticRateDevolatilisation<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<DevolatilisationModel<CloudType>> clone() const
+    {
+        return autoPtr<DevolatilisationModel<CloudType>>(
+            new SingleKineticRateDevolatilisation<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -211,21 +182,19 @@ public:
 
     // Member Functions
 
-        //- Update model
-        virtual void calculate
-        (
-            const typename CloudType::parcelType& p,
-            const typename CloudType::parcelType::trackingData& td,
-            const scalar dt,
-            const scalar mass0,
-            const scalar mass,
-            const scalar T,
-            const scalarField& YGasEff,
-            const scalarField& YLiquidEff,
-            const scalarField& YSolidEff,
-            label& canReact,
-            scalarField& dMassDV
-        ) const;
+    //- Update model
+    virtual void
+    calculate(const typename CloudType::parcelType& p,
+              const typename CloudType::parcelType::trackingData& td,
+              const scalar dt,
+              const scalar mass0,
+              const scalar mass,
+              const scalar T,
+              const scalarField& YGasEff,
+              const scalarField& YLiquidEff,
+              const scalarField& YSolidEff,
+              label& canReact,
+              scalarField& dMassDV) const;
 };
 
 
@@ -236,7 +205,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "SingleKineticRateDevolatilisation.C"
+#include "SingleKineticRateDevolatilisation.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

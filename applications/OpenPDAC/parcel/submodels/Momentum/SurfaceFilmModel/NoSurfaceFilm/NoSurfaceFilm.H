@@ -47,56 +47,47 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class NoSurfaceFilm
-:
-    public SurfaceFilmModel<CloudType>
+class NoSurfaceFilm : public SurfaceFilmModel<CloudType>
 {
 protected:
-
     // Protected data
 
-        //- Convenience typedef for parcel type
-        typedef typename CloudType::parcelType parcelType;
+    //- Convenience typedef for parcel type
+    typedef typename CloudType::parcelType parcelType;
 
 
     // Protected Member Functions
 
-        //- Return pointers to the films
-        virtual const labelList& filmPatches() const;
+    //- Return pointers to the films
+    virtual const labelList& filmPatches() const;
 
-        //- Cache the film fields in preparation for injection
-        virtual void cacheFilmFields(const label filmi);
+    //- Cache the film fields in preparation for injection
+    virtual void cacheFilmFields(const label filmi);
 
-        //- Set the individual parcel properties
-        virtual void setParcelProperties
-        (
-            parcelType& p,
-            const label filmFacei
-        ) const;
+    //- Set the individual parcel properties
+    virtual void setParcelProperties(parcelType& p,
+                                     const label filmFacei) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        NoSurfaceFilm(const dictionary&, CloudType&);
+    //- Construct from dictionary
+    NoSurfaceFilm(const dictionary&, CloudType&);
 
-        //- Construct copy
-        NoSurfaceFilm(const NoSurfaceFilm<CloudType>& dm);
+    //- Construct copy
+    NoSurfaceFilm(const NoSurfaceFilm<CloudType>& dm);
 
-        //- Construct and return a clone
-        virtual autoPtr<SurfaceFilmModel<CloudType>> clone() const
-        {
-            return autoPtr<SurfaceFilmModel<CloudType>>
-            (
-                new NoSurfaceFilm<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<SurfaceFilmModel<CloudType>> clone() const
+    {
+        return autoPtr<SurfaceFilmModel<CloudType>>(
+            new NoSurfaceFilm<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -105,22 +96,18 @@ public:
 
     // Member Functions
 
-        // Evaluation
+    // Evaluation
 
-            //- Transfer parcel from cloud to surface film
-            //  Returns true if parcel is to be transferred
-            virtual bool transferParcel
-            (
-                parcelType& p,
-                const polyPatch& pp,
-                bool& keepParticle
-            );
+    //- Transfer parcel from cloud to surface film
+    //  Returns true if parcel is to be transferred
+    virtual bool
+    transferParcel(parcelType& p, const polyPatch& pp, bool& keepParticle);
 
 
-        // I-O
+    // I-O
 
-            //- Write surface film info to stream
-            virtual void info(Ostream& os);
+    //- Write surface film info to stream
+    virtual void info(Ostream& os);
 };
 
 
@@ -131,7 +118,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "NoSurfaceFilm.C"
+#include "NoSurfaceFilm.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

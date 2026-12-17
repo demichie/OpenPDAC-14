@@ -30,44 +30,35 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ParamagneticForce<CloudType>::ParamagneticForce
-(
-    CloudType& owner,
-    const fvMesh& mesh,
-    const dictionary& dict
-)
-:
-    ParticleForce<CloudType>(owner, mesh, dict, typeName, true),
-    HdotGradHName_
-    (
-        this->coeffs().template lookupOrDefault<word>("HdotGradH", "HdotGradH")
-    ),
-    HdotGradHInterpPtr_(nullptr),
-    magneticSusceptibility_
-    (
-        this->coeffs().template lookup<scalar>("magneticSusceptibility")
-    )
-{}
+Foam::ParamagneticForce<CloudType>::ParamagneticForce(CloudType& owner,
+                                                      const fvMesh& mesh,
+                                                      const dictionary& dict)
+: ParticleForce<CloudType>(owner, mesh, dict, typeName, true),
+  HdotGradHName_(
+      this->coeffs().template lookupOrDefault<word>("HdotGradH", "HdotGradH")),
+  HdotGradHInterpPtr_(nullptr),
+  magneticSusceptibility_(
+      this->coeffs().template lookup<scalar>("magneticSusceptibility"))
+{
+}
 
 
 template<class CloudType>
-Foam::ParamagneticForce<CloudType>::ParamagneticForce
-(
-    const ParamagneticForce& pf
-)
-:
-    ParticleForce<CloudType>(pf),
-    HdotGradHName_(pf.HdotGradHName_),
-    HdotGradHInterpPtr_(pf.HdotGradHInterpPtr_),
-    magneticSusceptibility_(pf.magneticSusceptibility_)
-{}
+Foam::ParamagneticForce<CloudType>::ParamagneticForce(
+    const ParamagneticForce& pf)
+: ParticleForce<CloudType>(pf), HdotGradHName_(pf.HdotGradHName_),
+  HdotGradHInterpPtr_(pf.HdotGradHInterpPtr_),
+  magneticSusceptibility_(pf.magneticSusceptibility_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ParamagneticForce<CloudType>::~ParamagneticForce()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -80,11 +71,10 @@ void Foam::ParamagneticForce<CloudType>::cacheFields(const bool store)
         const volVectorField& HdotGradH =
             this->mesh().template lookupObject<volVectorField>(HdotGradHName_);
 
-        HdotGradHInterpPtr_ = interpolation<vector>::New
-        (
-            this->owner().solution().interpolationSchemes(),
-            HdotGradH
-        ).ptr();
+        HdotGradHInterpPtr_ =
+            interpolation<vector>::New(
+                this->owner().solution().interpolationSchemes(), HdotGradH)
+                .ptr();
     }
     else
     {
@@ -94,28 +84,22 @@ void Foam::ParamagneticForce<CloudType>::cacheFields(const bool store)
 
 
 template<class CloudType>
-Foam::forceSuSp Foam::ParamagneticForce<CloudType>::calcNonCoupled
-(
+Foam::forceSuSp Foam::ParamagneticForce<CloudType>::calcNonCoupled(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
     const scalar mass,
     const scalar Re,
-    const scalar muc
-) const
+    const scalar muc) const
 {
     forceSuSp value(Zero, 0.0);
 
     const interpolation<vector>& HdotGradHInterp = *HdotGradHInterpPtr_;
 
-    value.Su()=
-        mass*3.0*constant::electromagnetic::mu0.value()/p.rho()
-       *magneticSusceptibility_/(magneticSusceptibility_ + 3)
-       *HdotGradHInterp.interpolate
-        (
-            p.coordinates(),
-            p.currentTetIndices(td.mesh)
-        );
+    value.Su() = mass * 3.0 * constant::electromagnetic::mu0.value() / p.rho()
+               * magneticSusceptibility_ / (magneticSusceptibility_ + 3)
+               * HdotGradHInterp.interpolate(p.coordinates(),
+                                             p.currentTetIndices(td.mesh));
 
     return value;
 }

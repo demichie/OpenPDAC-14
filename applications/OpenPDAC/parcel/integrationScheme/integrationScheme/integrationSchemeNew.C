@@ -28,16 +28,13 @@ License
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::autoPtr<Foam::integrationScheme> Foam::integrationScheme::New
-(
-    const word& phiName,
-    const dictionary& dict
-)
+Foam::autoPtr<Foam::integrationScheme>
+Foam::integrationScheme::New(const word& phiName, const dictionary& dict)
 {
     const word schemeName(dict.lookup(phiName));
 
-    Info<< indentOrNl << "Selecting " << phiName << " integration scheme "
-        << schemeName << endl;
+    Info << indentOrNl << "Selecting " << phiName << " integration scheme "
+         << schemeName << endl;
 
     typename wordConstructorTable::iterator cstrIter =
         wordConstructorTablePtr_->find(schemeName);
@@ -45,11 +42,9 @@ Foam::autoPtr<Foam::integrationScheme> Foam::integrationScheme::New
     if (cstrIter == wordConstructorTablePtr_->end())
     {
         FatalErrorInFunction
-            << "Unknown integration scheme type "
-            << schemeName << nl << nl
+            << "Unknown integration scheme type " << schemeName << nl << nl
             << "Valid integration scheme types are:" << nl
-            << wordConstructorTablePtr_->sortedToc() << nl
-            << exit(FatalError);
+            << wordConstructorTablePtr_->sortedToc() << nl << exit(FatalError);
     }
 
     return autoPtr<integrationScheme>(cstrIter()());

@@ -27,18 +27,16 @@ License
 
 // * * * * * * * * * * * * * * * * Selector  * * * * * * * * * * * * * * * * //
 
-Foam::autoPtr<Foam::dragModel> Foam::dragModel::New
-(
-    const dictionary& modelDict,
-    const phaseInterface& interface,
-    const bool registerObject
-)
+Foam::autoPtr<Foam::dragModel>
+Foam::dragModel::New(const dictionary& modelDict,
+                     const phaseInterface& interface,
+                     const bool registerObject)
 {
     const word dragModelType(modelDict.lookup("type"));
 
-    Info<< indentOrNl << "Selecting " << typeName << ' ' << dragModelType;
+    Info << indentOrNl << "Selecting " << typeName << ' ' << dragModelType;
     if (registerObject) Info << " for " << interface.name();
-    Info<< endl;
+    Info << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(dragModelType);
@@ -46,8 +44,8 @@ Foam::autoPtr<Foam::dragModel> Foam::dragModel::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalIOErrorInFunction(modelDict)
-            << "Unknown dragModel type "
-            << dragModelType << endl << endl
+            << "Unknown dragModel type " << dragModelType << endl
+            << endl
             << "Valid dragModel types are : " << endl
             << dictionaryConstructorTablePtr_->sortedToc()
             << exit(FatalIOError);
@@ -59,11 +57,9 @@ Foam::autoPtr<Foam::dragModel> Foam::dragModel::New
 }
 
 
-Foam::autoPtr<Foam::dragModel> Foam::dragModel::New
-(
-    const UPtrList<const dictionary>& subDicts,
-    const phaseInterface& interface
-)
+Foam::autoPtr<Foam::dragModel>
+Foam::dragModel::New(const UPtrList<const dictionary>& subDicts,
+                     const phaseInterface& interface)
 {
     return New(modelSubDict<dragModel>(subDicts), interface, true);
 }

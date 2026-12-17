@@ -29,31 +29,18 @@ License
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 template<class ParcelType>
-const std::size_t Foam::SprayParcel<ParcelType>::sizeofFields_
-(
-    sizeof(SprayParcel<ParcelType>) - sizeof(ParcelType)
-);
+const std::size_t
+    Foam::SprayParcel<ParcelType>::sizeofFields_(sizeof(SprayParcel<ParcelType>)
+                                                 - sizeof(ParcelType));
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
 Foam::SprayParcel<ParcelType>::SprayParcel(Istream& is, bool readFields)
-:
-    ParcelType(is, readFields),
-    d0_(0.0),
-    mass0_(0.0),
-    position0_(Zero),
-    sigma_(0.0),
-    mu_(0.0),
-    liquidCore_(0.0),
-    KHindex_(0.0),
-    y_(0.0),
-    yDot_(0.0),
-    tc_(0.0),
-    ms_(0.0),
-    injector_(-1),
-    tMom_(great)
+: ParcelType(is, readFields), d0_(0.0), mass0_(0.0), position0_(Zero),
+  sigma_(0.0), mu_(0.0), liquidCore_(0.0), KHindex_(0.0), y_(0.0), yDot_(0.0),
+  tc_(0.0), ms_(0.0), injector_(-1), tMom_(great)
 {
     if (readFields)
     {
@@ -80,15 +67,12 @@ Foam::SprayParcel<ParcelType>::SprayParcel(Istream& is, bool readFields)
     }
 
     // Check state of Istream
-    is.check
-    (
-        "SprayParcel<ParcelType>::SprayParcel"
-        "("
-            "const polyMesh, "
-            "Istream&, "
-            "bool"
-        ")"
-    );
+    is.check("SprayParcel<ParcelType>::SprayParcel"
+             "("
+             "const polyMesh, "
+             "Istream&, "
+             "bool"
+             ")");
 }
 
 
@@ -102,11 +86,8 @@ void Foam::SprayParcel<ParcelType>::readFields(CloudType& c)
 
 template<class ParcelType>
 template<class CloudType, class CompositionType>
-void Foam::SprayParcel<ParcelType>::readFields
-(
-    CloudType& c,
-    const CompositionType& compModel
-)
+void Foam::SprayParcel<ParcelType>::readFields(CloudType& c,
+                                               const CompositionType& compModel)
 {
     bool write = c.size();
 
@@ -118,11 +99,8 @@ void Foam::SprayParcel<ParcelType>::readFields
     IOField<scalar> mass0(c.fieldIOobject("mass0", IOobject::MUST_READ), write);
     c.checkFieldIOobject(c, mass0);
 
-    IOField<vector> position0
-    (
-        c.fieldIOobject("position0", IOobject::MUST_READ),
-        write
-    );
+    IOField<vector> position0(c.fieldIOobject("position0", IOobject::MUST_READ),
+                              write);
     c.checkFieldIOobject(c, position0);
 
     IOField<scalar> sigma(c.fieldIOobject("sigma", IOobject::MUST_READ), write);
@@ -131,60 +109,31 @@ void Foam::SprayParcel<ParcelType>::readFields
     IOField<scalar> mu(c.fieldIOobject("mu", IOobject::MUST_READ), write);
     c.checkFieldIOobject(c, mu);
 
-    IOField<scalar> liquidCore
-    (
-        c.fieldIOobject("liquidCore", IOobject::MUST_READ),
-        write
-    );
+    IOField<scalar> liquidCore(
+        c.fieldIOobject("liquidCore", IOobject::MUST_READ), write);
     c.checkFieldIOobject(c, liquidCore);
 
-    IOField<scalar> KHindex
-    (
-        c.fieldIOobject("KHindex", IOobject::MUST_READ),
-        write
-    );
+    IOField<scalar> KHindex(c.fieldIOobject("KHindex", IOobject::MUST_READ),
+                            write);
     c.checkFieldIOobject(c, KHindex);
 
-    IOField<scalar> y
-    (
-        c.fieldIOobject("y", IOobject::MUST_READ),
-        write
-    );
+    IOField<scalar> y(c.fieldIOobject("y", IOobject::MUST_READ), write);
     c.checkFieldIOobject(c, y);
 
-    IOField<scalar> yDot
-    (
-        c.fieldIOobject("yDot", IOobject::MUST_READ),
-        write
-    );
+    IOField<scalar> yDot(c.fieldIOobject("yDot", IOobject::MUST_READ), write);
     c.checkFieldIOobject(c, yDot);
 
-    IOField<scalar> tc
-    (
-        c.fieldIOobject("tc", IOobject::MUST_READ),
-        write
-    );
+    IOField<scalar> tc(c.fieldIOobject("tc", IOobject::MUST_READ), write);
     c.checkFieldIOobject(c, tc);
 
-    IOField<scalar> ms
-    (
-        c.fieldIOobject("ms", IOobject::MUST_READ),
-        write
-    );
+    IOField<scalar> ms(c.fieldIOobject("ms", IOobject::MUST_READ), write);
     c.checkFieldIOobject(c, ms);
 
-    IOField<label> injector
-    (
-        c.fieldIOobject("injector", IOobject::MUST_READ),
-        write
-    );
+    IOField<label> injector(c.fieldIOobject("injector", IOobject::MUST_READ),
+                            write);
     c.checkFieldIOobject(c, injector);
 
-    IOField<scalar> tMom
-    (
-        c.fieldIOobject("tMom", IOobject::MUST_READ),
-        write
-    );
+    IOField<scalar> tMom(c.fieldIOobject("tMom", IOobject::MUST_READ), write);
     c.checkFieldIOobject(c, tMom);
 
     label i = 0;
@@ -219,11 +168,8 @@ void Foam::SprayParcel<ParcelType>::writeFields(const CloudType& c)
 
 template<class ParcelType>
 template<class CloudType, class CompositionType>
-void Foam::SprayParcel<ParcelType>::writeFields
-(
-    const CloudType& c,
-    const CompositionType& compModel
-)
+void Foam::SprayParcel<ParcelType>::writeFields(
+    const CloudType& c, const CompositionType& compModel)
 {
     ParcelType::writeFields(c, compModel);
 
@@ -231,28 +177,18 @@ void Foam::SprayParcel<ParcelType>::writeFields
 
     IOField<scalar> d0(c.fieldIOobject("d0", IOobject::NO_READ), np);
     IOField<scalar> mass0(c.fieldIOobject("mass0", IOobject::NO_READ), np);
-    IOField<vector> position0
-    (
-        c.fieldIOobject("position0", IOobject::NO_READ),
-        np
-    );
+    IOField<vector> position0(c.fieldIOobject("position0", IOobject::NO_READ),
+                              np);
     IOField<scalar> sigma(c.fieldIOobject("sigma", IOobject::NO_READ), np);
     IOField<scalar> mu(c.fieldIOobject("mu", IOobject::NO_READ), np);
-    IOField<scalar> liquidCore
-    (
-        c.fieldIOobject("liquidCore", IOobject::NO_READ),
-        np
-    );
+    IOField<scalar> liquidCore(c.fieldIOobject("liquidCore", IOobject::NO_READ),
+                               np);
     IOField<scalar> KHindex(c.fieldIOobject("KHindex", IOobject::NO_READ), np);
     IOField<scalar> y(c.fieldIOobject("y", IOobject::NO_READ), np);
     IOField<scalar> yDot(c.fieldIOobject("yDot", IOobject::NO_READ), np);
     IOField<scalar> tc(c.fieldIOobject("tc", IOobject::NO_READ), np);
     IOField<scalar> ms(c.fieldIOobject("ms", IOobject::NO_READ), np);
-    IOField<label> injector
-    (
-        c.fieldIOobject("injector", IOobject::NO_READ),
-        np
-    );
+    IOField<label> injector(c.fieldIOobject("injector", IOobject::NO_READ), np);
     IOField<scalar> tMom(c.fieldIOobject("tMom", IOobject::NO_READ), np);
 
     label i = 0;
@@ -296,44 +232,27 @@ void Foam::SprayParcel<ParcelType>::writeFields
 // * * * * * * * * * * * * * * * IOstream Operators  * * * * * * * * * * * * //
 
 template<class ParcelType>
-Foam::Ostream& Foam::operator<<
-(
-    Ostream& os,
-    const SprayParcel<ParcelType>& p
-)
+Foam::Ostream& Foam::operator<<(Ostream& os, const SprayParcel<ParcelType>& p)
 {
     if (os.format() == IOstream::ASCII)
     {
-        os  << static_cast<const ParcelType&>(p)
-        << token::SPACE << p.d0()
-        << token::SPACE << p.mass0()
-        << token::SPACE << p.position0()
-        << token::SPACE << p.sigma()
-        << token::SPACE << p.mu()
-        << token::SPACE << p.liquidCore()
-        << token::SPACE << p.KHindex()
-        << token::SPACE << p.y()
-        << token::SPACE << p.yDot()
-        << token::SPACE << p.tc()
-        << token::SPACE << p.ms()
-        << token::SPACE << p.injector()
-        << token::SPACE << p.tMom();
+        os << static_cast<const ParcelType&>(p) << token::SPACE << p.d0()
+           << token::SPACE << p.mass0() << token::SPACE << p.position0()
+           << token::SPACE << p.sigma() << token::SPACE << p.mu()
+           << token::SPACE << p.liquidCore() << token::SPACE << p.KHindex()
+           << token::SPACE << p.y() << token::SPACE << p.yDot() << token::SPACE
+           << p.tc() << token::SPACE << p.ms() << token::SPACE << p.injector()
+           << token::SPACE << p.tMom();
     }
     else
     {
-        os  << static_cast<const ParcelType&>(p);
-        os.write
-        (
-            reinterpret_cast<const char*>(&p.d0_),
-            SprayParcel<ParcelType>::sizeofFields_
-        );
+        os << static_cast<const ParcelType&>(p);
+        os.write(reinterpret_cast<const char*>(&p.d0_),
+                 SprayParcel<ParcelType>::sizeofFields_);
     }
 
     // Check state of Ostream
-    os.check
-    (
-        "Ostream& operator<<(Ostream&, const SprayParcel<ParcelType>&)"
-    );
+    os.check("Ostream& operator<<(Ostream&, const SprayParcel<ParcelType>&)");
 
     return os;
 }

@@ -58,11 +58,7 @@ class AveragingMethod;
 // Forward declaration of friend functions
 
 template<class ParcelType>
-Ostream& operator<<
-(
-    Ostream&,
-    const MPPICParcel<ParcelType>&
-);
+Ostream& operator<<(Ostream&, const MPPICParcel<ParcelType>&);
 
 /*---------------------------------------------------------------------------*\
                        Class MPPICParcelName Declaration
@@ -76,58 +72,50 @@ TemplateName(MPPICParcel);
 \*---------------------------------------------------------------------------*/
 
 template<class ParcelType>
-class MPPICParcel
-:
-    public ParcelType,
-    public MPPICParcelName
+class MPPICParcel : public ParcelType, public MPPICParcelName
 {
     // Private Data
 
-        //- Size in bytes of the fields
-        static const std::size_t sizeofFields_;
+    //- Size in bytes of the fields
+    static const std::size_t sizeofFields_;
 
 
 public:
-
-    class trackingData
-    :
-        public ParcelType::trackingData
+    class trackingData : public ParcelType::trackingData
     {
     private:
-
         // Private Data
 
-            // MPPIC Averages
+        // MPPIC Averages
 
-                //- Volume average
-                autoPtr<AveragingMethod<scalar>> volumeAverage_;
+        //- Volume average
+        autoPtr<AveragingMethod<scalar>> volumeAverage_;
 
-                //- Radius average
-                autoPtr<AveragingMethod<scalar>> radiusAverage_;
+        //- Radius average
+        autoPtr<AveragingMethod<scalar>> radiusAverage_;
 
-                //- Density average
-                autoPtr<AveragingMethod<scalar>> rhoAverage_;
+        //- Density average
+        autoPtr<AveragingMethod<scalar>> rhoAverage_;
 
-                //- Velocity average
-                autoPtr<AveragingMethod<vector>> uAverage_;
+        //- Velocity average
+        autoPtr<AveragingMethod<vector>> uAverage_;
 
-                //- Magnitude velocity squared average
-                autoPtr<AveragingMethod<scalar>> uSqrAverage_;
+        //- Magnitude velocity squared average
+        autoPtr<AveragingMethod<scalar>> uSqrAverage_;
 
-                //- Frequency average
-                autoPtr<AveragingMethod<scalar>> frequencyAverage_;
+        //- Frequency average
+        autoPtr<AveragingMethod<scalar>> frequencyAverage_;
 
-                //- Mass average
-                autoPtr<AveragingMethod<scalar>> massAverage_;
+        //- Mass average
+        autoPtr<AveragingMethod<scalar>> massAverage_;
 
 
     public:
-
         //- Constructors
 
-            //- Construct from components
-            template<class TrackCloudType>
-            inline trackingData(const TrackCloudType& cloud);
+        //- Construct from components
+        template<class TrackCloudType>
+        inline trackingData(const TrackCloudType& cloud);
 
 
         //- Update the MPPIC averages
@@ -137,97 +125,86 @@ public:
 
 
 protected:
-
     // Protected data
 
-        //- Processor and particle ID at the start of a tracking step. Allows
-        //  values calculated at the end of the step to be mapped back to the
-        //  starting state, in order to initialise a second corrector step.
-        labelPair id_;
+    //- Processor and particle ID at the start of a tracking step. Allows
+    //  values calculated at the end of the step to be mapped back to the
+    //  starting state, in order to initialise a second corrector step.
+    labelPair id_;
 
 
 public:
-
     // Static Data Members
 
-        //- String representation of properties
-        AddToPropertyList(ParcelType, "");
+    //- String representation of properties
+    AddToPropertyList(ParcelType, "");
 
 
     // Constructors
 
-        //- Construct from mesh, coordinates and topology
-        //  Other properties initialised as null
-        inline MPPICParcel
-        (
-            const polyMesh& mesh,
-            const barycentric& coordinates,
-            const label celli,
-            const label tetFacei,
-            const label tetPti,
-            const label facei
-        );
+    //- Construct from mesh, coordinates and topology
+    //  Other properties initialised as null
+    inline MPPICParcel(const polyMesh& mesh,
+                       const barycentric& coordinates,
+                       const label celli,
+                       const label tetFacei,
+                       const label tetPti,
+                       const label facei);
 
-        //- Construct from a position and a cell, searching for the rest of the
-        //  required topology. Other properties are initialised as null.
-        inline MPPICParcel
-        (
-            const meshSearch& searchEngine,
-            const vector& position,
-            const label celli,
-            label& nLocateBoundaryHits
-        );
+    //- Construct from a position and a cell, searching for the rest of the
+    //  required topology. Other properties are initialised as null.
+    inline MPPICParcel(const meshSearch& searchEngine,
+                       const vector& position,
+                       const label celli,
+                       label& nLocateBoundaryHits);
 
-        //- Construct from Istream
-        MPPICParcel(Istream& is, bool readFields = true);
+    //- Construct from Istream
+    MPPICParcel(Istream& is, bool readFields = true);
 
-        //- Construct as a copy
-        MPPICParcel(const MPPICParcel& p);
+    //- Construct as a copy
+    MPPICParcel(const MPPICParcel& p);
 
-        //- Construct and return a clone
-        virtual autoPtr<particle> clone() const
-        {
-            return autoPtr<particle>(new MPPICParcel(*this));
-        }
+    //- Construct and return a clone
+    virtual autoPtr<particle> clone() const
+    {
+        return autoPtr<particle>(new MPPICParcel(*this));
+    }
 
-        //- Construct from Istream and return
-        static autoPtr<MPPICParcel> New(Istream& is)
-        {
-            return autoPtr<MPPICParcel>(new MPPICParcel(is));
-        }
+    //- Construct from Istream and return
+    static autoPtr<MPPICParcel> New(Istream& is)
+    {
+        return autoPtr<MPPICParcel>(new MPPICParcel(is));
+    }
 
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return const access to the identifier
-            inline const labelPair& id() const;
+    //- Return const access to the identifier
+    inline const labelPair& id() const;
 
-            //- Return access to the identifier
-            inline labelPair& id();
+    //- Return access to the identifier
+    inline labelPair& id();
 
 
     // Friend Functions
 
-        // I-O
+    // I-O
 
-            //- Read
-            template<class CloudType>
-            static void readFields(CloudType& c);
+    //- Read
+    template<class CloudType>
+    static void readFields(CloudType& c);
 
-            //- Write
-            template<class CloudType>
-            static void writeFields(const CloudType& c);
+    //- Write
+    template<class CloudType>
+    static void writeFields(const CloudType& c);
 
 
-        // Ostream operator
+    // Ostream operator
 
-            friend Ostream& operator<< <ParcelType>
-            (
-                Ostream&,
-                const MPPICParcel<ParcelType>&
-            );
+    friend Ostream& operator<< <ParcelType>(Ostream&,
+                                            const MPPICParcel<ParcelType>&);
 };
 
 
@@ -243,7 +220,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "MPPICParcel.C"
+#include "MPPICParcel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -28,38 +28,33 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::NoDevolatilisation<CloudType>::NoDevolatilisation
-(
-    const dictionary&,
-    CloudType& owner
-)
-:
-    DevolatilisationModel<CloudType>(owner)
-{}
+Foam::NoDevolatilisation<CloudType>::NoDevolatilisation(const dictionary&,
+                                                        CloudType& owner)
+: DevolatilisationModel<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::NoDevolatilisation<CloudType>::NoDevolatilisation
-(
-    const NoDevolatilisation<CloudType>& dm
-)
-:
-    DevolatilisationModel<CloudType>(dm.owner_)
-{}
+Foam::NoDevolatilisation<CloudType>::NoDevolatilisation(
+    const NoDevolatilisation<CloudType>& dm)
+: DevolatilisationModel<CloudType>(dm.owner_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::NoDevolatilisation<CloudType>::~NoDevolatilisation()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::NoDevolatilisation<CloudType>::calculate
-(
+void Foam::NoDevolatilisation<CloudType>::calculate(
     const typename CloudType::parcelType&,
     const typename CloudType::parcelType::trackingData&,
     const scalar,
@@ -70,8 +65,7 @@ void Foam::NoDevolatilisation<CloudType>::calculate
     const scalarField&,
     const scalarField&,
     label& canReact,
-    scalarField&
-) const
+    scalarField&) const
 {
     // Model does not stop reaction taking place
     canReact = true;
@@ -80,7 +74,8 @@ void Foam::NoDevolatilisation<CloudType>::calculate
 
 template<class CloudType>
 void Foam::NoDevolatilisation<CloudType>::info(Ostream& os)
-{}
+{
+}
 
 
 // ************************************************************************* //

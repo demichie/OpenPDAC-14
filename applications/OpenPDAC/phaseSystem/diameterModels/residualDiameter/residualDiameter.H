@@ -53,32 +53,26 @@ namespace diameterModels
                       Class residualDiameter Declaration
 \*---------------------------------------------------------------------------*/
 
-class residualDiameter
-:
-    public spherical
+class residualDiameter : public spherical
 {
     // Private data
 
-        //- The diameter used when the volume fraction is above residualAlpha
-        dimensionedScalar d_;
+    //- The diameter used when the volume fraction is above residualAlpha
+    dimensionedScalar d_;
 
-        //- The diameter used when the volume fraction is below residualAlpha
-        dimensionedScalar dResidual_;
+    //- The diameter used when the volume fraction is below residualAlpha
+    dimensionedScalar dResidual_;
 
 
 public:
-
     //- Runtime type information
     TypeName("residualDiameter");
 
 
     // Constructors
 
-        residualDiameter
-        (
-            const dictionary& diameterProperties,
-            const phaseModel& phase
-        );
+    residualDiameter(const dictionary& diameterProperties,
+                     const phaseModel& phase);
 
 
     //- Destructor
@@ -87,11 +81,11 @@ public:
 
     // Member Functions
 
-        //- Get the diameter field
-        virtual tmp<volScalarField> d() const;
+    //- Get the diameter field
+    virtual tmp<volScalarField> d() const;
 
-        //- Read diameter properties dictionary
-        virtual bool read(const dictionary& diameterProperties);
+    //- Read diameter properties dictionary
+    virtual bool read(const dictionary& diameterProperties);
 };
 
 

@@ -32,14 +32,12 @@ License
 
 // * * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * //
 
-void Foam::multiphaseCoupledTemperatureFvPatchScalarField::getThis
-(
+void Foam::multiphaseCoupledTemperatureFvPatchScalarField::getThis(
     tmp<scalarField>& kappa,
     tmp<scalarField>& sumKappaTByDelta,
     tmp<scalarField>& sumKappaByDelta,
     scalarField& sumq,
-    tmp<scalarField>& qByKappa
-) const
+    tmp<scalarField>& qByKappa) const
 {
     // Lookup the fluid model
     const phaseSystem& fluid =
@@ -60,43 +58,38 @@ void Foam::multiphaseCoupledTemperatureFvPatchScalarField::getThis
             phase.boundaryField()[patch().index()];
 
         tmp<scalarField> kappaEff(phase.kappaEff(patch().index()));
-        tmp<scalarField> alphaKappaEff(alpha*kappaEff());
+        tmp<scalarField> alphaKappaEff(alpha * kappaEff());
 
         if (&Tw == this)
         {
             kappa = alphaKappaEff;
-            qByKappa = sumq/kappaEff;
-            sumq -= alpha*sumq;
+            qByKappa = sumq / kappaEff;
+            sumq -= alpha * sumq;
         }
         else
         {
-            const scalarField T
-            (
-                thermo.T().boundaryField()[patch().index()]
-               .patchInternalField()
-            );
+            const scalarField T(thermo.T()
+                                    .boundaryField()[patch().index()]
+                                    .patchInternalField());
 
             sumKappa += alphaKappaEff();
-            sumKappaT += alphaKappaEff*T;
+            sumKappaT += alphaKappaEff * T;
         }
     }
 
-    sumKappaByDelta = sumKappa*patch().deltaCoeffs();
-    sumKappaTByDelta = sumKappaT*patch().deltaCoeffs();
+    sumKappaByDelta = sumKappa * patch().deltaCoeffs();
+    sumKappaTByDelta = sumKappaT * patch().deltaCoeffs();
 }
 
 
-void Foam::multiphaseCoupledTemperatureFvPatchScalarField::getNbr
-(
+void Foam::multiphaseCoupledTemperatureFvPatchScalarField::getNbr(
     tmp<scalarField>& sumKappaTByDeltaNbr,
     tmp<scalarField>& sumKappaByDeltaNbr,
-    tmp<scalarField>& qNbr
-) const
+    tmp<scalarField>& qNbr) const
 {
     // Lookup the fluid model
     const phaseSystem& fluid =
-        patch().mesh()
-       .lookupObject<phaseSystem>(phaseSystem::propertiesName);
+        patch().mesh().lookupObject<phaseSystem>(phaseSystem::propertiesName);
 
     scalarField sumKappa(size(), scalar(0));
     scalarField sumKappaT(size(), scalar(0));
@@ -109,69 +102,59 @@ void Foam::multiphaseCoupledTemperatureFvPatchScalarField::getNbr
         const fvPatchScalarField& alpha =
             phase.boundaryField()[patch().index()];
 
-        const scalarField T
-        (
-            thermo.T().boundaryField()[patch().index()].patchInternalField()
-        );
+        const scalarField T(
+            thermo.T().boundaryField()[patch().index()].patchInternalField());
 
-        const scalarField alphaKappaEff(alpha*phase.kappaEff(patch().index()));
+        const scalarField alphaKappaEff(alpha
+                                        * phase.kappaEff(patch().index()));
 
         sumKappa += alphaKappaEff;
-        sumKappaT += alphaKappaEff*T;
+        sumKappaT += alphaKappaEff * T;
     }
 
-    sumKappaByDeltaNbr = sumKappa*patch().deltaCoeffs();
-    sumKappaTByDeltaNbr = sumKappaT*patch().deltaCoeffs();
+    sumKappaByDeltaNbr = sumKappa * patch().deltaCoeffs();
+    sumKappaTByDeltaNbr = sumKappaT * patch().deltaCoeffs();
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::multiphaseCoupledTemperatureFvPatchScalarField::
-multiphaseCoupledTemperatureFvPatchScalarField
-(
-    const fvPatch& p,
-    const DimensionedField<scalar, fvMesh>& iF,
-    const dictionary& dict
-)
-:
-    coupledTemperatureFvPatchScalarField(p, iF, dict)
-{}
+    multiphaseCoupledTemperatureFvPatchScalarField(
+        const fvPatch& p,
+        const DimensionedField<scalar, fvMesh>& iF,
+        const dictionary& dict)
+: coupledTemperatureFvPatchScalarField(p, iF, dict)
+{
+}
 
 
 Foam::multiphaseCoupledTemperatureFvPatchScalarField::
-multiphaseCoupledTemperatureFvPatchScalarField
-(
-    const multiphaseCoupledTemperatureFvPatchScalarField& psf,
-    const fvPatch& p,
-    const DimensionedField<scalar, fvMesh>& iF,
-    const fieldMapper& mapper
-)
-:
-    coupledTemperatureFvPatchScalarField(psf, p, iF, mapper)
-{}
+    multiphaseCoupledTemperatureFvPatchScalarField(
+        const multiphaseCoupledTemperatureFvPatchScalarField& psf,
+        const fvPatch& p,
+        const DimensionedField<scalar, fvMesh>& iF,
+        const fieldMapper& mapper)
+: coupledTemperatureFvPatchScalarField(psf, p, iF, mapper)
+{
+}
 
 
 Foam::multiphaseCoupledTemperatureFvPatchScalarField::
-multiphaseCoupledTemperatureFvPatchScalarField
-(
-    const multiphaseCoupledTemperatureFvPatchScalarField& psf,
-    const DimensionedField<scalar, fvMesh>& iF
-)
-:
-    coupledTemperatureFvPatchScalarField(psf, iF)
-{}
+    multiphaseCoupledTemperatureFvPatchScalarField(
+        const multiphaseCoupledTemperatureFvPatchScalarField& psf,
+        const DimensionedField<scalar, fvMesh>& iF)
+: coupledTemperatureFvPatchScalarField(psf, iF)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
 {
-    makePatchTypeField
-    (
-        fvPatchScalarField,
-        multiphaseCoupledTemperatureFvPatchScalarField
-    );
+makePatchTypeField(fvPatchScalarField,
+                   multiphaseCoupledTemperatureFvPatchScalarField);
 }
 
 

@@ -32,34 +32,24 @@ namespace Foam
 {
 namespace wallLubricationModels
 {
-    defineTypeNameAndDebug(noWallLubrication, 0);
-    addToRunTimeSelectionTable
-    (
-        wallLubricationModel,
-        noWallLubrication,
-        dictionary
-    );
+defineTypeNameAndDebug(noWallLubrication, 0);
+addToRunTimeSelectionTable(wallLubricationModel, noWallLubrication, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::wallLubricationModels::noWallLubrication::noWallLubrication
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    wallLubricationModel(dict, interface),
-    interface_(interface)
-{}
+Foam::wallLubricationModels::noWallLubrication::noWallLubrication(
+    const dictionary& dict, const phaseInterface& interface)
+: wallLubricationModel(dict, interface), interface_(interface)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::wallLubricationModels::noWallLubrication::~noWallLubrication()
-{}
+Foam::wallLubricationModels::noWallLubrication::~noWallLubrication() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -67,24 +57,16 @@ Foam::wallLubricationModels::noWallLubrication::~noWallLubrication()
 Foam::tmp<Foam::volVectorField>
 Foam::wallLubricationModels::noWallLubrication::F() const
 {
-    return volVectorField::New
-    (
-        "F",
-        interface_.mesh(),
-        dimensionedVector(dimF, Zero)
-    );
+    return volVectorField::New(
+        "F", interface_.mesh(), dimensionedVector(dimF, Zero));
 }
 
 
 Foam::tmp<Foam::surfaceScalarField>
 Foam::wallLubricationModels::noWallLubrication::Ff() const
 {
-    return surfaceScalarField::New
-    (
-        "F",
-        interface_.mesh(),
-        dimensionedScalar(dimF*dimArea, Zero)
-    );
+    return surfaceScalarField::New(
+        "F", interface_.mesh(), dimensionedScalar(dimF * dimArea, Zero));
 }
 
 

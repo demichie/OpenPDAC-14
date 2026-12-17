@@ -47,52 +47,40 @@ class thermoParcelInjectionData;
 
 // Forward declaration of friend functions
 
-Ostream& operator<<
-(
-    Ostream&,
-    const thermoParcelInjectionData&
-);
+Ostream& operator<<(Ostream&, const thermoParcelInjectionData&);
 
-Istream& operator>>
-(
-    Istream&,
-    thermoParcelInjectionData&
-);
+Istream& operator>>(Istream&, thermoParcelInjectionData&);
 
 /*---------------------------------------------------------------------------*\
                   Class thermoParcelInjectionData Declaration
 \*---------------------------------------------------------------------------*/
 
-class thermoParcelInjectionData
-:
-    public momentumParcelInjectionData
+class thermoParcelInjectionData : public momentumParcelInjectionData
 {
 protected:
-
     // Parcel properties
 
-        //- Temperature [K]
-        scalar T_;
+    //- Temperature [K]
+    scalar T_;
 
-        //- Specific heat capacity [J/kg/K]
-        scalar Cp_;
+    //- Specific heat capacity [J/kg/K]
+    scalar Cp_;
 
 
 public:
-
     //- Runtime type information
     TypeName("thermoParcelInjectionData");
 
     // Constructors
 
-        //- Null constructor
-        thermoParcelInjectionData();
+    //- Null constructor
+    thermoParcelInjectionData();
 
-        //- Construct from dictionary
-        thermoParcelInjectionData(const dictionary& dict);
+    //- Construct from dictionary
+    thermoParcelInjectionData(const dictionary& dict);
 
-        //- Construct from Istream
-        thermoParcelInjectionData(Istream& is);
+    //- Construct from Istream
+    thermoParcelInjectionData(Istream& is);
 
 
     //-Destructor
@@ -101,37 +89,30 @@ public:
 
     // Access
 
-        //- Return const access to the temperature
-        inline scalar T() const;
+    //- Return const access to the temperature
+    inline scalar T() const;
 
-        //- Return const access to the specific heat capacity
-        inline scalar Cp() const;
+    //- Return const access to the specific heat capacity
+    inline scalar Cp() const;
 
 
     // Edit
 
-        //- Return access to the temperature
-        inline scalar& T();
+    //- Return access to the temperature
+    inline scalar& T();
 
-        //- Return access to the specific heat capacity
-        inline scalar& Cp();
+    //- Return access to the specific heat capacity
+    inline scalar& Cp();
 
 
     // I-O
 
-        //- Ostream operator
-        friend Ostream& operator<<
-        (
-            Ostream& os,
-            const thermoParcelInjectionData& data
-        );
+    //- Ostream operator
+    friend Ostream& operator<<(Ostream& os,
+                               const thermoParcelInjectionData& data);
 
-        //- Istream operator
-        friend Istream& operator>>
-        (
-            Istream& is,
-            thermoParcelInjectionData& data
-        );
+    //- Istream operator
+    friend Istream& operator>>(Istream& is, thermoParcelInjectionData& data);
 };
 
 

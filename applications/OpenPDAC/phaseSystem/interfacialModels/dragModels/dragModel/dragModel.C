@@ -30,9 +30,9 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(dragModel, 0);
-    defineBlendedInterfacialModelTypeNameAndDebug(dragModel, 0);
-    defineRunTimeSelectionTable(dragModel, dictionary);
+defineTypeNameAndDebug(dragModel, 0);
+defineBlendedInterfacialModelTypeNameAndDebug(dragModel, 0);
+defineRunTimeSelectionTable(dragModel, dictionary);
 }
 
 const Foam::dimensionSet Foam::dragModel::dimK(1, -3, -1, 0, 0);
@@ -40,40 +40,27 @@ const Foam::dimensionSet Foam::dragModel::dimK(1, -3, -1, 0, 0);
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::dragModel::dragModel
-(
-    const dictionary& dict,
-    const phaseInterface& interface,
-    const bool registerObject
-)
-:
-    regIOobject
-    (
-        IOobject
-        (
-            IOobject::groupName(typeName, interface.name()),
-            interface.mesh().time().name(),
-            interface.mesh(),
-            IOobject::NO_READ,
-            IOobject::NO_WRITE,
-            registerObject
-        )
-    )
-{}
+Foam::dragModel::dragModel(const dictionary& dict,
+                           const phaseInterface& interface,
+                           const bool registerObject)
+: regIOobject(IOobject(IOobject::groupName(typeName, interface.name()),
+                       interface.mesh().time().name(),
+                       interface.mesh(),
+                       IOobject::NO_READ,
+                       IOobject::NO_WRITE,
+                       registerObject))
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::dragModel::~dragModel()
-{}
+Foam::dragModel::~dragModel() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-bool Foam::dragModel::writeData(Ostream& os) const
-{
-    return os.good();
-}
+bool Foam::dragModel::writeData(Ostream& os) const { return os.good(); }
 
 
 Foam::tmp<Foam::volScalarField> Foam::blendedDragModel::K() const

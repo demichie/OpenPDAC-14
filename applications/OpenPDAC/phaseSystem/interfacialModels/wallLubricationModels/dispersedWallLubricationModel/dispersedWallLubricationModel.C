@@ -31,25 +31,21 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::wallLubricationModels::dispersedWallLubricationModel::
-dispersedWallLubricationModel
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    wallLubricationModel(dict, interface),
-    interface_
-    (
-        interface.modelCast<wallLubricationModel, dispersedPhaseInterface>()
-    )
-{}
+    dispersedWallLubricationModel(const dictionary& dict,
+                                  const phaseInterface& interface)
+: wallLubricationModel(dict, interface),
+  interface_(
+      interface.modelCast<wallLubricationModel, dispersedPhaseInterface>())
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 Foam::wallLubricationModels::dispersedWallLubricationModel::
-~dispersedWallLubricationModel()
-{}
+    ~dispersedWallLubricationModel()
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -57,20 +53,15 @@ Foam::wallLubricationModels::dispersedWallLubricationModel::
 Foam::tmp<Foam::volVectorField>
 Foam::wallLubricationModels::dispersedWallLubricationModel::F() const
 {
-    return
-        interface_.sign()
-       *interface_.dispersed()
-       *Fi();
+    return interface_.sign() * interface_.dispersed() * Fi();
 }
 
 
 Foam::tmp<Foam::surfaceScalarField>
 Foam::wallLubricationModels::dispersedWallLubricationModel::Ff() const
 {
-    return
-        interface_.sign()
-       *fvc::interpolate(interface_.dispersed())
-       *fvc::flux(Fi());
+    return interface_.sign() * fvc::interpolate(interface_.dispersed())
+         * fvc::flux(Fi());
 }
 
 

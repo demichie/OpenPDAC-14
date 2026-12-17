@@ -29,12 +29,12 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(heatTransferModel, 0);
-    defineBlendedInterfacialModelTypeNameAndDebug(heatTransferModel, 0);
-    defineSidedInterfacialModelTypeNameAndDebug(blendedHeatTransferModel, 0);
-    defineSidedInterfacialModelTypeNameAndDebug(heatTransferModel, 0);
-    defineBlendedInterfacialModelTypeNameAndDebug(sidedHeatTransferModel, 0);
-    defineRunTimeSelectionTable(heatTransferModel, dictionary);
+defineTypeNameAndDebug(heatTransferModel, 0);
+defineBlendedInterfacialModelTypeNameAndDebug(heatTransferModel, 0);
+defineSidedInterfacialModelTypeNameAndDebug(blendedHeatTransferModel, 0);
+defineSidedInterfacialModelTypeNameAndDebug(heatTransferModel, 0);
+defineBlendedInterfacialModelTypeNameAndDebug(sidedHeatTransferModel, 0);
+defineRunTimeSelectionTable(heatTransferModel, dictionary);
 }
 
 const Foam::dimensionSet Foam::heatTransferModel::dimK(1, -1, -3, -1, 0);
@@ -42,76 +42,51 @@ const Foam::dimensionSet Foam::heatTransferModel::dimK(1, -1, -3, -1, 0);
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::heatTransferModel::heatTransferModel
-(
-    const dictionary& dict,
-    const phaseInterface& interface,
-    const bool registerObject
-)
-:
-    regIOobject
-    (
-        IOobject
-        (
-            IOobject::groupName(typeName, interface.name()),
-            interface.mesh().time().name(),
-            interface.mesh(),
-            IOobject::NO_READ,
-            IOobject::NO_WRITE,
-            registerObject
-        )
-    ),
-    residualAlpha_
-    (
-        "residualAlpha",
-        dimless,
-        dict.lookupOrDefault<scalar>
-        (
-            "residualAlpha",
-            sqrt
-            (
-                interface.phase1().residualAlpha().value()
-               *interface.phase2().residualAlpha().value()
-            )
-        )
-    )
-{}
+Foam::heatTransferModel::heatTransferModel(const dictionary& dict,
+                                           const phaseInterface& interface,
+                                           const bool registerObject)
+: regIOobject(IOobject(IOobject::groupName(typeName, interface.name()),
+                       interface.mesh().time().name(),
+                       interface.mesh(),
+                       IOobject::NO_READ,
+                       IOobject::NO_WRITE,
+                       registerObject)),
+  residualAlpha_("residualAlpha",
+                 dimless,
+                 dict.lookupOrDefault<scalar>(
+                     "residualAlpha",
+                     sqrt(interface.phase1().residualAlpha().value()
+                          * interface.phase2().residualAlpha().value())))
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::heatTransferModel::~heatTransferModel()
-{}
+Foam::heatTransferModel::~heatTransferModel() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField>
-Foam::heatTransferModel::K() const
+Foam::tmp<Foam::volScalarField> Foam::heatTransferModel::K() const
 {
     return K(residualAlpha_.value());
 }
 
 
-bool Foam::heatTransferModel::writeData(Ostream& os) const
-{
-    return os.good();
-}
+bool Foam::heatTransferModel::writeData(Ostream& os) const { return os.good(); }
 
 
 Foam::tmp<Foam::volScalarField> Foam::blendedHeatTransferModel::K() const
 {
-    tmp<volScalarField> (heatTransferModel::*k)() const =
-        &heatTransferModel::K;
+    tmp<volScalarField> (heatTransferModel::*k)() const = &heatTransferModel::K;
 
     return evaluate(k, "K", heatTransferModel::dimK);
 }
 
 
-Foam::tmp<Foam::volScalarField> Foam::blendedHeatTransferModel::K
-(
-    const scalar residualAlpha
-) const
+Foam::tmp<Foam::volScalarField>
+Foam::blendedHeatTransferModel::K(const scalar residualAlpha) const
 {
     tmp<volScalarField> (heatTransferModel::*k)(const scalar) const =
         &heatTransferModel::K;
@@ -120,56 +95,39 @@ Foam::tmp<Foam::volScalarField> Foam::blendedHeatTransferModel::K
 }
 
 
-Foam::tmp<Foam::volScalarField> Foam::sidedHeatTransferModel::KinThe
-(
-    const phaseModel& phase
-) const
+Foam::tmp<Foam::volScalarField>
+Foam::sidedHeatTransferModel::KinThe(const phaseModel& phase) const
 {
     return modelInThe(phase).K();
 }
 
 
-Foam::tmp<Foam::volScalarField> Foam::sidedHeatTransferModel::KinThe
-(
-    const phaseModel& phase,
-    const scalar residualAlpha
-) const
+Foam::tmp<Foam::volScalarField>
+Foam::sidedHeatTransferModel::KinThe(const phaseModel& phase,
+                                     const scalar residualAlpha) const
 {
     return modelInThe(phase).K(residualAlpha);
 }
 
 
-Foam::tmp<Foam::volScalarField> Foam::blendedSidedHeatTransferModel::KinThe
-(
-    const phaseModel& phase
-) const
+Foam::tmp<Foam::volScalarField>
+Foam::blendedSidedHeatTransferModel::KinThe(const phaseModel& phase) const
 {
-    return
-        evaluate<scalar, fvMesh, const phaseModel&>
-        (
-            &sidedHeatTransferModel::KinThe,
-            "K",
-            heatTransferModel::dimK,
-            phase
-        );
+    return evaluate<scalar, fvMesh, const phaseModel&>(
+        &sidedHeatTransferModel::KinThe, "K", heatTransferModel::dimK, phase);
 }
 
 
-Foam::tmp<Foam::volScalarField> Foam::blendedSidedHeatTransferModel::KinThe
-(
-    const phaseModel& phase,
-    const scalar residualAlpha
-) const
+Foam::tmp<Foam::volScalarField>
+Foam::blendedSidedHeatTransferModel::KinThe(const phaseModel& phase,
+                                            const scalar residualAlpha) const
 {
-    return
-        evaluate<scalar, fvMesh, const phaseModel&, scalar>
-        (
-            &sidedHeatTransferModel::KinThe,
-            "K",
-            heatTransferModel::dimK,
-            phase,
-            residualAlpha
-        );
+    return evaluate<scalar, fvMesh, const phaseModel&, scalar>(
+        &sidedHeatTransferModel::KinThe,
+        "K",
+        heatTransferModel::dimK,
+        phase,
+        residualAlpha);
 }
 
 

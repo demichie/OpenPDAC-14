@@ -28,152 +28,127 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::SHF<CloudType>::SHF
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    BreakupModel<CloudType>(dict, owner, typeName),
-    weCorrCoeff_(this->typeDict().template lookup<scalar>("weCorrCoeff")),
-    weBuCrit_(this->typeDict().template lookup<scalar>("weBuCrit")),
-    weBuBag_(this->typeDict().template lookup<scalar>("weBuBag")),
-    weBuMM_(this->typeDict().template lookup<scalar>("weBuMM")),
-    ohnCoeffCrit_(this->typeDict().template lookup<scalar>("ohnCoeffCrit")),
-    ohnCoeffBag_(this->typeDict().template lookup<scalar>("ohnCoeffBag")),
-    ohnCoeffMM_(this->typeDict().template lookup<scalar>("ohnCoeffMM")),
-    ohnExpCrit_(this->typeDict().template lookup<scalar>("ohnExpCrit")),
-    ohnExpBag_(this->typeDict().template lookup<scalar>("ohnExpBag")),
-    ohnExpMM_(this->typeDict().template lookup<scalar>("ohnExpMM")),
-    cInit_(this->typeDict().template lookup<scalar>("Cinit")),
-    c1_(this->typeDict().template lookup<scalar>("C1")),
-    c2_(this->typeDict().template lookup<scalar>("C2")),
-    c3_(this->typeDict().template lookup<scalar>("C3")),
-    cExp1_(this->typeDict().template lookup<scalar>("Cexp1")),
-    cExp2_(this->typeDict().template lookup<scalar>("Cexp2")),
-    cExp3_(this->typeDict().template lookup<scalar>("Cexp3")),
-    weConst_(this->typeDict().template lookup<scalar>("Weconst")),
-    weCrit1_(this->typeDict().template lookup<scalar>("Wecrit1")),
-    weCrit2_(this->typeDict().template lookup<scalar>("Wecrit2")),
-    coeffD_(this->typeDict().template lookup<scalar>("CoeffD")),
-    onExpD_(this->typeDict().template lookup<scalar>("OnExpD")),
-    weExpD_(this->typeDict().template lookup<scalar>("WeExpD")),
-    mu_(this->typeDict().template lookup<scalar>("mu")),
-    sigma_(this->typeDict().template lookup<scalar>("sigma")),
-    d32Coeff_(this->typeDict().template lookup<scalar>("d32Coeff")),
-    cDmaxBM_(this->typeDict().template lookup<scalar>("cDmaxBM")),
-    cDmaxS_(this->typeDict().template lookup<scalar>("cDmaxS")),
-    corePerc_(this->typeDict().template lookup<scalar>("corePerc"))
-{}
+Foam::SHF<CloudType>::SHF(const dictionary& dict, CloudType& owner)
+: BreakupModel<CloudType>(dict, owner, typeName),
+  weCorrCoeff_(this->typeDict().template lookup<scalar>("weCorrCoeff")),
+  weBuCrit_(this->typeDict().template lookup<scalar>("weBuCrit")),
+  weBuBag_(this->typeDict().template lookup<scalar>("weBuBag")),
+  weBuMM_(this->typeDict().template lookup<scalar>("weBuMM")),
+  ohnCoeffCrit_(this->typeDict().template lookup<scalar>("ohnCoeffCrit")),
+  ohnCoeffBag_(this->typeDict().template lookup<scalar>("ohnCoeffBag")),
+  ohnCoeffMM_(this->typeDict().template lookup<scalar>("ohnCoeffMM")),
+  ohnExpCrit_(this->typeDict().template lookup<scalar>("ohnExpCrit")),
+  ohnExpBag_(this->typeDict().template lookup<scalar>("ohnExpBag")),
+  ohnExpMM_(this->typeDict().template lookup<scalar>("ohnExpMM")),
+  cInit_(this->typeDict().template lookup<scalar>("Cinit")),
+  c1_(this->typeDict().template lookup<scalar>("C1")),
+  c2_(this->typeDict().template lookup<scalar>("C2")),
+  c3_(this->typeDict().template lookup<scalar>("C3")),
+  cExp1_(this->typeDict().template lookup<scalar>("Cexp1")),
+  cExp2_(this->typeDict().template lookup<scalar>("Cexp2")),
+  cExp3_(this->typeDict().template lookup<scalar>("Cexp3")),
+  weConst_(this->typeDict().template lookup<scalar>("Weconst")),
+  weCrit1_(this->typeDict().template lookup<scalar>("Wecrit1")),
+  weCrit2_(this->typeDict().template lookup<scalar>("Wecrit2")),
+  coeffD_(this->typeDict().template lookup<scalar>("CoeffD")),
+  onExpD_(this->typeDict().template lookup<scalar>("OnExpD")),
+  weExpD_(this->typeDict().template lookup<scalar>("WeExpD")),
+  mu_(this->typeDict().template lookup<scalar>("mu")),
+  sigma_(this->typeDict().template lookup<scalar>("sigma")),
+  d32Coeff_(this->typeDict().template lookup<scalar>("d32Coeff")),
+  cDmaxBM_(this->typeDict().template lookup<scalar>("cDmaxBM")),
+  cDmaxS_(this->typeDict().template lookup<scalar>("cDmaxS")),
+  corePerc_(this->typeDict().template lookup<scalar>("corePerc"))
+{
+}
 
 
 template<class CloudType>
 Foam::SHF<CloudType>::SHF(const SHF<CloudType>& bum)
-:
-    BreakupModel<CloudType>(bum),
-    weCorrCoeff_(bum.weCorrCoeff_),
-    weBuCrit_(bum.weBuCrit_),
-    weBuBag_(bum.weBuBag_),
-    weBuMM_(bum.weBuMM_),
-    ohnCoeffCrit_(bum.ohnCoeffCrit_),
-    ohnCoeffBag_(bum.ohnCoeffBag_),
-    ohnCoeffMM_(bum.ohnCoeffMM_),
-    ohnExpCrit_(bum.ohnExpCrit_),
-    ohnExpBag_(bum.ohnExpBag_),
-    ohnExpMM_(bum.ohnExpMM_),
-    cInit_(bum.cInit_),
-    c1_(bum.c1_),
-    c2_(bum.c2_),
-    c3_(bum.c3_),
-    cExp1_(bum.cExp1_),
-    cExp2_(bum.cExp2_),
-    cExp3_(bum.cExp3_),
-    weConst_(bum.weConst_),
-    weCrit1_(bum.weCrit1_),
-    weCrit2_(bum.weCrit2_),
-    coeffD_(bum.coeffD_),
-    onExpD_(bum.onExpD_),
-    weExpD_(bum.weExpD_),
-    mu_(bum.mu_),
-    sigma_(bum.sigma_),
-    d32Coeff_(bum.d32Coeff_),
-    cDmaxBM_(bum.cDmaxBM_),
-    cDmaxS_(bum.cDmaxS_),
-    corePerc_(bum.corePerc_)
-{}
+: BreakupModel<CloudType>(bum), weCorrCoeff_(bum.weCorrCoeff_),
+  weBuCrit_(bum.weBuCrit_), weBuBag_(bum.weBuBag_), weBuMM_(bum.weBuMM_),
+  ohnCoeffCrit_(bum.ohnCoeffCrit_), ohnCoeffBag_(bum.ohnCoeffBag_),
+  ohnCoeffMM_(bum.ohnCoeffMM_), ohnExpCrit_(bum.ohnExpCrit_),
+  ohnExpBag_(bum.ohnExpBag_), ohnExpMM_(bum.ohnExpMM_), cInit_(bum.cInit_),
+  c1_(bum.c1_), c2_(bum.c2_), c3_(bum.c3_), cExp1_(bum.cExp1_),
+  cExp2_(bum.cExp2_), cExp3_(bum.cExp3_), weConst_(bum.weConst_),
+  weCrit1_(bum.weCrit1_), weCrit2_(bum.weCrit2_), coeffD_(bum.coeffD_),
+  onExpD_(bum.onExpD_), weExpD_(bum.weExpD_), mu_(bum.mu_), sigma_(bum.sigma_),
+  d32Coeff_(bum.d32Coeff_), cDmaxBM_(bum.cDmaxBM_), cDmaxS_(bum.cDmaxS_),
+  corePerc_(bum.corePerc_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::SHF<CloudType>::~SHF()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-bool Foam::SHF<CloudType>::update
-(
-    const scalar dt,
-    const vector& g,
-    scalar& d,
-    scalar& tc,
-    scalar& ms,
-    scalar& nParticle,
-    scalar& KHindex,
-    scalar& y,
-    scalar& yDot,
-    const scalar d0,
-    const scalar rho,
-    const scalar mu,
-    const scalar sigma,
-    const vector& U,
-    const scalar rhoc,
-    const scalar muc,
-    const vector& Urel,
-    const scalar Urmag,
-    const scalar tMom,
-    const label injectori,
-    scalar& dChild,
-    scalar& massChild
-)
+bool Foam::SHF<CloudType>::update(const scalar dt,
+                                  const vector& g,
+                                  scalar& d,
+                                  scalar& tc,
+                                  scalar& ms,
+                                  scalar& nParticle,
+                                  scalar& KHindex,
+                                  scalar& y,
+                                  scalar& yDot,
+                                  const scalar d0,
+                                  const scalar rho,
+                                  const scalar mu,
+                                  const scalar sigma,
+                                  const vector& U,
+                                  const scalar rhoc,
+                                  const scalar muc,
+                                  const vector& Urel,
+                                  const scalar Urmag,
+                                  const scalar tMom,
+                                  const label injectori,
+                                  scalar& dChild,
+                                  scalar& massChild)
 {
     randomGenerator& rndGen = this->owner().rndGen();
 
     bool addChild = false;
 
     scalar d03 = pow3(d);
-    scalar rhopi6 = rho*constant::mathematical::pi/6.0;
-    scalar mass0 = nParticle*rhopi6*d03;
+    scalar rhopi6 = rho * constant::mathematical::pi / 6.0;
+    scalar mass0 = nParticle * rhopi6 * d03;
     scalar mass = mass0;
 
-    scalar weGas = 0.5*rhoc*sqr(Urmag)*d/sigma;
-    scalar weLiquid = 0.5*rho*sqr(Urmag)*d/sigma;
+    scalar weGas = 0.5 * rhoc * sqr(Urmag) * d / sigma;
+    scalar weLiquid = 0.5 * rho * sqr(Urmag) * d / sigma;
 
     // correct the Reynolds number. Reitz is using radius instead of diameter
-    scalar reLiquid   = 0.5*Urmag*d/mu;
-    scalar ohnesorge  = sqrt(weLiquid)/(reLiquid + vSmall);
+    scalar reLiquid = 0.5 * Urmag * d / mu;
+    scalar ohnesorge = sqrt(weLiquid) / (reLiquid + vSmall);
 
-    scalar weGasCorr = weGas/(1.0 + weCorrCoeff_*ohnesorge);
+    scalar weGasCorr = weGas / (1.0 + weCorrCoeff_ * ohnesorge);
 
     // update the droplet characteristic time
     tc += dt;
 
     // droplet deformation characteristic rate
-    scalar rChar = Urmag/d*sqrt(rhoc/rho);
+    scalar rChar = Urmag / d * sqrt(rhoc / rho);
 
     // return if the characteristic deformation rate is too low for the
     // following modelling to be calculable
-    if (tc*rChar < small)
+    if (tc * rChar < small)
     {
         return false;
     }
 
     // droplet deformation characteristic time
-    scalar tChar = 1/rChar;
+    scalar tChar = 1 / rChar;
 
-    scalar tFirst = cInit_*tChar;
+    scalar tFirst = cInit_ * tChar;
 
     scalar tSecond = 0;
     scalar tCharSecond = 0;
@@ -188,21 +163,22 @@ bool Foam::SHF<CloudType>::update
     {
         if (weGas < weCrit1_)
         {
-            tCharSecond = c1_*pow((weGas - weConst_), cExp1_);
+            tCharSecond = c1_ * pow((weGas - weConst_), cExp1_);
         }
         else if (weGas >= weCrit1_ && weGas <= weCrit2_)
         {
-            tCharSecond = c2_*pow((weGas - weConst_), cExp2_);
+            tCharSecond = c2_ * pow((weGas - weConst_), cExp2_);
         }
         else
         {
-            tCharSecond = c3_*pow((weGas - weConst_), cExp3_);
+            tCharSecond = c3_ * pow((weGas - weConst_), cExp3_);
         }
     }
 
-    scalar weC = weBuCrit_*(1.0 + ohnCoeffCrit_*pow(ohnesorge, ohnExpCrit_));
-    scalar weB = weBuBag_*(1.0 + ohnCoeffBag_*pow(ohnesorge, ohnExpBag_));
-    scalar weMM = weBuMM_*(1.0 + ohnCoeffMM_*pow(ohnesorge, ohnExpMM_));
+    scalar weC =
+        weBuCrit_ * (1.0 + ohnCoeffCrit_ * pow(ohnesorge, ohnExpCrit_));
+    scalar weB = weBuBag_ * (1.0 + ohnCoeffBag_ * pow(ohnesorge, ohnExpBag_));
+    scalar weMM = weBuMM_ * (1.0 + ohnCoeffMM_ * pow(ohnesorge, ohnExpMM_));
 
     if (weGas > weC && weGas < weB)
     {
@@ -219,12 +195,13 @@ bool Foam::SHF<CloudType>::update
         shear = true;
     }
 
-    tSecond = tCharSecond*tChar;
+    tSecond = tCharSecond * tChar;
 
     scalar tBreakUP = tFirst + tSecond;
     if (tc > tBreakUP)
     {
-        scalar d32 = coeffD_*d*pow(ohnesorge, onExpD_)*pow(weGasCorr, weExpD_);
+        scalar d32 =
+            coeffD_ * d * pow(ohnesorge, onExpD_) * pow(weGasCorr, weExpD_);
 
         if (bag || multimode)
         {
@@ -234,16 +211,15 @@ bool Foam::SHF<CloudType>::update
             scalar yGuess = 0.0;
             scalar dGuess = 0.0;
 
-            while(!success)
+            while (!success)
             {
-                x = cDmaxBM_*rndGen.sample01<scalar>();
-                dGuess = sqr(x)*d05;
+                x = cDmaxBM_ * rndGen.sample01<scalar>();
+                dGuess = sqr(x) * d05;
                 yGuess = rndGen.sample01<scalar>();
 
-                scalar p =
-                    x
-                   /(2.0*sqrt(constant::mathematical::twoPi)*sigma_)
-                   *exp(-0.5*sqr((x - mu_)/sigma_));
+                scalar p = x
+                         / (2.0 * sqrt(constant::mathematical::twoPi) * sigma_)
+                         * exp(-0.5 * sqr((x - mu_) / sigma_));
 
                 if (yGuess < p)
                 {
@@ -257,8 +233,8 @@ bool Foam::SHF<CloudType>::update
 
         if (shear)
         {
-            scalar dC = weConst_*sigma/(rhoc*sqr(Urmag));
-            scalar d32Red = 4.0*(d32*dC)/(5.0*dC - d32);
+            scalar dC = weConst_ * sigma / (rhoc * sqr(Urmag));
+            scalar d32Red = 4.0 * (d32 * dC) / (5.0 * dC - d32);
 
             scalar d05 = d32Coeff_ * d32Red;
 
@@ -266,18 +242,17 @@ bool Foam::SHF<CloudType>::update
             scalar yGuess = 0.0;
             scalar dGuess = 0.0;
 
-            while(!success)
+            while (!success)
             {
-                x = cDmaxS_*rndGen.sample01<scalar>();
-                dGuess = sqr(x)*d05;
+                x = cDmaxS_ * rndGen.sample01<scalar>();
+                dGuess = sqr(x) * d05;
                 yGuess = rndGen.sample01<scalar>();
 
-                scalar p =
-                    x
-                   /(2.0*sqrt(constant::mathematical::twoPi)*sigma_)
-                   *exp(-0.5*sqr((x - mu_)/sigma_));
+                scalar p = x
+                         / (2.0 * sqrt(constant::mathematical::twoPi) * sigma_)
+                         * exp(-0.5 * sqr((x - mu_) / sigma_));
 
-                if (yGuess<p)
+                if (yGuess < p)
                 {
                     success = true;
                 }
@@ -285,7 +260,7 @@ bool Foam::SHF<CloudType>::update
 
             d = dC;
             dChild = dGuess;
-            massChild = corePerc_*mass0;
+            massChild = corePerc_ * mass0;
             mass -= massChild;
 
             addChild = true;
@@ -294,7 +269,7 @@ bool Foam::SHF<CloudType>::update
         }
 
         // correct nParticle to conserve mass
-        nParticle = mass/(rhopi6*pow3(d));
+        nParticle = mass / (rhopi6 * pow3(d));
     }
 
     return addChild;

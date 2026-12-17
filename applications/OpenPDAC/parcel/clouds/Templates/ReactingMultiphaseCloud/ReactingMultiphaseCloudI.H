@@ -50,10 +50,8 @@ Foam::ReactingMultiphaseCloud<CloudType>::constProps()
 
 
 template<class CloudType>
-inline const Foam::DevolatilisationModel
-<
-    Foam::ReactingMultiphaseCloud<CloudType>
->&
+inline const Foam::DevolatilisationModel<
+    Foam::ReactingMultiphaseCloud<CloudType>>&
 Foam::ReactingMultiphaseCloud<CloudType>::devolatilisation() const
 {
     return devolatilisationModel_;
@@ -61,10 +59,7 @@ Foam::ReactingMultiphaseCloud<CloudType>::devolatilisation() const
 
 
 template<class CloudType>
-inline Foam::DevolatilisationModel
-<
-    Foam::ReactingMultiphaseCloud<CloudType>
->&
+inline Foam::DevolatilisationModel<Foam::ReactingMultiphaseCloud<CloudType>>&
 Foam::ReactingMultiphaseCloud<CloudType>::devolatilisation()
 {
     return devolatilisationModel_();
@@ -72,10 +67,8 @@ Foam::ReactingMultiphaseCloud<CloudType>::devolatilisation()
 
 
 template<class CloudType>
-inline const Foam::SurfaceReactionModel
-<
-    Foam::ReactingMultiphaseCloud<CloudType>
->&
+inline const Foam::SurfaceReactionModel<
+    Foam::ReactingMultiphaseCloud<CloudType>>&
 Foam::ReactingMultiphaseCloud<CloudType>::surfaceReaction() const
 {
     return surfaceReactionModel_;
@@ -83,10 +76,7 @@ Foam::ReactingMultiphaseCloud<CloudType>::surfaceReaction() const
 
 
 template<class CloudType>
-inline Foam::SurfaceReactionModel
-<
-    Foam::ReactingMultiphaseCloud<CloudType>
->&
+inline Foam::SurfaceReactionModel<Foam::ReactingMultiphaseCloud<CloudType>>&
 Foam::ReactingMultiphaseCloud<CloudType>::surfaceReaction()
 {
     return surfaceReactionModel_();

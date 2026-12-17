@@ -41,8 +41,8 @@ SourceFiles
 
 namespace Foam
 {
-    typedef GlobalIOList<reactingParcelInjectionData>
-        reactingParcelInjectionDataIOList;
+typedef GlobalIOList<reactingParcelInjectionData>
+    reactingParcelInjectionDataIOList;
 }
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

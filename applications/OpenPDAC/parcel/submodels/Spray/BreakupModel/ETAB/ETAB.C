@@ -28,17 +28,9 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ETAB<CloudType>::ETAB
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    BreakupModel<CloudType>(dict, owner, typeName, true),
-    k1_(0.2),
-    k2_(0.2),
-    WeTransition_(100.0),
-    AWe_(0.0)
+Foam::ETAB<CloudType>::ETAB(const dictionary& dict, CloudType& owner)
+: BreakupModel<CloudType>(dict, owner, typeName, true), k1_(0.2), k2_(0.2),
+  WeTransition_(100.0), AWe_(0.0)
 {
     if (!this->defaultCoeffs(true))
     {
@@ -47,94 +39,89 @@ Foam::ETAB<CloudType>::ETAB
         this->typeDict().lookup("WeTransition") >> WeTransition_;
     }
 
-    scalar k21 = k2_/k1_;
-    AWe_ = (k21*sqrt(WeTransition_) - 1.0)/pow4(WeTransition_);
+    scalar k21 = k2_ / k1_;
+    AWe_ = (k21 * sqrt(WeTransition_) - 1.0) / pow4(WeTransition_);
 }
 
 
 template<class CloudType>
 Foam::ETAB<CloudType>::ETAB(const ETAB<CloudType>& bum)
-:
-    BreakupModel<CloudType>(bum),
-    k1_(bum.k1_),
-    k2_(bum.k2_),
-    WeTransition_(bum.WeTransition_),
-    AWe_(bum.AWe_)
-{}
+: BreakupModel<CloudType>(bum), k1_(bum.k1_), k2_(bum.k2_),
+  WeTransition_(bum.WeTransition_), AWe_(bum.AWe_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ETAB<CloudType>::~ETAB()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-bool Foam::ETAB<CloudType>::update
-(
-    const scalar dt,
-    const vector& g,
-    scalar& d,
-    scalar& tc,
-    scalar& ms,
-    scalar& nParticle,
-    scalar& KHindex,
-    scalar& y,
-    scalar& yDot,
-    const scalar d0,
-    const scalar rho,
-    const scalar mu,
-    const scalar sigma,
-    const vector& U,
-    const scalar rhoc,
-    const scalar muc,
-    const vector& Urel,
-    const scalar Urmag,
-    const scalar tMom,
-    const label injectori,
-    scalar& dChild,
-    scalar& massChild
-)
+bool Foam::ETAB<CloudType>::update(const scalar dt,
+                                   const vector& g,
+                                   scalar& d,
+                                   scalar& tc,
+                                   scalar& ms,
+                                   scalar& nParticle,
+                                   scalar& KHindex,
+                                   scalar& y,
+                                   scalar& yDot,
+                                   const scalar d0,
+                                   const scalar rho,
+                                   const scalar mu,
+                                   const scalar sigma,
+                                   const vector& U,
+                                   const scalar rhoc,
+                                   const scalar muc,
+                                   const vector& Urel,
+                                   const scalar Urmag,
+                                   const scalar tMom,
+                                   const label injectori,
+                                   scalar& dChild,
+                                   scalar& massChild)
 {
-    scalar r  = 0.5*d;
-    scalar r2 = r*r;
-    scalar r3 = r*r2;
+    scalar r = 0.5 * d;
+    scalar r2 = r * r;
+    scalar r3 = r * r2;
 
-    scalar semiMass = nParticle*pow3(d);
+    scalar semiMass = nParticle * pow3(d);
 
     // inverse of characteristic viscous damping time
-    scalar rtd = 0.5*this->TABCmu_*mu/(rho*r2);
+    scalar rtd = 0.5 * this->TABCmu_ * mu / (rho * r2);
 
     // oscillation frequency (squared)
-    scalar omega2 = this->TABComega_*sigma/(rho*r3) - rtd*rtd;
+    scalar omega2 = this->TABComega_ * sigma / (rho * r3) - rtd * rtd;
 
     if (omega2 > 0)
     {
         scalar omega = sqrt(omega2);
-        scalar romega = 1.0/omega;
+        scalar romega = 1.0 / omega;
 
-        scalar We = rhoc*sqr(Urmag)*r/sigma;
-        scalar Wetmp = We/this->TABtwoWeCrit_;
+        scalar We = rhoc * sqr(Urmag) * r / sigma;
+        scalar Wetmp = We / this->TABtwoWeCrit_;
 
         scalar y1 = y - Wetmp;
-        scalar y2 = yDot*romega;
+        scalar y2 = yDot * romega;
 
-        scalar a = sqrt(y1*y1 + y2*y2);
+        scalar a = sqrt(y1 * y1 + y2 * y2);
 
         // scotty we may have break-up
         if (a + Wetmp > 1.0)
         {
-            scalar phic = y1/a;
+            scalar phic = y1 / a;
 
             // constrain phic within -1 to 1
             phic = max(min(phic, 1), -1);
 
             scalar phit = acos(phic);
             scalar phi = phit;
-            scalar quad = -y2/a;
+            scalar quad = -y2 / a;
             if (quad < 0)
             {
                 phi = constant::mathematical::twoPi - phit;
@@ -144,7 +131,7 @@ bool Foam::ETAB<CloudType>::update
 
             if (mag(y) < 1.0)
             {
-                scalar theta = acos((1.0 - Wetmp)/a);
+                scalar theta = acos((1.0 - Wetmp) / a);
 
                 if (theta < phi)
                 {
@@ -154,37 +141,37 @@ bool Foam::ETAB<CloudType>::update
                     }
                     theta += constant::mathematical::twoPi;
                 }
-                tb = (theta - phi)*romega;
+                tb = (theta - phi) * romega;
 
                 // breakup occurs
                 if (dt > tb)
                 {
                     y = 1.0;
-                    yDot = -a*omega*sin(omega*tb + phi);
+                    yDot = -a * omega * sin(omega * tb + phi);
                 }
             }
 
             // update droplet size
             if (dt > tb)
             {
-                scalar sqrtWe = AWe_*pow4(We) + 1.0;
-                scalar Kbr = k1_*omega*sqrtWe;
+                scalar sqrtWe = AWe_ * pow4(We) + 1.0;
+                scalar Kbr = k1_ * omega * sqrtWe;
 
                 if (We > WeTransition_)
                 {
                     sqrtWe = sqrt(We);
-                    Kbr =k2_*omega*sqrtWe;
+                    Kbr = k2_ * omega * sqrtWe;
                 }
 
-                scalar rWetmp = 1.0/Wetmp;
+                scalar rWetmp = 1.0 / Wetmp;
                 scalar cosdtbu = max(-1.0, min(1.0, 1.0 - rWetmp));
-                scalar dtbu = romega*acos(cosdtbu);
-                scalar decay = exp(-Kbr*dtbu);
+                scalar dtbu = romega * acos(cosdtbu);
+                scalar decay = exp(-Kbr * dtbu);
 
-                scalar rNew = decay*r;
+                scalar rNew = decay * r;
                 if (rNew < r)
                 {
-                    d = 2.0*rNew;
+                    d = 2.0 * rNew;
                     y = 0.0;
                     yDot = 0.0;
                 }
@@ -199,7 +186,7 @@ bool Foam::ETAB<CloudType>::update
     }
 
     // update the nParticle count to conserve mass
-    nParticle = semiMass/pow3(d);
+    nParticle = semiMass / pow3(d);
 
     // Do not add child parcel
     return false;

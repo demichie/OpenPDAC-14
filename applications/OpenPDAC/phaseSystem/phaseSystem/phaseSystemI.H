@@ -195,10 +195,7 @@ inline const Foam::volScalarField& Foam::phaseSystem::dpdt() const
 inline Foam::volScalarField& Foam::phaseSystem::dpdt() { return dpdt_; }
 
 
-inline const Foam::MRFZones& Foam::phaseSystem::MRF() const
-{
-    return MRF_;
-}
+inline const Foam::MRFZones& Foam::phaseSystem::MRF() const { return MRF_; }
 
 
 inline Foam::fvModels& Foam::phaseSystem::fvModels(fvMesh& mesh)

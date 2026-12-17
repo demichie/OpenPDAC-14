@@ -49,41 +49,31 @@ namespace Foam
                     Class dispersedDisplacedPhaseInterface Declaration
 \*---------------------------------------------------------------------------*/
 
-class dispersedDisplacedPhaseInterface
-:
-    public dispersedPhaseInterface,
-    public displacedPhaseInterface
+class dispersedDisplacedPhaseInterface : public dispersedPhaseInterface,
+                                         public displacedPhaseInterface
 {
 protected:
-
     // Protected Member Functions
 
-        //- Return true if the phase interfaces are the same
-        virtual bool same(const phaseInterface& interface, bool strict) const;
+    //- Return true if the phase interfaces are the same
+    virtual bool same(const phaseInterface& interface, bool strict) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("dispersedDisplacedPhaseInterface");
 
 
     // Constructors
 
-        //- Construct from phases
-        dispersedDisplacedPhaseInterface
-        (
-            const phaseModel& dispersed,
-            const phaseModel& continuous,
-            const phaseModel& displacing
-        );
+    //- Construct from phases
+    dispersedDisplacedPhaseInterface(const phaseModel& dispersed,
+                                     const phaseModel& continuous,
+                                     const phaseModel& displacing);
 
-        //- Construct from fluid and name
-        dispersedDisplacedPhaseInterface
-        (
-            const phaseSystem& fluid,
-            const word& name
-        );
+    //- Construct from fluid and name
+    dispersedDisplacedPhaseInterface(const phaseSystem& fluid,
+                                     const word& name);
 
 
     //- Destructor
@@ -92,8 +82,8 @@ public:
 
     // Member Functions
 
-        //- Name
-        virtual word name() const;
+    //- Name
+    virtual word name() const;
 };
 
 

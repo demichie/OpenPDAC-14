@@ -33,35 +33,26 @@ namespace Foam
 {
 namespace virtualMassModels
 {
-    defineTypeNameAndDebug(Lamb, 0);
-    addToRunTimeSelectionTable
-    (
-        virtualMassModel,
-        Lamb,
-        dictionary
-    );
+defineTypeNameAndDebug(Lamb, 0);
+addToRunTimeSelectionTable(virtualMassModel, Lamb, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::virtualMassModels::Lamb::Lamb
-(
-    const dictionary& dict,
-    const phaseInterface& interface,
-    const bool registerObject
-)
-:
-    dispersedVirtualMassModel(dict, interface, registerObject),
-    aspectRatio_(aspectRatioModel::New(dict.subDict("aspectRatio"), interface))
-{}
+Foam::virtualMassModels::Lamb::Lamb(const dictionary& dict,
+                                    const phaseInterface& interface,
+                                    const bool registerObject)
+: dispersedVirtualMassModel(dict, interface, registerObject),
+  aspectRatio_(aspectRatioModel::New(dict.subDict("aspectRatio"), interface))
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::virtualMassModels::Lamb::~Lamb()
-{}
+Foam::virtualMassModels::Lamb::~Lamb() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -71,9 +62,7 @@ Foam::tmp<Foam::volScalarField> Foam::virtualMassModels::Lamb::Cvm() const
     volScalarField E(min(max(aspectRatio_->E(), small), 1 - small));
     volScalarField rtOmEsq(sqrt(1 - sqr(E)));
 
-    return
-        (rtOmEsq - E*acos(E))
-       /(E*acos(E) - sqr(E)*rtOmEsq);
+    return (rtOmEsq - E * acos(E)) / (E * acos(E) - sqr(E) * rtOmEsq);
 }
 
 

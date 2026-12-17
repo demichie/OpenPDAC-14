@@ -32,30 +32,25 @@ namespace Foam
 {
 namespace wallLubricationModels
 {
-    defineTypeNameAndDebug(Antal, 0);
-    addToRunTimeSelectionTable(wallLubricationModel, Antal, dictionary);
+defineTypeNameAndDebug(Antal, 0);
+addToRunTimeSelectionTable(wallLubricationModel, Antal, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::wallLubricationModels::Antal::Antal
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    dispersedWallLubricationModel(dict, interface),
-    Cw1_("Cw1", dimless, dict),
-    Cw2_("Cw2", dimless, dict)
-{}
+Foam::wallLubricationModels::Antal::Antal(const dictionary& dict,
+                                          const phaseInterface& interface)
+: dispersedWallLubricationModel(dict, interface), Cw1_("Cw1", dimless, dict),
+  Cw2_("Cw2", dimless, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::wallLubricationModels::Antal::~Antal()
-{}
+Foam::wallLubricationModels::Antal::~Antal() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -66,17 +61,10 @@ Foam::tmp<Foam::volVectorField> Foam::wallLubricationModels::Antal::Fi() const
 
     const volVectorField& n(nWall());
 
-    return zeroGradWalls
-    (
-        max
-        (
-            dimensionedScalar(dimless/dimLength, 0),
-            Cw1_/interface_.dispersed().d() + Cw2_/yWall()
-        )
-       *interface_.continuous().rho()
-       *magSqr(Ur - (Ur & n)*n)
-       *n
-    );
+    return zeroGradWalls(max(dimensionedScalar(dimless / dimLength, 0),
+                             Cw1_ / interface_.dispersed().d() + Cw2_ / yWall())
+                         * interface_.continuous().rho()
+                         * magSqr(Ur - (Ur & n) * n) * n);
 }
 
 

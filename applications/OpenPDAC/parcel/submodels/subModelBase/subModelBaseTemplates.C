@@ -26,11 +26,8 @@ License
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class Type>
-Type Foam::subModelBase::getBaseProperty
-(
-    const word& entryName,
-    const Type& defaultValue
-) const
+Type Foam::subModelBase::getBaseProperty(const word& entryName,
+                                         const Type& defaultValue) const
 {
     Type result = defaultValue;
 
@@ -45,11 +42,8 @@ Type Foam::subModelBase::getBaseProperty
 
 
 template<class Type>
-void Foam::subModelBase::getBaseProperty
-(
-    const word& entryName,
-    Type& value
-) const
+void Foam::subModelBase::getBaseProperty(const word& entryName,
+                                         Type& value) const
 {
     if (properties_.found(baseName_))
     {
@@ -60,11 +54,8 @@ void Foam::subModelBase::getBaseProperty
 
 
 template<class Type>
-void Foam::subModelBase::setBaseProperty
-(
-    const word& entryName,
-    const Type& value
-)
+void Foam::subModelBase::setBaseProperty(const word& entryName,
+                                         const Type& value)
 {
     if (properties_.found(baseName_))
     {
@@ -80,11 +71,8 @@ void Foam::subModelBase::setBaseProperty
 
 
 template<class Type>
-void Foam::subModelBase::getModelProperty
-(
-    const word& entryName,
-    Type& value
-) const
+void Foam::subModelBase::getModelProperty(const word& entryName,
+                                          Type& value) const
 {
     if (properties_.found(baseName_))
     {
@@ -103,11 +91,8 @@ void Foam::subModelBase::getModelProperty
 
 
 template<class Type>
-Type Foam::subModelBase::getModelProperty
-(
-    const word& entryName,
-    const Type& defaultValue
-) const
+Type Foam::subModelBase::getModelProperty(const word& entryName,
+                                          const Type& defaultValue) const
 {
     Type result = defaultValue;
     getModelProperty(entryName, result);
@@ -116,11 +101,8 @@ Type Foam::subModelBase::getModelProperty
 
 
 template<class Type>
-void Foam::subModelBase::setModelProperty
-(
-    const word& entryName,
-    const Type& value
-)
+void Foam::subModelBase::setModelProperty(const word& entryName,
+                                          const Type& value)
 {
     if (properties_.found(baseName_))
     {
@@ -158,20 +140,16 @@ void Foam::subModelBase::setModelProperty
         if (inLine())
         {
             properties_.subDict(baseName_).add(modelName_, dictionary());
-            properties_.subDict(baseName_).subDict(modelName_).add
-            (
-                entryName,
-                value
-            );
+            properties_.subDict(baseName_)
+                .subDict(modelName_)
+                .add(entryName, value);
         }
         else
         {
             properties_.subDict(baseName_).add(modelType_, dictionary());
-            properties_.subDict(baseName_).subDict(modelType_).add
-            (
-                entryName,
-                value
-            );
+            properties_.subDict(baseName_)
+                .subDict(modelType_)
+                .add(entryName, value);
         }
     }
 }

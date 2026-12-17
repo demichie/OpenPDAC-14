@@ -50,55 +50,43 @@ namespace Foam
                       Class heatTransferModel Declaration
 \*---------------------------------------------------------------------------*/
 
-class heatTransferModel
-:
-    public regIOobject
+class heatTransferModel : public regIOobject
 {
 protected:
-
     // Protected data
 
-        //- Residual phase fraction
-        const dimensionedScalar residualAlpha_;
+    //- Residual phase fraction
+    const dimensionedScalar residualAlpha_;
 
 
 public:
-
     //- Runtime type information
     TypeName("heatTransferModel");
 
 
     // Declare runtime construction
 
-        declareRunTimeSelectionTable
-        (
-            autoPtr,
-            heatTransferModel,
-            dictionary,
-            (
-                const dictionary& dict,
-                const phaseInterface& interface,
-                const bool registerObject
-            ),
-            (dict, interface, registerObject)
-        );
+    declareRunTimeSelectionTable(autoPtr,
+                                 heatTransferModel,
+                                 dictionary,
+                                 (const dictionary& dict,
+                                  const phaseInterface& interface,
+                                  const bool registerObject),
+                                 (dict, interface, registerObject));
 
 
     // Static Data Members
 
-        //- Coefficient dimensions
-        static const dimensionSet dimK;
+    //- Coefficient dimensions
+    static const dimensionSet dimK;
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        heatTransferModel
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    //- Construct from a dictionary and an interface
+    heatTransferModel(const dictionary& dict,
+                      const phaseInterface& interface,
+                      const bool registerObject);
 
 
     //- Destructor
@@ -107,35 +95,30 @@ public:
 
     // Selectors
 
-        static autoPtr<heatTransferModel> New
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject = false
-        );
+    static autoPtr<heatTransferModel> New(const dictionary& dict,
+                                          const phaseInterface& interface,
+                                          const bool registerObject = false);
 
-        static autoPtr<heatTransferModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface
-        );
+    static autoPtr<heatTransferModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface);
 
 
     // Member Functions
 
-        //- The heat transfer function K used in the enthalpy equation
-        //    ddt(alpha1*rho1*ha) + ... = ... K*(Ta - Tb)
-        //    ddt(alpha2*rho2*hb) + ... = ... K*(Tb - Ta)
-        tmp<volScalarField> K() const;
+    //- The heat transfer function K used in the enthalpy equation
+    //    ddt(alpha1*rho1*ha) + ... = ... K*(Ta - Tb)
+    //    ddt(alpha2*rho2*hb) + ... = ... K*(Tb - Ta)
+    tmp<volScalarField> K() const;
 
-        //- The heat transfer function K used in the enthalpy equation
-        //    ddt(alpha1*rho1*ha) + ... = ... K*(Ta - Tb)
-        //    ddt(alpha2*rho2*hb) + ... = ... K*(Tb - Ta)
-        //  with a specified residual volume fraction
-        virtual tmp<volScalarField> K(const scalar residualAlpha) const = 0;
+    //- The heat transfer function K used in the enthalpy equation
+    //    ddt(alpha1*rho1*ha) + ... = ... K*(Ta - Tb)
+    //    ddt(alpha2*rho2*hb) + ... = ... K*(Tb - Ta)
+    //  with a specified residual volume fraction
+    virtual tmp<volScalarField> K(const scalar residualAlpha) const = 0;
 
-        //- Dummy write for regIOobject
-        bool writeData(Ostream& os) const;
+    //- Dummy write for regIOobject
+    bool writeData(Ostream& os) const;
 };
 
 
@@ -144,42 +127,34 @@ public:
 \*---------------------------------------------------------------------------*/
 
 class blendedHeatTransferModel
-:
-    public BlendedInterfacialModel<heatTransferModel>
+: public BlendedInterfacialModel<heatTransferModel>
 {
 public:
-
     // Constructors
 
-        //- Inherit base class constructors
-        using
-            BlendedInterfacialModel<heatTransferModel>::
-            BlendedInterfacialModel;
+    //- Inherit base class constructors
+    using BlendedInterfacialModel<heatTransferModel>::BlendedInterfacialModel;
 
 
     // Selectors
 
-        inline static autoPtr<blendedHeatTransferModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface,
-            const dictionary& blendingDict
-        )
-        {
-            return autoPtr<blendedHeatTransferModel>
-            (
-                new blendedHeatTransferModel(subDicts, interface, blendingDict)
-            );
-        }
+    inline static autoPtr<blendedHeatTransferModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface,
+        const dictionary& blendingDict)
+    {
+        return autoPtr<blendedHeatTransferModel>(
+            new blendedHeatTransferModel(subDicts, interface, blendingDict));
+    }
 
 
     // Member Functions
 
-        //- Return the heat transfer coefficient
-        tmp<volScalarField> K() const;
+    //- Return the heat transfer coefficient
+    tmp<volScalarField> K() const;
 
-        //- Return the heat transfer coefficient
-        tmp<volScalarField> K(const scalar residualAlpha) const;
+    //- Return the heat transfer coefficient
+    tmp<volScalarField> K(const scalar residualAlpha) const;
 };
 
 
@@ -188,38 +163,27 @@ public:
 \*---------------------------------------------------------------------------*/
 
 class sidedBlendedHeatTransferModel
-:
-    public SidedInterfacialModel<blendedHeatTransferModel>
+: public SidedInterfacialModel<blendedHeatTransferModel>
 {
 public:
-
     // Constructors
 
-        //- Inherit base class constructors
-        using
-            SidedInterfacialModel<blendedHeatTransferModel>::
-            SidedInterfacialModel;
+    //- Inherit base class constructors
+    using SidedInterfacialModel<
+        blendedHeatTransferModel>::SidedInterfacialModel;
 
 
     // Selectors
 
-        inline static autoPtr<sidedBlendedHeatTransferModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface,
-            const dictionary& blendingDict
-        )
-        {
-            return autoPtr<sidedBlendedHeatTransferModel>
-            (
-                new sidedBlendedHeatTransferModel
-                (
-                    subDicts,
-                    interface,
-                    blendingDict
-                )
-            );
-        }
+    inline static autoPtr<sidedBlendedHeatTransferModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface,
+        const dictionary& blendingDict)
+    {
+        return autoPtr<sidedBlendedHeatTransferModel>(
+            new sidedBlendedHeatTransferModel(
+                subDicts, interface, blendingDict));
+    }
 };
 
 
@@ -227,46 +191,34 @@ public:
                    Class sidedHeatTransferModel Declaration
 \*---------------------------------------------------------------------------*/
 
-class sidedHeatTransferModel
-:
-    public SidedInterfacialModel<heatTransferModel>
+class sidedHeatTransferModel : public SidedInterfacialModel<heatTransferModel>
 {
 public:
-
     // Constructors
 
-        //- Inherit base class constructors
-        using
-            SidedInterfacialModel<heatTransferModel>::
-            SidedInterfacialModel;
+    //- Inherit base class constructors
+    using SidedInterfacialModel<heatTransferModel>::SidedInterfacialModel;
 
 
     // Selectors
 
-        inline static autoPtr<sidedHeatTransferModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface
-        )
-        {
-            return autoPtr<sidedHeatTransferModel>
-            (
-                new sidedHeatTransferModel(subDicts, interface)
-            );
-        }
+    inline static autoPtr<sidedHeatTransferModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface)
+    {
+        return autoPtr<sidedHeatTransferModel>(
+            new sidedHeatTransferModel(subDicts, interface));
+    }
 
 
     // Member Functions
 
-        //- Return the heat transfer coefficient
-        tmp<volScalarField> KinThe(const phaseModel& phase) const;
+    //- Return the heat transfer coefficient
+    tmp<volScalarField> KinThe(const phaseModel& phase) const;
 
-        //- Return the heat transfer coefficient
-        tmp<volScalarField> KinThe
-        (
-            const phaseModel& phase,
-            const scalar residualAlpha
-        ) const;
+    //- Return the heat transfer coefficient
+    tmp<volScalarField> KinThe(const phaseModel& phase,
+                               const scalar residualAlpha) const;
 };
 
 
@@ -275,51 +227,37 @@ public:
 \*---------------------------------------------------------------------------*/
 
 class blendedSidedHeatTransferModel
-:
-    public BlendedInterfacialModel<sidedHeatTransferModel>
+: public BlendedInterfacialModel<sidedHeatTransferModel>
 {
 public:
-
     // Constructors
 
-        //- Inherit base class constructors
-        using
-            BlendedInterfacialModel<sidedHeatTransferModel>::
-            BlendedInterfacialModel;
+    //- Inherit base class constructors
+    using BlendedInterfacialModel<
+        sidedHeatTransferModel>::BlendedInterfacialModel;
 
 
     // Selectors
 
-        inline static autoPtr<blendedSidedHeatTransferModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface,
-            const dictionary& blendingDict
-        )
-        {
-            return autoPtr<blendedSidedHeatTransferModel>
-            (
-                new blendedSidedHeatTransferModel
-                (
-                    subDicts,
-                    interface,
-                    blendingDict
-                )
-            );
-        }
+    inline static autoPtr<blendedSidedHeatTransferModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface,
+        const dictionary& blendingDict)
+    {
+        return autoPtr<blendedSidedHeatTransferModel>(
+            new blendedSidedHeatTransferModel(
+                subDicts, interface, blendingDict));
+    }
 
 
     // Member Functions
 
-        //- Return the heat transfer coefficient
-        tmp<volScalarField> KinThe(const phaseModel& phase) const;
+    //- Return the heat transfer coefficient
+    tmp<volScalarField> KinThe(const phaseModel& phase) const;
 
-        //- Return the heat transfer coefficient
-        tmp<volScalarField> KinThe
-        (
-            const phaseModel& phase,
-            const scalar residualAlpha
-        ) const;
+    //- Return the heat transfer coefficient
+    tmp<volScalarField> KinThe(const phaseModel& phase,
+                               const scalar residualAlpha) const;
 };
 
 

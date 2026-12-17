@@ -74,135 +74,108 @@ TemplateName(ReactingMultiphaseCloud);
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class ReactingMultiphaseCloud
-:
-    public CloudType,
-    public ReactingMultiphaseCloudName
+class ReactingMultiphaseCloud : public CloudType,
+                                public ReactingMultiphaseCloudName
 {
 public:
-
     // Public Typedefs
 
-        //- Type of cloud this cloud was instantiated for
-        typedef CloudType cloudType;
+    //- Type of cloud this cloud was instantiated for
+    typedef CloudType cloudType;
 
-        //- Type of parcel the cloud was instantiated for
-        typedef typename CloudType::particleType parcelType;
+    //- Type of parcel the cloud was instantiated for
+    typedef typename CloudType::particleType parcelType;
 
-        //- Convenience typedef for this cloud type
-        typedef ReactingMultiphaseCloud<CloudType> reactingMultiphaseCloudType;
+    //- Convenience typedef for this cloud type
+    typedef ReactingMultiphaseCloud<CloudType> reactingMultiphaseCloudType;
 
 
 private:
-
     // Private Data
 
-        //- Cloud copy pointer
-        autoPtr<ReactingMultiphaseCloud<CloudType>> cloudCopyPtr_;
+    //- Cloud copy pointer
+    autoPtr<ReactingMultiphaseCloud<CloudType>> cloudCopyPtr_;
 
 
 protected:
-
     // Protected data
 
-        //- Parcel constant properties
-        typename parcelType::constantProperties constProps_;
+    //- Parcel constant properties
+    typename parcelType::constantProperties constProps_;
 
 
-        // References to the cloud sub-models
+    // References to the cloud sub-models
 
-            //- Devolatilisation model
-            autoPtr
-            <
-                DevolatilisationModel<ReactingMultiphaseCloud<CloudType>>
-            >
-            devolatilisationModel_;
+    //- Devolatilisation model
+    autoPtr<DevolatilisationModel<ReactingMultiphaseCloud<CloudType>>>
+        devolatilisationModel_;
 
-            //- Surface reaction model
-            autoPtr
-            <
-                SurfaceReactionModel<ReactingMultiphaseCloud<CloudType>>
-            >
-            surfaceReactionModel_;
+    //- Surface reaction model
+    autoPtr<SurfaceReactionModel<ReactingMultiphaseCloud<CloudType>>>
+        surfaceReactionModel_;
 
 
-        // Check
+    // Check
 
-            //- Total mass transferred to continuous phase via devolatilisation
-            scalar dMassDevolatilisation_;
+    //- Total mass transferred to continuous phase via devolatilisation
+    scalar dMassDevolatilisation_;
 
-            //- Total mass transferred to continuous phase via surface
-            //  reactions
-            scalar dMassSurfaceReaction_;
+    //- Total mass transferred to continuous phase via surface
+    //  reactions
+    scalar dMassSurfaceReaction_;
 
 
     // Protected Member Functions
 
-        // Initialisation
+    // Initialisation
 
-            //- Set cloud sub-models
-            void setModels();
+    //- Set cloud sub-models
+    void setModels();
 
 
-        // Cloud evolution functions
+    // Cloud evolution functions
 
-            //- Reset state of cloud
-            void cloudReset(ReactingMultiphaseCloud<CloudType>& c);
+    //- Reset state of cloud
+    void cloudReset(ReactingMultiphaseCloud<CloudType>& c);
 
 
 public:
-
     // Constructors
 
-        //- Construct given carrier fields and thermo
-        ReactingMultiphaseCloud
-        (
-            const word& cloudName,
-            const volScalarField& rho,
-            const volVectorField& U,
-            const dimensionedVector& g,
-            const fluidThermo& carrierThermo,
-            const bool readFields = true
-        );
+    //- Construct given carrier fields and thermo
+    ReactingMultiphaseCloud(const word& cloudName,
+                            const volScalarField& rho,
+                            const volVectorField& U,
+                            const dimensionedVector& g,
+                            const fluidThermo& carrierThermo,
+                            const bool readFields = true);
 
-        //- Copy constructor with new name
-        ReactingMultiphaseCloud
-        (
-            ReactingMultiphaseCloud<CloudType>& c,
-            const word& name
-        );
+    //- Copy constructor with new name
+    ReactingMultiphaseCloud(ReactingMultiphaseCloud<CloudType>& c,
+                            const word& name);
 
-        //- Copy constructor with new name - creates bare cloud
-        ReactingMultiphaseCloud
-        (
-            const fvMesh& mesh,
-            const word& name,
-            const ReactingMultiphaseCloud<CloudType>& c
-        );
+    //- Copy constructor with new name - creates bare cloud
+    ReactingMultiphaseCloud(const fvMesh& mesh,
+                            const word& name,
+                            const ReactingMultiphaseCloud<CloudType>& c);
 
-        //- Disallow default bitwise copy construction
-        ReactingMultiphaseCloud(const ReactingMultiphaseCloud&) = delete;
+    //- Disallow default bitwise copy construction
+    ReactingMultiphaseCloud(const ReactingMultiphaseCloud&) = delete;
 
-        //- Construct and return clone based on (this) with new name
-        virtual autoPtr<lagrangian::Cloud<parcelType>> clone(const word& name)
-        {
-            return autoPtr<lagrangian::Cloud<parcelType>>
-            (
-                new ReactingMultiphaseCloud(*this, name)
-            );
-        }
+    //- Construct and return clone based on (this) with new name
+    virtual autoPtr<lagrangian::Cloud<parcelType>> clone(const word& name)
+    {
+        return autoPtr<lagrangian::Cloud<parcelType>>(
+            new ReactingMultiphaseCloud(*this, name));
+    }
 
-        //- Construct and return bare clone based on (this) with new name
-        virtual autoPtr<lagrangian::Cloud<parcelType>> cloneBare
-        (
-            const word& name
-        ) const
-        {
-            return autoPtr<lagrangian::Cloud<parcelType>>
-            (
-                new ReactingMultiphaseCloud(this->mesh(), name, *this)
-            );
-        }
+    //- Construct and return bare clone based on (this) with new name
+    virtual autoPtr<lagrangian::Cloud<parcelType>>
+    cloneBare(const word& name) const
+    {
+        return autoPtr<lagrangian::Cloud<parcelType>>(
+            new ReactingMultiphaseCloud(this->mesh(), name, *this));
+    }
 
 
     //- Destructor
@@ -211,88 +184,71 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return a reference to the cloud copy
-            inline const ReactingMultiphaseCloud& cloudCopy() const;
+    //- Return a reference to the cloud copy
+    inline const ReactingMultiphaseCloud& cloudCopy() const;
 
-            //- Return the constant properties
-            inline const typename parcelType::constantProperties&
-                constProps() const;
+    //- Return the constant properties
+    inline const typename parcelType::constantProperties& constProps() const;
 
-            //- Return access to the constant properties
-            inline typename parcelType::constantProperties& constProps();
-
-
-            // Sub-models
-
-                //- Return const access to devolatilisation model
-                inline const DevolatilisationModel
-                <
-                    ReactingMultiphaseCloud<CloudType>
-                >&
-                devolatilisation() const;
-
-                //- Return reference to devolatilisation model
-                inline DevolatilisationModel
-                <
-                    ReactingMultiphaseCloud<CloudType>
-                >&
-                devolatilisation();
-
-                //- Return const access to reacting surface reaction model
-                inline const SurfaceReactionModel
-                <
-                    ReactingMultiphaseCloud<CloudType>
-                >&
-                surfaceReaction() const;
-
-                //- Return reference to reacting surface reaction model
-                inline SurfaceReactionModel
-                <
-                    ReactingMultiphaseCloud<CloudType>
-                >&
-                surfaceReaction();
+    //- Return access to the constant properties
+    inline typename parcelType::constantProperties& constProps();
 
 
-        // Cloud evolution functions
+    // Sub-models
 
-            //- Set parcel thermo properties
-            void setParcelThermoProperties(parcelType& parcel);
+    //- Return const access to devolatilisation model
+    inline const DevolatilisationModel<ReactingMultiphaseCloud<CloudType>>&
+    devolatilisation() const;
 
-            //- Check parcel properties
-            void checkParcelProperties
-            (
-                parcelType& parcel,
-                const label injectori
-            );
+    //- Return reference to devolatilisation model
+    inline DevolatilisationModel<ReactingMultiphaseCloud<CloudType>>&
+    devolatilisation();
 
-            //- Store the current cloud state
-            void storeState();
+    //- Return const access to reacting surface reaction model
+    inline const SurfaceReactionModel<ReactingMultiphaseCloud<CloudType>>&
+    surfaceReaction() const;
 
-            //- Reset the current cloud to the previously stored state
-            void restoreState();
-
-            //- Reset the cloud source terms
-            void resetSourceTerms();
-
-            //- Evolve the cloud
-            void evolve();
+    //- Return reference to reacting surface reaction model
+    inline SurfaceReactionModel<ReactingMultiphaseCloud<CloudType>>&
+    surfaceReaction();
 
 
-        // I-O
+    // Cloud evolution functions
 
-            //- Print cloud information
-            void info();
+    //- Set parcel thermo properties
+    void setParcelThermoProperties(parcelType& parcel);
 
-            //- Write the field data for the cloud
-            virtual void writeFields() const;
+    //- Check parcel properties
+    void checkParcelProperties(parcelType& parcel, const label injectori);
+
+    //- Store the current cloud state
+    void storeState();
+
+    //- Reset the current cloud to the previously stored state
+    void restoreState();
+
+    //- Reset the cloud source terms
+    void resetSourceTerms();
+
+    //- Evolve the cloud
+    void evolve();
+
+
+    // I-O
+
+    //- Print cloud information
+    void info();
+
+    //- Write the field data for the cloud
+    virtual void writeFields() const;
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const ReactingMultiphaseCloud&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const ReactingMultiphaseCloud&) = delete;
 };
 
 
@@ -307,7 +263,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ReactingMultiphaseCloud.C"
+#include "ReactingMultiphaseCloud.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

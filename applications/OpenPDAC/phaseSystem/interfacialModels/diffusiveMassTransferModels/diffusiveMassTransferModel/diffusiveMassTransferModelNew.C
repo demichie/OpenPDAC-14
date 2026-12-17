@@ -28,20 +28,17 @@ License
 // * * * * * * * * * * * * * * * * Selector  * * * * * * * * * * * * * * * * //
 
 Foam::autoPtr<Foam::diffusiveMassTransferModel>
-Foam::diffusiveMassTransferModel::New
-(
-    const UPtrList<const dictionary>& subDicts,
-    const phaseInterface& interface
-)
+Foam::diffusiveMassTransferModel::New(
+    const UPtrList<const dictionary>& subDicts, const phaseInterface& interface)
 {
     const dictionary& modelDict =
         modelSubDict<diffusiveMassTransferModel>(subDicts);
 
     const word diffusiveMassTransferModelType(modelDict.lookup("type"));
 
-    Info<< indentOrNl << "Selecting " << typeName << ' '
-        << diffusiveMassTransferModelType << " for " << interface.name()
-        << endl;
+    Info << indentOrNl << "Selecting " << typeName << ' '
+         << diffusiveMassTransferModelType << " for " << interface.name()
+         << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(diffusiveMassTransferModelType);
@@ -50,7 +47,8 @@ Foam::diffusiveMassTransferModel::New
     {
         FatalIOErrorInFunction(modelDict)
             << "Unknown diffusiveMassTransferModel type "
-            << diffusiveMassTransferModelType << endl << endl
+            << diffusiveMassTransferModelType << endl
+            << endl
             << "Valid diffusiveMassTransferModel types are : " << endl
             << dictionaryConstructorTablePtr_->sortedToc()
             << exit(FatalIOError);

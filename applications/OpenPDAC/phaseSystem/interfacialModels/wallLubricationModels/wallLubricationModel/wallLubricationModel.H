@@ -51,53 +51,41 @@ namespace Foam
                     Class wallLubricationModel Declaration
 \*---------------------------------------------------------------------------*/
 
-class wallLubricationModel
-:
-    public wallDependentModel
+class wallLubricationModel : public wallDependentModel
 {
 protected:
-
     // Protected Member Functions
 
-        //- Zero-gradient wall-lubrication force at walls
-        tmp<volVectorField> zeroGradWalls(tmp<volVectorField>) const;
+    //- Zero-gradient wall-lubrication force at walls
+    tmp<volVectorField> zeroGradWalls(tmp<volVectorField>) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("wallLubricationModel");
 
 
     // Declare runtime construction
 
-        declareRunTimeSelectionTable
-        (
-            autoPtr,
-            wallLubricationModel,
-            dictionary,
-            (
-                const dictionary& dict,
-                const phaseInterface& interface
-            ),
-            (dict, interface)
-        );
+    declareRunTimeSelectionTable(autoPtr,
+                                 wallLubricationModel,
+                                 dictionary,
+                                 (const dictionary& dict,
+                                  const phaseInterface& interface),
+                                 (dict, interface));
 
 
     // Static Data Members
 
-        //- Coefficient dimensions
-        static const dimensionSet dimF;
+    //- Coefficient dimensions
+    static const dimensionSet dimF;
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        wallLubricationModel
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    wallLubricationModel(const dictionary& dict,
+                         const phaseInterface& interface);
 
 
     //- Destructor
@@ -106,27 +94,22 @@ public:
 
     // Selectors
 
-        static autoPtr<wallLubricationModel> New
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool outer = false
-        );
+    static autoPtr<wallLubricationModel> New(const dictionary& dict,
+                                             const phaseInterface& interface,
+                                             const bool outer = false);
 
-        static autoPtr<wallLubricationModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface
-        );
+    static autoPtr<wallLubricationModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface);
 
 
     // Member Functions
 
-        //- Return wall lubrication force
-        virtual tmp<volVectorField> F() const = 0;
+    //- Return wall lubrication force
+    virtual tmp<volVectorField> F() const = 0;
 
-        //- Return face wall lubrication force
-        virtual tmp<surfaceScalarField> Ff() const = 0;
+    //- Return face wall lubrication force
+    virtual tmp<surfaceScalarField> Ff() const = 0;
 };
 
 
@@ -135,48 +118,35 @@ public:
 \*---------------------------------------------------------------------------*/
 
 class blendedWallLubricationModel
-:
-    public BlendedInterfacialModel<wallLubricationModel>
+: public BlendedInterfacialModel<wallLubricationModel>
 {
 public:
-
     // Constructors
 
-        //- Inherit base class constructors
-        using
-            BlendedInterfacialModel<wallLubricationModel>::
-            BlendedInterfacialModel;
+    //- Inherit base class constructors
+    using BlendedInterfacialModel<
+        wallLubricationModel>::BlendedInterfacialModel;
 
 
     // Selectors
 
-        inline static autoPtr<blendedWallLubricationModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface,
-            const dictionary& blendingDict
-        )
-        {
-            return
-                autoPtr<blendedWallLubricationModel>
-                (
-                    new blendedWallLubricationModel
-                    (
-                        subDicts,
-                        interface,
-                        blendingDict
-                    )
-                );
-        }
+    inline static autoPtr<blendedWallLubricationModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface,
+        const dictionary& blendingDict)
+    {
+        return autoPtr<blendedWallLubricationModel>(
+            new blendedWallLubricationModel(subDicts, interface, blendingDict));
+    }
 
 
     // Member Functions
 
-        //- Return wall lubrication force
-        tmp<volVectorField> F() const;
+    //- Return wall lubrication force
+    tmp<volVectorField> F() const;
 
-        //- Return face wall lubrication force
-        tmp<surfaceScalarField> Ff() const;
+    //- Return face wall lubrication force
+    tmp<surfaceScalarField> Ff() const;
 };
 
 

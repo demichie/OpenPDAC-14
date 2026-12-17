@@ -220,8 +220,8 @@ void Foam::solvers::OpenPDAC::correctCoNum()
             {
                 const scalar maxMagUr = max(mag(phase.U() - Uc)).value();
 
-                Info << phase.name() << " relativeVelocity: maxMagUr = " << maxMagUr
-                     << endl;
+                Info << phase.name()
+                     << " relativeVelocity: maxMagUr = " << maxMagUr << endl;
             }
         }
     }
@@ -260,8 +260,7 @@ void Foam::solvers::OpenPDAC::checkFiniteField(const volScalarField& fld,
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::solvers::OpenPDAC::OpenPDAC(fvMesh& mesh)
-: 
-  basicFluidSolver(mesh),
+: basicFluidSolver(mesh),
 
   predictMomentum(
       pimple.dict().lookupOrDefault<Switch>("momentumPredictor", false)),
@@ -273,25 +272,16 @@ Foam::solvers::OpenPDAC::OpenPDAC(fvMesh& mesh)
 
   nEnergyCorrectors(pimple.dict().lookupOrDefault<int>("nEnergyCorrectors", 1)),
 
-    trDeltaT
-    (
-        LTS
-      ? new volScalarField
-        (
-            IOobject
-            (
-                fv::localEulerDdt::rDeltaTName,
-                runTime.name(),
-                mesh,
-                IOobject::READ_IF_PRESENT,
-                IOobject::AUTO_WRITE
-            ),
-            mesh,
-            dimensionedScalar(dimless/dimTime, 1),
-            extrapolatedCalculatedFvPatchScalarField::typeName
-        )
-      : nullptr
-    ),
+  trDeltaT(LTS ? new volScalarField(
+                     IOobject(fv::localEulerDdt::rDeltaTName,
+                              runTime.name(),
+                              mesh,
+                              IOobject::READ_IF_PRESENT,
+                              IOobject::AUTO_WRITE),
+                     mesh,
+                     dimensionedScalar(dimless / dimTime, 1),
+                     extrapolatedCalculatedFvPatchScalarField::typeName)
+               : nullptr),
 
   lowPressureTimestepCorrection(pimple.dict().lookupOrDefault<Switch>(
       "lowPressureTimestepCorrection", false)),
@@ -399,12 +389,13 @@ Foam::solvers::OpenPDAC::OpenPDAC(fvMesh& mesh)
     {
         phaseModel& phase = movingPhases_[i];
         if (phase.incompressible()) continue;
-        typeIOobject<volScalarField> io
-        (
+        typeIOobject<volScalarField> io(
             IOobject::groupName("restartRho", phase.name()),
-            mesh.time().name(), mesh, IOobject::READ_IF_PRESENT,
-            IOobject::NO_WRITE, false
-        );
+            mesh.time().name(),
+            mesh,
+            IOobject::READ_IF_PRESENT,
+            IOobject::NO_WRITE,
+            false);
         if (io.headerOk())
         {
             const volScalarField saved(io, mesh);
@@ -504,11 +495,13 @@ Foam::solvers::OpenPDAC::OpenPDAC(fvMesh& mesh)
         forAll(movingPhases_, i)
         {
             const phaseModel& phase = movingPhases_[i];
-            typeIOobject<volScalarField> io
-            (
+            typeIOobject<volScalarField> io(
                 IOobject::groupName("restartRA", phase.name()),
-                mesh.time().name(), mesh, IOobject::MUST_READ, IOobject::NO_WRITE, false
-            );
+                mesh.time().name(),
+                mesh,
+                IOobject::MUST_READ,
+                IOobject::NO_WRITE,
+                false);
             if (io.headerOk())
             {
                 history.set(phase.index(), new volScalarField(io, mesh));
@@ -519,26 +512,31 @@ Foam::solvers::OpenPDAC::OpenPDAC(fvMesh& mesh)
         {
             rAs.transfer(history);
             // The pressure-corrected flux differs from the interpolated sum.
-            phi_ == surfaceScalarField
-            (
-                IOobject("phi", mesh.time().name(), mesh, IOobject::MUST_READ,
-                         IOobject::NO_WRITE, false),
-                mesh
-            );
+            phi_
+                == surfaceScalarField(IOobject("phi",
+                                               mesh.time().name(),
+                                               mesh,
+                                               IOobject::MUST_READ,
+                                               IOobject::NO_WRITE,
+                                               false),
+                                      mesh);
             forAll(movingPhases_, i)
             {
                 phaseModel& phase = movingPhases_[i];
-                typeIOobject<volScalarField> io
-                (
+                typeIOobject<volScalarField> io(
                     IOobject::groupName("restartDivU", phase.name()),
-                    mesh.time().name(), mesh, IOobject::MUST_READ, IOobject::NO_WRITE, false
-                );
+                    mesh.time().name(),
+                    mesh,
+                    IOobject::MUST_READ,
+                    IOobject::NO_WRITE,
+                    false);
                 phase.divU(tmp<volScalarField>(new volScalarField(io, mesh)));
             }
         }
         else if (found)
         {
-            WarningInFunction << "Incomplete mobility history, using a fresh start" << endl;
+            WarningInFunction
+                << "Incomplete mobility history, using a fresh start" << endl;
         }
     }
 
@@ -711,7 +709,6 @@ void Foam::solvers::OpenPDAC::momentumTransportCorrector()
     }
 
     fluid_.correctMomentumTransport();
-
 }
 
 
@@ -724,7 +721,6 @@ void Foam::solvers::OpenPDAC::thermophysicalTransportCorrector()
     }
 
     fluid_.correctThermophysicalTransport();
-
 }
 
 
@@ -741,7 +737,8 @@ void Foam::solvers::OpenPDAC::postSolve()
         reportMassBalance(true);
         if (pimple.dict().lookupOrDefault<Switch>("logMassBalance", false))
         {
-            Info<< "OpenPDAC accepted outer iterations = " << pimpleIter << endl;
+            Info << "OpenPDAC accepted outer iterations = " << pimpleIter
+                 << endl;
         }
     }
     if (mesh.time().writeTime())
@@ -750,20 +747,18 @@ void Foam::solvers::OpenPDAC::postSolve()
         {
             const phaseModel& phase = movingPhases_[i];
             if (phase.incompressible()) continue;
-            const volScalarField saved
-            (
-                IOobject
-                (
-                    IOobject::groupName("restartRho", phase.name()),
-                    mesh.time().name(), mesh,
-                    IOobject::NO_READ, IOobject::NO_WRITE, false
-                ),
-                phase.rho()
-            );
+            const volScalarField saved(
+                IOobject(IOobject::groupName("restartRho", phase.name()),
+                         mesh.time().name(),
+                         mesh,
+                         IOobject::NO_READ,
+                         IOobject::NO_WRITE,
+                         false),
+                phase.rho());
             if (!saved.write())
             {
                 FatalErrorInFunction << "Cannot write " << saved.name()
-                    << exit(FatalError);
+                                     << exit(FatalError);
             }
         }
     }
@@ -773,33 +768,33 @@ void Foam::solvers::OpenPDAC::postSolve()
         forAll(movingPhases_, i)
         {
             const phaseModel& phase = movingPhases_[i];
-            const volScalarField history
-            (
-                IOobject
-                (
-                    IOobject::groupName("restartRA", phase.name()),
-                    mesh.time().name(), mesh, IOobject::NO_READ, IOobject::NO_WRITE, false
-                ),
-                rAs[phase.index()]
-            );
+            const volScalarField history(
+                IOobject(IOobject::groupName("restartRA", phase.name()),
+                         mesh.time().name(),
+                         mesh,
+                         IOobject::NO_READ,
+                         IOobject::NO_WRITE,
+                         false),
+                rAs[phase.index()]);
             if (!history.write())
             {
-                FatalErrorInFunction << "Cannot write " << history.name() << exit(FatalError);
+                FatalErrorInFunction << "Cannot write " << history.name()
+                                     << exit(FatalError);
             }
             if (phase.divU().valid())
             {
-                const volScalarField dilation
-                (
-                    IOobject
-                    (
-                        IOobject::groupName("restartDivU", phase.name()),
-                        mesh.time().name(), mesh, IOobject::NO_READ, IOobject::NO_WRITE, false
-                    ),
-                    phase.divU()()
-                );
+                const volScalarField dilation(
+                    IOobject(IOobject::groupName("restartDivU", phase.name()),
+                             mesh.time().name(),
+                             mesh,
+                             IOobject::NO_READ,
+                             IOobject::NO_WRITE,
+                             false),
+                    phase.divU()());
                 if (!dilation.write())
                 {
-                    FatalErrorInFunction << "Cannot write " << dilation.name() << exit(FatalError);
+                    FatalErrorInFunction << "Cannot write " << dilation.name()
+                                         << exit(FatalError);
                 }
             }
         }
@@ -868,12 +863,12 @@ void Foam::solvers::OpenPDAC::postSolve()
         }
 
         const scalarField& volumes = mesh.V();
-        const scalar avgGap = gSumProd(gap, volumes)/gSum(volumes);
-        Info<< "Packing proximity (alphasMax min, max = "
-            << gMin(packing.primitiveField()) << ", "
-            << gMax(packing.primitiveField())
-            << ") sum(alpha) - alfasMax avg, min, max = "
-            << avgGap << ", " << gMin(gap) << ", " << gMax(gap) << endl;
+        const scalar avgGap = gSumProd(gap, volumes) / gSum(volumes);
+        Info << "Packing proximity (alphasMax min, max = "
+             << gMin(packing.primitiveField()) << ", "
+             << gMax(packing.primitiveField())
+             << ") sum(alpha) - alfasMax avg, min, max = " << avgGap << ", "
+             << gMin(gap) << ", " << gMax(gap) << endl;
     }
 
     volScalarField alphasMax(max(packing, dimensionedScalar(dimless, 0.01)));

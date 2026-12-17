@@ -54,25 +54,19 @@ namespace dragModels
                             Class Ergun Declaration
 \*---------------------------------------------------------------------------*/
 
-class Ergun
-:
-    public dispersedDragModel
+class Ergun : public dispersedDragModel
 {
 public:
-
     //- Runtime type information
     TypeName("Ergun");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        Ergun
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    //- Construct from a dictionary and an interface
+    Ergun(const dictionary& dict,
+          const phaseInterface& interface,
+          const bool registerObject);
 
 
     //- Destructor
@@ -81,8 +75,8 @@ public:
 
     // Member Functions
 
-        //- Drag coefficient
-        virtual tmp<volScalarField> CdRe() const;
+    //- Drag coefficient
+    virtual tmp<volScalarField> CdRe() const;
 };
 
 

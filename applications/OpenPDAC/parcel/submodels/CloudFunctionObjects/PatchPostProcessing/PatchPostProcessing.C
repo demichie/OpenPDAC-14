@@ -33,10 +33,8 @@ License
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::label Foam::PatchPostProcessing<CloudType>::applyToPatch
-(
-    const label globalPatchi
-) const
+Foam::label Foam::PatchPostProcessing<CloudType>::applyToPatch(
+    const label globalPatchi) const
 {
     forAll(patchIndices_, i)
     {
@@ -75,42 +73,31 @@ void Foam::PatchPostProcessing<CloudType>::write()
             const word& patchName =
                 mesh.poly().boundary()[patchIndices_[i]].name();
 
-            OFstream patchOutFile
-            (
-                this->writeTimeDir()/patchName + ".post",
-                IOstream::ASCII,
-                IOstream::currentVersion,
-                mesh.time().writeCompression()
-            );
+            OFstream patchOutFile(this->writeTimeDir() / patchName + ".post",
+                                  IOstream::ASCII,
+                                  IOstream::currentVersion,
+                                  mesh.time().writeCompression());
 
             List<string> globalData;
-            globalData = ListListOps::combine<List<string>>
-            (
-                procData,
-                accessOp<List<string>>()
-            );
+            globalData = ListListOps::combine<List<string>>(
+                procData, accessOp<List<string>>());
 
             List<scalar> globalTimes;
-            globalTimes = ListListOps::combine<List<scalar>>
-            (
-                procTimes,
-                accessOp<List<scalar>>()
-            );
+            globalTimes = ListListOps::combine<List<scalar>>(
+                procTimes, accessOp<List<scalar>>());
 
             labelList indices;
             sortedOrder(globalTimes, indices);
 
             string header("# Time currentProc " + parcelType::propertyList_);
-            patchOutFile<< header.c_str() << nl;
+            patchOutFile << header.c_str() << nl;
 
             forAll(globalTimes, i)
             {
                 label dataI = indices[i];
 
-                patchOutFile
-                    << globalTimes[dataI] << ' '
-                    << globalData[dataI].c_str()
-                    << nl;
+                patchOutFile << globalTimes[dataI] << ' '
+                             << globalData[dataI].c_str() << nl;
             }
         }
 
@@ -123,21 +110,12 @@ void Foam::PatchPostProcessing<CloudType>::write()
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::PatchPostProcessing<CloudType>::PatchPostProcessing
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
-    maxStoredParcels_
-    (
-        this->typeDict().template lookup<scalar>("maxStoredParcels")
-    ),
-    patchIndices_(),
-    times_(),
-    patchData_()
+Foam::PatchPostProcessing<CloudType>::PatchPostProcessing(
+    const dictionary& dict, CloudType& owner, const word& modelName)
+: CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
+  maxStoredParcels_(
+      this->typeDict().template lookup<scalar>("maxStoredParcels")),
+  patchIndices_(), times_(), patchData_()
 {
     const wordList allPatchNames = owner.mesh().poly().boundary().names();
     wordList patchName(this->typeDict().lookup("patches"));
@@ -149,9 +127,8 @@ Foam::PatchPostProcessing<CloudType>::PatchPostProcessing
 
         if (patchIDs.empty())
         {
-            WarningInFunction
-                << "Cannot find any patch names matching " << patchName[i]
-                << endl;
+            WarningInFunction << "Cannot find any patch names matching "
+                              << patchName[i] << endl;
         }
 
         uniquePatchIDs.insert(patchIDs);
@@ -166,7 +143,7 @@ Foam::PatchPostProcessing<CloudType>::PatchPostProcessing
             const label patchi = patchIndices_[i];
             const word& patchName =
                 owner.mesh().poly().boundary()[patchi].name();
-            Info<< "Post-process patch " << patchName << endl;
+            Info << "Post-process patch " << patchName << endl;
         }
     }
 
@@ -176,34 +153,28 @@ Foam::PatchPostProcessing<CloudType>::PatchPostProcessing
 
 
 template<class CloudType>
-Foam::PatchPostProcessing<CloudType>::PatchPostProcessing
-(
-    const PatchPostProcessing<CloudType>& ppm
-)
-:
-    CloudFunctionObject<CloudType>(ppm),
-    maxStoredParcels_(ppm.maxStoredParcels_),
-    patchIndices_(ppm.patchIndices_),
-    times_(ppm.times_),
-    patchData_(ppm.patchData_)
-{}
+Foam::PatchPostProcessing<CloudType>::PatchPostProcessing(
+    const PatchPostProcessing<CloudType>& ppm)
+: CloudFunctionObject<CloudType>(ppm), maxStoredParcels_(ppm.maxStoredParcels_),
+  patchIndices_(ppm.patchIndices_), times_(ppm.times_),
+  patchData_(ppm.patchData_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::PatchPostProcessing<CloudType>::~PatchPostProcessing()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::PatchPostProcessing<CloudType>::postPatch
-(
-    const parcelType& p,
-    const polyPatch& pp
-)
+void Foam::PatchPostProcessing<CloudType>::postPatch(const parcelType& p,
+                                                     const polyPatch& pp)
 {
     const label patchi = pp.index();
     const label localPatchi = applyToPatch(patchi);
@@ -213,7 +184,7 @@ void Foam::PatchPostProcessing<CloudType>::postPatch
         times_[localPatchi].append(this->owner().time().value());
 
         OStringStream data;
-        data<< Pstream::myProcNo() << ' ' << p;
+        data << Pstream::myProcNo() << ' ' << p;
 
         patchData_[localPatchi].append(data.str());
     }

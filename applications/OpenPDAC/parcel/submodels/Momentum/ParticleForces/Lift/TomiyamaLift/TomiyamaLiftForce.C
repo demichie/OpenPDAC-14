@@ -28,25 +28,23 @@ License
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::scalar Foam::TomiyamaLiftForce<CloudType>::TomiyamaLiftForce::Cl
-(
+Foam::scalar Foam::TomiyamaLiftForce<CloudType>::TomiyamaLiftForce::Cl(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const vector& curlUc,
     const scalar Re,
-    const scalar muc
-) const
+    const scalar muc) const
 {
     const vector& g = this->owner().g().value();
 
     scalar Eo = p.Eo(td, sigma_);
-    scalar dH = p.d()*cbrt(1.0 + 0.163*pow(Eo, 0.757));
+    scalar dH = p.d() * cbrt(1.0 + 0.163 * pow(Eo, 0.757));
     scalar Eod = p.Eo(g, p.rho(), td.rhoc(), p.U(), dH, sigma_);
-    scalar f = 0.00105*pow3(Eod) - 0.0159*sqr(Eod) - 0.0204*Eod + 0.474;
+    scalar f = 0.00105 * pow3(Eod) - 0.0159 * sqr(Eod) - 0.0204 * Eod + 0.474;
 
     if (Eod <= 4)
     {
-        return min(0.288*tanh(0.121*Re), f);
+        return min(0.288 * tanh(0.121 * Re), f);
     }
     else if ((Eod > 4) && (Eod <= 10))
     {
@@ -62,35 +60,30 @@ Foam::scalar Foam::TomiyamaLiftForce<CloudType>::TomiyamaLiftForce::Cl
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::TomiyamaLiftForce<CloudType>::TomiyamaLiftForce
-(
-    CloudType& owner,
-    const fvMesh& mesh,
-    const dictionary& dict,
-    const word& forceType
-)
-:
-    LiftForce<CloudType>(owner, mesh, dict, forceType),
-    sigma_(this->coeffs().template lookup<scalar>("sigma"))
-{}
+Foam::TomiyamaLiftForce<CloudType>::TomiyamaLiftForce(CloudType& owner,
+                                                      const fvMesh& mesh,
+                                                      const dictionary& dict,
+                                                      const word& forceType)
+: LiftForce<CloudType>(owner, mesh, dict, forceType),
+  sigma_(this->coeffs().template lookup<scalar>("sigma"))
+{
+}
 
 
 template<class CloudType>
-Foam::TomiyamaLiftForce<CloudType>::TomiyamaLiftForce
-(
-    const TomiyamaLiftForce& lf
-)
-:
-    LiftForce<CloudType>(lf),
-    sigma_(lf.sigma_)
-{}
+Foam::TomiyamaLiftForce<CloudType>::TomiyamaLiftForce(
+    const TomiyamaLiftForce& lf)
+: LiftForce<CloudType>(lf), sigma_(lf.sigma_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::TomiyamaLiftForce<CloudType>::~TomiyamaLiftForce()
-{}
+{
+}
 
 
 // ************************************************************************* //

@@ -47,33 +47,28 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class NoCollision
-:
-    public CollisionModel<CloudType>
+class NoCollision : public CollisionModel<CloudType>
 {
 
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from components
-        NoCollision(const dictionary& dict, CloudType& owner);
+    //- Construct from components
+    NoCollision(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        NoCollision(const NoCollision<CloudType>& cm);
+    //- Construct copy
+    NoCollision(const NoCollision<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<CollisionModel<CloudType>> clone() const
-        {
-            return autoPtr<CollisionModel<CloudType>>
-            (
-                new NoCollision<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<CollisionModel<CloudType>> clone() const
+    {
+        return autoPtr<CollisionModel<CloudType>>(
+            new NoCollision<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -82,13 +77,13 @@ public:
 
     // Member Functions
 
-        //- Return the number of times to subcycle the current
-        //  timestep to meet the criteria of the collision model.  For
-        //  this model this will always be 1.
-        virtual label nSubCycles() const;
+    //- Return the number of times to subcycle the current
+    //  timestep to meet the criteria of the collision model.  For
+    //  this model this will always be 1.
+    virtual label nSubCycles() const;
 
-        // Collision function
-        virtual void collide();
+    // Collision function
+    virtual void collide();
 };
 
 
@@ -99,7 +94,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "NoCollision.C"
+#include "NoCollision.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

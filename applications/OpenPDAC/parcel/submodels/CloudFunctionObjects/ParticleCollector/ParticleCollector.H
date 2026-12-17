@@ -105,12 +105,9 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class ParticleCollector
-:
-    public CloudFunctionObject<CloudType>
+class ParticleCollector : public CloudFunctionObject<CloudType>
 {
 public:
-
     enum modeType
     {
         mtPolygon,
@@ -120,148 +117,129 @@ public:
 
 
 private:
-
     // Private Data
 
-        // Typedefs
+    // Typedefs
 
-            //- Convenience typedef for parcel type
-            typedef typename CloudType::parcelType parcelType;
+    //- Convenience typedef for parcel type
+    typedef typename CloudType::parcelType parcelType;
 
-        //- Collector mode type
-        modeType mode_;
+    //- Collector mode type
+    modeType mode_;
 
-        //- Index of parcel types to collect (-1 by default = all particles)
-        const label parcelType_;
+    //- Index of parcel types to collect (-1 by default = all particles)
+    const label parcelType_;
 
-        //- Flag to remove collected particles
-        Switch removeCollected_;
+    //- Flag to remove collected particles
+    Switch removeCollected_;
 
-        //- List of points
-        Field<point> points_;
+    //- List of points
+    Field<point> points_;
 
-        //- List of faces
-        List<face> faces_;
-
-
-        // Concentric circles collector
-
-            //- Number of sectors per circle
-            label nSector_;
-
-            //- List of radii
-            List<scalar> radius_;
-
-            //- Cylindrical co-ordinate system
-            coordinateSystems::cylindrical coordSys_;
+    //- List of faces
+    List<face> faces_;
 
 
-        //- Face areas
-        Field<scalar> area_;
+    // Concentric circles collector
 
-        //- Polygon normal vector per face
-        Field<vector> normal_;
+    //- Number of sectors per circle
+    label nSector_;
 
-        //- Remove mass of parcel travelling in opposite direction to normal_
-        bool negateParcelsOppositeNormal_;
+    //- List of radii
+    List<scalar> radius_;
 
-        //- Surface output format
-        const word surfaceFormat_;
+    //- Cylindrical co-ordinate system
+    coordinateSystems::cylindrical coordSys_;
 
-        //- Flag to indicate whether data should be reset/cleared on writing
-        Switch resetOnWrite_;
 
-        //- Total time
-        scalar totalTime_;
+    //- Face areas
+    Field<scalar> area_;
 
-        //- Mass storage
-        List<scalar> mass_;
+    //- Polygon normal vector per face
+    Field<vector> normal_;
 
-        //- Mass total storage
-        List<scalar> massTotal_;
+    //- Remove mass of parcel travelling in opposite direction to normal_
+    bool negateParcelsOppositeNormal_;
 
-        //- Mass flow rate storage
-        List<scalar> massFlowRate_;
+    //- Surface output format
+    const word surfaceFormat_;
 
-        //- Flag to indicate whether data should be written to file
-        Switch log_;
+    //- Flag to indicate whether data should be reset/cleared on writing
+    Switch resetOnWrite_;
 
-        //- Output file pointer
-        autoPtr<OFstream> outputFilePtr_;
+    //- Total time
+    scalar totalTime_;
 
-        //- Last calculation time
-        scalar timeOld_;
+    //- Mass storage
+    List<scalar> mass_;
 
-        //- Work list to store which faces are hit
-        mutable DynamicList<label> hitFaceIndices_;
+    //- Mass total storage
+    List<scalar> massTotal_;
+
+    //- Mass flow rate storage
+    List<scalar> massFlowRate_;
+
+    //- Flag to indicate whether data should be written to file
+    Switch log_;
+
+    //- Output file pointer
+    autoPtr<OFstream> outputFilePtr_;
+
+    //- Last calculation time
+    scalar timeOld_;
+
+    //- Work list to store which faces are hit
+    mutable DynamicList<label> hitFaceIndices_;
 
 
     // Private Member Functions
 
-        //- Helper function to create log files
-        void makeLogFile
-        (
-            const faceList& faces,
-            const Field<point>& points,
-            const Field<scalar>& area
-        );
+    //- Helper function to create log files
+    void makeLogFile(const faceList& faces,
+                     const Field<point>& points,
+                     const Field<scalar>& area);
 
-        //- Initialise polygon collectors
-        void initPolygons(const List<Field<point>>& polygons);
+    //- Initialise polygon collectors
+    void initPolygons(const List<Field<point>>& polygons);
 
-        //- Initialise concentric circle collectors
-        void initConcentricCircles();
+    //- Initialise concentric circle collectors
+    void initConcentricCircles();
 
-        //- Collect parcels in polygon collectors
-        void collectParcelPolygon
-        (
-            const point& p1,
-            const point& p2
-        ) const;
+    //- Collect parcels in polygon collectors
+    void collectParcelPolygon(const point& p1, const point& p2) const;
 
-        //- Collect parcels in concentric circle collectors
-        void collectParcelConcentricCircles
-        (
-            const point& p1,
-            const point& p2
-        ) const;
+    //- Collect parcels in concentric circle collectors
+    void collectParcelConcentricCircles(const point& p1, const point& p2) const;
 
 
 protected:
-
     // Protected Member Functions
 
-        //- Write post-processing info
-        void write();
+    //- Write post-processing info
+    void write();
 
 
 public:
-
     //- Runtime type information
     TypeName("particleCollector");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        ParticleCollector
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& modelName
-        );
+    //- Construct from dictionary
+    ParticleCollector(const dictionary& dict,
+                      CloudType& owner,
+                      const word& modelName);
 
-        //- Construct copy
-        ParticleCollector(const ParticleCollector<CloudType>& pc);
+    //- Construct copy
+    ParticleCollector(const ParticleCollector<CloudType>& pc);
 
-        //- Construct and return a clone
-        virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
-        {
-            return autoPtr<CloudFunctionObject<CloudType>>
-            (
-                new ParticleCollector<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
+    {
+        return autoPtr<CloudFunctionObject<CloudType>>(
+            new ParticleCollector<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -270,22 +248,19 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return const access to the reset on write flag
-            inline const Switch& resetOnWrite() const;
+    //- Return const access to the reset on write flag
+    inline const Switch& resetOnWrite() const;
 
 
-        // Evaluation
+    // Evaluation
 
-            //- Post-move hook
-            virtual void postMove
-            (
-                parcelType& p,
-                const scalar dt,
-                const point& position0,
-                bool& keepParticle
-            );
+    //- Post-move hook
+    virtual void postMove(parcelType& p,
+                          const scalar dt,
+                          const point& position0,
+                          bool& keepParticle);
 };
 
 
@@ -300,7 +275,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ParticleCollector.C"
+#include "ParticleCollector.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

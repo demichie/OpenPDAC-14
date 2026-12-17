@@ -53,101 +53,89 @@ class COxidationMurphyShaddix;
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class COxidationMurphyShaddix
-:
-    public SurfaceReactionModel<CloudType>
+class COxidationMurphyShaddix : public SurfaceReactionModel<CloudType>
 {
     // Private Data
 
-        // Model constants
+    // Model constants
 
-            //- Reference diffusion constant
-            const scalar D0_;
+    //- Reference diffusion constant
+    const scalar D0_;
 
-            //- Reference density for reference diffusion constant
-            const scalar rho0_;
+    //- Reference density for reference diffusion constant
+    const scalar rho0_;
 
-            //- Reference temperature for reference diffusion constant
-            const scalar T0_;
+    //- Reference temperature for reference diffusion constant
+    const scalar T0_;
 
-            //- Exponent for diffusion equation
-            const scalar Dn_;
+    //- Exponent for diffusion equation
+    const scalar Dn_;
 
-            //- Kinetic rate coefficient
-            const scalar A_;
+    //- Kinetic rate coefficient
+    const scalar A_;
 
-            //- Kinetic rate activation energy
-            const scalar E_;
+    //- Kinetic rate activation energy
+    const scalar E_;
 
-            //- Reaction order
-            const scalar n_;
+    //- Reaction order
+    const scalar n_;
 
-            //- Effective molecular weight of gaseous volatiles
-            const scalar WVol_;
-
-
-        // Static constants
-
-            //- Maximum number of iterations
-            static label maxIters_;
-
-            //- Tolerance used in inner iterations
-            static scalar tolerance_;
+    //- Effective molecular weight of gaseous volatiles
+    const scalar WVol_;
 
 
-        // Addressing
+    // Static constants
 
-            //- Cs positions in global/local lists
-            label CsLocalId_;
+    //- Maximum number of iterations
+    static label maxIters_;
 
-            //- O2 position in global list
-            label O2GlobalId_;
-
-            //- CO2 positions in global list
-            label CO2GlobalId_;
+    //- Tolerance used in inner iterations
+    static scalar tolerance_;
 
 
-        // Local copies of thermo properties
+    // Addressing
 
-            //- Molecular weight of C [kg/kmol]
-            scalar WC_;
+    //- Cs positions in global/local lists
+    label CsLocalId_;
 
-            //- Molecular weight of O2 [kg/kmol]
-            scalar WO2_;
+    //- O2 position in global list
+    label O2GlobalId_;
 
-            //- Formation enthalpy for CO2 [J/kg]
-            scalar HcCO2_;
+    //- CO2 positions in global list
+    label CO2GlobalId_;
+
+
+    // Local copies of thermo properties
+
+    //- Molecular weight of C [kg/kmol]
+    scalar WC_;
+
+    //- Molecular weight of O2 [kg/kmol]
+    scalar WO2_;
+
+    //- Formation enthalpy for CO2 [J/kg]
+    scalar HcCO2_;
 
 
 public:
-
     //- Runtime type information
     TypeName("COxidationMurphyShaddix");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        COxidationMurphyShaddix
-        (
-            const dictionary& dict,
-            CloudType& owner
-        );
+    //- Construct from dictionary
+    COxidationMurphyShaddix(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        COxidationMurphyShaddix
-        (
-            const COxidationMurphyShaddix<CloudType>& srm
-        );
+    //- Construct copy
+    COxidationMurphyShaddix(const COxidationMurphyShaddix<CloudType>& srm);
 
-        //- Construct and return a clone
-        virtual autoPtr<SurfaceReactionModel<CloudType>> clone() const
-        {
-            return autoPtr<SurfaceReactionModel<CloudType>>
-            (
-                new COxidationMurphyShaddix<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<SurfaceReactionModel<CloudType>> clone() const
+    {
+        return autoPtr<SurfaceReactionModel<CloudType>>(
+            new COxidationMurphyShaddix<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -156,27 +144,24 @@ public:
 
     // Member Functions
 
-        //- Update surface reactions
-        virtual scalar calculate
-        (
-            const scalar dt,
-            const label celli,
-            const scalar d,
-            const scalar T,
-            const scalar Tc,
-            const scalar pc,
-            const scalar rhoc,
-            const scalar mass,
-            const scalarField& YGas,
-            const scalarField& YLiquid,
-            const scalarField& YSolid,
-            const scalarField& YMixture,
-            const scalar N,
-            scalarField& dMassGas,
-            scalarField& dMassLiquid,
-            scalarField& dMassSolid,
-            scalarField& dMassSRCarrier
-        ) const;
+    //- Update surface reactions
+    virtual scalar calculate(const scalar dt,
+                             const label celli,
+                             const scalar d,
+                             const scalar T,
+                             const scalar Tc,
+                             const scalar pc,
+                             const scalar rhoc,
+                             const scalar mass,
+                             const scalarField& YGas,
+                             const scalarField& YLiquid,
+                             const scalarField& YSolid,
+                             const scalarField& YMixture,
+                             const scalar N,
+                             scalarField& dMassGas,
+                             scalarField& dMassLiquid,
+                             scalarField& dMassSolid,
+                             scalarField& dMassSRCarrier) const;
 };
 
 
@@ -187,7 +172,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "COxidationMurphyShaddix.C"
+#include "COxidationMurphyShaddix.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

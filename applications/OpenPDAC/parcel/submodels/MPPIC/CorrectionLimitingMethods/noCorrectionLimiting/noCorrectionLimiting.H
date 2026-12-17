@@ -47,32 +47,27 @@ namespace CorrectionLimitingMethods
                     Class noCorrectionLimiting Declaration
 \*---------------------------------------------------------------------------*/
 
-class noCorrectionLimiting
-:
-    public CorrectionLimitingMethod
+class noCorrectionLimiting : public CorrectionLimitingMethod
 {
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from components
-        noCorrectionLimiting(const dictionary& dict);
+    //- Construct from components
+    noCorrectionLimiting(const dictionary& dict);
 
-        //- Copy constructor
-        noCorrectionLimiting(const noCorrectionLimiting& cl);
+    //- Copy constructor
+    noCorrectionLimiting(const noCorrectionLimiting& cl);
 
-        //- Construct and return a clone
-        virtual autoPtr<CorrectionLimitingMethod> clone() const
-        {
-            return autoPtr<CorrectionLimitingMethod>
-            (
-                new noCorrectionLimiting(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<CorrectionLimitingMethod> clone() const
+    {
+        return autoPtr<CorrectionLimitingMethod>(
+            new noCorrectionLimiting(*this));
+    }
 
 
     //- Destructor
@@ -81,13 +76,9 @@ public:
 
     // Member Functions
 
-        //- Return the limited velocity
-        virtual vector limitedVelocity
-        (
-            const vector uP,
-            const vector dU,
-            const vector uMean
-        ) const;
+    //- Return the limited velocity
+    virtual vector
+    limitedVelocity(const vector uP, const vector dU, const vector uMean) const;
 };
 
 

@@ -53,40 +53,33 @@ namespace CorrectionLimitingMethods
                           Class absolute Declaration
 \*---------------------------------------------------------------------------*/
 
-class absolute
-:
-    public CorrectionLimitingMethod
+class absolute : public CorrectionLimitingMethod
 {
 protected:
-
     // Protected data
 
-        //- Coefficient of restitution
-        scalar e_;
+    //- Coefficient of restitution
+    scalar e_;
 
 
 public:
-
     //- Runtime type information
     TypeName("absolute");
 
 
     // Constructors
 
-        //- Construct from components
-        absolute(const dictionary& dict);
+    //- Construct from components
+    absolute(const dictionary& dict);
 
-        //- Copy constructor
-        absolute(const absolute& cl);
+    //- Copy constructor
+    absolute(const absolute& cl);
 
-        //- Construct and return a clone
-        virtual autoPtr<CorrectionLimitingMethod> clone() const
-        {
-            return autoPtr<CorrectionLimitingMethod>
-            (
-                new absolute(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<CorrectionLimitingMethod> clone() const
+    {
+        return autoPtr<CorrectionLimitingMethod>(new absolute(*this));
+    }
 
 
     //- Destructor
@@ -95,13 +88,9 @@ public:
 
     // Member Functions
 
-        //- Return the limited velocity
-        virtual vector limitedVelocity
-        (
-            const vector uP,
-            const vector dU,
-            const vector uMean
-        ) const;
+    //- Return the limited velocity
+    virtual vector
+    limitedVelocity(const vector uP, const vector dU, const vector uMean) const;
 };
 
 

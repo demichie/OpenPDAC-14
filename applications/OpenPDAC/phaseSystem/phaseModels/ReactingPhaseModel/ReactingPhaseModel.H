@@ -50,29 +50,22 @@ class reactionModel;
 \*---------------------------------------------------------------------------*/
 
 template<class BasePhaseModel>
-class ReactingPhaseModel
-:
-    public BasePhaseModel
+class ReactingPhaseModel : public BasePhaseModel
 {
 protected:
-
     // Protected data
 
-        //- Reaction model
-        autoPtr<reactionModel> reaction_;
+    //- Reaction model
+    autoPtr<reactionModel> reaction_;
 
 
 public:
-
     // Constructors
 
-        ReactingPhaseModel
-        (
-            const phaseSystem& fluid,
-            const word& phaseName,
-            const bool referencePhase,
-            const label index
-        );
+    ReactingPhaseModel(const phaseSystem& fluid,
+                       const word& phaseName,
+                       const bool referencePhase,
+                       const label index);
 
 
     //- Destructor
@@ -81,20 +74,20 @@ public:
 
     // Member Functions
 
-        //- Correct the reaction rates
-        virtual void correctReactions();
+    //- Correct the reaction rates
+    virtual void correctReactions();
 
-        //- Return whether the phase is inert (i.e., not reacting)
-        virtual bool inert() const;
+    //- Return whether the phase is inert (i.e., not reacting)
+    virtual bool inert() const;
 
-        //- Return the consumption rate for a specie
-        virtual tmp<volScalarField::Internal> R(const label speciei) const;
+    //- Return the consumption rate for a specie
+    virtual tmp<volScalarField::Internal> R(const label speciei) const;
 
-        //- Return consumption rate matrix for a specie
-        virtual tmp<fvScalarMatrix> R(volScalarField& Yi) const;
+    //- Return consumption rate matrix for a specie
+    virtual tmp<fvScalarMatrix> R(volScalarField& Yi) const;
 
-        //- Return heat release rate
-        virtual tmp<volScalarField> Qdot() const;
+    //- Return heat release rate
+    virtual tmp<volScalarField> Qdot() const;
 };
 
 
@@ -105,7 +98,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ReactingPhaseModel.C"
+#include "ReactingPhaseModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

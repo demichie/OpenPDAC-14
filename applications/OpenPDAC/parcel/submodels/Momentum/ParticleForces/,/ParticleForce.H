@@ -55,34 +55,28 @@ class ParticleForce
 {
     // Private Data
 
-        //- Reference to the owner cloud
-        CloudType& owner_;
+    //- Reference to the owner cloud
+    CloudType& owner_;
 
-        //- Reference to the mesh database
-        const fvMesh& mesh_;
+    //- Reference to the mesh database
+    const fvMesh& mesh_;
 
-        //- Force coefficients dictionary
-        const dictionary coeffs_;
+    //- Force coefficients dictionary
+    const dictionary coeffs_;
 
 
 public:
-
     //- Runtime type information
     TypeName("particleForce");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        ParticleForce,
-        dictionary,
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict
-        ),
-        (owner, mesh, dict)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 ParticleForce,
+                                 dictionary,
+                                 (CloudType & owner,
+                                  const fvMesh& mesh,
+                                  const dictionary& dict),
+                                 (owner, mesh, dict));
 
 
     //- Convenience typedef for return type
@@ -91,27 +85,22 @@ public:
 
     // Constructors
 
-        //- Construct from mesh
-        ParticleForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict,
-            const word& forceType,
-            const bool readCoeffs
-        );
+    //- Construct from mesh
+    ParticleForce(CloudType& owner,
+                  const fvMesh& mesh,
+                  const dictionary& dict,
+                  const word& forceType,
+                  const bool readCoeffs);
 
-        //- Construct copy
-        ParticleForce(const ParticleForce& pf);
+    //- Construct copy
+    ParticleForce(const ParticleForce& pf);
 
-        //- Construct and return a clone
-        virtual autoPtr<ParticleForce<CloudType>> clone() const
-        {
-            return autoPtr<ParticleForce<CloudType>>
-            (
-                new ParticleForce<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<ParticleForce<CloudType>> clone() const
+    {
+        return autoPtr<ParticleForce<CloudType>>(
+            new ParticleForce<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -119,66 +108,57 @@ public:
 
 
     //- Selector
-    static autoPtr<ParticleForce<CloudType>> New
-    (
-        CloudType& owner,
-        const fvMesh& mesh,
-        const dictionary& dict,
-        const word& forceType
-    );
+    static autoPtr<ParticleForce<CloudType>> New(CloudType& owner,
+                                                 const fvMesh& mesh,
+                                                 const dictionary& dict,
+                                                 const word& forceType);
 
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return const access to the cloud owner
-            inline const CloudType& owner() const;
+    //- Return const access to the cloud owner
+    inline const CloudType& owner() const;
 
-            //- Return references to the cloud owner
-            inline CloudType& owner();
+    //- Return references to the cloud owner
+    inline CloudType& owner();
 
-            //- Return the mesh database
-            inline const fvMesh& mesh() const;
+    //- Return the mesh database
+    inline const fvMesh& mesh() const;
 
-            //- Return the force coefficients dictionary
-            inline const dictionary& coeffs() const;
+    //- Return the force coefficients dictionary
+    inline const dictionary& coeffs() const;
 
 
-        // Evaluation
+    // Evaluation
 
-            //- Cache fields
-            virtual void cacheFields(const bool store);
+    //- Cache fields
+    virtual void cacheFields(const bool store);
 
-            //- Calculate the coupled force
-            virtual forceSuSp calcCoupled
-            (
-                const typename CloudType::parcelType& p,
+    //- Calculate the coupled force
+    virtual forceSuSp
+    calcCoupled(const typename CloudType::parcelType& p,
                 const typename CloudType::parcelType::trackingData& td,
                 const scalar dt,
                 const scalar mass,
                 const scalar Re,
-                const scalar muc
-            ) const;
+                const scalar muc) const;
 
-            //- Calculate the non-coupled force
-            virtual forceSuSp calcNonCoupled
-            (
-                const typename CloudType::parcelType& p,
-                const typename CloudType::parcelType::trackingData& td,
-                const scalar dt,
-                const scalar mass,
-                const scalar Re,
-                const scalar muc
-            ) const;
+    //- Calculate the non-coupled force
+    virtual forceSuSp
+    calcNonCoupled(const typename CloudType::parcelType& p,
+                   const typename CloudType::parcelType::trackingData& td,
+                   const scalar dt,
+                   const scalar mass,
+                   const scalar Re,
+                   const scalar muc) const;
 
-            //- Return the added mass
-            virtual scalar massAdd
-            (
-                const typename CloudType::parcelType& p,
-                const typename CloudType::parcelType::trackingData& td,
-                const scalar mass
-            ) const;
+    //- Return the added mass
+    virtual scalar
+    massAdd(const typename CloudType::parcelType& p,
+            const typename CloudType::parcelType::trackingData& td,
+            const scalar mass) const;
 };
 
 
@@ -191,7 +171,7 @@ public:
 #include "ParticleForceI.H"
 
 #ifdef NoRepository
-    #include "ParticleForce.C"
+#include "ParticleForce.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -200,19 +180,13 @@ public:
                                                                                \
     typedef Foam::CloudType::momentumCloudType CloudType##momentumCloudType;   \
                                                                                \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::ParticleForce<CloudType##momentumCloudType>,                     \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::ParticleForce<CloudType##momentumCloudType>, 0);                 \
                                                                                \
     namespace Foam                                                             \
     {                                                                          \
-        defineTemplateRunTimeSelectionTable                                    \
-        (                                                                      \
-            ParticleForce<CloudType##momentumCloudType>,                       \
-            dictionary                                                         \
-        );                                                                     \
+    defineTemplateRunTimeSelectionTable(                                       \
+        ParticleForce<CloudType##momentumCloudType>, dictionary);              \
     }
 
 
@@ -220,14 +194,12 @@ public:
                                                                                \
     typedef Foam::CloudType::momentumCloudType CloudType##momentumCloudType;   \
                                                                                \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::SS<CloudType##momentumCloudType>,                                \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::SS<CloudType##momentumCloudType>, 0);                            \
                                                                                \
     Foam::ParticleForce<CloudType##momentumCloudType>::                        \
-        adddictionaryConstructorToTable<Foam::SS<CloudType##momentumCloudType>>\
+        adddictionaryConstructorToTable<                                       \
+            Foam::SS<CloudType##momentumCloudType>>                            \
             add##SS##CloudType##momentumCloudType##ConstructorToTable_;
 
 

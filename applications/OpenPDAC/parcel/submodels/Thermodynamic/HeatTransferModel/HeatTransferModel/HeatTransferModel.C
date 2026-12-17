@@ -29,41 +29,35 @@ License
 
 template<class CloudType>
 Foam::HeatTransferModel<CloudType>::HeatTransferModel(CloudType& owner)
-:
-    CloudSubModelBase<CloudType>(owner),
-    BirdCorrection_(false)
-{}
+: CloudSubModelBase<CloudType>(owner), BirdCorrection_(false)
+{
+}
 
 
 template<class CloudType>
-Foam::HeatTransferModel<CloudType>::HeatTransferModel
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& type
-)
-:
-    CloudSubModelBase<CloudType>(owner, dict, typeName, type),
-    BirdCorrection_(this->typeDict().lookup("BirdCorrection"))
-{}
+Foam::HeatTransferModel<CloudType>::HeatTransferModel(const dictionary& dict,
+                                                      CloudType& owner,
+                                                      const word& type)
+: CloudSubModelBase<CloudType>(owner, dict, typeName, type),
+  BirdCorrection_(this->typeDict().lookup("BirdCorrection"))
+{
+}
 
 
 template<class CloudType>
-Foam::HeatTransferModel<CloudType>::HeatTransferModel
-(
-    const HeatTransferModel<CloudType>& htm
-)
-:
-    CloudSubModelBase<CloudType>(htm),
-    BirdCorrection_(htm.BirdCorrection_)
-{}
+Foam::HeatTransferModel<CloudType>::HeatTransferModel(
+    const HeatTransferModel<CloudType>& htm)
+: CloudSubModelBase<CloudType>(htm), BirdCorrection_(htm.BirdCorrection_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::HeatTransferModel<CloudType>::~HeatTransferModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -76,25 +70,22 @@ const Foam::Switch& Foam::HeatTransferModel<CloudType>::BirdCorrection() const
 
 
 template<class CloudType>
-Foam::scalar Foam::HeatTransferModel<CloudType>::htc
-(
-    const scalar dp,
-    const scalar Re,
-    const scalar Pr,
-    const scalar kappa,
-    const scalar NCpW
-) const
+Foam::scalar Foam::HeatTransferModel<CloudType>::htc(const scalar dp,
+                                                     const scalar Re,
+                                                     const scalar Pr,
+                                                     const scalar kappa,
+                                                     const scalar NCpW) const
 {
     const scalar Nu = this->Nu(Re, Pr);
 
-    scalar htc = Nu*kappa/dp;
+    scalar htc = Nu * kappa / dp;
 
     if (BirdCorrection_ && (mag(htc) > rootVSmall) && (mag(NCpW) > rootVSmall))
     {
-        const scalar phit = min(NCpW/htc, 50);
+        const scalar phit = min(NCpW / htc, 50);
         if (phit > 0.001)
         {
-            htc *= phit/(exp(phit) - 1.0);
+            htc *= phit / (exp(phit) - 1.0);
         }
     }
 

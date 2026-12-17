@@ -49,31 +49,25 @@ namespace heatTransferModels
                     Class sphericalHeatTransfer Declaration
 \*---------------------------------------------------------------------------*/
 
-class sphericalHeatTransfer
-:
-    public heatTransferModel
+class sphericalHeatTransfer : public heatTransferModel
 {
     // Private Data
 
-        //- Interface
-        const dispersedPhaseInterface interface_;
+    //- Interface
+    const dispersedPhaseInterface interface_;
 
 
 public:
-
     //- Runtime type information
     TypeName("spherical");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        sphericalHeatTransfer
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    //- Construct from a dictionary and an interface
+    sphericalHeatTransfer(const dictionary& dict,
+                          const phaseInterface& interface,
+                          const bool registerObject);
 
 
     //- Destructor
@@ -82,8 +76,8 @@ public:
 
     // Member Functions
 
-        //- The heat transfer function K used in the enthalpy equation
-        tmp<volScalarField> K(const scalar residualAlpha) const;
+    //- The heat transfer function K used in the enthalpy equation
+    tmp<volScalarField> K(const scalar residualAlpha) const;
 };
 
 

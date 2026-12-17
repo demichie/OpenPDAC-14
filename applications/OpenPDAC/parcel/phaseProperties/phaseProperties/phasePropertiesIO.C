@@ -29,12 +29,7 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::phaseProperties::phaseProperties(Istream& is)
-:
-    phase_(UNKNOWN),
-    stateLabel_("(unknown)"),
-    names_(0),
-    Y_(0),
-    carrierIds_(0)
+: phase_(UNKNOWN), stateLabel_("(unknown)"), names_(0), Y_(0), carrierIds_(0)
 {
     is.check("Foam::phaseProperties::phaseProperties(Istream& is)");
 
@@ -67,10 +62,7 @@ Foam::phaseProperties::phaseProperties(Istream& is)
 
 Foam::Istream& Foam::operator>>(Istream& is, phaseProperties& pp)
 {
-    is.check
-    (
-        "Foam::Istream& Foam::operator>>(Istream&, phaseProperties&)"
-    );
+    is.check("Foam::Istream& Foam::operator>>(Istream&, phaseProperties&)");
 
     dictionaryEntry phaseInfo(dictionary::null, is);
 
@@ -102,25 +94,21 @@ Foam::Istream& Foam::operator>>(Istream& is, phaseProperties& pp)
 
 Foam::Ostream& Foam::operator<<(Ostream& os, const phaseProperties& pp)
 {
-    os.check
-    (
-        "Foam::Ostream& Foam::operator<<(Ostream&, const phaseProperties&)"
-    );
+    os.check(
+        "Foam::Ostream& Foam::operator<<(Ostream&, const phaseProperties&)");
 
-    os  << pp.phaseTypeNames[pp.phase_] << nl << token::BEGIN_BLOCK << nl
-        << incrIndent;
+    os << pp.phaseTypeNames[pp.phase_] << nl << token::BEGIN_BLOCK << nl
+       << incrIndent;
 
     forAll(pp.names_, cmptI)
     {
         writeEntry(os, pp.names_[cmptI], pp.Y_[cmptI]);
     }
 
-    os  << decrIndent << token::END_BLOCK << nl;
+    os << decrIndent << token::END_BLOCK << nl;
 
-    os.check
-    (
-        "Foam::Ostream& Foam::operator<<(Ostream&, const phaseProperties&)"
-    );
+    os.check(
+        "Foam::Ostream& Foam::operator<<(Ostream&, const phaseProperties&)");
 
     return os;
 }

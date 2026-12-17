@@ -28,45 +28,34 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::turbulentDispersionModels::dispersedTurbulentDispersionModel::
-dispersedTurbulentDispersionModel
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    turbulentDispersionModel(dict, interface),
-    interface_
-    (
-        interface.modelCast<turbulentDispersionModel, dispersedPhaseInterface>()
-    )
-{}
+    dispersedTurbulentDispersionModel(const dictionary& dict,
+                                      const phaseInterface& interface)
+: turbulentDispersionModel(dict, interface),
+  interface_(
+      interface.modelCast<turbulentDispersionModel, dispersedPhaseInterface>())
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 Foam::turbulentDispersionModels::dispersedTurbulentDispersionModel::
-~dispersedTurbulentDispersionModel()
-{}
+    ~dispersedTurbulentDispersionModel()
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 const Foam::phaseCompressible::momentumTransportModel&
 Foam::turbulentDispersionModels::dispersedTurbulentDispersionModel::
-continuousTurbulence() const
+    continuousTurbulence() const
 {
-    return
-        interface_.phase1().mesh().lookupObject
-        <
-            phaseCompressible::momentumTransportModel
-        >
-        (
-            IOobject::groupName
-            (
-                momentumTransportModel::typeName,
-                interface_.continuous().name()
-            )
-        );
+    return interface_.phase1()
+        .mesh()
+        .lookupObject<phaseCompressible::momentumTransportModel>(
+            IOobject::groupName(momentumTransportModel::typeName,
+                                interface_.continuous().name()));
 }
 
 

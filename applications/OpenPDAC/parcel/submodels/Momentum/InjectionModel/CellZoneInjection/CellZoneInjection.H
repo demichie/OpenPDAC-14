@@ -57,84 +57,76 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class CellZoneInjection
-:
-    public InjectionModel<CloudType>
+class CellZoneInjection : public InjectionModel<CloudType>
 {
     // Private Data
 
-        //- Name of cell zone
-        const word cellZoneName_;
+    //- Name of cell zone
+    const word cellZoneName_;
 
-        //- Mass to inject
-        const scalar massTotal_;
+    //- Mass to inject
+    const scalar massTotal_;
 
-        //- Number density
-        const scalar numberDensity_;
+    //- Number density
+    const scalar numberDensity_;
 
-        //- Parcel sfericity
-        const scalar sfericity_;
+    //- Parcel sfericity
+    const scalar sfericity_;
 
-        //- Field of parcel coordinates
-        List<barycentric> injectorCoordinates_;
+    //- Field of parcel coordinates
+    List<barycentric> injectorCoordinates_;
 
-        //- List of cell labels corresponding to injector coordinates
-        labelList injectorCells_;
+    //- List of cell labels corresponding to injector coordinates
+    labelList injectorCells_;
 
-        //- List of tetFace labels corresponding to injector coordinates
-        labelList injectorTetFaces_;
+    //- List of tetFace labels corresponding to injector coordinates
+    labelList injectorTetFaces_;
 
-        //- List of tetPt labels corresponding to injector coordinates
-        labelList injectorTetPts_;
+    //- List of tetPt labels corresponding to injector coordinates
+    labelList injectorTetPts_;
 
-        //- Field of parcel diameters
-        scalarList diameters_;
+    //- Field of parcel diameters
+    scalarList diameters_;
 
-        //- Field of parcel densities
-        scalarList densities_;
+    //- Field of parcel densities
+    scalarList densities_;
 
-        //- Initial parcel velocity
-        const vector U0_;
+    //- Initial parcel velocity
+    const vector U0_;
 
-        //- Parcel size distribution model
-        const autoPtr<distribution> sizeDistribution_;
+    //- Parcel size distribution model
+    const autoPtr<distribution> sizeDistribution_;
 
-        //- Parcel density distribution model
-        const autoPtr<distribution> densityDistribution_;
+    //- Parcel density distribution model
+    const autoPtr<distribution> densityDistribution_;
 
     // Private Member Functions
 
-        //- Set the parcel injection positions
-        void setPositions(const labelList& cellZoneCells);
+    //- Set the parcel injection positions
+    void setPositions(const labelList& cellZoneCells);
 
 
 public:
-
     //- Runtime type information
     TypeName("cellZoneInjection");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        CellZoneInjection
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& modelName
-        );
+    //- Construct from dictionary
+    CellZoneInjection(const dictionary& dict,
+                      CloudType& owner,
+                      const word& modelName);
 
-        //- Construct copy
-        CellZoneInjection(const CellZoneInjection<CloudType>& im);
+    //- Construct copy
+    CellZoneInjection(const CellZoneInjection<CloudType>& im);
 
-        //- Construct and return a clone
-        virtual autoPtr<InjectionModel<CloudType>> clone() const
-        {
-            return autoPtr<InjectionModel<CloudType>>
-            (
-                new CellZoneInjection<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<InjectionModel<CloudType>> clone() const
+    {
+        return autoPtr<InjectionModel<CloudType>>(
+            new CellZoneInjection<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -143,47 +135,41 @@ public:
 
     // Member Functions
 
-        //- Set injector locations when mesh is updated
-        virtual void topoChange();
+    //- Set injector locations when mesh is updated
+    virtual void topoChange();
 
-        //- Return the end-of-injection time
-        virtual scalar timeEnd() const;
+    //- Return the end-of-injection time
+    virtual scalar timeEnd() const;
 
-        //- Number of parcels to introduce relative to SOI
-        virtual scalar nParcelsToInject(const scalar time0, const scalar time1);
+    //- Number of parcels to introduce relative to SOI
+    virtual scalar nParcelsToInject(const scalar time0, const scalar time1);
 
-        //- Parcel mass to introduce relative to SOI
-        virtual scalar massToInject(const scalar time0, const scalar time1);
+    //- Parcel mass to introduce relative to SOI
+    virtual scalar massToInject(const scalar time0, const scalar time1);
 
 
-        // Injection geometry
+    // Injection geometry
 
-            //- Set the injection position and owner cell, tetFace and tetPt
-            virtual void setPositionAndCell
-            (
-                const meshSearch& searchEngine,
-                const label parcelI,
-                const label nParcels,
-                const scalar time,
-                barycentric& coordinates,
-                label& celli,
-                label& tetFacei,
-                label& tetPti,
-                label& facei
-            );
+    //- Set the injection position and owner cell, tetFace and tetPt
+    virtual void setPositionAndCell(const meshSearch& searchEngine,
+                                    const label parcelI,
+                                    const label nParcels,
+                                    const scalar time,
+                                    barycentric& coordinates,
+                                    label& celli,
+                                    label& tetFacei,
+                                    label& tetPti,
+                                    label& facei);
 
-            //- Set the parcel properties
-            virtual void setProperties
-            (
-                const label parcelI,
-                const label nParcels,
-                const scalar time,
-                typename CloudType::parcelType::trackingData& td,
-                typename CloudType::parcelType& parcel
-            );
+    //- Set the parcel properties
+    virtual void setProperties(const label parcelI,
+                               const label nParcels,
+                               const scalar time,
+                               typename CloudType::parcelType::trackingData& td,
+                               typename CloudType::parcelType& parcel);
 
-            //- Flag to identify whether model fully describes the parcel
-            virtual bool fullyDescribed() const;
+    //- Flag to identify whether model fully describes the parcel
+    virtual bool fullyDescribed() const;
 };
 
 
@@ -194,7 +180,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "CellZoneInjection.C"
+#include "CellZoneInjection.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

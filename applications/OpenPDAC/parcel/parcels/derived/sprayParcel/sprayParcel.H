@@ -47,25 +47,14 @@ SourceFiles
 
 namespace Foam
 {
-    typedef SprayParcel
-    <
-        ReactingParcel
-        <
-            ThermoParcel
-            <
-                MomentumParcel
-                <
-                    particle
-                >
-            >
-        >
-    > sprayParcel;
+typedef SprayParcel<ReactingParcel<ThermoParcel<MomentumParcel<particle>>>>
+    sprayParcel;
 
-    template<>
-    inline bool contiguous<sprayParcel>()
-    {
-        return false;
-    }
+template<>
+inline bool contiguous<sprayParcel>()
+{
+    return false;
+}
 }
 
 

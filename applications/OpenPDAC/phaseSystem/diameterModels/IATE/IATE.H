@@ -64,38 +64,35 @@ class IATEsource;
                             Class IATE Declaration
 \*---------------------------------------------------------------------------*/
 
-class IATE
-:
-    public diameterModel
+class IATE : public diameterModel
 {
     // Private Data
 
-        //- Interfacial curvature (interfacial area per unit volume/alpha)
-        volScalarField kappai_;
+    //- Interfacial curvature (interfacial area per unit volume/alpha)
+    volScalarField kappai_;
 
-        //- Maximum diameter used for stabilisation in the limit kappai->0
-        dimensionedScalar dMax_;
+    //- Maximum diameter used for stabilisation in the limit kappai->0
+    dimensionedScalar dMax_;
 
-        //- Minimum diameter used for stabilisation in the limit kappai->inf
-        dimensionedScalar dMin_;
+    //- Minimum diameter used for stabilisation in the limit kappai->inf
+    dimensionedScalar dMin_;
 
-        //- Residual phase fraction
-        dimensionedScalar residualAlpha_;
+    //- Residual phase fraction
+    dimensionedScalar residualAlpha_;
 
-        //- The Sauter-mean diameter of the phase
-        volScalarField d_;
+    //- The Sauter-mean diameter of the phase
+    volScalarField d_;
 
-        //- IATE sources
-        PtrList<IATEsource> sources_;
+    //- IATE sources
+    PtrList<IATEsource> sources_;
 
 
     // Private Member Functions
 
-        tmp<volScalarField> dsm() const;
+    tmp<volScalarField> dsm() const;
 
 
 public:
-
     friend class IATEsource;
 
     //- Runtime type information
@@ -104,12 +101,8 @@ public:
 
     // Constructors
 
-        //- Construct from dictionary and phase
-        IATE
-        (
-            const dictionary& diameterProperties,
-            const phaseModel& phase
-        );
+    //- Construct from dictionary and phase
+    IATE(const dictionary& diameterProperties, const phaseModel& phase);
 
 
     //- Destructor
@@ -118,23 +111,20 @@ public:
 
     // Member Functions
 
-        //- Return the interfacial curvature
-        inline const volScalarField& kappai() const
-        {
-            return kappai_;
-        }
+    //- Return the interfacial curvature
+    inline const volScalarField& kappai() const { return kappai_; }
 
-        //- Get the diameter field
-        virtual tmp<volScalarField> d() const;
+    //- Get the diameter field
+    virtual tmp<volScalarField> d() const;
 
-        //- Get the surface area per unit volume field
-        virtual tmp<volScalarField> Av() const;
+    //- Get the surface area per unit volume field
+    virtual tmp<volScalarField> Av() const;
 
-        //- Correct the model
-        virtual void correct();
+    //- Correct the model
+    virtual void correct();
 
-        //- Read diameter properties dictionary
-        virtual bool read(const dictionary& diameterProperties);
+    //- Read diameter properties dictionary
+    virtual bool read(const dictionary& diameterProperties);
 };
 
 

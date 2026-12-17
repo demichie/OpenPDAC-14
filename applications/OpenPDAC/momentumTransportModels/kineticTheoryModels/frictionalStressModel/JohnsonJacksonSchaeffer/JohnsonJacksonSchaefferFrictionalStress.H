@@ -101,17 +101,15 @@ public:
         return {Fr_.value(), eta_.value(), p_.value(), alphaDeltaMin_.value()};
     }
 
-    tmp<volScalarField> totalPressure(
-        const volScalarField& solids,
-        const dimensionedScalar& alphaMinFriction,
-        const volScalarField& packing
-    ) const override;
+    tmp<volScalarField>
+    totalPressure(const volScalarField& solids,
+                  const dimensionedScalar& alphaMinFriction,
+                  const volScalarField& packing) const override;
 
-    tmp<volScalarField> totalPressureSlope(
-        const volScalarField& solids,
-        const dimensionedScalar& alphaMinFriction,
-        const volScalarField& packing
-    ) const override;
+    tmp<volScalarField>
+    totalPressureSlope(const volScalarField& solids,
+                       const dimensionedScalar& alphaMinFriction,
+                       const volScalarField& packing) const override;
 
     virtual tmp<volScalarField> nu(const phaseModel& phase,
                                    const phaseModel& continuousPhase,

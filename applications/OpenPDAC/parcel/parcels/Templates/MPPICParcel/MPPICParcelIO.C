@@ -34,19 +34,16 @@ Foam::string Foam::MPPICParcel<ParcelType>::propertyList_ =
     Foam::MPPICParcel<ParcelType>::propertyList();
 
 template<class ParcelType>
-const std::size_t Foam::MPPICParcel<ParcelType>::sizeofFields_
-(
-    sizeof(MPPICParcel<ParcelType>) - sizeof(ParcelType)
-);
+const std::size_t
+    Foam::MPPICParcel<ParcelType>::sizeofFields_(sizeof(MPPICParcel<ParcelType>)
+                                                 - sizeof(ParcelType));
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
 Foam::MPPICParcel<ParcelType>::MPPICParcel(Istream& is, bool readFields)
-:
-    ParcelType(is, readFields),
-    id_(-1, -1)
+: ParcelType(is, readFields), id_(-1, -1)
 {
     if (readFields)
     {
@@ -60,11 +57,8 @@ Foam::MPPICParcel<ParcelType>::MPPICParcel(Istream& is, bool readFields)
         }
     }
 
-    is.check
-    (
-        "MPPICParcel<ParcelType>::Collisions"
-        "(const polyMesh&, Istream&, bool)"
-    );
+    is.check("MPPICParcel<ParcelType>::Collisions"
+             "(const polyMesh&, Istream&, bool)");
 }
 
 
@@ -87,31 +81,20 @@ void Foam::MPPICParcel<ParcelType>::writeFields(const CloudType& c)
 // * * * * * * * * * * * * * * * IOstream Operators  * * * * * * * * * * * * //
 
 template<class ParcelType>
-Foam::Ostream& Foam::operator<<
-(
-    Ostream& os,
-    const MPPICParcel<ParcelType>& p
-)
+Foam::Ostream& Foam::operator<<(Ostream& os, const MPPICParcel<ParcelType>& p)
 {
     if (os.format() == IOstream::ASCII)
     {
-        os  << static_cast<const ParcelType&>(p)
-            << token::SPACE << p.id();
+        os << static_cast<const ParcelType&>(p) << token::SPACE << p.id();
     }
     else
     {
-        os  << static_cast<const ParcelType&>(p);
-        os.write
-        (
-            reinterpret_cast<const char*>(&p.id_),
-            MPPICParcel<ParcelType>::sizeofFields_
-        );
+        os << static_cast<const ParcelType&>(p);
+        os.write(reinterpret_cast<const char*>(&p.id_),
+                 MPPICParcel<ParcelType>::sizeofFields_);
     }
 
-    os.check
-    (
-        "Ostream& operator<<(Ostream&, const MPPICParcel<ParcelType>&)"
-    );
+    os.check("Ostream& operator<<(Ostream&, const MPPICParcel<ParcelType>&)");
 
     return os;
 }

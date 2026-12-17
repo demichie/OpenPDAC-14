@@ -31,49 +31,42 @@ License
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::wordList Foam::PatchInteractionModel<CloudType>::interactionTypeNames_
-(
-    IStringStream
-    (
-        "(none rebound stick escape)"
-    )()
-);
+Foam::wordList Foam::PatchInteractionModel<CloudType>::interactionTypeNames_(
+    IStringStream("(none rebound stick escape)")());
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::word Foam::PatchInteractionModel<CloudType>::interactionTypeToWord
-(
-    const interactionType& itEnum
-)
+Foam::word Foam::PatchInteractionModel<CloudType>::interactionTypeToWord(
+    const interactionType& itEnum)
 {
     word it = "other";
 
     switch (itEnum)
     {
-        case itNone:
-        {
-            it = "none";
-            break;
-        }
-        case itRebound:
-        {
-            it = "rebound";
-            break;
-        }
-        case itStick:
-        {
-            it = "stick";
-            break;
-        }
-        case itEscape:
-        {
-            it = "escape";
-            break;
-        }
-        default:
-        {
-        }
+    case itNone:
+    {
+        it = "none";
+        break;
+    }
+    case itRebound:
+    {
+        it = "rebound";
+        break;
+    }
+    case itStick:
+    {
+        it = "stick";
+        break;
+    }
+    case itEscape:
+    {
+        it = "escape";
+        break;
+    }
+    default:
+    {
+    }
     }
 
     return it;
@@ -82,10 +75,8 @@ Foam::word Foam::PatchInteractionModel<CloudType>::interactionTypeToWord
 
 template<class CloudType>
 typename Foam::PatchInteractionModel<CloudType>::interactionType
-Foam::PatchInteractionModel<CloudType>::wordToInteractionType
-(
-    const word& itWord
-)
+Foam::PatchInteractionModel<CloudType>::wordToInteractionType(
+    const word& itWord)
 {
     if (itWord == "none")
     {
@@ -113,45 +104,35 @@ Foam::PatchInteractionModel<CloudType>::wordToInteractionType
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::PatchInteractionModel<CloudType>::PatchInteractionModel
-(
-    CloudType& owner
-)
-:
-    CloudSubModelBase<CloudType>(owner),
-    UName_("unknown_U")
-{}
+Foam::PatchInteractionModel<CloudType>::PatchInteractionModel(CloudType& owner)
+: CloudSubModelBase<CloudType>(owner), UName_("unknown_U")
+{
+}
 
 
 template<class CloudType>
-Foam::PatchInteractionModel<CloudType>::PatchInteractionModel
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& type
-)
-:
-    CloudSubModelBase<CloudType>(owner, dict, typeName, type),
-    UName_(this->typeDict().lookupOrDefault("U", word("U")))
-{}
+Foam::PatchInteractionModel<CloudType>::PatchInteractionModel(
+    const dictionary& dict, CloudType& owner, const word& type)
+: CloudSubModelBase<CloudType>(owner, dict, typeName, type),
+  UName_(this->typeDict().lookupOrDefault("U", word("U")))
+{
+}
 
 
 template<class CloudType>
-Foam::PatchInteractionModel<CloudType>::PatchInteractionModel
-(
-    const PatchInteractionModel<CloudType>& pim
-)
-:
-    CloudSubModelBase<CloudType>(pim),
-    UName_(pim.UName_)
-{}
+Foam::PatchInteractionModel<CloudType>::PatchInteractionModel(
+    const PatchInteractionModel<CloudType>& pim)
+: CloudSubModelBase<CloudType>(pim), UName_(pim.UName_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::PatchInteractionModel<CloudType>::~PatchInteractionModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -165,7 +146,8 @@ const Foam::word& Foam::PatchInteractionModel<CloudType>::UName() const
 
 template<class CloudType>
 void Foam::PatchInteractionModel<CloudType>::info(Ostream& os)
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

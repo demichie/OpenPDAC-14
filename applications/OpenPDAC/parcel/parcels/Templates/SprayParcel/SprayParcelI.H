@@ -29,40 +29,31 @@ License
 
 template<class ParcelType>
 inline Foam::SprayParcel<ParcelType>::constantProperties::constantProperties()
-:
-    ParcelType::constantProperties(),
-    sigma0_(this->dict_, 0.0),
-    mu0_(this->dict_, 0.0)
-{}
+: ParcelType::constantProperties(), sigma0_(this->dict_, 0.0),
+  mu0_(this->dict_, 0.0)
+{
+}
 
 
 template<class ParcelType>
-inline Foam::SprayParcel<ParcelType>::constantProperties::constantProperties
-(
-    const constantProperties& cp
-)
-:
-    ParcelType::constantProperties(cp),
-    sigma0_(cp.sigma0_),
-    mu0_(cp.mu0_)
-{}
+inline Foam::SprayParcel<ParcelType>::constantProperties::constantProperties(
+    const constantProperties& cp)
+: ParcelType::constantProperties(cp), sigma0_(cp.sigma0_), mu0_(cp.mu0_)
+{
+}
 
 
 template<class ParcelType>
-inline Foam::SprayParcel<ParcelType>::constantProperties::constantProperties
-(
-    const dictionary& parentDict
-)
-:
-    ParcelType::constantProperties(parentDict),
-    sigma0_(this->dict_, "sigma0"),
-    mu0_(this->dict_, "mu0")
-{}
+inline Foam::SprayParcel<ParcelType>::constantProperties::constantProperties(
+    const dictionary& parentDict)
+: ParcelType::constantProperties(parentDict), sigma0_(this->dict_, "sigma0"),
+  mu0_(this->dict_, "mu0")
+{
+}
 
 
 template<class ParcelType>
-inline Foam::SprayParcel<ParcelType>::constantProperties::constantProperties
-(
+inline Foam::SprayParcel<ParcelType>::constantProperties::constantProperties(
     const label parcelTypeId,
     const scalar rhoMin,
     const scalar rho0,
@@ -79,84 +70,55 @@ inline Foam::SprayParcel<ParcelType>::constantProperties::constantProperties
     const scalar pMin,
     const Switch& constantVolume,
     const scalar sigma0,
-    const scalar mu0
-)
-:
-    ParcelType::constantProperties
-    (
-        parcelTypeId,
-        rhoMin,
-        rho0,
-        minParcelMass,
-        youngsModulus,
-        poissonsRatio,
-        T0,
-        TMin,
-        TMax,
-        Cp0,
-        epsilon0,
-        f0,
-        Pr,
-        pMin,
-        constantVolume
-    ),
-    sigma0_(this->dict_, sigma0),
-    mu0_(this->dict_, mu0)
-{}
+    const scalar mu0)
+: ParcelType::constantProperties(parcelTypeId,
+                                 rhoMin,
+                                 rho0,
+                                 minParcelMass,
+                                 youngsModulus,
+                                 poissonsRatio,
+                                 T0,
+                                 TMin,
+                                 TMax,
+                                 Cp0,
+                                 epsilon0,
+                                 f0,
+                                 Pr,
+                                 pMin,
+                                 constantVolume),
+  sigma0_(this->dict_, sigma0), mu0_(this->dict_, mu0)
+{
+}
 
 
 template<class ParcelType>
-inline Foam::SprayParcel<ParcelType>::SprayParcel
-(
+inline Foam::SprayParcel<ParcelType>::SprayParcel(
     const polyMesh& mesh,
     const barycentric& coordinates,
     const label celli,
     const label tetFacei,
     const label tetPti,
-    const label facei
-)
-:
-    ParcelType(mesh, coordinates, celli, tetFacei, tetPti, facei),
-    d0_(this->d()),
-    mass0_(this->mass()),
-    position0_(this->position(mesh)),
-    sigma_(0.0),
-    mu_(0.0),
-    liquidCore_(0.0),
-    KHindex_(0.0),
-    y_(0.0),
-    yDot_(0.0),
-    tc_(0.0),
-    ms_(0.0),
-    injector_(-1),
-    tMom_(great)
-{}
+    const label facei)
+: ParcelType(mesh, coordinates, celli, tetFacei, tetPti, facei), d0_(this->d()),
+  mass0_(this->mass()), position0_(this->position(mesh)), sigma_(0.0), mu_(0.0),
+  liquidCore_(0.0), KHindex_(0.0), y_(0.0), yDot_(0.0), tc_(0.0), ms_(0.0),
+  injector_(-1), tMom_(great)
+{
+}
 
 
 template<class ParcelType>
-inline Foam::SprayParcel<ParcelType>::SprayParcel
-(
+inline Foam::SprayParcel<ParcelType>::SprayParcel(
     const meshSearch& searchEngine,
     const vector& position,
     const label celli,
-    label& nLocateBoundaryHits
-)
-:
-    ParcelType(searchEngine, position, celli, nLocateBoundaryHits),
-    d0_(this->d()),
-    mass0_(this->mass()),
-    position0_(position),
-    sigma_(0.0),
-    mu_(0.0),
-    liquidCore_(0.0),
-    KHindex_(0.0),
-    y_(0.0),
-    yDot_(0.0),
-    tc_(0.0),
-    ms_(0.0),
-    injector_(-1),
-    tMom_(great)
-{}
+    label& nLocateBoundaryHits)
+: ParcelType(searchEngine, position, celli, nLocateBoundaryHits),
+  d0_(this->d()), mass0_(this->mass()), position0_(position), sigma_(0.0),
+  mu_(0.0), liquidCore_(0.0), KHindex_(0.0), y_(0.0), yDot_(0.0), tc_(0.0),
+  ms_(0.0), injector_(-1), tMom_(great)
+{
+}
 
 
 // * * * * * * * * * constantProperties Member Functions * * * * * * * * * * //

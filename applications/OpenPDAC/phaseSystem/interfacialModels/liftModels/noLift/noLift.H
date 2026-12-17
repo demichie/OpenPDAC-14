@@ -47,32 +47,24 @@ namespace liftModels
                            Class noLift Declaration
 \*---------------------------------------------------------------------------*/
 
-class noLift
-:
-    public liftModel
+class noLift : public liftModel
 {
 protected:
-
     // Protected data
 
-        //- Interface
-        const phaseInterface interface_;
+    //- Interface
+    const phaseInterface interface_;
 
 
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        noLift
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    noLift(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -81,11 +73,11 @@ public:
 
     // Member Functions
 
-        //- Return lift force
-        virtual tmp<volVectorField> F() const;
+    //- Return lift force
+    virtual tmp<volVectorField> F() const;
 
-        //- Return face lift force
-        virtual tmp<surfaceScalarField> Ff() const;
+    //- Return face lift force
+    virtual tmp<surfaceScalarField> Ff() const;
 };
 
 

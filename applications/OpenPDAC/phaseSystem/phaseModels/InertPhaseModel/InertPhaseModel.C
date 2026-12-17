@@ -30,23 +30,22 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
-Foam::InertPhaseModel<BasePhaseModel>::InertPhaseModel
-(
+Foam::InertPhaseModel<BasePhaseModel>::InertPhaseModel(
     const phaseSystem& fluid,
     const word& phaseName,
     const bool referencePhase,
-    const label index
-)
-:
-    BasePhaseModel(fluid, phaseName, referencePhase, index)
-{}
+    const label index)
+: BasePhaseModel(fluid, phaseName, referencePhase, index)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
 Foam::InertPhaseModel<BasePhaseModel>::~InertPhaseModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -62,13 +61,10 @@ template<class BasePhaseModel>
 Foam::tmp<Foam::volScalarField::Internal>
 Foam::InertPhaseModel<BasePhaseModel>::R(const label speciei) const
 {
-    return
-        volScalarField::Internal::New
-        (
-            IOobject::groupName("R_" + this->Y()[speciei].name(), this->name()),
-            this->mesh(),
-            dimensionedScalar(dimDensity/dimTime, 0)
-        );
+    return volScalarField::Internal::New(
+        IOobject::groupName("R_" + this->Y()[speciei].name(), this->name()),
+        this->mesh(),
+        dimensionedScalar(dimDensity / dimTime, 0));
 }
 
 
@@ -76,10 +72,7 @@ template<class BasePhaseModel>
 Foam::tmp<Foam::fvScalarMatrix>
 Foam::InertPhaseModel<BasePhaseModel>::R(volScalarField& Yi) const
 {
-    return tmp<fvScalarMatrix>
-    (
-        new fvScalarMatrix(Yi, dimMass/dimTime)
-    );
+    return tmp<fvScalarMatrix>(new fvScalarMatrix(Yi, dimMass / dimTime));
 }
 
 
@@ -87,12 +80,10 @@ template<class BasePhaseModel>
 Foam::tmp<Foam::volScalarField>
 Foam::InertPhaseModel<BasePhaseModel>::Qdot() const
 {
-    return volScalarField::New
-    (
+    return volScalarField::New(
         IOobject::groupName("Qdot", this->name()),
         this->mesh(),
-        dimensionedScalar(dimEnergy/dimTime/dimVolume, 0)
-    );
+        dimensionedScalar(dimEnergy / dimTime / dimVolume, 0));
 }
 
 

@@ -32,37 +32,30 @@ namespace Foam
 {
 namespace functionObjects
 {
-    defineTypeNameAndDebug(phaseMap, 0);
-    addToRunTimeSelectionTable(functionObject, phaseMap, dictionary);
+defineTypeNameAndDebug(phaseMap, 0);
+addToRunTimeSelectionTable(functionObject, phaseMap, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::functionObjects::phaseMap::phaseMap
-(
-    const word& name,
-    const Time& runTime,
-    const dictionary& dict
-)
-:
-    fvMeshFunctionObject(name, runTime, dict)
-{}
+Foam::functionObjects::phaseMap::phaseMap(const word& name,
+                                          const Time& runTime,
+                                          const dictionary& dict)
+: fvMeshFunctionObject(name, runTime, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::functionObjects::phaseMap::~phaseMap()
-{}
+Foam::functionObjects::phaseMap::~phaseMap() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-bool Foam::functionObjects::phaseMap::execute()
-{
-    return true;
-}
+bool Foam::functionObjects::phaseMap::execute() { return true; }
 
 
 bool Foam::functionObjects::phaseMap::write()
@@ -70,25 +63,20 @@ bool Foam::functionObjects::phaseMap::write()
     const phaseSystem& fluid =
         mesh_.lookupObject<phaseSystem>(phaseSystem::propertiesName);
 
-    volScalarField phaseMap
-    (
-        IOobject
-        (
-            IOobject::groupName(fluid.phases()[0].member(), "map"),
-            mesh_.time().name(),
-            mesh_,
-            IOobject::NO_READ,
-            IOobject::AUTO_WRITE
-        ),
+    volScalarField phaseMap(
+        IOobject(IOobject::groupName(fluid.phases()[0].member(), "map"),
+                 mesh_.time().name(),
+                 mesh_,
+                 IOobject::NO_READ,
+                 IOobject::AUTO_WRITE),
         mesh_,
-        dimensionedScalar(dimless, 0)
-    );
+        dimensionedScalar(dimless, 0));
 
     scalar level = 0;
 
     forAll(fluid.phases(), i)
     {
-        phaseMap += level*fluid.phases()[i];
+        phaseMap += level * fluid.phases()[i];
         level += 1;
     }
 

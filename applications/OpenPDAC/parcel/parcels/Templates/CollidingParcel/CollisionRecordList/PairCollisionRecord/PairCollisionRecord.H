@@ -57,18 +57,12 @@ template<class Type>
 class PairCollisionRecord;
 
 template<class Type>
-inline bool operator==
-(
-    const PairCollisionRecord<Type>&,
-    const PairCollisionRecord<Type>&
-);
+inline bool operator==(const PairCollisionRecord<Type>&,
+                       const PairCollisionRecord<Type>&);
 
 template<class Type>
-inline bool operator!=
-(
-    const PairCollisionRecord<Type>&,
-    const PairCollisionRecord<Type>&
-);
+inline bool operator!=(const PairCollisionRecord<Type>&,
+                       const PairCollisionRecord<Type>&);
 
 template<class Type>
 Istream& operator>>(Istream&, PairCollisionRecord<Type>&);
@@ -86,117 +80,97 @@ class PairCollisionRecord
 {
     // Private Data
 
-        //- Originating processor id of other collision partner
-        label origProcOfOther_;
+    //- Originating processor id of other collision partner
+    label origProcOfOther_;
 
-        //- Local particle id on originating processor of other
-        //  collision partner
-        label origIdOfOther_;
+    //- Local particle id on originating processor of other
+    //  collision partner
+    label origIdOfOther_;
 
-        //- Collision data, stored as if the storing particle was the
-        //  first particle (particle A) in the collision.
-        Type data_;
+    //- Collision data, stored as if the storing particle was the
+    //  first particle (particle A) in the collision.
+    Type data_;
 
 
 public:
-
     // Constructors
 
-        //- Construct null
-        PairCollisionRecord();
+    //- Construct null
+    PairCollisionRecord();
 
-        //- Construct from components
-        PairCollisionRecord
-        (
-            bool accessed,
-            label origProcOfOther,
-            label origIdOfOther,
-            const Type& data = pTraits<Type>::zero
-        );
+    //- Construct from components
+    PairCollisionRecord(bool accessed,
+                        label origProcOfOther,
+                        label origIdOfOther,
+                        const Type& data = pTraits<Type>::zero);
 
-        //- Construct from Istream
-        PairCollisionRecord(Istream&);
+    //- Construct from Istream
+    PairCollisionRecord(Istream&);
 
-        //- Copy constructor
-        PairCollisionRecord(const PairCollisionRecord&);
+    //- Copy constructor
+    PairCollisionRecord(const PairCollisionRecord&);
 
 
     //- Destructor
-        ~PairCollisionRecord();
+    ~PairCollisionRecord();
 
 
     // Member Functions
 
 
-        // Access
+    // Access
 
-            //- Return the origProcOfOther data
-            inline label origProcOfOther() const;
+    //- Return the origProcOfOther data
+    inline label origProcOfOther() const;
 
-            //- Return the origIdOfOther data
-            inline label origIdOfOther() const;
+    //- Return the origIdOfOther data
+    inline label origIdOfOther() const;
 
-            //- Return access to the collision data
-            inline const Type& collisionData() const;
+    //- Return access to the collision data
+    inline const Type& collisionData() const;
 
-            //- Return access to the collision data
-            inline Type& collisionData();
-
-
-        // Check
-
-            inline bool match
-            (
-                label queryOrigProcOfOther,
-                label queryOrigIdOfOther
-            ) const;
-
-            //- Return the accessed status of the record
-            inline bool accessed() const;
+    //- Return access to the collision data
+    inline Type& collisionData();
 
 
-        // Edit
+    // Check
 
-            //- Set the accessed property of the record to accessed
-            inline void setAccessed();
+    inline bool match(label queryOrigProcOfOther,
+                      label queryOrigIdOfOther) const;
 
-            //- Set the accessed property of the record to unaccessed
-            inline void setUnaccessed();
+    //- Return the accessed status of the record
+    inline bool accessed() const;
+
+
+    // Edit
+
+    //- Set the accessed property of the record to accessed
+    inline void setAccessed();
+
+    //- Set the accessed property of the record to unaccessed
+    inline void setUnaccessed();
 
 
     // Member Operators
 
-        void operator=(const PairCollisionRecord&);
+    void operator=(const PairCollisionRecord&);
 
 
     // Friend Operators
 
-        friend bool operator== <Type>
-        (
-            const PairCollisionRecord<Type>&,
-            const PairCollisionRecord<Type>&
-        );
+    friend bool operator== <Type>(const PairCollisionRecord<Type>&,
+                                  const PairCollisionRecord<Type>&);
 
-        friend bool operator!= <Type>
-        (
-            const PairCollisionRecord<Type>&,
-            const PairCollisionRecord<Type>&
-        );
+    friend bool operator!= <Type>(const PairCollisionRecord<Type>&,
+                                  const PairCollisionRecord<Type>&);
 
 
     // IOstream Operators
 
-        friend Istream& operator>> <Type>
-        (
-            Istream&,
-            PairCollisionRecord<Type>&
-        );
+    friend Istream& operator>> <Type>(Istream&, PairCollisionRecord<Type>&);
 
-        friend Ostream& operator<< <Type>
-        (
-            Ostream&,
-            const PairCollisionRecord<Type>&
-        );
+    friend Ostream& operator<< <Type>(Ostream&,
+                                      const PairCollisionRecord<Type>&);
 };
 
 
@@ -211,7 +185,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "PairCollisionRecord.C"
+#include "PairCollisionRecord.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

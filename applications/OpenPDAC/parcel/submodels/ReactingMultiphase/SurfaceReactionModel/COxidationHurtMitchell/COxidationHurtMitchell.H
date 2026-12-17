@@ -64,77 +64,65 @@ class COxidationHurtMitchell;
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class COxidationHurtMitchell
-:
-    public SurfaceReactionModel<CloudType>
+class COxidationHurtMitchell : public SurfaceReactionModel<CloudType>
 {
     // Private Data
 
-        // Model constants
+    // Model constants
 
-            //- Stoichiometry of reaction
-            const scalar Sb_;
-
-
-        // Addressing
-
-            //- Cs position in global/local lists
-            label CsLocalId_;
-
-            //- Ash position in global/local lists
-            label ashLocalId_;
-
-            //- O2 position in global list
-            label O2GlobalId_;
-
-            //- CO2 positions in global list
-            label CO2GlobalId_;
+    //- Stoichiometry of reaction
+    const scalar Sb_;
 
 
-        // Local copies of thermo properties
+    // Addressing
 
-            //- Molecular weight of C [kg/kmol]
-            scalar WC_;
+    //- Cs position in global/local lists
+    label CsLocalId_;
 
-            //- Molecular weight of O2 [kg/kmol]
-            scalar WO2_;
+    //- Ash position in global/local lists
+    label ashLocalId_;
 
-            //- Formation enthalpy for CO2 [J/kg]
-            scalar HcCO2_;
+    //- O2 position in global list
+    label O2GlobalId_;
 
-            //- Heat of reaction [J/kg] (optional)
-            scalar heatOfReaction_;
+    //- CO2 positions in global list
+    label CO2GlobalId_;
+
+
+    // Local copies of thermo properties
+
+    //- Molecular weight of C [kg/kmol]
+    scalar WC_;
+
+    //- Molecular weight of O2 [kg/kmol]
+    scalar WO2_;
+
+    //- Formation enthalpy for CO2 [J/kg]
+    scalar HcCO2_;
+
+    //- Heat of reaction [J/kg] (optional)
+    scalar heatOfReaction_;
 
 
 public:
-
     //- Runtime type information
     TypeName("COxidationHurtMitchell");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        COxidationHurtMitchell
-        (
-            const dictionary& dict,
-            CloudType& owner
-        );
+    //- Construct from dictionary
+    COxidationHurtMitchell(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        COxidationHurtMitchell
-        (
-            const COxidationHurtMitchell<CloudType>& srm
-        );
+    //- Construct copy
+    COxidationHurtMitchell(const COxidationHurtMitchell<CloudType>& srm);
 
-        //- Construct and return a clone
-        virtual autoPtr<SurfaceReactionModel<CloudType>> clone() const
-        {
-            return autoPtr<SurfaceReactionModel<CloudType>>
-            (
-                new COxidationHurtMitchell<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<SurfaceReactionModel<CloudType>> clone() const
+    {
+        return autoPtr<SurfaceReactionModel<CloudType>>(
+            new COxidationHurtMitchell<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -143,27 +131,24 @@ public:
 
     // Member Functions
 
-        //- Update surface reactions
-        virtual scalar calculate
-        (
-            const scalar dt,
-            const label celli,
-            const scalar d,
-            const scalar T,
-            const scalar Tc,
-            const scalar pc,
-            const scalar rhoc,
-            const scalar mass,
-            const scalarField& YGas,
-            const scalarField& YLiquid,
-            const scalarField& YSolid,
-            const scalarField& YMixture,
-            const scalar N,
-            scalarField& dMassGas,
-            scalarField& dMassLiquid,
-            scalarField& dMassSolid,
-            scalarField& dMassSRCarrier
-        ) const;
+    //- Update surface reactions
+    virtual scalar calculate(const scalar dt,
+                             const label celli,
+                             const scalar d,
+                             const scalar T,
+                             const scalar Tc,
+                             const scalar pc,
+                             const scalar rhoc,
+                             const scalar mass,
+                             const scalarField& YGas,
+                             const scalarField& YLiquid,
+                             const scalarField& YSolid,
+                             const scalarField& YMixture,
+                             const scalar N,
+                             scalarField& dMassGas,
+                             scalarField& dMassLiquid,
+                             scalarField& dMassSolid,
+                             scalarField& dMassSRCarrier) const;
 };
 
 
@@ -174,7 +159,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "COxidationHurtMitchell.C"
+#include "COxidationHurtMitchell.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

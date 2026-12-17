@@ -33,8 +33,8 @@ Foam::kineticTheoryModels::granularPressureModel::New(const dictionary& dict)
 {
     const word granularPressureModelType(dict.lookup("granularPressureModel"));
 
-    Info<< indentOrNl << "Selecting " << typeName << ' '
-        << granularPressureModelType << endl;
+    Info << indentOrNl << "Selecting " << typeName << ' '
+         << granularPressureModelType << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(granularPressureModelType);

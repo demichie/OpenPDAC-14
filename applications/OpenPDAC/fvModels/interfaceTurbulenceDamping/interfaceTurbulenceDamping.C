@@ -32,39 +32,25 @@ License
 
 namespace Foam
 {
-    namespace fv
-    {
-        defineTypeNameAndDebug(interfaceTurbulenceDamping, 0);
+namespace fv
+{
+defineTypeNameAndDebug(interfaceTurbulenceDamping, 0);
 
-        addToRunTimeSelectionTable
-        (
-            fvModel,
-            interfaceTurbulenceDamping,
-            dictionary
-        );
-    }
+addToRunTimeSelectionTable(fvModel, interfaceTurbulenceDamping, dictionary);
+}
 }
 
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
 Foam::tmp<Foam::volScalarField::Internal>
-Foam::fv::interfaceTurbulenceDamping::interfaceFraction
-(
-    const volScalarField& alpha
-) const
+Foam::fv::interfaceTurbulenceDamping::interfaceFraction(
+    const volScalarField& alpha) const
 {
     const fvMesh& mesh = this->mesh();
 
-    tmp<volScalarField::Internal> tA
-    (
-        volScalarField::Internal::New
-        (
-            "A",
-            mesh,
-            dimensionedScalar(dimless, 0)
-        )
-    );
+    tmp<volScalarField::Internal> tA(volScalarField::Internal::New(
+        "A", mesh, dimensionedScalar(dimless, 0)));
     volScalarField::Internal& A = tA.ref();
 
     const surfaceVectorField& Sf = mesh.Sf();
@@ -74,10 +60,8 @@ Foam::fv::interfaceTurbulenceDamping::interfaceFraction
     const surfaceScalarField alphaf(fvc::interpolate(alpha));
 
     const volVectorField gradAlpha(fvc::grad(alpha));
-    const volVectorField::Internal n
-    (
-        gradAlpha()/(mag(gradAlpha()) + phase_.fluid().deltaN())
-    );
+    const volVectorField::Internal n(
+        gradAlpha() / (mag(gradAlpha()) + phase_.fluid().deltaN()));
 
     const scalarField& ialpha = alpha;
     const scalarField& ialphaf = alphaf;
@@ -87,12 +71,12 @@ Foam::fv::interfaceTurbulenceDamping::interfaceFraction
     {
         {
             const scalar nSf(mag(n[own[facei]] & Sf[facei]));
-            A[own[facei]] += nSf*(ialphaf[facei] - ialpha[own[facei]]);
+            A[own[facei]] += nSf * (ialphaf[facei] - ialpha[own[facei]]);
             sumnSf[own[facei]] += nSf;
         }
         {
             const scalar nSf(mag(n[nei[facei]] & Sf[facei]));
-            A[nei[facei]] += nSf*(ialphaf[facei] - ialpha[nei[facei]]);
+            A[nei[facei]] += nSf * (ialphaf[facei] - ialpha[nei[facei]]);
             sumnSf[nei[facei]] += nSf;
         }
     }
@@ -106,7 +90,7 @@ Foam::fv::interfaceTurbulenceDamping::interfaceFraction
         forAll(mesh.boundary()[patchi], facei)
         {
             const scalar nSf(mag(n[own[facei]] & pSf[facei]));
-            A[own[facei]] += nSf*(palphaf[facei] - ialpha[own[facei]]);
+            A[own[facei]] += nSf * (palphaf[facei] - ialpha[own[facei]]);
             sumnSf[own[facei]] += nSf;
         }
     }
@@ -116,7 +100,7 @@ Foam::fv::interfaceTurbulenceDamping::interfaceFraction
     {
         if (sumnSf[i] > small)
         {
-            a[i] = 2*mag(a[i])/sumnSf[i];
+            a[i] = 2 * mag(a[i]) / sumnSf[i];
         }
         else
         {
@@ -129,76 +113,61 @@ Foam::fv::interfaceTurbulenceDamping::interfaceFraction
 
 
 template<class RhoType>
-void Foam::fv::interfaceTurbulenceDamping::addRhoSup
-(
+void Foam::fv::interfaceTurbulenceDamping::addRhoSup(
     const RhoType& rho,
     const volScalarField& field,
-    fvMatrix<scalar>& eqn
-) const
+    fvMatrix<scalar>& eqn) const
 {
     if (debug)
     {
-        Info<< type() << ": applying source to " << eqn.psi().name() << endl;
+        Info << type() << ": applying source to " << eqn.psi().name() << endl;
     }
 
     const phaseSystem::phaseModelPartialList& movingPhases =
         phase_.fluid().movingPhases();
 
-    volScalarField::Internal aSqrnu
-    (
-        movingPhases[0]*sqr(movingPhases[0].fluidThermo().nu()()())
-    );
+    volScalarField::Internal aSqrnu(
+        movingPhases[0] * sqr(movingPhases[0].fluidThermo().nu()()()));
 
-    for (label phasei=1; phasei<movingPhases.size(); phasei++)
+    for (label phasei = 1; phasei < movingPhases.size(); phasei++)
     {
-        aSqrnu +=
-            movingPhases[phasei]
-           *sqr(movingPhases[phasei].fluidThermo().nu()()());
+        aSqrnu += movingPhases[phasei]
+                * sqr(movingPhases[phasei].fluidThermo().nu()()());
     }
 
     if (field.name() == "epsilon")
     {
-        eqn += rho*interfaceFraction(phase_)*C2_*aSqrnu*turbulence_.k()()
-            /pow4(delta_);
+        eqn += rho * interfaceFraction(phase_) * C2_ * aSqrnu
+             * turbulence_.k()() / pow4(delta_);
     }
     else if (field.name() == "omega")
     {
-        eqn += rho*interfaceFraction(phase_)*beta_*aSqrnu
-            /(sqr(betaStar_)*pow4(delta_));
+        eqn += rho * interfaceFraction(phase_) * beta_ * aSqrnu
+             / (sqr(betaStar_) * pow4(delta_));
     }
     else
     {
-        FatalErrorInFunction
-            << "Support for field " << field.name() << " is not implemented"
-            << exit(FatalError);
+        FatalErrorInFunction << "Support for field " << field.name()
+                             << " is not implemented" << exit(FatalError);
     }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::fv::interfaceTurbulenceDamping::interfaceTurbulenceDamping
-(
+Foam::fv::interfaceTurbulenceDamping::interfaceTurbulenceDamping(
     const word& sourceName,
     const word& modelType,
     const fvMesh& mesh,
-    const dictionary& dict
-)
-:
-    fvModel(sourceName, modelType, mesh, dict),
-    phaseName_(dict.lookup("phase")),
-    delta_("delta", dimLength, dict),
-    phase_
-    (
-        mesh.lookupObject<phaseModel>(IOobject::groupName("alpha", phaseName_))
-    ),
-    turbulence_
-    (
-        mesh.lookupType<phaseCompressible::momentumTransportModel>(phaseName_)
-    ),
-    C2_("C2", dimless, dict, 1.92),
-    betaStar_("betaStar", dimless, dict, 0.09),
-    beta_("beta", dimless, dict, 0.072)
+    const dictionary& dict)
+: fvModel(sourceName, modelType, mesh, dict), phaseName_(dict.lookup("phase")),
+  delta_("delta", dimLength, dict),
+  phase_(
+      mesh.lookupObject<phaseModel>(IOobject::groupName("alpha", phaseName_))),
+  turbulence_(
+      mesh.lookupType<phaseCompressible::momentumTransportModel>(phaseName_)),
+  C2_("C2", dimless, dict, 1.92), betaStar_("betaStar", dimless, dict, 0.09),
+  beta_("beta", dimless, dict, 0.072)
 {
     const word epsilonName(IOobject::groupName("epsilon", phaseName_));
     const word omegaName(IOobject::groupName("omega", phaseName_));
@@ -228,83 +197,67 @@ Foam::wordList Foam::fv::interfaceTurbulenceDamping::addSupFields() const
 }
 
 
-void Foam::fv::interfaceTurbulenceDamping::addSup
-(
-    const volScalarField& field,
-    fvMatrix<scalar>& eqn
-) const
+void Foam::fv::interfaceTurbulenceDamping::addSup(const volScalarField& field,
+                                                  fvMatrix<scalar>& eqn) const
 {
     addRhoSup(one(), field, eqn);
 }
 
 
-void Foam::fv::interfaceTurbulenceDamping::addSup
-(
-    const volScalarField& rho,
-    const volScalarField& field,
-    fvMatrix<scalar>& eqn
-) const
+void Foam::fv::interfaceTurbulenceDamping::addSup(const volScalarField& rho,
+                                                  const volScalarField& field,
+                                                  fvMatrix<scalar>& eqn) const
 {
     addRhoSup(rho(), field, eqn);
 }
 
 
-void Foam::fv::interfaceTurbulenceDamping::addSup
-(
-    const volScalarField& alpha,
-    const volScalarField& rho,
-    const volScalarField& field,
-    fvMatrix<scalar>& eqn
-) const
+void Foam::fv::interfaceTurbulenceDamping::addSup(const volScalarField& alpha,
+                                                  const volScalarField& rho,
+                                                  const volScalarField& field,
+                                                  fvMatrix<scalar>& eqn) const
 {
     if (debug)
     {
-        Info<< type() << ": applying source to " << eqn.psi().name() << endl;
+        Info << type() << ": applying source to " << eqn.psi().name() << endl;
     }
 
-    const volScalarField::Internal aSqrnu
-    (
-        alpha*sqr(phase_.fluidThermo().nu()()())
-    );
+    const volScalarField::Internal aSqrnu(alpha
+                                          * sqr(phase_.fluidThermo().nu()()()));
 
     if (field.name() == IOobject::groupName("epsilon", phaseName_))
     {
-        eqn += rho()*interfaceFraction(alpha)
-            *C2_*aSqrnu*turbulence_.k()()/pow4(delta_);
+        eqn += rho() * interfaceFraction(alpha) * C2_ * aSqrnu
+             * turbulence_.k()() / pow4(delta_);
     }
     else if (field.name() == IOobject::groupName("omega", phaseName_))
     {
-        eqn += rho()*interfaceFraction(alpha)
-            *beta_*aSqrnu/(sqr(betaStar_)*pow4(delta_));
+        eqn += rho() * interfaceFraction(alpha) * beta_ * aSqrnu
+             / (sqr(betaStar_) * pow4(delta_));
     }
     else
     {
-        FatalErrorInFunction
-            << "Support for field " << field.name() << " is not implemented"
-            << exit(FatalError);
+        FatalErrorInFunction << "Support for field " << field.name()
+                             << " is not implemented" << exit(FatalError);
     }
 }
 
 
 void Foam::fv::interfaceTurbulenceDamping::topoChange(const polyTopoChangeMap&)
-{}
-
-
-void Foam::fv::interfaceTurbulenceDamping::mapMesh(const polyMeshMap& map)
-{}
-
-
-void Foam::fv::interfaceTurbulenceDamping::distribute
-(
-    const polyDistributionMap&
-)
-{}
-
-
-bool Foam::fv::interfaceTurbulenceDamping::movePoints()
 {
-    return true;
 }
+
+
+void Foam::fv::interfaceTurbulenceDamping::mapMesh(const polyMeshMap& map) {}
+
+
+void Foam::fv::interfaceTurbulenceDamping::distribute(
+    const polyDistributionMap&)
+{
+}
+
+
+bool Foam::fv::interfaceTurbulenceDamping::movePoints() { return true; }
 
 
 // ************************************************************************* //

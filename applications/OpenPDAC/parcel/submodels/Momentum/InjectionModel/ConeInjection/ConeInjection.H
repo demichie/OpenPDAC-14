@@ -157,12 +157,9 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class ConeInjection
-:
-    public InjectionModel<CloudType>
+class ConeInjection : public InjectionModel<CloudType>
 {
 public:
-
     //- Injection method enumeration
     enum injectionMethod
     {
@@ -180,109 +177,102 @@ public:
 
 
 private:
-
     // Private Data
 
-        //- Point/disc injection method
-        injectionMethod injectionMethod_;
+    //- Point/disc injection method
+    injectionMethod injectionMethod_;
 
-        //- Flow type
-        flowType flowType_;
+    //- Flow type
+    flowType flowType_;
 
-        //- Position of the injector
-        const autoPtr<Function1<vector>> position_;
+    //- Position of the injector
+    const autoPtr<Function1<vector>> position_;
 
-        //- Centreline direction in which to inject
-        const autoPtr<Function1<vector>> direction_;
+    //- Centreline direction in which to inject
+    const autoPtr<Function1<vector>> direction_;
 
-        //- Coordinates corresponding to the injector position
-        barycentric injectorCoordinates_;
+    //- Coordinates corresponding to the injector position
+    barycentric injectorCoordinates_;
 
-        //- Cell label corresponding to the injector position
-        label injectorCell_;
+    //- Cell label corresponding to the injector position
+    label injectorCell_;
 
-        //- Tet-face label corresponding to the injector position
-        label injectorTetFace_;
+    //- Tet-face label corresponding to the injector position
+    label injectorTetFace_;
 
-        //- Tet-point label corresponding to the injector position
-        label injectorTetPt_;
+    //- Tet-point label corresponding to the injector position
+    label injectorTetPt_;
 
-        //- Injection duration [s]
-        const scalar duration_;
+    //- Injection duration [s]
+    const scalar duration_;
 
-        //- Mass flow rate relative to SOI []
-        const autoPtr<Function1<scalar>> massFlowRate_;
+    //- Mass flow rate relative to SOI []
+    const autoPtr<Function1<scalar>> massFlowRate_;
 
-        //- Number of parcels to introduce per second
-        const autoPtr<Function1<scalar>> parcelsPerSecond_;
+    //- Number of parcels to introduce per second
+    const autoPtr<Function1<scalar>> parcelsPerSecond_;
 
-        //- Inner half-cone angle relative to SOI [deg]
-        const autoPtr<Function1<scalar>> thetaInner_;
+    //- Inner half-cone angle relative to SOI [deg]
+    const autoPtr<Function1<scalar>> thetaInner_;
 
-        //- Outer half-cone angle relative to SOI [deg]
-        const autoPtr<Function1<scalar>> thetaOuter_;
+    //- Outer half-cone angle relative to SOI [deg]
+    const autoPtr<Function1<scalar>> thetaOuter_;
 
-        //- Parcel size distribution model
-        const autoPtr<distribution> sizeDistribution_;
-
-
-        // Disc geometry
-
-            //- The inner disc diameter [m]
-            scalar dInner_;
-
-            //- The outer disc diameter [m]
-            scalar dOuter_;
+    //- Parcel size distribution model
+    const autoPtr<distribution> sizeDistribution_;
 
 
-        // Velocity model coefficients
+    // Disc geometry
 
-            //- Parcel velocity [m/s]
-            autoPtr<Function1<scalar>> Umag_;
+    //- The inner disc diameter [m]
+    scalar dInner_;
 
-            //- Discharge coefficient []
-            autoPtr<Function1<scalar>> Cd_;
+    //- The outer disc diameter [m]
+    scalar dOuter_;
 
-            //- Injection pressure [Pa]
-            autoPtr<Function1<scalar>> Pinj_;
+
+    // Velocity model coefficients
+
+    //- Parcel velocity [m/s]
+    autoPtr<Function1<scalar>> Umag_;
+
+    //- Discharge coefficient []
+    autoPtr<Function1<scalar>> Cd_;
+
+    //- Injection pressure [Pa]
+    autoPtr<Function1<scalar>> Pinj_;
 
 
     // Private Member Functions
 
-        //- Set the injection type
-        void setInjectionMethod();
+    //- Set the injection type
+    void setInjectionMethod();
 
-        //- Set the injection flow type
-        void setFlowType();
+    //- Set the injection flow type
+    void setFlowType();
 
 
 public:
-
     //- Runtime type information
     TypeName("coneInjection");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        ConeInjection
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& modelName
-        );
+    //- Construct from dictionary
+    ConeInjection(const dictionary& dict,
+                  CloudType& owner,
+                  const word& modelName);
 
-        //- Construct copy
-        ConeInjection(const ConeInjection<CloudType>& im);
+    //- Construct copy
+    ConeInjection(const ConeInjection<CloudType>& im);
 
-        //- Construct and return a clone
-        virtual autoPtr<InjectionModel<CloudType>> clone() const
-        {
-            return autoPtr<InjectionModel<CloudType>>
-            (
-                new ConeInjection<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<InjectionModel<CloudType>> clone() const
+    {
+        return autoPtr<InjectionModel<CloudType>>(
+            new ConeInjection<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -291,47 +281,41 @@ public:
 
     // Member Functions
 
-        //- Set injector locations when mesh is updated
-        virtual void topoChange();
+    //- Set injector locations when mesh is updated
+    virtual void topoChange();
 
-        //- Return the end-of-injection time
-        scalar timeEnd() const;
+    //- Return the end-of-injection time
+    scalar timeEnd() const;
 
-        //- Number of parcels to introduce relative to SOI
-        virtual scalar nParcelsToInject(const scalar time0, const scalar time1);
+    //- Number of parcels to introduce relative to SOI
+    virtual scalar nParcelsToInject(const scalar time0, const scalar time1);
 
-        //- Parcel mass to introduce relative to SOI
-        virtual scalar massToInject(const scalar time0, const scalar time1);
+    //- Parcel mass to introduce relative to SOI
+    virtual scalar massToInject(const scalar time0, const scalar time1);
 
 
-        // Injection geometry
+    // Injection geometry
 
-            //- Set the injection position and owner cell, tetFace and tetPt
-            virtual void setPositionAndCell
-            (
-                const meshSearch& searchEngine,
-                const label parcelI,
-                const label nParcels,
-                const scalar time,
-                barycentric& coordinates,
-                label& celli,
-                label& tetFacei,
-                label& tetPti,
-                label& facei
-            );
+    //- Set the injection position and owner cell, tetFace and tetPt
+    virtual void setPositionAndCell(const meshSearch& searchEngine,
+                                    const label parcelI,
+                                    const label nParcels,
+                                    const scalar time,
+                                    barycentric& coordinates,
+                                    label& celli,
+                                    label& tetFacei,
+                                    label& tetPti,
+                                    label& facei);
 
-            //- Set the parcel properties
-            virtual void setProperties
-            (
-                const label parcelI,
-                const label nParcels,
-                const scalar time,
-                typename CloudType::parcelType::trackingData& td,
-                typename CloudType::parcelType& parcel
-            );
+    //- Set the parcel properties
+    virtual void setProperties(const label parcelI,
+                               const label nParcels,
+                               const scalar time,
+                               typename CloudType::parcelType::trackingData& td,
+                               typename CloudType::parcelType& parcel);
 
-            //- Flag to identify whether model fully describes the parcel
-            virtual bool fullyDescribed() const;
+    //- Flag to identify whether model fully describes the parcel
+    virtual bool fullyDescribed() const;
 };
 
 
@@ -342,7 +326,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ConeInjection.C"
+#include "ConeInjection.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

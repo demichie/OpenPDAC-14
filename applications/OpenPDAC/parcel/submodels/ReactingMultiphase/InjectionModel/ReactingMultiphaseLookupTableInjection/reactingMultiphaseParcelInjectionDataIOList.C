@@ -29,11 +29,8 @@ License
 
 namespace Foam
 {
-    defineTemplateTypeNameAndDebug
-    (
-        GlobalIOList<reactingMultiphaseParcelInjectionData>,
-        0
-    );
+defineTemplateTypeNameAndDebug(
+    GlobalIOList<reactingMultiphaseParcelInjectionData>, 0);
 }
 
 

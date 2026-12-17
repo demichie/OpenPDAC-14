@@ -29,119 +29,51 @@ License
 
 template<class ParcelType>
 template<class TrackCloudType>
-inline Foam::MPPICParcel<ParcelType>::trackingData::trackingData
-(
-    const TrackCloudType& cloud
-)
-:
-    ParcelType::trackingData(cloud),
-    volumeAverage_
-    (
-        AveragingMethod<scalar>::New
-        (
-            IOobject
-            (
-                cloud.name() + ":volumeAverage",
-                cloud.time().name(),
-                cloud.mesh()
-            ),
-            cloud.solution().dict(),
-            cloud.mesh()
-        )
-    ),
-    radiusAverage_
-    (
-        AveragingMethod<scalar>::New
-        (
-            IOobject
-            (
-                cloud.name() + ":radiusAverage",
-                cloud.time().name(),
-                cloud.mesh()
-            ),
-            cloud.solution().dict(),
-            cloud.mesh()
-        )
-    ),
-    rhoAverage_
-    (
-        AveragingMethod<scalar>::New
-        (
-            IOobject
-            (
-                cloud.name() + ":rhoAverage",
-                cloud.time().name(),
-                cloud.mesh()
-            ),
-            cloud.solution().dict(),
-            cloud.mesh()
-        )
-    ),
-    uAverage_
-    (
-        AveragingMethod<vector>::New
-        (
-            IOobject
-            (
-                cloud.name() + ":uAverage",
-                cloud.time().name(),
-                cloud.mesh()
-            ),
-            cloud.solution().dict(),
-            cloud.mesh()
-        )
-    ),
-    uSqrAverage_
-    (
-        AveragingMethod<scalar>::New
-        (
-            IOobject
-            (
-                cloud.name() + ":uSqrAverage",
-                cloud.time().name(),
-                cloud.mesh()
-            ),
-            cloud.solution().dict(),
-            cloud.mesh()
-        )
-    ),
-    frequencyAverage_
-    (
-        AveragingMethod<scalar>::New
-        (
-            IOobject
-            (
-                cloud.name() + ":frequencyAverage",
-                cloud.time().name(),
-                cloud.mesh()
-            ),
-            cloud.solution().dict(),
-            cloud.mesh()
-        )
-    ),
-    massAverage_
-    (
-        AveragingMethod<scalar>::New
-        (
-            IOobject
-            (
-                cloud.name() + ":massAverage",
-                cloud.time().name(),
-                cloud.mesh()
-            ),
-            cloud.solution().dict(),
-            cloud.mesh()
-        )
-    )
-{}
+inline Foam::MPPICParcel<ParcelType>::trackingData::trackingData(
+    const TrackCloudType& cloud)
+: ParcelType::trackingData(cloud),
+  volumeAverage_(AveragingMethod<scalar>::New(
+      IOobject(
+          cloud.name() + ":volumeAverage", cloud.time().name(), cloud.mesh()),
+      cloud.solution().dict(),
+      cloud.mesh())),
+  radiusAverage_(AveragingMethod<scalar>::New(
+      IOobject(
+          cloud.name() + ":radiusAverage", cloud.time().name(), cloud.mesh()),
+      cloud.solution().dict(),
+      cloud.mesh())),
+  rhoAverage_(AveragingMethod<scalar>::New(
+      IOobject(cloud.name() + ":rhoAverage", cloud.time().name(), cloud.mesh()),
+      cloud.solution().dict(),
+      cloud.mesh())),
+  uAverage_(AveragingMethod<vector>::New(
+      IOobject(cloud.name() + ":uAverage", cloud.time().name(), cloud.mesh()),
+      cloud.solution().dict(),
+      cloud.mesh())),
+  uSqrAverage_(AveragingMethod<scalar>::New(
+      IOobject(
+          cloud.name() + ":uSqrAverage", cloud.time().name(), cloud.mesh()),
+      cloud.solution().dict(),
+      cloud.mesh())),
+  frequencyAverage_(
+      AveragingMethod<scalar>::New(IOobject(cloud.name() + ":frequencyAverage",
+                                            cloud.time().name(),
+                                            cloud.mesh()),
+                                   cloud.solution().dict(),
+                                   cloud.mesh())),
+  massAverage_(AveragingMethod<scalar>::New(
+      IOobject(
+          cloud.name() + ":massAverage", cloud.time().name(), cloud.mesh()),
+      cloud.solution().dict(),
+      cloud.mesh()))
+{
+}
 
 
 template<class ParcelType>
 template<class TrackCloudType>
-inline void Foam::MPPICParcel<ParcelType>::trackingData::updateAverages
-(
-    const TrackCloudType& cloud
-)
+inline void Foam::MPPICParcel<ParcelType>::trackingData::updateAverages(
+    const TrackCloudType& cloud)
 {
     // zero the sums
     volumeAverage_() = 0;
@@ -153,20 +85,12 @@ inline void Foam::MPPICParcel<ParcelType>::trackingData::updateAverages
     massAverage_() = 0;
 
     // temporary weights
-    autoPtr<AveragingMethod<scalar>> weightAveragePtr
-    (
-        AveragingMethod<scalar>::New
-        (
-            IOobject
-            (
-                cloud.name() + ":weightAverage",
-                cloud.time().name(),
-                cloud.mesh()
-            ),
-            cloud.solution().dict(),
-            cloud.mesh()
-        )
-    );
+    autoPtr<AveragingMethod<scalar>> weightAveragePtr(
+        AveragingMethod<scalar>::New(IOobject(cloud.name() + ":weightAverage",
+                                              cloud.time().name(),
+                                              cloud.mesh()),
+                                     cloud.solution().dict(),
+                                     cloud.mesh()));
     AveragingMethod<scalar>& weightAverage = weightAveragePtr();
 
     // averaging sums
@@ -175,11 +99,11 @@ inline void Foam::MPPICParcel<ParcelType>::trackingData::updateAverages
         const typename TrackCloudType::parcelType& p = iter();
         const tetIndices tetIs = p.currentTetIndices(cloud.mesh());
 
-        const scalar m = p.nParticle()*p.mass();
+        const scalar m = p.nParticle() * p.mass();
 
-        volumeAverage_->add(p.coordinates(), tetIs, p.nParticle()*p.volume());
-        rhoAverage_->add(p.coordinates(), tetIs, m*p.rho());
-        uAverage_->add(p.coordinates(), tetIs, m*p.U());
+        volumeAverage_->add(p.coordinates(), tetIs, p.nParticle() * p.volume());
+        rhoAverage_->add(p.coordinates(), tetIs, m * p.rho());
+        uAverage_->add(p.coordinates(), tetIs, m * p.U());
         massAverage_->add(p.coordinates(), tetIs, m);
     }
     volumeAverage_->average();
@@ -195,12 +119,9 @@ inline void Foam::MPPICParcel<ParcelType>::trackingData::updateAverages
 
         const vector u = uAverage_->interpolate(p.coordinates(), tetIs);
 
-        uSqrAverage_->add
-        (
-            p.coordinates(),
-            tetIs,
-            p.nParticle()*p.mass()*magSqr(p.U() - u)
-        );
+        uSqrAverage_->add(p.coordinates(),
+                          tetIs,
+                          p.nParticle() * p.mass() * magSqr(p.U() - u));
     }
     uSqrAverage_->average(massAverage_);
 
@@ -212,12 +133,8 @@ inline void Foam::MPPICParcel<ParcelType>::trackingData::updateAverages
         const typename TrackCloudType::parcelType& p = iter();
         const tetIndices tetIs = p.currentTetIndices(cloud.mesh());
 
-        weightAverage.add
-        (
-            p.coordinates(),
-            tetIs,
-            p.nParticle()*pow(p.volume(), 2.0/3.0)
-        );
+        weightAverage.add(
+            p.coordinates(), tetIs, p.nParticle() * pow(p.volume(), 2.0 / 3.0));
     }
     weightAverage.average();
     radiusAverage_->average(weightAverage);
@@ -233,11 +150,12 @@ inline void Foam::MPPICParcel<ParcelType>::trackingData::updateAverages
         const scalar r = radiusAverage_->interpolate(p.coordinates(), tetIs);
         const vector u = uAverage_->interpolate(p.coordinates(), tetIs);
 
-        const scalar f = 0.75*a/pow3(r)*sqr(0.5*p.d() + r)*mag(p.U() - u);
+        const scalar f =
+            0.75 * a / pow3(r) * sqr(0.5 * p.d() + r) * mag(p.U() - u);
 
-        frequencyAverage_->add(p.coordinates(), tetIs, p.nParticle()*f*f);
+        frequencyAverage_->add(p.coordinates(), tetIs, p.nParticle() * f * f);
 
-        weightAverage.add(p.coordinates(), tetIs, p.nParticle()*f);
+        weightAverage.add(p.coordinates(), tetIs, p.nParticle() * f);
     }
     frequencyAverage_->average(weightAverage);
 }

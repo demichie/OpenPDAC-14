@@ -27,28 +27,16 @@ License
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-inline Foam::scalar Foam::thermoParcelInjectionData::T() const
-{
-    return T_;
-}
+inline Foam::scalar Foam::thermoParcelInjectionData::T() const { return T_; }
 
 
-inline Foam::scalar Foam::thermoParcelInjectionData::Cp() const
-{
-    return Cp_;
-}
+inline Foam::scalar Foam::thermoParcelInjectionData::Cp() const { return Cp_; }
 
 
-inline Foam::scalar& Foam::thermoParcelInjectionData::T()
-{
-    return T_;
-}
+inline Foam::scalar& Foam::thermoParcelInjectionData::T() { return T_; }
 
 
-inline Foam::scalar& Foam::thermoParcelInjectionData::Cp()
-{
-    return Cp_;
-}
+inline Foam::scalar& Foam::thermoParcelInjectionData::Cp() { return Cp_; }
 
 
 // ************************************************************************* //

@@ -32,29 +32,24 @@ namespace Foam
 {
 namespace liftModels
 {
-    defineTypeNameAndDebug(constantLiftCoefficient, 0);
-    addToRunTimeSelectionTable(liftModel, constantLiftCoefficient, dictionary);
+defineTypeNameAndDebug(constantLiftCoefficient, 0);
+addToRunTimeSelectionTable(liftModel, constantLiftCoefficient, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::liftModels::constantLiftCoefficient::constantLiftCoefficient
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    dispersedLiftModel(dict, interface),
-    Cl_("Cl", dimless, dict)
-{}
+Foam::liftModels::constantLiftCoefficient::constantLiftCoefficient(
+    const dictionary& dict, const phaseInterface& interface)
+: dispersedLiftModel(dict, interface), Cl_("Cl", dimless, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::liftModels::constantLiftCoefficient::~constantLiftCoefficient()
-{}
+Foam::liftModels::constantLiftCoefficient::~constantLiftCoefficient() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -62,12 +57,7 @@ Foam::liftModels::constantLiftCoefficient::~constantLiftCoefficient()
 Foam::tmp<Foam::volScalarField>
 Foam::liftModels::constantLiftCoefficient::Cl() const
 {
-    return volScalarField::New
-    (
-        "zero",
-        interface_.mesh(),
-        Cl_
-    );
+    return volScalarField::New("zero", interface_.mesh(), Cl_);
 }
 
 

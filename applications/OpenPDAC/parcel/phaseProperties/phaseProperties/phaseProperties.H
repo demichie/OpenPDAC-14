@@ -61,66 +61,63 @@ Ostream& operator<<(Ostream&, const phaseProperties&);
 class phaseProperties
 {
 public:
-
     // Public data
 
-        //- Phase type enumeration
-        enum phaseType
-        {
-            GAS,
-            LIQUID,
-            SOLID,
-            UNKNOWN
-        };
+    //- Phase type enumeration
+    enum phaseType
+    {
+        GAS,
+        LIQUID,
+        SOLID,
+        UNKNOWN
+    };
 
-        //- Corresponding word representations for phase type enumerations
-        static const NamedEnum<phaseType, 4> phaseTypeNames;
+    //- Corresponding word representations for phase type enumerations
+    static const NamedEnum<phaseType, 4> phaseTypeNames;
 
 
 private:
+    // Private Data
 
-   // Private Data
+    //- Phase type
+    phaseType phase_;
 
-        //- Phase type
-        phaseType phase_;
+    //- State label (s), (l), (g) etc.
+    word stateLabel_;
 
-        //- State label (s), (l), (g) etc.
-        word stateLabel_;
+    //- List of specie names
+    List<word> names_;
 
-        //- List of specie names
-        List<word> names_;
+    //- List of specie mass fractions
+    scalarField Y_;
 
-        //- List of specie mass fractions
-        scalarField Y_;
-
-        //- Map to carrier id
-        labelList carrierIds_;
+    //- Map to carrier id
+    labelList carrierIds_;
 
 
     // Private Member Functions
 
-        //- Reorder species to be consistent with the given specie name list
-        void reorder(const wordList& specieNames);
+    //- Reorder species to be consistent with the given specie name list
+    void reorder(const wordList& specieNames);
 
-        //- Set carrier ids
-        void setCarrierIds(const wordList& carrierNames);
+    //- Set carrier ids
+    void setCarrierIds(const wordList& carrierNames);
 
-        //- Check the total mass fraction
-        void checkTotalMassFraction() const;
+    //- Check the total mass fraction
+    void checkTotalMassFraction() const;
 
-        //- Set the state label
-        word phaseToStateLabel(const phaseType pt) const;
+    //- Set the state label
+    word phaseToStateLabel(const phaseType pt) const;
 
 
 public:
-
     // Constructors
 
-        //- Null constructor
-        phaseProperties();
+    //- Null constructor
+    phaseProperties();
 
-        //- Construct from Istream
-        phaseProperties(Istream&);
+    //- Construct from Istream
+    phaseProperties(Istream&);
 
 
     //- Destructor
@@ -129,51 +126,48 @@ public:
 
     // Public Member Functions
 
-        //- Reorder species to be consistent with the corresponding
-        //  phase specie name list
-        void reorder
-        (
-            const wordList& gasNames,
-            const wordList& liquidNames,
-            const wordList& solidNames
-        );
+    //- Reorder species to be consistent with the corresponding
+    //  phase specie name list
+    void reorder(const wordList& gasNames,
+                 const wordList& liquidNames,
+                 const wordList& solidNames);
 
 
-        // Access
+    // Access
 
-            //- Return const access to the phase type
-            phaseType phase() const;
+    //- Return const access to the phase type
+    phaseType phase() const;
 
-            //- Return const access to the phase state label
-            const word& stateLabel() const;
+    //- Return const access to the phase state label
+    const word& stateLabel() const;
 
-            //- Return word representation of the phase type
-            word phaseTypeName() const;
+    //- Return word representation of the phase type
+    word phaseTypeName() const;
 
-            //- Return the list of specie names
-            const List<word>& names() const;
+    //- Return the list of specie names
+    const List<word>& names() const;
 
-            //- Return const access to a specie name
-            const word& name(const label speciei) const;
+    //- Return const access to a specie name
+    const word& name(const label speciei) const;
 
-            //- Return const access to all specie mass fractions
-            const scalarField& Y() const;
+    //- Return const access to all specie mass fractions
+    const scalarField& Y() const;
 
-            //- Return non-const access to a specie mass fraction
-            scalar& Y(const label speciei);
+    //- Return non-const access to a specie mass fraction
+    scalar& Y(const label speciei);
 
-            //- Return the carrier id for a given specie
-            label carrierId(const label speciei) const;
+    //- Return the carrier id for a given specie
+    label carrierId(const label speciei) const;
 
-            //- Return the id of a specie in the local list by name
-            //  Returns -1 if not found
-            label id(const word& specieName) const;
+    //- Return the id of a specie in the local list by name
+    //  Returns -1 if not found
+    label id(const word& specieName) const;
 
 
     // IOstream Operators
 
-        friend Istream& operator>>(Istream&, phaseProperties&);
-        friend Ostream& operator<<(Ostream&, const phaseProperties&);
+    friend Istream& operator>>(Istream&, phaseProperties&);
+    friend Ostream& operator<<(Ostream&, const phaseProperties&);
 };
 
 

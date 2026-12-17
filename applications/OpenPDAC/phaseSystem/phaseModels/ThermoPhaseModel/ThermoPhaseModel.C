@@ -29,24 +29,16 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel, class ThermoModel>
-Foam::ThermoPhaseModel<BasePhaseModel, ThermoModel>::ThermoPhaseModel
-(
+Foam::ThermoPhaseModel<BasePhaseModel, ThermoModel>::ThermoPhaseModel(
     const phaseSystem& fluid,
     const word& phaseName,
     const bool referencePhase,
-    const label index
-)
-:
-    BasePhaseModel(fluid, phaseName, referencePhase, index),
-    viscosity(),
-    thermo_(ThermoModel::New(fluid.mesh(), this->name()))
+    const label index)
+: BasePhaseModel(fluid, phaseName, referencePhase, index), viscosity(),
+  thermo_(ThermoModel::New(fluid.mesh(), this->name()))
 {
-    thermo_->validate
-    (
-        IOobject::groupName(phaseModel::typeName, this->name()),
-        "h",
-        "e"
-    );
+    thermo_->validate(
+        IOobject::groupName(phaseModel::typeName, this->name()), "h", "e");
 }
 
 
@@ -54,7 +46,8 @@ Foam::ThermoPhaseModel<BasePhaseModel, ThermoModel>::ThermoPhaseModel
 
 template<class BasePhaseModel, class ThermoModel>
 Foam::ThermoPhaseModel<BasePhaseModel, ThermoModel>::~ThermoPhaseModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -82,8 +75,7 @@ Foam::ThermoPhaseModel<BasePhaseModel, ThermoModel>::thermo() const
 
 
 template<class BasePhaseModel, class ThermoModel>
-Foam::rhoThermo&
-Foam::ThermoPhaseModel<BasePhaseModel, ThermoModel>::thermo()
+Foam::rhoThermo& Foam::ThermoPhaseModel<BasePhaseModel, ThermoModel>::thermo()
 {
     return thermo_();
 }
@@ -114,8 +106,7 @@ Foam::ThermoPhaseModel<BasePhaseModel, ThermoModel>::rho() const
 
 
 template<class BasePhaseModel, class ThermoModel>
-Foam::volScalarField&
-Foam::ThermoPhaseModel<BasePhaseModel, ThermoModel>::rho()
+Foam::volScalarField& Foam::ThermoPhaseModel<BasePhaseModel, ThermoModel>::rho()
 {
     return thermo_->rho();
 }
@@ -131,10 +122,8 @@ Foam::ThermoPhaseModel<BasePhaseModel, ThermoModel>::mu() const
 
 template<class BasePhaseModel, class ThermoModel>
 Foam::tmp<Foam::scalarField>
-Foam::ThermoPhaseModel<BasePhaseModel, ThermoModel>::mu
-(
-    const label patchi
-) const
+Foam::ThermoPhaseModel<BasePhaseModel, ThermoModel>::mu(
+    const label patchi) const
 {
     return thermo_->mu().boundaryField()[patchi];
 }
@@ -150,10 +139,8 @@ Foam::ThermoPhaseModel<BasePhaseModel, ThermoModel>::nu() const
 
 template<class BasePhaseModel, class ThermoModel>
 Foam::tmp<Foam::scalarField>
-Foam::ThermoPhaseModel<BasePhaseModel, ThermoModel>::nu
-(
-    const label patchi
-) const
+Foam::ThermoPhaseModel<BasePhaseModel, ThermoModel>::nu(
+    const label patchi) const
 {
     return thermo_->nu(patchi);
 }

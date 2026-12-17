@@ -29,7 +29,7 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(CollidingCloudName, 0);
+defineTypeNameAndDebug(CollidingCloudName, 0);
 }
 
 

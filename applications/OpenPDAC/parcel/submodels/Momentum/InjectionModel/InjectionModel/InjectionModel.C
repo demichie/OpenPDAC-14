@@ -32,11 +32,9 @@ License
 // * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::scalar Foam::InjectionModel<CloudType>::readMassTotal
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::scalar
+Foam::InjectionModel<CloudType>::readMassTotal(const dictionary& dict,
+                                               CloudType& owner)
 {
     if (dict.found("nParticle"))
     {
@@ -52,10 +50,9 @@ Foam::scalar Foam::InjectionModel<CloudType>::readMassTotal
 
     if (owner.solution().steadyState())
     {
-        FatalErrorInFunction
-            << "The " << type() << " injection model is not compatible with "
-            << "steady state solution"
-            << exit(FatalError);
+        FatalErrorInFunction << "The " << type()
+                             << " injection model is not compatible with "
+                             << "steady state solution" << exit(FatalError);
 
         return NaN;
     }
@@ -65,11 +62,9 @@ Foam::scalar Foam::InjectionModel<CloudType>::readMassTotal
 
 
 template<class CloudType>
-Foam::scalar Foam::InjectionModel<CloudType>::readDuration
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::scalar
+Foam::InjectionModel<CloudType>::readDuration(const dictionary& dict,
+                                              CloudType& owner)
 {
     if (owner.solution().steadyState())
     {
@@ -82,12 +77,9 @@ Foam::scalar Foam::InjectionModel<CloudType>::readDuration
 
 template<class CloudType>
 Foam::autoPtr<Foam::Function1<Foam::scalar>>
-Foam::InjectionModel<CloudType>::readMassFlowRate
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const scalar duration
-)
+Foam::InjectionModel<CloudType>::readMassFlowRate(const dictionary& dict,
+                                                  CloudType& owner,
+                                                  const scalar duration)
 {
     const bool haveMassFlowRate = dict.found("massFlowRate");
     const bool haveMassTotal = dict.found("massTotal");
@@ -101,11 +93,8 @@ Foam::InjectionModel<CloudType>::readMassFlowRate
                 << "settings have no effect " << endl;
         }
 
-        return
-            autoPtr<Function1<scalar>>
-            (
-                new Function1s::Constant<scalar>("NaN", NaN)
-            );
+        return autoPtr<Function1<scalar>>(
+            new Function1s::Constant<scalar>("NaN", NaN));
     }
 
     if (owner.solution().steadyState() && haveMassTotal)
@@ -124,87 +113,49 @@ Foam::InjectionModel<CloudType>::readMassFlowRate
 
     if (owner.solution().steadyState())
     {
-        return
-            autoPtr<Function1<scalar>>
-            (
-                new Function1s::Constant<scalar>
-                (
-                    "massFlowRate",
-                    dict.lookup<scalar>("massFlowRate", dimMass/dimTime)
-                )
-            );
+        return autoPtr<Function1<scalar>>(new Function1s::Constant<scalar>(
+            "massFlowRate",
+            dict.lookup<scalar>("massFlowRate", dimMass / dimTime)));
     }
 
     if (haveMassFlowRate)
     {
-        return
-            Function1<scalar>::New
-            (
-                "massFlowRate",
-                this->owner().time().userUnits(),
-                dimMass/dimTime,
-                dict
-            );
+        return Function1<scalar>::New("massFlowRate",
+                                      this->owner().time().userUnits(),
+                                      dimMass / dimTime,
+                                      dict);
     }
 
     const scalar massTotal = dict.lookup<scalar>("massTotal", dimMass);
 
     if (!dict.found("flowRateProfile"))
     {
-        return
-            autoPtr<Function1<scalar>>
-            (
-                new Function1s::Constant<scalar>
-                (
-                    "massFlowRate",
-                    massTotal/duration
-                )
-            );
+        return autoPtr<Function1<scalar>>(new Function1s::Constant<scalar>(
+            "massFlowRate", massTotal / duration));
     }
 
-    autoPtr<Function1<scalar>> flowRateProfile
-    (
-        Function1<scalar>::New
-        (
-            "flowRateProfile",
-            this->owner().time().userUnits(),
-            dimless,
-            dict
-        )
-    );
+    autoPtr<Function1<scalar>> flowRateProfile(Function1<scalar>::New(
+        "flowRateProfile", this->owner().time().userUnits(), dimless, dict));
 
     const scalar sumFlowRateProfile = flowRateProfile->integral(0, duration);
 
-    return
-        autoPtr<Function1<scalar>>
-        (
-            new Function1s::Scale<scalar>
-            (
-                "massFlowRate",
-                Function1s::Constant<scalar>("m", massTotal/sumFlowRateProfile),
-                Function1s::Constant<scalar>("one", scalar(1)),
-                flowRateProfile()
-            )
-        );
+    return autoPtr<Function1<scalar>>(new Function1s::Scale<scalar>(
+        "massFlowRate",
+        Function1s::Constant<scalar>("m", massTotal / sumFlowRateProfile),
+        Function1s::Constant<scalar>("one", scalar(1)),
+        flowRateProfile()));
 }
 
 
 template<class CloudType>
 Foam::autoPtr<Foam::Function1<Foam::scalar>>
-Foam::InjectionModel<CloudType>::readParcelsPerSecond
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::InjectionModel<CloudType>::readParcelsPerSecond(const dictionary& dict,
+                                                      CloudType& owner)
 {
-    return
-        Function1<scalar>::New
-        (
-            "parcelsPerSecond",
-            this->owner().time().userUnits(),
-            dimless/dimTime,
-            dict
-        );
+    return Function1<scalar>::New("parcelsPerSecond",
+                                  this->owner().time().userUnits(),
+                                  dimless / dimTime,
+                                  dict);
 }
 
 
@@ -224,16 +175,14 @@ Foam::label Foam::InjectionModel<CloudType>::index() const
 
 
 template<class CloudType>
-bool Foam::InjectionModel<CloudType>::findCellAtPosition
-(
+bool Foam::InjectionModel<CloudType>::findCellAtPosition(
     const meshSearch& searchEngine,
     const point& position,
     barycentric& coordinates,
     label& celli,
     label& tetFacei,
     label& tetPti,
-    bool errorOnNotFound
-)
+    bool errorOnNotFound)
 {
     // Subroutine for finding the cell
     auto findProcAndCell = [&searchEngine](const point& pos)
@@ -263,7 +212,7 @@ bool Foam::InjectionModel<CloudType>::findCellAtPosition
     // again, but move the point into its nearest cell a little bit.
     if (proci == -1)
     {
-        pos += small*(this->owner().mesh().C()[celli] - pos);
+        pos += small * (this->owner().mesh().C()[celli] - pos);
         const labelPair procAndCelli = findProcAndCell(pos);
         proci = procAndCelli.first();
         celli = procAndCelli.second();
@@ -274,10 +223,9 @@ bool Foam::InjectionModel<CloudType>::findCellAtPosition
     {
         if (errorOnNotFound)
         {
-            FatalErrorInFunction
-                << "Cannot find parcel injection cell. "
-                << "Parcel position = " << position << nl
-                << exit(FatalError);
+            FatalErrorInFunction << "Cannot find parcel injection cell. "
+                                 << "Parcel position = " << position << nl
+                                 << exit(FatalError);
         }
 
         return false;
@@ -291,11 +239,10 @@ bool Foam::InjectionModel<CloudType>::findCellAtPosition
 
         if (nLocateBoundaryHits != 0)
         {
-            WarningInFunction
-                << "Injection model " << this->modelName()
-                << " for cloud " << this->owner().name()
-                << " did not accurately locate the position "
-                << pos << " within the mesh" << endl;
+            WarningInFunction << "Injection model " << this->modelName()
+                              << " for cloud " << this->owner().name()
+                              << " did not accurately locate the position "
+                              << pos << " within the mesh" << endl;
         }
 
         coordinates = p.coordinates();
@@ -309,11 +256,9 @@ bool Foam::InjectionModel<CloudType>::findCellAtPosition
 
 
 template<class CloudType>
-void Foam::InjectionModel<CloudType>::constrainPosition
-(
+void Foam::InjectionModel<CloudType>::constrainPosition(
     typename CloudType::parcelType::trackingData& td,
-    typename CloudType::parcelType& parcel
-)
+    typename CloudType::parcelType& parcel)
 {
     const vector d = parcel.deviationFromMeshCentre(td.mesh);
 
@@ -327,7 +272,7 @@ void Foam::InjectionModel<CloudType>::constrainPosition
     // If the parcel is not on a face, then just track it to the mesh centre
     if (facei == -1)
     {
-        parcel.track(td.mesh, - d, 0);
+        parcel.track(td.mesh, -d, 0);
     }
 
     // If the parcel is on a face, then track in two steps, going slightly into
@@ -338,8 +283,8 @@ void Foam::InjectionModel<CloudType>::constrainPosition
         const vector pc =
             td.mesh.cellCentres()[parcel.cell()] - parcel.position(td.mesh);
 
-        parcel.track(td.mesh, - d/2 + rootSmall*pc, 0);
-        parcel.track(td.mesh, - d/2 - rootSmall*pc, 0);
+        parcel.track(td.mesh, -d / 2 + rootSmall * pc, 0);
+        parcel.track(td.mesh, -d / 2 - rootSmall * pc, 0);
     }
 
     // Restore any face-association that got changed during tracking
@@ -352,12 +297,12 @@ Foam::label Foam::InjectionModel<CloudType>::sizeSampleQ() const
 {
     switch (uniformParcelSize_)
     {
-        case uniformParcelSize::nParticle:
-            return 0;
-        case uniformParcelSize::surfaceArea:
-            return 2;
-        case uniformParcelSize::volume:
-            return 3;
+    case uniformParcelSize::nParticle:
+        return 0;
+    case uniformParcelSize::surfaceArea:
+        return 2;
+    case uniformParcelSize::volume:
+        return 3;
     }
 
     return -labelMax;
@@ -365,22 +310,19 @@ Foam::label Foam::InjectionModel<CloudType>::sizeSampleQ() const
 
 
 template<class CloudType>
-void Foam::InjectionModel<CloudType>::setNumberOfParticles
-(
-    PtrList<parcelType>& parcelPtrs,
-    const scalar mass
-) const
+void Foam::InjectionModel<CloudType>::setNumberOfParticles(
+    PtrList<parcelType>& parcelPtrs, const scalar mass) const
 {
     auto size = [&](const parcelType& p)
     {
         switch (uniformParcelSize_)
         {
-            case uniformParcelSize::nParticle:
-                return scalar(1);
-            case uniformParcelSize::surfaceArea:
-                return p.areaS();
-            case uniformParcelSize::volume:
-                return p.volume();
+        case uniformParcelSize::nParticle:
+            return scalar(1);
+        case uniformParcelSize::surfaceArea:
+            return p.areaS();
+        case uniformParcelSize::volume:
+            return p.volume();
         }
         return NaN;
     };
@@ -392,7 +334,7 @@ void Foam::InjectionModel<CloudType>::setNumberOfParticles
         if (parcelPtrs.set(parceli))
         {
             const parcelType& p = parcelPtrs[parceli];
-            sumMassBySize += p.mass()/size(p);
+            sumMassBySize += p.mass() / size(p);
         }
     }
 
@@ -404,7 +346,7 @@ void Foam::InjectionModel<CloudType>::setNumberOfParticles
         if (parcelPtrs.set(parceli))
         {
             parcelType& p = parcelPtrs[parceli];
-            p.nParticle() = mass/size(p)/sumMassBySize;
+            p.nParticle() = mass / size(p) / sumMassBySize;
         }
     }
 
@@ -417,58 +359,52 @@ void Foam::InjectionModel<CloudType>::setNumberOfParticles
             if (parcelPtrs.set(parceli))
             {
                 const parcelType& p = parcelPtrs[parceli];
-                massN += p.nParticle()*p.mass();
-                minSizeN = min(minSizeN, p.nParticle()*size(p));
-                maxSizeN = max(minSizeN, p.nParticle()*size(p));
+                massN += p.nParticle() * p.mass();
+                minSizeN = min(minSizeN, p.nParticle() * size(p));
+                maxSizeN = max(minSizeN, p.nParticle() * size(p));
             }
         }
 
         reduce(massN, sumOp<scalar>());
 
-        if (mag(massN - mass) > rootSmall*(massN + mass)/2)
+        if (mag(massN - mass) > rootSmall * (massN + mass) / 2)
         {
-            FatalErrorInFunction
-                << "Parcels do not have the required mass"
-                << exit(FatalError);
+            FatalErrorInFunction << "Parcels do not have the required mass"
+                                 << exit(FatalError);
         }
 
         reduce(minSizeN, minOp<scalar>());
         reduce(maxSizeN, maxOp<scalar>());
 
-        if (maxSizeN - minSizeN > rootSmall*(maxSizeN + minSizeN)/2)
+        if (maxSizeN - minSizeN > rootSmall * (maxSizeN + minSizeN) / 2)
         {
-            FatalErrorInFunction
-                << "Parcel sizes are not uniform"
-                << exit(FatalError);
+            FatalErrorInFunction << "Parcel sizes are not uniform"
+                                 << exit(FatalError);
         }
     }
 }
 
 
 template<class CloudType>
-void Foam::InjectionModel<CloudType>::preInject
-(
-    typename parcelType::trackingData& td
-)
-{}
+void Foam::InjectionModel<CloudType>::preInject(
+    typename parcelType::trackingData& td)
+{
+}
 
 
 template<class CloudType>
-void Foam::InjectionModel<CloudType>::postInject
-(
+void Foam::InjectionModel<CloudType>::postInject(
     const label nParcelsAdded,
     const scalar massAdded,
-    typename parcelType::trackingData& td
-)
+    typename parcelType::trackingData& td)
 {
     const label allNParcelsAdded = returnReduce(nParcelsAdded, sumOp<label>());
 
     if (allNParcelsAdded > 0)
     {
-        Info<< nl
-            << "Cloud: " << this->owner().name()
-            << " injector: " << this->modelName() << nl
-            << "    Added " << allNParcelsAdded << " new parcels" << nl << endl;
+        Info << nl << "Cloud: " << this->owner().name()
+             << " injector: " << this->modelName() << nl << "    Added "
+             << allNParcelsAdded << " new parcels" << nl << endl;
     }
 
     // Increment total number of parcels added
@@ -483,77 +419,48 @@ void Foam::InjectionModel<CloudType>::postInject
 
 template<class CloudType>
 Foam::InjectionModel<CloudType>::InjectionModel(CloudType& owner)
-:
-    CloudSubModelBase<CloudType>(owner),
-    SOI_(0),
-    massInjected_(this->template getModelProperty<scalar>("massInjected")),
-    nParcelsInjected_
-    (
-        this->template getModelProperty<scalar>("nParcelsInjected")
-    ),
-    massDeferred_
-    (
-        this->template getModelProperty<scalar>("massDeferred")
-    ),
-    nParcelsDeferred_
-    (
-        this->template getModelProperty<scalar>("nParcelsDeferred")
-    ),
-    nParticleFixed_(-vGreat),
-    uniformParcelSize_(uniformParcelSize::nParticle)
-{}
+: CloudSubModelBase<CloudType>(owner), SOI_(0),
+  massInjected_(this->template getModelProperty<scalar>("massInjected")),
+  nParcelsInjected_(
+      this->template getModelProperty<scalar>("nParcelsInjected")),
+  massDeferred_(this->template getModelProperty<scalar>("massDeferred")),
+  nParcelsDeferred_(
+      this->template getModelProperty<scalar>("nParcelsDeferred")),
+  nParticleFixed_(-vGreat), uniformParcelSize_(uniformParcelSize::nParticle)
+{
+}
 
 
 template<class CloudType>
-Foam::InjectionModel<CloudType>::InjectionModel
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName,
-    const word& modelType
-)
-:
-    CloudSubModelBase<CloudType>(modelName, owner, dict, typeName, modelType),
-    SOI_(0),
-    massInjected_(this->template getModelProperty<scalar>("massInjected")),
-    nParcelsInjected_
-    (
-        this->template getModelProperty<scalar>("nParcelsInjected")
-    ),
-    massDeferred_
-    (
-        this->template getModelProperty<scalar>("massDeferred")
-    ),
-    nParcelsDeferred_
-    (
-        this->template getModelProperty<scalar>("nParcelsDeferred")
-    ),
-    nParticleFixed_(dict.lookupOrDefault<scalar>("nParticle", -vGreat)),
-    uniformParcelSize_
-    (
-        uniformParcelSizeNames_
-        [
-            !dict.found("parcelBasisType") && nParticleFixed_ > 0
-          ? dict.lookupOrDefault<word>
-            (
-                "uniformParcelSize",
-                uniformParcelSizeNames_[uniformParcelSize::nParticle]
-            )
-          : dict.lookup<word>("uniformParcelSize")
-        ]
-    )
+Foam::InjectionModel<CloudType>::InjectionModel(const dictionary& dict,
+                                                CloudType& owner,
+                                                const word& modelName,
+                                                const word& modelType)
+: CloudSubModelBase<CloudType>(modelName, owner, dict, typeName, modelType),
+  SOI_(0),
+  massInjected_(this->template getModelProperty<scalar>("massInjected")),
+  nParcelsInjected_(
+      this->template getModelProperty<scalar>("nParcelsInjected")),
+  massDeferred_(this->template getModelProperty<scalar>("massDeferred")),
+  nParcelsDeferred_(
+      this->template getModelProperty<scalar>("nParcelsDeferred")),
+  nParticleFixed_(dict.lookupOrDefault<scalar>("nParticle", -vGreat)),
+  uniformParcelSize_(
+      uniformParcelSizeNames_
+          [!dict.found("parcelBasisType") && nParticleFixed_ > 0
+               ? dict.lookupOrDefault<word>(
+                     "uniformParcelSize",
+                     uniformParcelSizeNames_[uniformParcelSize::nParticle])
+               : dict.lookup<word>("uniformParcelSize")])
 {
     // Provide some info. Also serves to initialise mesh dimensions. This may
     // be needed for parallel runs due to lazy evaluation of valid mesh
     // dimensions.
-    Info<< "    Constructing " << owner.mesh().nGeometricD() << "-D injection"
-        << endl;
+    Info << "    Constructing " << owner.mesh().nGeometricD() << "-D injection"
+         << endl;
 
-    if
-    (
-        nParticleFixed_ > 0
-     && uniformParcelSize_ != uniformParcelSize::nParticle
-    )
+    if (nParticleFixed_ > 0
+        && uniformParcelSize_ != uniformParcelSize::nParticle)
     {
         FatalIOErrorInFunction(dict)
             << "If nParticle is specified then the uniformParcelSize must be "
@@ -569,34 +476,30 @@ Foam::InjectionModel<CloudType>::InjectionModel
 
 
 template<class CloudType>
-Foam::InjectionModel<CloudType>::InjectionModel
-(
-    const InjectionModel<CloudType>& im
-)
-:
-    CloudSubModelBase<CloudType>(im),
-    SOI_(im.SOI_),
-    massInjected_(im.massInjected_),
-    nParcelsInjected_(im.nParcelsInjected_),
-    massDeferred_(im.massDeferred_),
-    nParcelsDeferred_(im.nParcelsDeferred_),
-    nParticleFixed_(im.nParticleFixed_),
-    uniformParcelSize_(im.uniformParcelSize_)
-{}
+Foam::InjectionModel<CloudType>::InjectionModel(
+    const InjectionModel<CloudType>& im)
+: CloudSubModelBase<CloudType>(im), SOI_(im.SOI_),
+  massInjected_(im.massInjected_), nParcelsInjected_(im.nParcelsInjected_),
+  massDeferred_(im.massDeferred_), nParcelsDeferred_(im.nParcelsDeferred_),
+  nParticleFixed_(im.nParticleFixed_), uniformParcelSize_(im.uniformParcelSize_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::InjectionModel<CloudType>::~InjectionModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
 void Foam::InjectionModel<CloudType>::topoChange()
-{}
+{
+}
 
 
 template<class CloudType>
@@ -605,17 +508,14 @@ Foam::scalar Foam::InjectionModel<CloudType>::averageParcelMass()
     const scalar deltaT =
         this->owner().solution().transient() ? timeEnd() - timeStart() : 1;
 
-    return massToInject(0, deltaT)/nParcelsToInject(0, deltaT);
+    return massToInject(0, deltaT) / nParcelsToInject(0, deltaT);
 }
 
 
 template<class CloudType>
 template<class TrackCloudType>
-void Foam::InjectionModel<CloudType>::inject
-(
-    TrackCloudType& cloud,
-    typename CloudType::parcelType::trackingData& td
-)
+void Foam::InjectionModel<CloudType>::inject(
+    TrackCloudType& cloud, typename CloudType::parcelType::trackingData& td)
 {
     const polyMesh& mesh = this->owner().mesh();
 
@@ -623,8 +523,7 @@ void Foam::InjectionModel<CloudType>::inject
 
     const scalar time1 = this->owner().time().value();
     const scalar time0 =
-        this->owner().time().value()
-      - this->owner().time().deltaTValue();
+        this->owner().time().value() - this->owner().time().deltaTValue();
 
     preInject(td);
 
@@ -672,19 +571,8 @@ void Foam::InjectionModel<CloudType>::inject
     {
         // Duration of injection period during this timestep
         const scalar deltaT =
-            max
-            (
-                scalar(0),
-                min
-                (
-                    td.trackTime(),
-                    min
-                    (
-                        time1 - SOI_,
-                        timeEnd() - time0
-                    )
-                )
-            );
+            max(scalar(0),
+                min(td.trackTime(), min(time1 - SOI_, timeEnd() - time0)));
 
         // Pad injection time if injection starts during this timestep
         const scalar padTime = max(scalar(0), SOI_ - time0);
@@ -694,24 +582,21 @@ void Foam::InjectionModel<CloudType>::inject
         forAll(parcelPtrs, parceli)
         {
             // Calculate the pseudo time of injection for parcel 'parceli'
-            scalar timeInj = time0 + padTime + deltaT*parceli/nParcels;
+            scalar timeInj = time0 + padTime + deltaT * parceli / nParcels;
 
             // Determine the injection coordinates and owner cell,
             // tetFace and tetPt
             barycentric coordinates = barycentric::uniform(NaN);
             label celli = -1, tetFacei = -1, tetPti = -1, facei = -1;
-            setPositionAndCell
-            (
-                searchEngine,
-                parceli,
-                nParcels,
-                timeInj,
-                coordinates,
-                celli,
-                tetFacei,
-                tetPti,
-                facei
-            );
+            setPositionAndCell(searchEngine,
+                               parceli,
+                               nParcels,
+                               timeInj,
+                               coordinates,
+                               celli,
+                               tetFacei,
+                               tetPti,
+                               facei);
 
             if (celli > -1)
             {
@@ -719,19 +604,10 @@ void Foam::InjectionModel<CloudType>::inject
                 const scalar dt = timeInj - time0;
 
                 // Create a new parcel
-                parcelPtrs.set
-                (
+                parcelPtrs.set(
                     parceli,
-                    new parcelType
-                    (
-                        mesh,
-                        coordinates,
-                        celli,
-                        tetFacei,
-                        tetPti,
-                        facei
-                    )
-                );
+                    new parcelType(
+                        mesh, coordinates, celli, tetFacei, tetPti, facei));
                 parcelType& p = parcelPtrs[parceli];
 
                 // Correct the position for reduced-dimension cases
@@ -747,16 +623,11 @@ void Foam::InjectionModel<CloudType>::inject
                 cloud.checkParcelProperties(p, index());
 
                 // Apply correction to velocity for 2-D cases
-                meshTools::constrainDirection
-                (
-                    mesh,
-                    mesh.solutionD(),
-                    p.U()
-                );
+                meshTools::constrainDirection(mesh, mesh.solutionD(), p.U());
 
                 // Modify the step fraction so that the particles are
                 // injected continually through the time-step
-                p.stepFraction() = dt/td.trackTime();
+                p.stepFraction() = dt / td.trackTime();
 
                 // Set the number of particles. If not fixed, this will set
                 // a junk value, which will get corrected below.
@@ -777,8 +648,8 @@ void Foam::InjectionModel<CloudType>::inject
             if (parcelPtrs.set(parceli))
             {
                 parcelType& p = parcelPtrs[parceli];
-                nParcelsAdded ++;
-                massAdded += p.nParticle()*p.mass();
+                nParcelsAdded++;
+                massAdded += p.nParticle() * p.mass();
                 cloud.addParticle(parcelPtrs.set(parceli, nullptr).ptr());
             }
         }
@@ -790,11 +661,8 @@ void Foam::InjectionModel<CloudType>::inject
 
 template<class CloudType>
 template<class TrackCloudType>
-void Foam::InjectionModel<CloudType>::injectSteadyState
-(
-    TrackCloudType& cloud,
-    typename CloudType::parcelType::trackingData& td
-)
+void Foam::InjectionModel<CloudType>::injectSteadyState(
+    TrackCloudType& cloud, typename CloudType::parcelType::trackingData& td)
 {
     const polyMesh& mesh = this->owner().mesh();
 
@@ -820,35 +688,23 @@ void Foam::InjectionModel<CloudType>::injectSteadyState
             // tetFace and tetPt
             barycentric coordinates = barycentric::uniform(NaN);
             label celli = -1, tetFacei = -1, tetPti = -1, facei = -1;
-            setPositionAndCell
-            (
-                searchEngine,
-                parceli,
-                nParcels,
-                0,
-                coordinates,
-                celli,
-                tetFacei,
-                tetPti,
-                facei
-            );
+            setPositionAndCell(searchEngine,
+                               parceli,
+                               nParcels,
+                               0,
+                               coordinates,
+                               celli,
+                               tetFacei,
+                               tetPti,
+                               facei);
 
             if (celli > -1)
             {
                 // Create a new parcel
-                parcelPtrs.set
-                (
+                parcelPtrs.set(
                     parceli,
-                    new parcelType
-                    (
-                        mesh,
-                        coordinates,
-                        celli,
-                        tetFacei,
-                        tetPti,
-                        facei
-                    )
-                );
+                    new parcelType(
+                        mesh, coordinates, celli, tetFacei, tetPti, facei));
                 parcelType& p = parcelPtrs[parceli];
 
                 // Correct the position for reduced-dimension cases
@@ -888,8 +744,8 @@ void Foam::InjectionModel<CloudType>::injectSteadyState
             if (parcelPtrs.set(parceli))
             {
                 parcelType& p = parcelPtrs[parceli];
-                nParcelsAdded ++;
-                massAdded += p.nParticle()*p.mass();
+                nParcelsAdded++;
+                massAdded += p.nParticle() * p.mass();
                 cloud.addParticle(parcelPtrs.set(parceli, nullptr).ptr());
             }
         }
@@ -902,9 +758,9 @@ void Foam::InjectionModel<CloudType>::injectSteadyState
 template<class CloudType>
 void Foam::InjectionModel<CloudType>::info(Ostream& os)
 {
-    os  << "    " << this->modelName() << ":" << nl
-        << "        number of parcels added     = " << nParcelsInjected_ << nl
-        << "        mass introduced             = " << massInjected_ << nl;
+    os << "    " << this->modelName() << ":" << nl
+       << "        number of parcels added     = " << nParcelsInjected_ << nl
+       << "        mass introduced             = " << massInjected_ << nl;
 
     if (this->writeTime())
     {

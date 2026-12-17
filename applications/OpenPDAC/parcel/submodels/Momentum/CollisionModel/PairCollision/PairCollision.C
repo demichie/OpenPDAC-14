@@ -34,7 +34,7 @@ Foam::scalar Foam::PairCollision<CloudType>::cosPhiMinFlatWall = 1 - small;
 
 template<class CloudType>
 Foam::scalar Foam::PairCollision<CloudType>::flatWallDuplicateExclusion =
-    sqrt(3*small);
+    sqrt(3 * small);
 
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
@@ -143,12 +143,9 @@ void Foam::PairCollision<CloudType>::realReferredInteraction()
 
         // Loop over all referred parcels in the referred cell
 
-        forAllIter
-        (
-            typename IDLList<typename CloudType::parcelType>,
-            refCellRefParticles,
-            referredParcel
-        )
+        forAllIter(typename IDLList<typename CloudType::parcelType>,
+                   refCellRefParticles,
+                   referredParcel)
         {
             // Loop over all real cells in that the referred cell is
             // to supply interactions to
@@ -160,11 +157,8 @@ void Foam::PairCollision<CloudType>::realReferredInteraction()
 
                 forAll(realCellParcels, realParcelI)
                 {
-                    evaluatePair
-                    (
-                        *realCellParcels[realParcelI],
-                        referredParcel()
-                    );
+                    evaluatePair(*realCellParcels[realParcelI],
+                                 referredParcel());
                 }
             }
         }
@@ -230,11 +224,8 @@ void Foam::PairCollision<CloudType>::wallInteraction()
             {
                 label realFacei = realWallFaces[realWallFacei];
 
-                pointHit nearest = mesh.faces()[realFacei].nearestPoint
-                (
-                    pos,
-                    mesh.points()
-                );
+                pointHit nearest =
+                    mesh.faces()[realFacei].nearestPoint(pos, mesh.points());
 
                 if (nearest.distance() < r)
                 {
@@ -246,7 +237,7 @@ void Foam::PairCollision<CloudType>::wallInteraction()
 
                     vector pW = nearPt - pos;
 
-                    scalar normalAlignment = normal & pW/(mag(pW) + small);
+                    scalar normalAlignment = normal & pW / (mag(pW) + small);
 
                     // Find the patchIndex and wallData for WallSiteData object
                     label patchi = patchID[realFacei - mesh.nInternalFaces()];
@@ -254,11 +245,8 @@ void Foam::PairCollision<CloudType>::wallInteraction()
                     label patchFacei =
                         realFacei - mesh.boundary()[patchi].start();
 
-                    WallSiteData<vector> wSD
-                    (
-                        patchi,
-                        U.boundaryField()[patchi][patchFacei]
-                    );
+                    WallSiteData<vector> wSD(
+                        patchi, U.boundaryField()[patchi][patchFacei]);
 
                     if (normalAlignment > cosPhiMinFlatWall)
                     {
@@ -266,22 +254,15 @@ void Foam::PairCollision<CloudType>::wallInteraction()
                         // present on the boundary of two or more
                         // faces, which would create duplicate contact
                         // points. Duplicates are discarded.
-                        if
-                        (
-                            !duplicatePointInList
-                            (
+                        if (!duplicatePointInList(
                                 flatSitePoints,
                                 nearPt,
-                                sqr(r*flatWallDuplicateExclusion)
-                            )
-                        )
+                                sqr(r * flatWallDuplicateExclusion)))
                         {
                             flatSitePoints.append(nearPt);
 
-                            flatSiteExclusionDistancesSqr.append
-                            (
-                                sqr(r) - sqr(nearest.distance())
-                            );
+                            flatSiteExclusionDistancesSqr.append(
+                                sqr(r) - sqr(nearest.distance()));
 
                             flatSiteData.append(wSD);
                         }
@@ -320,15 +301,12 @@ void Foam::PairCollision<CloudType>::wallInteraction()
 
                     vector pW = nearPt - pos;
 
-                    scalar normalAlignment = normal & pW/mag(pW);
+                    scalar normalAlignment = normal & pW / mag(pW);
 
                     // Find the patchIndex and wallData for WallSiteData object
 
-                    WallSiteData<vector> wSD
-                    (
-                        rwf.patchIndex(),
-                        il_.referredWallData()[refWallFacei]
-                    );
+                    WallSiteData<vector> wSD(
+                        rwf.patchIndex(), il_.referredWallData()[refWallFacei]);
 
                     if (normalAlignment > cosPhiMinFlatWall)
                     {
@@ -336,22 +314,15 @@ void Foam::PairCollision<CloudType>::wallInteraction()
                         // present on the boundary of two or more
                         // faces, which would create duplicate contact
                         // points. Duplicates are discarded.
-                        if
-                        (
-                            !duplicatePointInList
-                            (
+                        if (!duplicatePointInList(
                                 flatSitePoints,
                                 nearPt,
-                                sqr(r*flatWallDuplicateExclusion)
-                            )
-                        )
+                                sqr(r * flatWallDuplicateExclusion)))
                         {
                             flatSitePoints.append(nearPt);
 
-                            flatSiteExclusionDistancesSqr.append
-                            (
-                                sqr(r) - sqr(nearest.distance())
-                            );
+                            flatSiteExclusionDistancesSqr.append(
+                                sqr(r) - sqr(nearest.distance()));
 
                             flatSiteData.append(wSD);
                         }
@@ -386,61 +357,41 @@ void Foam::PairCollision<CloudType>::wallInteraction()
 
                 const point& otherPt = otherSitePoints[orderedIndex];
 
-                if
-                (
-                    !duplicatePointInList
-                    (
-                        flatSitePoints,
-                        otherPt,
-                        flatSiteExclusionDistancesSqr
-                    )
-                )
+                if (!duplicatePointInList(
+                        flatSitePoints, otherPt, flatSiteExclusionDistancesSqr))
                 {
                     // Not in range of a flat interaction, must be a
                     // sharp interaction.
 
-                    if
-                    (
-                        !duplicatePointInList
-                        (
-                            sharpSitePoints,
-                            otherPt,
-                            sharpSiteExclusionDistancesSqr
-                        )
-                    )
+                    if (!duplicatePointInList(sharpSitePoints,
+                                              otherPt,
+                                              sharpSiteExclusionDistancesSqr))
                     {
                         sharpSitePoints.append(otherPt);
 
-                        sharpSiteExclusionDistancesSqr.append
-                        (
-                            sqr(r) - sqr(otherSiteDistances[orderedIndex])
-                        );
+                        sharpSiteExclusionDistancesSqr.append(
+                            sqr(r) - sqr(otherSiteDistances[orderedIndex]));
 
                         sharpSiteData.append(otherSiteData[orderedIndex]);
                     }
                 }
             }
 
-            evaluateWall
-            (
-                p,
-                flatSitePoints,
-                flatSiteData,
-                sharpSitePoints,
-                sharpSiteData
-            );
+            evaluateWall(p,
+                         flatSitePoints,
+                         flatSiteData,
+                         sharpSitePoints,
+                         sharpSiteData);
         }
     }
 }
 
 
 template<class CloudType>
-bool Foam::PairCollision<CloudType>::duplicatePointInList
-(
+bool Foam::PairCollision<CloudType>::duplicatePointInList(
     const DynamicList<point>& existingPoints,
     const point& pointToTest,
-    scalar duplicateRangeSqr
-) const
+    scalar duplicateRangeSqr) const
 {
     forAll(existingPoints, i)
     {
@@ -455,12 +406,10 @@ bool Foam::PairCollision<CloudType>::duplicatePointInList
 
 
 template<class CloudType>
-bool Foam::PairCollision<CloudType>::duplicatePointInList
-(
+bool Foam::PairCollision<CloudType>::duplicatePointInList(
     const DynamicList<point>& existingPoints,
     const point& pointToTest,
-    const scalarList& duplicateRangeSqr
-) const
+    const scalarList& duplicateRangeSqr) const
 {
     forAll(existingPoints, i)
     {
@@ -489,90 +438,49 @@ void Foam::PairCollision<CloudType>::postInteraction()
 
 
 template<class CloudType>
-void Foam::PairCollision<CloudType>::evaluatePair
-(
+void Foam::PairCollision<CloudType>::evaluatePair(
     typename CloudType::parcelType& pA,
-    typename CloudType::parcelType& pB
-) const
+    typename CloudType::parcelType& pB) const
 {
     pairModel_->evaluatePair(pA, pB);
 }
 
 
 template<class CloudType>
-void Foam::PairCollision<CloudType>::evaluateWall
-(
+void Foam::PairCollision<CloudType>::evaluateWall(
     typename CloudType::parcelType& p,
     const List<point>& flatSitePoints,
     const List<WallSiteData<vector>>& flatSiteData,
     const List<point>& sharpSitePoints,
-    const List<WallSiteData<vector>>& sharpSiteData
-) const
+    const List<WallSiteData<vector>>& sharpSiteData) const
 {
-    wallModel_->evaluateWall
-    (
-        p,
-        flatSitePoints,
-        flatSiteData,
-        sharpSitePoints,
-        sharpSiteData
-    );
+    wallModel_->evaluateWall(
+        p, flatSitePoints, flatSiteData, sharpSitePoints, sharpSiteData);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::PairCollision<CloudType>::PairCollision
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    CollisionModel<CloudType>(dict, owner, typeName),
-    pairModel_
-    (
-        PairModel<CloudType>::New
-        (
-            this->typeDict(),
-            this->owner()
-        )
-    ),
-    wallModel_
-    (
-        WallModel<CloudType>::New
-        (
-            this->typeDict(),
-            this->owner()
-        )
-    ),
-    il_
-    (
-        owner.mesh(),
-        this->typeDict().template lookup<scalar>("maxInteractionDistance"),
-        Switch
-        (
-            this->typeDict().lookupOrDefault
-            (
-                "writeReferredParticleCloud",
-                false
-            )
-        ),
-        this->typeDict().lookupOrDefault("U", word("U"))
-    )
-{}
+Foam::PairCollision<CloudType>::PairCollision(const dictionary& dict,
+                                              CloudType& owner)
+: CollisionModel<CloudType>(dict, owner, typeName),
+  pairModel_(PairModel<CloudType>::New(this->typeDict(), this->owner())),
+  wallModel_(WallModel<CloudType>::New(this->typeDict(), this->owner())),
+  il_(owner.mesh(),
+      this->typeDict().template lookup<scalar>("maxInteractionDistance"),
+      Switch(this->typeDict().lookupOrDefault("writeReferredParticleCloud",
+                                              false)),
+      this->typeDict().lookupOrDefault("U", word("U")))
+{
+}
 
 
 template<class CloudType>
-Foam::PairCollision<CloudType>::PairCollision
-(
-    const PairCollision<CloudType>& cm
-)
-:
-    CollisionModel<CloudType>(cm),
-    pairModel_(nullptr),
-    wallModel_(nullptr),
-    il_(cm.owner().mesh())
+Foam::PairCollision<CloudType>::PairCollision(
+    const PairCollision<CloudType>& cm)
+: CollisionModel<CloudType>(cm), pairModel_(nullptr), wallModel_(nullptr),
+  il_(cm.owner().mesh())
 {
     // Need to clone to PairModel and WallModel
     NotImplemented;
@@ -583,7 +491,8 @@ Foam::PairCollision<CloudType>::PairCollision
 
 template<class CloudType>
 Foam::PairCollision<CloudType>::~PairCollision()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -595,20 +504,16 @@ Foam::label Foam::PairCollision<CloudType>::nSubCycles() const
 
     if (pairModel_->controlsTimestep())
     {
-        label nPairSubCycles = returnReduce
-        (
-            pairModel_->nSubCycles(), maxOp<label>()
-        );
+        label nPairSubCycles =
+            returnReduce(pairModel_->nSubCycles(), maxOp<label>());
 
         nSubCycles = max(nSubCycles, nPairSubCycles);
     }
 
     if (wallModel_->controlsTimestep())
     {
-        label nWallSubCycles = returnReduce
-        (
-            wallModel_->nSubCycles(), maxOp<label>()
-        );
+        label nWallSubCycles =
+            returnReduce(wallModel_->nSubCycles(), maxOp<label>());
 
         nSubCycles = max(nSubCycles, nWallSubCycles);
     }

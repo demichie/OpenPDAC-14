@@ -60,55 +60,40 @@ class AveragingMethod;
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class PackingModel
-:
-    public CloudSubModelBase<CloudType>
+class PackingModel : public CloudSubModelBase<CloudType>
 {
 protected:
-
     //- Protected data
 
-        //- Particle stress model
-        autoPtr<ParticleStressModel> particleStressModel_;
+    //- Particle stress model
+    autoPtr<ParticleStressModel> particleStressModel_;
 
 
 public:
-
     //- Runtime type information
     TypeName("packingModel");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        PackingModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            CloudType& owner
-        ),
-        (dict, owner)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 PackingModel,
+                                 dictionary,
+                                 (const dictionary& dict, CloudType& owner),
+                                 (dict, owner));
 
 
     // Constructors
 
-        //- Construct null from owner
-        PackingModel(CloudType& owner);
+    //- Construct null from owner
+    PackingModel(CloudType& owner);
 
-        //- Construct from components
-        PackingModel
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& type
-        );
+    //- Construct from components
+    PackingModel(const dictionary& dict, CloudType& owner, const word& type);
 
-        //- Construct copy
-        PackingModel(const PackingModel<CloudType>& cm);
+    //- Construct copy
+    PackingModel(const PackingModel<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<PackingModel<CloudType>> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<PackingModel<CloudType>> clone() const = 0;
 
 
     //- Destructor
@@ -116,21 +101,15 @@ public:
 
 
     //- Selector
-    static autoPtr<PackingModel<CloudType>> New
-    (
-        const dictionary& dict,
-        CloudType& owner
-    );
+    static autoPtr<PackingModel<CloudType>> New(const dictionary& dict,
+                                                CloudType& owner);
 
 
     // Member Functions
 
-        //- Calculate the velocity correction
-        virtual vector velocityCorrection
-        (
-            typename CloudType::parcelType& p,
-            const scalar deltaT
-        ) const = 0;
+    //- Calculate the velocity correction
+    virtual vector velocityCorrection(typename CloudType::parcelType& p,
+                                      const scalar deltaT) const = 0;
 };
 
 
@@ -143,38 +122,31 @@ public:
 #define makePackingModel(CloudType)                                            \
                                                                                \
     typedef Foam::CloudType::MPPICCloudType MPPICCloudType;                    \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::PackingModel<MPPICCloudType>,                                    \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(Foam::PackingModel<MPPICCloudType>,    \
+                                        0);                                    \
                                                                                \
     namespace Foam                                                             \
     {                                                                          \
-        defineTemplateRunTimeSelectionTable                                    \
-        (                                                                      \
-            PackingModel<MPPICCloudType>,                                      \
-            dictionary                                                         \
-        );                                                                     \
+    defineTemplateRunTimeSelectionTable(PackingModel<MPPICCloudType>,          \
+                                        dictionary);                           \
     }
 
 
 #define makePackingModelType(SS, CloudType)                                    \
                                                                                \
     typedef Foam::CloudType::MPPICCloudType MPPICCloudType;                    \
-    defineNamedTemplateTypeNameAndDebug                                        \
-        (Foam::PackingModels::SS<MPPICCloudType>, 0);                          \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::PackingModels::SS<MPPICCloudType>, 0);                           \
                                                                                \
-    Foam::PackingModel<MPPICCloudType>::                                       \
-        adddictionaryConstructorToTable                                        \
-        <Foam::PackingModels::SS<MPPICCloudType>>                              \
-            add##SS##CloudType##MPPICCloudType##ConstructorToTable_;
+    Foam::PackingModel<MPPICCloudType>::adddictionaryConstructorToTable<       \
+        Foam::PackingModels::SS<MPPICCloudType>>                               \
+        add##SS##CloudType##MPPICCloudType##ConstructorToTable_;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "PackingModel.C"
+#include "PackingModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -29,15 +29,11 @@ License
 
 template<class CloudType>
 Foam::autoPtr<Foam::InjectionModel<CloudType>>
-Foam::InjectionModel<CloudType>::New
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::InjectionModel<CloudType>::New(const dictionary& dict, CloudType& owner)
 {
     const word modelType(dict.lookup("injectionModel"));
 
-    Info<< indentOrNl << "Selecting injection model " << modelType << endl;
+    Info << indentOrNl << "Selecting injection model " << modelType << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(modelType);
@@ -45,11 +41,9 @@ Foam::InjectionModel<CloudType>::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalErrorInFunction
-            << "Unknown injection model type "
-            << modelType << nl << nl
+            << "Unknown injection model type " << modelType << nl << nl
             << "Valid injection model types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+            << dictionaryConstructorTablePtr_->sortedToc() << exit(FatalError);
     }
 
     return autoPtr<InjectionModel<CloudType>>(cstrIter()(dict, owner));
@@ -58,15 +52,12 @@ Foam::InjectionModel<CloudType>::New
 
 template<class CloudType>
 Foam::autoPtr<Foam::InjectionModel<CloudType>>
-Foam::InjectionModel<CloudType>::New
-(
-    const dictionary& dict,
-    const word& modelName,
-    const word& modelType,
-    CloudType& owner
-)
+Foam::InjectionModel<CloudType>::New(const dictionary& dict,
+                                     const word& modelName,
+                                     const word& modelType,
+                                     CloudType& owner)
 {
-    Info<< indentOrNl << "Selecting injection model " << modelType << endl;
+    Info << indentOrNl << "Selecting injection model " << modelType << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(modelType);
@@ -74,22 +65,13 @@ Foam::InjectionModel<CloudType>::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalErrorInFunction
-            << "Unknown injection model type "
-            << modelType << nl << nl
+            << "Unknown injection model type " << modelType << nl << nl
             << "Valid injection model types are:" << nl
             << dictionaryConstructorTablePtr_->sortedToc() << exit(FatalError);
     }
 
-    return
-        autoPtr<InjectionModel<CloudType>>
-        (
-            cstrIter()
-            (
-                dict,
-                owner,
-                modelName
-            )
-        );
+    return autoPtr<InjectionModel<CloudType>>(
+        cstrIter()(dict, owner, modelName));
 }
 
 

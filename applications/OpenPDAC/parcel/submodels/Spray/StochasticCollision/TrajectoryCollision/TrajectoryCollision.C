@@ -28,24 +28,16 @@ License
 // * * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::TrajectoryCollision<CloudType>::collide
-(
-    typename CloudType::parcelType::trackingData& td
-)
+void Foam::TrajectoryCollision<CloudType>::collide(
+    typename CloudType::parcelType::trackingData& td)
 {
     ORourkeCollision<CloudType>::collide(td);
 }
 
 
 template<class CloudType>
-bool Foam::TrajectoryCollision<CloudType>::collideParcels
-(
-    const scalar dt,
-    parcelType& p1,
-    parcelType& p2,
-    scalar& m1,
-    scalar& m2
-)
+bool Foam::TrajectoryCollision<CloudType>::collideParcels(
+    const scalar dt, parcelType& p1, parcelType& p2, scalar& m1, scalar& m2)
 {
     bool coalescence = false;
 
@@ -60,7 +52,7 @@ bool Foam::TrajectoryCollision<CloudType>::collideParcels
     vector d = pos2 - pos1;
     scalar magd = mag(d);
 
-    scalar vAlign = URel & (d/(magd + rootVSmall));
+    scalar vAlign = URel & (d / (magd + rootVSmall));
 
     if (vAlign > 0)
     {
@@ -69,12 +61,12 @@ bool Foam::TrajectoryCollision<CloudType>::collideParcels
 
         scalar sumD = d1 + d2;
 
-        if (vAlign*dt > magd - 0.5*sumD)
+        if (vAlign * dt > magd - 0.5 * sumD)
         {
             scalar magU1 = mag(U1) + rootVSmall;
             scalar magU2 = mag(U2) + rootVSmall;
-            vector n1 = U1/magU1;
-            vector n2 = U2/magU2;
+            vector n1 = U1 / magU1;
+            vector n2 = U2 / magU2;
 
             scalar n1n2 = n1 & n2;
             scalar n1d = n1 & d;
@@ -87,24 +79,24 @@ bool Foam::TrajectoryCollision<CloudType>::collideParcels
 
             if (mag(det) > 1.0e-4)
             {
-                beta = -(n2d - n1n2*n1d)/det;
-                alpha = n1d + n1n2*beta;
+                beta = -(n2d - n1n2 * n1d) / det;
+                alpha = n1d + n1n2 * beta;
             }
 
-            alpha /= magU1*dt;
-            beta /= magU2*dt;
+            alpha /= magU1 * dt;
+            beta /= magU2 * dt;
 
             // is collision possible within this timestep
             if ((alpha > 0) && (alpha < 1.0) && (beta > 0) && (beta < 1.0))
             {
-                vector p1c = pos1 + alpha*U1*dt;
-                vector p2c = pos2 + beta*U2*dt;
+                vector p1c = pos1 + alpha * U1 * dt;
+                vector p2c = pos2 + beta * U2 * dt;
 
                 scalar closestDist = mag(p1c - p2c);
 
                 scalar collProb =
-                    pow(0.5*sumD/max(0.5*sumD, closestDist), cSpace_)
-                   *exp(-cTime_*mag(alpha - beta));
+                    pow(0.5 * sumD / max(0.5 * sumD, closestDist), cSpace_)
+                    * exp(-cTime_ * mag(alpha - beta));
 
                 scalar xx = this->owner().rndGen().template sample01<scalar>();
 
@@ -131,35 +123,29 @@ bool Foam::TrajectoryCollision<CloudType>::collideParcels
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::TrajectoryCollision<CloudType>::TrajectoryCollision
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    ORourkeCollision<CloudType>(dict, owner, typeName),
-    cSpace_(this->typeDict().template lookup<scalar>("cSpace")),
-    cTime_(this->typeDict().template lookup<scalar>("cTime"))
-{}
+Foam::TrajectoryCollision<CloudType>::TrajectoryCollision(
+    const dictionary& dict, CloudType& owner)
+: ORourkeCollision<CloudType>(dict, owner, typeName),
+  cSpace_(this->typeDict().template lookup<scalar>("cSpace")),
+  cTime_(this->typeDict().template lookup<scalar>("cTime"))
+{
+}
 
 
 template<class CloudType>
-Foam::TrajectoryCollision<CloudType>::TrajectoryCollision
-(
-    const TrajectoryCollision<CloudType>& cm
-)
-:
-    ORourkeCollision<CloudType>(cm),
-    cSpace_(cm.cSpace_),
-    cTime_(cm.cTime_)
-{}
+Foam::TrajectoryCollision<CloudType>::TrajectoryCollision(
+    const TrajectoryCollision<CloudType>& cm)
+: ORourkeCollision<CloudType>(cm), cSpace_(cm.cSpace_), cTime_(cm.cTime_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::TrajectoryCollision<CloudType>::~TrajectoryCollision()
-{}
+{
+}
 
 
 // ************************************************************************* //

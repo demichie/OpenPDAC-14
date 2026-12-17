@@ -54,30 +54,24 @@ namespace dragModels
                             Class NonSphericalErgun Declaration
 \*---------------------------------------------------------------------------*/
 
-class NonSphericalErgun
-:
-    public dispersedDragModel
+class NonSphericalErgun : public dispersedDragModel
 {
     // Private Data
 
-        //- Particle sphericity
-        const dimensionedScalar sphericity_;
+    //- Particle sphericity
+    const dimensionedScalar sphericity_;
 
 public:
-
     //- Runtime type information
     TypeName("NonSphericalErgun");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        NonSphericalErgun
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    //- Construct from a dictionary and an interface
+    NonSphericalErgun(const dictionary& dict,
+                      const phaseInterface& interface,
+                      const bool registerObject);
 
 
     //- Destructor
@@ -86,8 +80,8 @@ public:
 
     // Member Functions
 
-        //- Drag coefficient
-        virtual tmp<volScalarField> CdRe() const;
+    //- Drag coefficient
+    virtual tmp<volScalarField> CdRe() const;
 };
 
 

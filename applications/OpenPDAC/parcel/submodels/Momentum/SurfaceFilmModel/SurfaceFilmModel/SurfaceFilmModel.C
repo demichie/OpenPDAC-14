@@ -32,62 +32,45 @@ License
 
 template<class CloudType>
 Foam::SurfaceFilmModel<CloudType>::SurfaceFilmModel(CloudType& owner)
-:
-    CloudSubModelBase<CloudType>(owner),
-    g_(owner.g()),
-    ejectedParcelType_(0),
-    massParcelPatch_(0),
-    diameterParcelPatch_(0),
-    deltaFilmPatch_(0),
-    nParcelsTransferred_(0),
-    nParcelsInjected_(0)
-{}
+: CloudSubModelBase<CloudType>(owner), g_(owner.g()), ejectedParcelType_(0),
+  massParcelPatch_(0), diameterParcelPatch_(0), deltaFilmPatch_(0),
+  nParcelsTransferred_(0), nParcelsInjected_(0)
+{
+}
 
 
 template<class CloudType>
-Foam::SurfaceFilmModel<CloudType>::SurfaceFilmModel
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& type
-)
-:
-    CloudSubModelBase<CloudType>(owner, dict, typeName, type),
-    g_(owner.g()),
-    ejectedParcelType_
-    (
-        this->typeDict().lookupOrDefault("ejectedParcelType", -1)
-    ),
-    massParcelPatch_(0),
-    diameterParcelPatch_(0),
-    deltaFilmPatch_(),
-    nParcelsTransferred_(0),
-    nParcelsInjected_(0)
-{}
+Foam::SurfaceFilmModel<CloudType>::SurfaceFilmModel(const dictionary& dict,
+                                                    CloudType& owner,
+                                                    const word& type)
+: CloudSubModelBase<CloudType>(owner, dict, typeName, type), g_(owner.g()),
+  ejectedParcelType_(this->typeDict().lookupOrDefault("ejectedParcelType", -1)),
+  massParcelPatch_(0), diameterParcelPatch_(0), deltaFilmPatch_(),
+  nParcelsTransferred_(0), nParcelsInjected_(0)
+{
+}
 
 
 template<class CloudType>
-Foam::SurfaceFilmModel<CloudType>::SurfaceFilmModel
-(
-    const SurfaceFilmModel<CloudType>& sfm
-)
-:
-    CloudSubModelBase<CloudType>(sfm),
-    g_(sfm.g_),
-    ejectedParcelType_(sfm.ejectedParcelType_),
-    massParcelPatch_(sfm.massParcelPatch_),
-    diameterParcelPatch_(sfm.diameterParcelPatch_),
-    deltaFilmPatch_(sfm.deltaFilmPatch_),
-    nParcelsTransferred_(sfm.nParcelsTransferred_),
-    nParcelsInjected_(sfm.nParcelsInjected_)
-{}
+Foam::SurfaceFilmModel<CloudType>::SurfaceFilmModel(
+    const SurfaceFilmModel<CloudType>& sfm)
+: CloudSubModelBase<CloudType>(sfm), g_(sfm.g_),
+  ejectedParcelType_(sfm.ejectedParcelType_),
+  massParcelPatch_(sfm.massParcelPatch_),
+  diameterParcelPatch_(sfm.diameterParcelPatch_),
+  deltaFilmPatch_(sfm.deltaFilmPatch_),
+  nParcelsTransferred_(sfm.nParcelsTransferred_),
+  nParcelsInjected_(sfm.nParcelsInjected_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::SurfaceFilmModel<CloudType>::~SurfaceFilmModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -126,23 +109,14 @@ void Foam::SurfaceFilmModel<CloudType>::inject(TrackCloudType& cloud)
                 {
                     const label celli = injectorCellsPatch[j];
 
-                    const scalar offset = max
-                    (
-                        diameterParcelPatch_[j],
-                        deltaFilmPatch_[j]
-                    );
+                    const scalar offset =
+                        max(diameterParcelPatch_[j], deltaFilmPatch_[j]);
 
-                    const point pos = Cf[j] - 1.1*offset*Sf[j]/magSf[j];
+                    const point pos = Cf[j] - 1.1 * offset * Sf[j] / magSf[j];
 
                     // Create a new parcel
-                    parcelType* pPtr =
-                        new parcelType
-                        (
-                            searchEngine,
-                            pos,
-                            celli,
-                            nLocateBoundaryHits
-                        );
+                    parcelType* pPtr = new parcelType(
+                        searchEngine, pos, celli, nLocateBoundaryHits);
 
                     // Check/set new parcel thermo properties
                     cloud.setParcelThermoProperties(*pPtr);
@@ -171,12 +145,11 @@ void Foam::SurfaceFilmModel<CloudType>::inject(TrackCloudType& cloud)
         reduce(nLocateBoundaryHits, sumOp<label>());
         if (nLocateBoundaryHits != 0)
         {
-            WarningInFunction
-                << "Injection by surface film model for cloud "
-                << this->owner().name()
-                << " on patch " << pbm[filmPatchi].name()
-                << " did not accurately locate " << nLocateBoundaryHits
-                << " particles" << endl;
+            WarningInFunction << "Injection by surface film model for cloud "
+                              << this->owner().name() << " on patch "
+                              << pbm[filmPatchi].name()
+                              << " did not accurately locate "
+                              << nLocateBoundaryHits << " particles" << endl;
         }
     }
 }
@@ -188,8 +161,7 @@ void Foam::SurfaceFilmModel<CloudType>::info(Ostream& os)
     label nTrans0 =
         this->template getModelProperty<label>("nParcelsTransferred");
 
-    label nInject0 =
-        this->template getModelProperty<label>("nParcelsInjected");
+    label nInject0 = this->template getModelProperty<label>("nParcelsInjected");
 
     label nTransTotal =
         nTrans0 + returnReduce(nParcelsTransferred_, sumOp<label>());
@@ -197,8 +169,8 @@ void Foam::SurfaceFilmModel<CloudType>::info(Ostream& os)
     label nInjectTotal =
         nInject0 + returnReduce(nParcelsInjected_, sumOp<label>());
 
-    os  << "    Parcels absorbed into film      = " << nTransTotal << nl
-        << "    New film detached parcels       = " << nInjectTotal << endl;
+    os << "    Parcels absorbed into film      = " << nTransTotal << nl
+       << "    New film detached parcels       = " << nInjectTotal << endl;
 
     if (this->writeTime())
     {

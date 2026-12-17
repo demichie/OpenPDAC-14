@@ -48,24 +48,17 @@ namespace diameterModels
                           Class noDiameter Declaration
 \*---------------------------------------------------------------------------*/
 
-class noDiameter
-:
-    public diameterModel
+class noDiameter : public diameterModel
 {
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from dictionary and phase
-        noDiameter
-        (
-            const dictionary& diameterProperties,
-            const phaseModel& phase
-        );
+    //- Construct from dictionary and phase
+    noDiameter(const dictionary& diameterProperties, const phaseModel& phase);
 
 
     //- Destructor
@@ -74,14 +67,14 @@ public:
 
     // Member Functions
 
-        //- Get the diameter field
-        virtual tmp<volScalarField> d() const;
+    //- Get the diameter field
+    virtual tmp<volScalarField> d() const;
 
-        //- Return the surface area per unit volume
-        virtual tmp<volScalarField> Av() const;
+    //- Return the surface area per unit volume
+    virtual tmp<volScalarField> Av() const;
 
-        //- Read diameter properties dictionary
-        virtual bool read(const dictionary& diameterProperties);
+    //- Read diameter properties dictionary
+    virtual bool read(const dictionary& diameterProperties);
 };
 
 

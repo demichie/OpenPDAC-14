@@ -57,32 +57,26 @@ namespace TimeScaleModels
                          Class equilibrium Declaration
 \*---------------------------------------------------------------------------*/
 
-class equilibrium
-:
-    public TimeScaleModel
+class equilibrium : public TimeScaleModel
 {
 public:
-
     //- Runtime type information
     TypeName("equilibrium");
 
 
     //- Constructors
 
-        //- Construct from components
-        equilibrium(const dictionary& dict);
+    //- Construct from components
+    equilibrium(const dictionary& dict);
 
-        //- Construct a copy
-        equilibrium(const equilibrium& hc);
+    //- Construct a copy
+    equilibrium(const equilibrium& hc);
 
-        //- Construct and return a clone
-        virtual autoPtr<TimeScaleModel> clone() const
-        {
-            return autoPtr<TimeScaleModel>
-            (
-                new equilibrium(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<TimeScaleModel> clone() const
+    {
+        return autoPtr<TimeScaleModel>(new equilibrium(*this));
+    }
 
 
     //- Destructor
@@ -91,14 +85,12 @@ public:
 
     //- Member Functions
 
-        //- Time scale
-        tmp<FieldField<Field, scalar>> oneByTau
-        (
-            const FieldField<Field, scalar>& alpha,
-            const FieldField<Field, scalar>& r32,
-            const FieldField<Field, scalar>& uSqr,
-            const FieldField<Field, scalar>& f
-        ) const;
+    //- Time scale
+    tmp<FieldField<Field, scalar>>
+    oneByTau(const FieldField<Field, scalar>& alpha,
+             const FieldField<Field, scalar>& r32,
+             const FieldField<Field, scalar>& uSqr,
+             const FieldField<Field, scalar>& f) const;
 };
 
 

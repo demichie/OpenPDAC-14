@@ -33,29 +33,24 @@ namespace Foam
 {
 namespace liftModels
 {
-    defineTypeNameAndDebug(LegendreMagnaudet, 0);
-    addToRunTimeSelectionTable(liftModel, LegendreMagnaudet, dictionary);
+defineTypeNameAndDebug(LegendreMagnaudet, 0);
+addToRunTimeSelectionTable(liftModel, LegendreMagnaudet, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::liftModels::LegendreMagnaudet::LegendreMagnaudet
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    dispersedLiftModel(dict, interface),
-    residualRe_("residualRe", dimless, dict)
-{}
+Foam::liftModels::LegendreMagnaudet::LegendreMagnaudet(
+    const dictionary& dict, const phaseInterface& interface)
+: dispersedLiftModel(dict, interface), residualRe_("residualRe", dimless, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::liftModels::LegendreMagnaudet::~LegendreMagnaudet()
-{}
+Foam::liftModels::LegendreMagnaudet::~LegendreMagnaudet() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -64,20 +59,15 @@ Foam::tmp<Foam::volScalarField> Foam::liftModels::LegendreMagnaudet::Cl() const
 {
     const volScalarField Re(max(interface_.Re(), residualRe_));
 
-    const volScalarField Sr
-    (
-        sqr(interface_.dispersed().d())
-       /(Re*interface_.continuous().fluidThermo().nu())
-       *mag(fvc::grad(interface_.continuous().U()))
-    );
+    const volScalarField Sr(sqr(interface_.dispersed().d())
+                            / (Re * interface_.continuous().fluidThermo().nu())
+                            * mag(fvc::grad(interface_.continuous().U())));
 
-    const volScalarField ClLowSqr
-    (
-        sqr(6*2.255)*sqr(Sr)
-       /(pow4(constant::mathematical::pi)*Re*pow3(Sr + 0.2*Re))
-    );
+    const volScalarField ClLowSqr(
+        sqr(6 * 2.255) * sqr(Sr)
+        / (pow4(constant::mathematical::pi) * Re * pow3(Sr + 0.2 * Re)));
 
-    const volScalarField ClHighSqr(sqr(0.5*(Re + 16)/(Re + 29)));
+    const volScalarField ClHighSqr(sqr(0.5 * (Re + 16) / (Re + 29)));
 
     return sqrt(ClLowSqr + ClHighSqr);
 }

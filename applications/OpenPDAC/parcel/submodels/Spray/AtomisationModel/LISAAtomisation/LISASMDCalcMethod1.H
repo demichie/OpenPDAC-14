@@ -1,12 +1,12 @@
 {
     // calculate the new diameter with a Rosin Rammler distribution
 
-    scalar minValue = min(d, dD/10.0);
+    scalar minValue = min(d, dD / 10.0);
     scalar maxValue = dD;
 
     if (maxValue - minValue < small)
     {
-        minValue = d/10.0;
+        minValue = d / 10.0;
     }
 
     scalar range = maxValue - minValue;
@@ -15,17 +15,17 @@
 
     bool success = false;
 
-    while(!success)
+    while (!success)
     {
 
-        x = minValue + range*rndGen.sample01<scalar>();
+        x = minValue + range * rndGen.sample01<scalar>();
         y = rndGen.sample01<scalar>();
         scalar p = 0.0;
         scalar nExp = 1;
-        scalar xx = pow(x/dD, nExp);
+        scalar xx = pow(x / dD, nExp);
 
-        p = xx*exp(-xx);
-        if (y<p)
+        p = xx * exp(-xx);
+        if (y < p)
         {
             success = true;
         }

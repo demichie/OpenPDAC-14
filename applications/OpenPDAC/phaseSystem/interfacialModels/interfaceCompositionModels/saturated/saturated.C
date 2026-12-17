@@ -32,13 +32,8 @@ namespace Foam
 {
 namespace interfaceCompositionModels
 {
-    defineTypeNameAndDebug(saturated, 0);
-    addToRunTimeSelectionTable
-    (
-        interfaceCompositionModel,
-        saturated,
-        dictionary
-    );
+defineTypeNameAndDebug(saturated, 0);
+addToRunTimeSelectionTable(interfaceCompositionModel, saturated, dictionary);
 }
 }
 
@@ -48,22 +43,17 @@ namespace interfaceCompositionModels
 Foam::tmp<Foam::volScalarField>
 Foam::interfaceCompositionModels::saturated::wRatioByP() const
 {
-    return thermo().Wi(saturatedIndex_)/thermo().W()/thermo().p();
+    return thermo().Wi(saturatedIndex_) / thermo().W() / thermo().p();
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::interfaceCompositionModels::saturated::saturated
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    interfaceCompositionModel(dict, interface),
-    saturatedName_(species()[0]),
-    saturatedIndex_(thermo().species()[saturatedName_]),
-    saturationModel_(saturationPressureModel::New("pSat", dict))
+Foam::interfaceCompositionModels::saturated::saturated(
+    const dictionary& dict, const phaseInterface& interface)
+: interfaceCompositionModel(dict, interface), saturatedName_(species()[0]),
+  saturatedIndex_(thermo().species()[saturatedName_]),
+  saturationModel_(saturationPressureModel::New("pSat", dict))
 {
     if (species().size() != 1)
     {
@@ -76,60 +66,51 @@ Foam::interfaceCompositionModels::saturated::saturated
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::interfaceCompositionModels::saturated::~saturated()
-{}
+Foam::interfaceCompositionModels::saturated::~saturated() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
-void Foam::interfaceCompositionModels::saturated::update
-(
-    const volScalarField& Tf
-)
-{}
+void Foam::interfaceCompositionModels::saturated::update(
+    const volScalarField& Tf)
+{
+}
 
 
-Foam::tmp<Foam::volScalarField> Foam::interfaceCompositionModels::saturated::Yf
-(
-    const word& speciesName,
-    const volScalarField& Tf
-) const
+Foam::tmp<Foam::volScalarField>
+Foam::interfaceCompositionModels::saturated::Yf(const word& speciesName,
+                                                const volScalarField& Tf) const
 {
     if (saturatedName_ == speciesName)
     {
-        return wRatioByP()*saturationModel_->pSat(Tf);
+        return wRatioByP() * saturationModel_->pSat(Tf);
     }
     else
     {
         const label speciesIndex = thermo().species()[speciesName];
 
-        return
-            thermo().Y()[speciesIndex]
-           *(scalar(1) - wRatioByP()*saturationModel_->pSat(Tf))
-           /max(scalar(1) - thermo().Y()[saturatedIndex_], small);
+        return thermo().Y()[speciesIndex]
+             * (scalar(1) - wRatioByP() * saturationModel_->pSat(Tf))
+             / max(scalar(1) - thermo().Y()[saturatedIndex_], small);
     }
 }
 
 
 Foam::tmp<Foam::volScalarField>
-Foam::interfaceCompositionModels::saturated::YfPrime
-(
-    const word& speciesName,
-    const volScalarField& Tf
-) const
+Foam::interfaceCompositionModels::saturated::YfPrime(
+    const word& speciesName, const volScalarField& Tf) const
 {
     if (saturatedName_ == speciesName)
     {
-        return wRatioByP()*saturationModel_->pSatPrime(Tf);
+        return wRatioByP() * saturationModel_->pSatPrime(Tf);
     }
     else
     {
         const label speciesIndex = thermo().species()[speciesName];
 
-        return
-          - thermo().Y()[speciesIndex]
-           *wRatioByP()*saturationModel_->pSatPrime(Tf)
-           /max(scalar(1) - thermo().Y()[saturatedIndex_], small);
+        return -thermo().Y()[speciesIndex] * wRatioByP()
+             * saturationModel_->pSatPrime(Tf)
+             / max(scalar(1) - thermo().Y()[saturatedIndex_], small);
     }
 }
 

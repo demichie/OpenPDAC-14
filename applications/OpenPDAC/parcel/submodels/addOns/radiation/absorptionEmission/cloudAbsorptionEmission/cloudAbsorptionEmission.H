@@ -50,26 +50,23 @@ namespace absorptionEmissionModels
                             Class cloud Declaration
 \*---------------------------------------------------------------------------*/
 
-class cloud
-:
-    public absorptionEmissionModel
+class cloud : public absorptionEmissionModel
 {
     // Private Data
 
-        //- Cloud name(s)
-        const wordList cloudNames_;
+    //- Cloud name(s)
+    const wordList cloudNames_;
 
 
 public:
-
     //- Runtime type information
     TypeName("cloud");
 
 
     // Constructors
 
-        //- Construct from components
-        cloud(const dictionary& dict, const fvMesh& mesh);
+    //- Construct from components
+    cloud(const dictionary& dict, const fvMesh& mesh);
 
 
     //- Destructor
@@ -78,14 +75,14 @@ public:
 
     // Member Functions
 
-        //- Absorption coefficient for dispersed phase
-        virtual tmp<volScalarField> aDisp(const label bandI = 0) const;
+    //- Absorption coefficient for dispersed phase
+    virtual tmp<volScalarField> aDisp(const label bandI = 0) const;
 
-        //- Emission coefficient for dispersed phase
-        virtual tmp<volScalarField> eDisp(const label bandI = 0) const;
+    //- Emission coefficient for dispersed phase
+    virtual tmp<volScalarField> eDisp(const label bandI = 0) const;
 
-        //- Return emission contribution for dispersed phase
-        virtual tmp<volScalarField> EDisp(const label bandI = 0) const;
+    //- Return emission contribution for dispersed phase
+    virtual tmp<volScalarField> EDisp(const label bandI = 0) const;
 };
 
 

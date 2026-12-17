@@ -32,44 +32,30 @@ namespace Foam
 {
 namespace swarmCorrections
 {
-    defineTypeNameAndDebug(TomiyamaSwarm, 0);
-    addToRunTimeSelectionTable
-    (
-        swarmCorrection,
-        TomiyamaSwarm,
-        dictionary
-    );
+defineTypeNameAndDebug(TomiyamaSwarm, 0);
+addToRunTimeSelectionTable(swarmCorrection, TomiyamaSwarm, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::swarmCorrections::TomiyamaSwarm::TomiyamaSwarm
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    swarmCorrection(dict, interface),
-    residualAlpha_
-    (
-        "residualAlpha",
-        dimless,
-        dict.lookupOrDefault<scalar>
-        (
-            "residualAlpha",
-            interface_.dispersed().residualAlpha().value()
-        )
-    ),
-    l_("l", dimless, dict)
-{}
+Foam::swarmCorrections::TomiyamaSwarm::TomiyamaSwarm(
+    const dictionary& dict, const phaseInterface& interface)
+: swarmCorrection(dict, interface),
+  residualAlpha_(
+      "residualAlpha",
+      dimless,
+      dict.lookupOrDefault<scalar>(
+          "residualAlpha", interface_.dispersed().residualAlpha().value())),
+  l_("l", dimless, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::swarmCorrections::TomiyamaSwarm::~TomiyamaSwarm()
-{}
+Foam::swarmCorrections::TomiyamaSwarm::~TomiyamaSwarm() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
@@ -77,7 +63,7 @@ Foam::swarmCorrections::TomiyamaSwarm::~TomiyamaSwarm()
 Foam::tmp<Foam::volScalarField>
 Foam::swarmCorrections::TomiyamaSwarm::Cs() const
 {
-    return pow(max(interface_.continuous(), residualAlpha_), 3 - 2*l_);
+    return pow(max(interface_.continuous(), residualAlpha_), 3 - 2 * l_);
 }
 
 

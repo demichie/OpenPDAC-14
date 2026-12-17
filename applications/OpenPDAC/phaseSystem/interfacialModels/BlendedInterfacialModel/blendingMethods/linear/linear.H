@@ -57,46 +57,36 @@ namespace blendingMethods
                            Class linear Declaration
 \*---------------------------------------------------------------------------*/
 
-class linear
-:
-    public blendingMethod
+class linear : public blendingMethod
 {
     // Private Data
 
-        //- Minimum fraction of phases which can be considered fully continuous
-        Pair<blendingParameter> minFullyContinuousAlpha_;
+    //- Minimum fraction of phases which can be considered fully continuous
+    Pair<blendingParameter> minFullyContinuousAlpha_;
 
-        //- Minimum fraction of phases which can be considered partly continuous
-        Pair<blendingParameter> minPartlyContinuousAlpha_;
+    //- Minimum fraction of phases which can be considered partly continuous
+    Pair<blendingParameter> minPartlyContinuousAlpha_;
 
 
 protected:
-
     // Protected Member Functions
 
-        //- Evaluate the blending function
-        virtual tmp<volScalarField> fContinuous
-        (
-            const UPtrList<const volScalarField>& alphas,
-            const label phaseSet,
-            const label systemSet
-        ) const;
+    //- Evaluate the blending function
+    virtual tmp<volScalarField>
+    fContinuous(const UPtrList<const volScalarField>& alphas,
+                const label phaseSet,
+                const label systemSet) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("linear");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        linear
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    linear(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -105,11 +95,11 @@ public:
 
     // Member Functions
 
-        //- Return whether or not a phase can be considered continuous
-        virtual bool canBeContinuous(const label index) const;
+    //- Return whether or not a phase can be considered continuous
+    virtual bool canBeContinuous(const label index) const;
 
-        //- Return whether or not this interface can segregate
-        virtual bool canSegregate() const;
+    //- Return whether or not this interface can segregate
+    virtual bool canSegregate() const;
 };
 
 

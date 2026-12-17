@@ -44,32 +44,27 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class NoSurfaceReaction
-:
-    public SurfaceReactionModel<CloudType>
+class NoSurfaceReaction : public SurfaceReactionModel<CloudType>
 {
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        NoSurfaceReaction(const dictionary& dict, CloudType& owner);
+    //- Construct from dictionary
+    NoSurfaceReaction(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        NoSurfaceReaction(const NoSurfaceReaction<CloudType>& srm);
+    //- Construct copy
+    NoSurfaceReaction(const NoSurfaceReaction<CloudType>& srm);
 
-        //- Construct and return a clone
-        virtual autoPtr<SurfaceReactionModel<CloudType>> clone() const
-        {
-            return autoPtr<SurfaceReactionModel<CloudType>>
-            (
-                new NoSurfaceReaction<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<SurfaceReactionModel<CloudType>> clone() const
+    {
+        return autoPtr<SurfaceReactionModel<CloudType>>(
+            new NoSurfaceReaction<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -78,33 +73,30 @@ public:
 
     // Member Functions
 
-        //- Update surface reactions
-        virtual scalar calculate
-        (
-            const scalar dt,
-            const label celli,
-            const scalar d,
-            const scalar T,
-            const scalar Tc,
-            const scalar pc,
-            const scalar rhoc,
-            const scalar mass,
-            const scalarField& YGas,
-            const scalarField& YLiquid,
-            const scalarField& YSolid,
-            const scalarField& YMixture,
-            const scalar N,
-            scalarField& dMassGas,
-            scalarField& dMassLiquid,
-            scalarField& dMassSolid,
-            scalarField& dMassSRCarrier
-        ) const;
+    //- Update surface reactions
+    virtual scalar calculate(const scalar dt,
+                             const label celli,
+                             const scalar d,
+                             const scalar T,
+                             const scalar Tc,
+                             const scalar pc,
+                             const scalar rhoc,
+                             const scalar mass,
+                             const scalarField& YGas,
+                             const scalarField& YLiquid,
+                             const scalarField& YSolid,
+                             const scalarField& YMixture,
+                             const scalar N,
+                             scalarField& dMassGas,
+                             scalarField& dMassLiquid,
+                             scalarField& dMassSolid,
+                             scalarField& dMassSRCarrier) const;
 
 
-        // I-O
+    // I-O
 
-            //- Write injection info to stream
-            virtual void info(Ostream& os);
+    //- Write injection info to stream
+    virtual void info(Ostream& os);
 };
 
 
@@ -115,7 +107,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "NoSurfaceReaction.C"
+#include "NoSurfaceReaction.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

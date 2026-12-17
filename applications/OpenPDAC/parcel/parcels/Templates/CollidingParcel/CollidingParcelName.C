@@ -29,9 +29,8 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(CollidingParcelName, 0);
+defineTypeNameAndDebug(CollidingParcelName, 0);
 }
 
 
 // ************************************************************************* //
-

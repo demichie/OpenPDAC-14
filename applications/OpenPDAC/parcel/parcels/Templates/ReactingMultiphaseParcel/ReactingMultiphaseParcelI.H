@@ -28,80 +28,57 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
-inline Foam::ReactingMultiphaseParcel<ParcelType>::constantProperties::
-constantProperties()
-:
-    ParcelType::constantProperties(),
-    TDevol_(this->dict_, 0.0),
-    LDevol_(this->dict_, 0.0),
-    hRetentionCoeff_(this->dict_, 0.0)
-{}
+inline Foam::ReactingMultiphaseParcel<
+    ParcelType>::constantProperties::constantProperties()
+: ParcelType::constantProperties(), TDevol_(this->dict_, 0.0),
+  LDevol_(this->dict_, 0.0), hRetentionCoeff_(this->dict_, 0.0)
+{
+}
 
 
 template<class ParcelType>
 inline Foam::ReactingMultiphaseParcel<ParcelType>::constantProperties::
-constantProperties
-(
-    const constantProperties& cp
-)
-:
-    ParcelType::constantProperties(cp),
-    TDevol_(cp.TDevol_),
-    LDevol_(cp.LDevol_),
-    hRetentionCoeff_(cp.hRetentionCoeff_)
-{}
+    constantProperties(const constantProperties& cp)
+: ParcelType::constantProperties(cp), TDevol_(cp.TDevol_), LDevol_(cp.LDevol_),
+  hRetentionCoeff_(cp.hRetentionCoeff_)
+{
+}
 
 
 template<class ParcelType>
 inline Foam::ReactingMultiphaseParcel<ParcelType>::constantProperties::
-constantProperties
-(
-    const dictionary& parentDict
-)
-:
-    ParcelType::constantProperties(parentDict),
-    TDevol_(this->dict_, "TDevol"),
-    LDevol_(this->dict_, "LDevol"),
-    hRetentionCoeff_(this->dict_, "hRetentionCoeff")
-{}
+    constantProperties(const dictionary& parentDict)
+: ParcelType::constantProperties(parentDict), TDevol_(this->dict_, "TDevol"),
+  LDevol_(this->dict_, "LDevol"),
+  hRetentionCoeff_(this->dict_, "hRetentionCoeff")
+{
+}
 
 
 template<class ParcelType>
-inline Foam::ReactingMultiphaseParcel<ParcelType>::ReactingMultiphaseParcel
-(
+inline Foam::ReactingMultiphaseParcel<ParcelType>::ReactingMultiphaseParcel(
     const polyMesh& mesh,
     const barycentric& coordinates,
     const label celli,
     const label tetFacei,
     const label tetPti,
-    const label facei
-)
-:
-    ParcelType(mesh, coordinates, celli, tetFacei, tetPti, facei),
-    mass0_(0),
-    YGas_(0),
-    YLiquid_(0),
-    YSolid_(0),
-    canReact_(0)
-{}
+    const label facei)
+: ParcelType(mesh, coordinates, celli, tetFacei, tetPti, facei), mass0_(0),
+  YGas_(0), YLiquid_(0), YSolid_(0), canReact_(0)
+{
+}
 
 
 template<class ParcelType>
-inline Foam::ReactingMultiphaseParcel<ParcelType>::ReactingMultiphaseParcel
-(
+inline Foam::ReactingMultiphaseParcel<ParcelType>::ReactingMultiphaseParcel(
     const meshSearch& searchEngine,
     const vector& position,
     const label celli,
-    label& nLocateBoundaryHits
-)
-:
-    ParcelType(searchEngine, position, celli, nLocateBoundaryHits),
-    mass0_(0),
-    YGas_(0),
-    YLiquid_(0),
-    YSolid_(0),
-    canReact_(0)
-{}
+    label& nLocateBoundaryHits)
+: ParcelType(searchEngine, position, celli, nLocateBoundaryHits), mass0_(0),
+  YGas_(0), YLiquid_(0), YSolid_(0), canReact_(0)
+{
+}
 
 
 // * * * * * * * * * constantProperties Member Functions * * * * * * * * * * //
@@ -123,17 +100,15 @@ Foam::ReactingMultiphaseParcel<ParcelType>::constantProperties::LDevol() const
 
 
 template<class ParcelType>
-inline Foam::scalar
-Foam::ReactingMultiphaseParcel<ParcelType>::constantProperties::
-hRetentionCoeff() const
+inline Foam::scalar Foam::ReactingMultiphaseParcel<
+    ParcelType>::constantProperties::hRetentionCoeff() const
 {
     scalar value = hRetentionCoeff_.value();
 
     if ((value < 0) || (value > 1))
     {
-        FatalErrorInFunction
-            << "hRetentionCoeff must be in the range 0 to 1" << nl
-            << exit(FatalError) << endl;
+        FatalErrorInFunction << "hRetentionCoeff must be in the range 0 to 1"
+                             << nl << exit(FatalError) << endl;
     }
 
     return value;
@@ -150,32 +125,31 @@ inline Foam::scalar Foam::ReactingMultiphaseParcel<ParcelType>::mass0() const
 
 
 template<class ParcelType>
-inline const Foam::scalarField& Foam::ReactingMultiphaseParcel<ParcelType>::
-YGas() const
+inline const Foam::scalarField&
+Foam::ReactingMultiphaseParcel<ParcelType>::YGas() const
 {
     return YGas_;
 }
 
 
 template<class ParcelType>
-inline const Foam::scalarField& Foam::ReactingMultiphaseParcel<ParcelType>::
-YLiquid() const
+inline const Foam::scalarField&
+Foam::ReactingMultiphaseParcel<ParcelType>::YLiquid() const
 {
     return YLiquid_;
 }
 
 
 template<class ParcelType>
-inline const Foam::scalarField& Foam::ReactingMultiphaseParcel<ParcelType>::
-YSolid() const
+inline const Foam::scalarField&
+Foam::ReactingMultiphaseParcel<ParcelType>::YSolid() const
 {
     return YSolid_;
 }
 
 
 template<class ParcelType>
-inline Foam::label
-Foam::ReactingMultiphaseParcel<ParcelType>::canReact() const
+inline Foam::label Foam::ReactingMultiphaseParcel<ParcelType>::canReact() const
 {
     return canReact_;
 }

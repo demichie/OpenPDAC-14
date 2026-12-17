@@ -48,33 +48,26 @@ namespace liftModels
                          Class wallDamped Declaration
 \*---------------------------------------------------------------------------*/
 
-class wallDamped
-:
-    public dispersedLiftModel
+class wallDamped : public dispersedLiftModel
 {
     // Private Data
 
-        //- The lift model to damp
-        autoPtr<liftModel> liftModel_;
+    //- The lift model to damp
+    autoPtr<liftModel> liftModel_;
 
-        //- The wall-damping model
-        autoPtr<wallDampingModel> wallDampingModel_;
+    //- The wall-damping model
+    autoPtr<wallDampingModel> wallDampingModel_;
 
 
 public:
-
     //- Runtime type information
     TypeName("wallDamped");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        wallDamped
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    wallDamped(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -83,18 +76,18 @@ public:
 
     // Member Functions
 
-        //- Lift coefficient
-        virtual tmp<volScalarField> Cl() const;
+    //- Lift coefficient
+    virtual tmp<volScalarField> Cl() const;
 
-        //- Return phase-intensive lift force. Note that this is
-        //  signed relative to dispersed-continuous, not phase1-phase2.
-        virtual tmp<volVectorField> Fi() const;
+    //- Return phase-intensive lift force. Note that this is
+    //  signed relative to dispersed-continuous, not phase1-phase2.
+    virtual tmp<volVectorField> Fi() const;
 
-        //- Return lift force
-        virtual tmp<volVectorField> F() const;
+    //- Return lift force
+    virtual tmp<volVectorField> F() const;
 
-        //- Return face lift force
-        virtual tmp<surfaceScalarField> Ff() const;
+    //- Return face lift force
+    virtual tmp<surfaceScalarField> Ff() const;
 };
 
 

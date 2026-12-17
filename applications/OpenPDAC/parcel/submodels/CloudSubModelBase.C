@@ -29,70 +29,48 @@ License
 
 template<class CloudType>
 Foam::CloudSubModelBase<CloudType>::CloudSubModelBase(CloudType& owner)
-:
-    subModelBase(owner.outputProperties()),
-    owner_(owner)
-{}
+: subModelBase(owner.outputProperties()), owner_(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::CloudSubModelBase<CloudType>::CloudSubModelBase
-(
-    CloudType& owner,
-    const dictionary& dict,
-    const word& baseName,
-    const word& modelType
-)
-:
-    subModelBase
-    (
-        owner.outputProperties(),
-        dict,
-        baseName,
-        modelType
-    ),
-    owner_(owner)
-{}
+Foam::CloudSubModelBase<CloudType>::CloudSubModelBase(CloudType& owner,
+                                                      const dictionary& dict,
+                                                      const word& baseName,
+                                                      const word& modelType)
+: subModelBase(owner.outputProperties(), dict, baseName, modelType),
+  owner_(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::CloudSubModelBase<CloudType>::CloudSubModelBase
-(
-    const word& modelName,
-    CloudType& owner,
-    const dictionary& dict,
-    const word& baseName,
-    const word& modelType
-)
-:
-    subModelBase
-    (
-        modelName,
-        owner.outputProperties(),
-        dict,
-        baseName,
-        modelType
-    ),
-    owner_(owner)
-{}
+Foam::CloudSubModelBase<CloudType>::CloudSubModelBase(const word& modelName,
+                                                      CloudType& owner,
+                                                      const dictionary& dict,
+                                                      const word& baseName,
+                                                      const word& modelType)
+: subModelBase(modelName, owner.outputProperties(), dict, baseName, modelType),
+  owner_(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::CloudSubModelBase<CloudType>::CloudSubModelBase
-(
-    const CloudSubModelBase<CloudType>& smb
-)
-:
-    subModelBase(smb),
-    owner_(smb.owner_)
-{}
+Foam::CloudSubModelBase<CloudType>::CloudSubModelBase(
+    const CloudSubModelBase<CloudType>& smb)
+: subModelBase(smb), owner_(smb.owner_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::CloudSubModelBase<CloudType>::~CloudSubModelBase()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -114,9 +92,7 @@ CloudType& Foam::CloudSubModelBase<CloudType>::owner()
 template<class CloudType>
 bool Foam::CloudSubModelBase<CloudType>::writeTime() const
 {
-    return
-        owner_.solution().transient()
-     && owner_.time().writeTime();
+    return owner_.solution().transient() && owner_.time().writeTime();
 }
 
 

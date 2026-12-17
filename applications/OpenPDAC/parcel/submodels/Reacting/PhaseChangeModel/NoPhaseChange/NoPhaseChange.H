@@ -44,32 +44,27 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class NoPhaseChange
-:
-    public PhaseChangeModel<CloudType>
+class NoPhaseChange : public PhaseChangeModel<CloudType>
 {
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        NoPhaseChange(const dictionary&, CloudType&);
+    //- Construct from dictionary
+    NoPhaseChange(const dictionary&, CloudType&);
 
-        //- Construct copy
-        NoPhaseChange(const NoPhaseChange<CloudType>& pcm);
+    //- Construct copy
+    NoPhaseChange(const NoPhaseChange<CloudType>& pcm);
 
-        //- Construct and return a clone
-        virtual autoPtr<PhaseChangeModel<CloudType>> clone() const
-        {
-            return autoPtr<PhaseChangeModel<CloudType>>
-            (
-                new NoPhaseChange<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<PhaseChangeModel<CloudType>> clone() const
+    {
+        return autoPtr<PhaseChangeModel<CloudType>>(
+            new NoPhaseChange<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -78,29 +73,27 @@ public:
 
     // Member Functions
 
-        //- Update model
-        virtual void calculate
-        (
-            const typename CloudType::parcelType& p,
-            const typename CloudType::parcelType::trackingData& td,
-            const scalar dt,
-            const scalar Re,
-            const scalar Pr,
-            const scalar d,
-            const scalar nu,
-            const scalar T,
-            const scalar Ts,
-            const scalar pc,
-            const scalar Tc,
-            const scalarField& X,
-            scalarField& dMassPC
-        ) const;
+    //- Update model
+    virtual void
+    calculate(const typename CloudType::parcelType& p,
+              const typename CloudType::parcelType::trackingData& td,
+              const scalar dt,
+              const scalar Re,
+              const scalar Pr,
+              const scalar d,
+              const scalar nu,
+              const scalar T,
+              const scalar Ts,
+              const scalar pc,
+              const scalar Tc,
+              const scalarField& X,
+              scalarField& dMassPC) const;
 
 
-        // I-O
+    // I-O
 
-            //- Write injection info to stream
-            virtual void info(Ostream& os);
+    //- Write injection info to stream
+    virtual void info(Ostream& os);
 };
 
 
@@ -111,7 +104,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "NoPhaseChange.C"
+#include "NoPhaseChange.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

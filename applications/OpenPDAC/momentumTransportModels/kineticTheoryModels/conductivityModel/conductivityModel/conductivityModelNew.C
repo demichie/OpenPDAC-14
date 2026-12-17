@@ -28,15 +28,12 @@ License
 // * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * * //
 
 Foam::autoPtr<Foam::kineticTheoryModels::conductivityModel>
-Foam::kineticTheoryModels::conductivityModel::New
-(
-    const dictionary& dict
-)
+Foam::kineticTheoryModels::conductivityModel::New(const dictionary& dict)
 {
     const word conductivityModelType(dict.lookup("granularConductivityModel"));
 
-    Info<< indentOrNl << "Selecting " << typeName << ' '
-        << conductivityModelType << endl;
+    Info << indentOrNl << "Selecting " << typeName << ' '
+         << conductivityModelType << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(conductivityModelType);
@@ -45,14 +42,14 @@ Foam::kineticTheoryModels::conductivityModel::New
     {
         FatalIOErrorInFunction(dict)
             << "Unknown granularConductivityModel type "
-            << conductivityModelType << endl << endl
+            << conductivityModelType << endl
+            << endl
             << "Valid granularConductivityModel types are :" << endl
             << dictionaryConstructorTablePtr_->sortedToc()
             << exit(FatalIOError);
     }
 
-    const dictionary& coeffDict =
-        dict.optionalTypeDict(conductivityModelType);
+    const dictionary& coeffDict = dict.optionalTypeDict(conductivityModelType);
 
     printDictionary print(coeffDict);
 

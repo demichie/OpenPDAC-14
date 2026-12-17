@@ -32,23 +32,19 @@ namespace Foam
 {
 namespace diameterModels
 {
-    defineTypeNameAndDebug(fixedInterfacialArea, 0);
-    addToRunTimeSelectionTable(diameterModel, fixedInterfacialArea, dictionary);
+defineTypeNameAndDebug(fixedInterfacialArea, 0);
+addToRunTimeSelectionTable(diameterModel, fixedInterfacialArea, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::diameterModels::fixedInterfacialArea::fixedInterfacialArea
-(
-    const dictionary& diameterProperties,
-    const phaseModel& phase
-)
-:
-    diameterModel(diameterProperties, phase),
-    AvbyAlpha_("AvbyAlpha", inv(dimLength), diameterProperties, -1),
-    AvbyAlphaFieldPtr_()
+Foam::diameterModels::fixedInterfacialArea::fixedInterfacialArea(
+    const dictionary& diameterProperties, const phaseModel& phase)
+: diameterModel(diameterProperties, phase),
+  AvbyAlpha_("AvbyAlpha", inv(dimLength), diameterProperties, -1),
+  AvbyAlphaFieldPtr_()
 {
     read(diameterProperties);
 }
@@ -56,8 +52,7 @@ Foam::diameterModels::fixedInterfacialArea::fixedInterfacialArea
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::diameterModels::fixedInterfacialArea::~fixedInterfacialArea()
-{}
+Foam::diameterModels::fixedInterfacialArea::~fixedInterfacialArea() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -68,15 +63,12 @@ Foam::diameterModels::fixedInterfacialArea::d() const
     if (AvbyAlphaFieldPtr_.valid())
     {
         const volScalarField& AvbyAlpha = AvbyAlphaFieldPtr_;
-        return 6/AvbyAlpha;
+        return 6 / AvbyAlpha;
     }
 
-    return volScalarField::New
-    (
-        IOobject::groupName("d", phase().name()),
-        phase().mesh(),
-        6/AvbyAlpha_
-    );
+    return volScalarField::New(IOobject::groupName("d", phase().name()),
+                               phase().mesh(),
+                               6 / AvbyAlpha_);
 }
 
 
@@ -86,53 +78,35 @@ Foam::diameterModels::fixedInterfacialArea::Av() const
     if (AvbyAlphaFieldPtr_.valid())
     {
         const volScalarField& AvbyAlpha = AvbyAlphaFieldPtr_;
-        return phase()*AvbyAlpha;
+        return phase() * AvbyAlpha;
     }
 
-    return phase()*AvbyAlpha_;
+    return phase() * AvbyAlpha_;
 }
 
 
-bool Foam::diameterModels::fixedInterfacialArea::read
-(
-    const dictionary& diameterProperties
-)
+bool Foam::diameterModels::fixedInterfacialArea::read(
+    const dictionary& diameterProperties)
 {
     AvbyAlpha_.readOrDefault(diameterProperties, -1);
 
     if (AvbyAlpha_.value() < 0 && !AvbyAlphaFieldPtr_.valid())
     {
-        Info<< "fixedInterfacialArea: Uniform AvbyAlpha not provided. "
-            << "Looking up " << IOobject::groupName("AvbyAlpha", phase().name())
-            << endl;
+        Info << "fixedInterfacialArea: Uniform AvbyAlpha not provided. "
+             << "Looking up "
+             << IOobject::groupName("AvbyAlpha", phase().name()) << endl;
 
-        AvbyAlphaFieldPtr_ =
-            new volScalarField
-            (
-                IOobject
-                (
-                    IOobject::groupName
-                    (
-                        "AvbyAlpha",
-                        phase().name()
-                    ),
-                    phase().mesh().time().name(),
-                    phase().mesh(),
-                    IOobject::MUST_READ,
-                    IOobject::AUTO_WRITE
-                ),
-                phase().mesh(),
-                dimensions::area/dimensions::volume
-            );
+        AvbyAlphaFieldPtr_ = new volScalarField(
+            IOobject(IOobject::groupName("AvbyAlpha", phase().name()),
+                     phase().mesh().time().name(),
+                     phase().mesh(),
+                     IOobject::MUST_READ,
+                     IOobject::AUTO_WRITE),
+            phase().mesh(),
+            dimensions::area / dimensions::volume);
 
-        AvbyAlphaFieldPtr_->max
-        (
-            diameterProperties.lookupOrDefault<scalar>
-            (
-                "residualAvbyAlpha",
-                rootSmall
-            )
-        );
+        AvbyAlphaFieldPtr_->max(diameterProperties.lookupOrDefault<scalar>(
+            "residualAvbyAlpha", rootSmall));
     }
 
     return true;

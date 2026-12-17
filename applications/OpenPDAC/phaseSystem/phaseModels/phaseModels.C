@@ -48,211 +48,78 @@ License
 
 namespace Foam
 {
-    typedef
-        PurePhaseModel
-        <
-            ThermalPhaseModel
-            <
-                InertPhaseModel
-                <
-                    MovingPhaseModel
-                    <
-                        ThermoPhaseModel
-                        <
-                            phaseModel,
-                            rhoFluidThermo
-                        >
-                    >
-                >
-            >
-        >
-        purePhaseModel;
+typedef PurePhaseModel<ThermalPhaseModel<InertPhaseModel<
+    MovingPhaseModel<ThermoPhaseModel<phaseModel, rhoFluidThermo>>>>>
+    purePhaseModel;
 
-    addNamedToRunTimeSelectionTable
-    (
-        phaseModel,
-        purePhaseModel,
-        phaseSystem,
-        purePhaseModel
-    );
+addNamedToRunTimeSelectionTable(phaseModel,
+                                purePhaseModel,
+                                phaseSystem,
+                                purePhaseModel);
 
-    typedef
-        PurePhaseModel
-        <
-            SolidThermalPhaseModel
-            <
-                InertPhaseModel
-                <
-                    StationaryPhaseModel
-                    <
-                        SolidThermoPhaseModel
-                        <
-                            phaseModel,
-                            solidThermo
-                        >
-                    >
-                >
-            >
-        >
-        pureStationaryPhaseModel;
+typedef PurePhaseModel<SolidThermalPhaseModel<InertPhaseModel<
+    StationaryPhaseModel<SolidThermoPhaseModel<phaseModel, solidThermo>>>>>
+    pureStationaryPhaseModel;
 
-    addNamedToRunTimeSelectionTable
-    (
-        phaseModel,
-        pureStationaryPhaseModel,
-        phaseSystem,
-        pureStationaryPhaseModel
-    );
+addNamedToRunTimeSelectionTable(phaseModel,
+                                pureStationaryPhaseModel,
+                                phaseSystem,
+                                pureStationaryPhaseModel);
 
-    typedef
-        PurePhaseModel
-        <
-            IsothermalPhaseModel
-            <
-                InertPhaseModel
-                <
-                    MovingPhaseModel
-                    <
-                        ThermoPhaseModel
-                        <
-                            phaseModel,
-                            rhoFluidThermo
-                        >
-                    >
-                >
-            >
-        >
-        pureIsothermalPhaseModel;
+typedef PurePhaseModel<IsothermalPhaseModel<InertPhaseModel<
+    MovingPhaseModel<ThermoPhaseModel<phaseModel, rhoFluidThermo>>>>>
+    pureIsothermalPhaseModel;
 
-    addNamedToRunTimeSelectionTable
-    (
-        phaseModel,
-        pureIsothermalPhaseModel,
-        phaseSystem,
-        pureIsothermalPhaseModel
-    );
+addNamedToRunTimeSelectionTable(phaseModel,
+                                pureIsothermalPhaseModel,
+                                phaseSystem,
+                                pureIsothermalPhaseModel);
 
-    typedef
-        PurePhaseModel
-        <
-            SolidIsothermalPhaseModel
-            <
-                InertPhaseModel
-                <
-                    StationaryPhaseModel
-                    <
-                        SolidThermoPhaseModel
-                        <
-                            phaseModel,
-                            solidThermo
-                        >
-                    >
-                >
-            >
-        >
-        pureStationaryIsothermalPhaseModel;
+typedef PurePhaseModel<SolidIsothermalPhaseModel<InertPhaseModel<
+    StationaryPhaseModel<SolidThermoPhaseModel<phaseModel, solidThermo>>>>>
+    pureStationaryIsothermalPhaseModel;
 
-    addNamedToRunTimeSelectionTable
-    (
-        phaseModel,
-        pureStationaryIsothermalPhaseModel,
-        phaseSystem,
-        pureStationaryIsothermalPhaseModel
-    );
+addNamedToRunTimeSelectionTable(phaseModel,
+                                pureStationaryIsothermalPhaseModel,
+                                phaseSystem,
+                                pureStationaryIsothermalPhaseModel);
 
-    typedef
-        MulticomponentPhaseModel
-        <
-            ThermalPhaseModel
-            <
-                InertPhaseModel
-                <
-                    MovingPhaseModel
-                    <
-                        ThermoPhaseModel
-                        <
-                            phaseModel,
-                            rhoFluidMulticomponentThermo
-                        >
-                    >
-                >
-            >
-        >
-        multicomponentPhaseModel;
+typedef MulticomponentPhaseModel<
+    ThermalPhaseModel<InertPhaseModel<MovingPhaseModel<
+        ThermoPhaseModel<phaseModel, rhoFluidMulticomponentThermo>>>>>
+    multicomponentPhaseModel;
 
-    addNamedToRunTimeSelectionTable
-    (
-        phaseModel,
-        multicomponentPhaseModel,
-        phaseSystem,
-        multicomponentPhaseModel
-    );
+addNamedToRunTimeSelectionTable(phaseModel,
+                                multicomponentPhaseModel,
+                                phaseSystem,
+                                multicomponentPhaseModel);
 
-    // Also add multicomponentPhaseModel with the name multiComponentPhaseModel
-    // for backward-compatibility
-    addNamedToRunTimeSelectionTable
-    (
-        phaseModel,
-        multicomponentPhaseModel,
-        phaseSystem,
-        multiComponentPhaseModel
-    );
+// Also add multicomponentPhaseModel with the name multiComponentPhaseModel
+// for backward-compatibility
+addNamedToRunTimeSelectionTable(phaseModel,
+                                multicomponentPhaseModel,
+                                phaseSystem,
+                                multiComponentPhaseModel);
 
-    typedef
-        MulticomponentPhaseModel
-        <
-            IsothermalThermophysicalTransportPhaseModel
-            <
-                InertPhaseModel
-                <
-                    MovingPhaseModel
-                    <
-                        ThermoPhaseModel
-                        <
-                            phaseModel,
-                            rhoFluidMulticomponentThermo
-                        >
-                    >
-                >
-            >
-        >
-        multicomponentIsothermalPhaseModel;
+typedef MulticomponentPhaseModel<IsothermalThermophysicalTransportPhaseModel<
+    InertPhaseModel<MovingPhaseModel<
+        ThermoPhaseModel<phaseModel, rhoFluidMulticomponentThermo>>>>>
+    multicomponentIsothermalPhaseModel;
 
-    addNamedToRunTimeSelectionTable
-    (
-        phaseModel,
-        multicomponentIsothermalPhaseModel,
-        phaseSystem,
-        multicomponentIsothermalPhaseModel
-    );
+addNamedToRunTimeSelectionTable(phaseModel,
+                                multicomponentIsothermalPhaseModel,
+                                phaseSystem,
+                                multicomponentIsothermalPhaseModel);
 
-    typedef
-        MulticomponentPhaseModel
-        <
-            ThermalPhaseModel
-            <
-                ReactingPhaseModel
-                <
-                    MovingPhaseModel
-                    <
-                        ThermoPhaseModel
-                        <
-                            phaseModel,
-                            rhoFluidMulticomponentThermo
-                        >
-                    >
-                >
-            >
-        >
-        reactingPhaseModel;
+typedef MulticomponentPhaseModel<
+    ThermalPhaseModel<ReactingPhaseModel<MovingPhaseModel<
+        ThermoPhaseModel<phaseModel, rhoFluidMulticomponentThermo>>>>>
+    reactingPhaseModel;
 
-    addNamedToRunTimeSelectionTable
-    (
-        phaseModel,
-        reactingPhaseModel,
-        phaseSystem,
-        reactingPhaseModel
-    );
+addNamedToRunTimeSelectionTable(phaseModel,
+                                reactingPhaseModel,
+                                phaseSystem,
+                                reactingPhaseModel);
 }
 
 // ************************************************************************* //

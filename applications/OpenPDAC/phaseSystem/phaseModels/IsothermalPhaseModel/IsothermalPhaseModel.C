@@ -29,23 +29,22 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
-Foam::IsothermalPhaseModel<BasePhaseModel>::IsothermalPhaseModel
-(
+Foam::IsothermalPhaseModel<BasePhaseModel>::IsothermalPhaseModel(
     const phaseSystem& fluid,
     const word& phaseName,
     const bool referencePhase,
-    const label index
-)
-:
-    BasePhaseModel(fluid, phaseName, referencePhase, index)
-{}
+    const label index)
+: BasePhaseModel(fluid, phaseName, referencePhase, index)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
 Foam::IsothermalPhaseModel<BasePhaseModel>::~IsothermalPhaseModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -57,14 +56,8 @@ void Foam::IsothermalPhaseModel<BasePhaseModel>::correctThermo()
 
     // Correct the thermo for pressure changes
     // ensuring the temperature remains constant
-    tmp<volScalarField> TCopy
-    (
-        volScalarField::New
-        (
-            this->thermo().T().name() + ":Copy",
-            this->thermo().T()
-        )
-    );
+    tmp<volScalarField> TCopy(volScalarField::New(
+        this->thermo().T().name() + ":Copy", this->thermo().T()));
     this->thermo_->he() = this->thermo().he(this->fluidThermo().p(), TCopy);
     this->thermo_->correct();
     this->thermo_->T() = TCopy;

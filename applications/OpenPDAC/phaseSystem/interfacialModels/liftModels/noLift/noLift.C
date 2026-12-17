@@ -32,52 +32,39 @@ namespace Foam
 {
 namespace liftModels
 {
-    defineTypeNameAndDebug(noLift, 0);
-    addToRunTimeSelectionTable(liftModel, noLift, dictionary);
+defineTypeNameAndDebug(noLift, 0);
+addToRunTimeSelectionTable(liftModel, noLift, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::liftModels::noLift::noLift
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    liftModel(dict, interface),
-    interface_(interface)
-{}
+Foam::liftModels::noLift::noLift(const dictionary& dict,
+                                 const phaseInterface& interface)
+: liftModel(dict, interface), interface_(interface)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::liftModels::noLift::~noLift()
-{}
+Foam::liftModels::noLift::~noLift() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::volVectorField> Foam::liftModels::noLift::F() const
 {
-    return volVectorField::New
-    (
-        "F",
-        interface_.mesh(),
-        dimensionedVector(dimF, Zero)
-    );
+    return volVectorField::New(
+        "F", interface_.mesh(), dimensionedVector(dimF, Zero));
 }
 
 
 Foam::tmp<Foam::surfaceScalarField> Foam::liftModels::noLift::Ff() const
 {
-    return surfaceScalarField::New
-    (
-        "Ff",
-        interface_.mesh(),
-        dimensionedScalar(dimF*dimArea, 0)
-    );
+    return surfaceScalarField::New(
+        "Ff", interface_.mesh(), dimensionedScalar(dimF * dimArea, 0));
 }
 
 

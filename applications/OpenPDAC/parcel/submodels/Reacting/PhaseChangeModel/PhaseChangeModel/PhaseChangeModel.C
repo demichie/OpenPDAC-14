@@ -28,25 +28,20 @@ License
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 template<class CloudType>
-const Foam::wordList Foam::PhaseChangeModel<CloudType>::
-enthalpyTransferTypeNames
-(
-    IStringStream
-    (
-        "("
-            "latentHeat "
-            "enthalpyDifference"
-        ")"
-    )()
-);
+const Foam::wordList
+    Foam::PhaseChangeModel<CloudType>::enthalpyTransferTypeNames(
+        IStringStream("("
+                      "latentHeat "
+                      "enthalpyDifference"
+                      ")")());
 
 
 // * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * * //
 
 template<class CloudType>
 typename Foam::PhaseChangeModel<CloudType>::enthalpyTransferType
-Foam::PhaseChangeModel<CloudType>::wordToEnthalpyTransfer(const word& etName)
-const
+Foam::PhaseChangeModel<CloudType>::wordToEnthalpyTransfer(
+    const word& etName) const
 {
     forAll(enthalpyTransferTypeNames, i)
     {
@@ -56,9 +51,9 @@ const
         }
     }
 
-    FatalErrorInFunction
-        << "Unknown enthalpyType " << etName << ". Valid selections are:" << nl
-        << enthalpyTransferTypeNames << exit(FatalError);
+    FatalErrorInFunction << "Unknown enthalpyType " << etName
+                         << ". Valid selections are:" << nl
+                         << enthalpyTransferTypeNames << exit(FatalError);
 
     return enthalpyTransferType(0);
 }
@@ -67,51 +62,40 @@ const
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::PhaseChangeModel<CloudType>::PhaseChangeModel
-(
-    CloudType& owner
-)
-:
-    CloudSubModelBase<CloudType>(owner),
-    enthalpyTransfer_(etLatentHeat),
-    dMass_(0.0)
-{}
+Foam::PhaseChangeModel<CloudType>::PhaseChangeModel(CloudType& owner)
+: CloudSubModelBase<CloudType>(owner), enthalpyTransfer_(etLatentHeat),
+  dMass_(0.0)
+{
+}
 
 
 template<class CloudType>
-Foam::PhaseChangeModel<CloudType>::PhaseChangeModel
-(
-    const PhaseChangeModel<CloudType>& pcm
-)
-:
-    CloudSubModelBase<CloudType>(pcm),
-    enthalpyTransfer_(pcm.enthalpyTransfer_),
-    dMass_(pcm.dMass_)
-{}
+Foam::PhaseChangeModel<CloudType>::PhaseChangeModel(
+    const PhaseChangeModel<CloudType>& pcm)
+: CloudSubModelBase<CloudType>(pcm), enthalpyTransfer_(pcm.enthalpyTransfer_),
+  dMass_(pcm.dMass_)
+{
+}
 
 
 template<class CloudType>
-Foam::PhaseChangeModel<CloudType>::PhaseChangeModel
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& type
-)
-:
-    CloudSubModelBase<CloudType>(owner, dict, typeName, type),
-    enthalpyTransfer_
-    (
-        wordToEnthalpyTransfer(this->typeDict().lookup("enthalpyTransfer"))
-    ),
-    dMass_(0.0)
-{}
+Foam::PhaseChangeModel<CloudType>::PhaseChangeModel(const dictionary& dict,
+                                                    CloudType& owner,
+                                                    const word& type)
+: CloudSubModelBase<CloudType>(owner, dict, typeName, type),
+  enthalpyTransfer_(
+      wordToEnthalpyTransfer(this->typeDict().lookup("enthalpyTransfer"))),
+  dMass_(0.0)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::PhaseChangeModel<CloudType>::~PhaseChangeModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -125,24 +109,18 @@ Foam::PhaseChangeModel<CloudType>::enthalpyTransfer() const
 
 
 template<class CloudType>
-Foam::scalar Foam::PhaseChangeModel<CloudType>::dh
-(
-    const label idc,
-    const label idl,
-    const scalar p,
-    const scalar T
-) const
+Foam::scalar Foam::PhaseChangeModel<CloudType>::dh(const label idc,
+                                                   const label idl,
+                                                   const scalar p,
+                                                   const scalar T) const
 {
     return 0.0;
 }
 
 
 template<class CloudType>
-Foam::scalar Foam::PhaseChangeModel<CloudType>::TMax
-(
-    const scalar p,
-    const scalarField& X
-) const
+Foam::scalar Foam::PhaseChangeModel<CloudType>::TMax(const scalar p,
+                                                     const scalarField& X) const
 {
     return great;
 }
@@ -168,7 +146,7 @@ void Foam::PhaseChangeModel<CloudType>::info(Ostream& os)
     const scalar mass0 = this->template getBaseProperty<scalar>("mass");
     const scalar massTotal = mass0 + returnReduce(dMass_, sumOp<scalar>());
 
-    Info<< "    Mass transfer phase change      = " << massTotal << nl;
+    Info << "    Mass transfer phase change      = " << massTotal << nl;
 
     if (this->writeTime())
     {

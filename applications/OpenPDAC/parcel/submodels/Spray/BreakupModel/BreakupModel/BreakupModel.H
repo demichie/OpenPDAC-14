@@ -50,63 +50,50 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class BreakupModel
-:
-    public CloudSubModelBase<CloudType>
+class BreakupModel : public CloudSubModelBase<CloudType>
 {
 
 protected:
-
     // Protected data
 
-        Switch solveOscillationEq_;
+    Switch solveOscillationEq_;
 
-        scalar y0_;
-        scalar yDot0_;
+    scalar y0_;
+    scalar yDot0_;
 
-        scalar TABComega_;
-        scalar TABCmu_;
-        scalar TABtwoWeCrit_;
+    scalar TABComega_;
+    scalar TABCmu_;
+    scalar TABtwoWeCrit_;
 
 
 public:
-
     //- Runtime type information
     TypeName("breakupModel");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        BreakupModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            CloudType& owner
-        ),
-        (dict, owner)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 BreakupModel,
+                                 dictionary,
+                                 (const dictionary& dict, CloudType& owner),
+                                 (dict, owner));
 
 
     // Constructors
 
-        //- Construct null from owner
-        BreakupModel(CloudType& owner);
+    //- Construct null from owner
+    BreakupModel(CloudType& owner);
 
-        //- Construct from dictionary
-        BreakupModel
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& type,
-            bool solveOscillationEq = false
-        );
+    //- Construct from dictionary
+    BreakupModel(const dictionary& dict,
+                 CloudType& owner,
+                 const word& type,
+                 bool solveOscillationEq = false);
 
-        //- Construct copy
-        BreakupModel(const BreakupModel<CloudType>& bum);
+    //- Construct copy
+    BreakupModel(const BreakupModel<CloudType>& bum);
 
-        //- Construct and return a clone
-        virtual autoPtr<BreakupModel<CloudType>> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<BreakupModel<CloudType>> clone() const = 0;
 
 
     //- Destructor
@@ -114,75 +101,54 @@ public:
 
 
     //- Selector
-    static autoPtr<BreakupModel<CloudType>> New
-    (
-        const dictionary& dict,
-        CloudType& owner
-    );
+    static autoPtr<BreakupModel<CloudType>> New(const dictionary& dict,
+                                                CloudType& owner);
 
 
     // Access
 
-        inline const Switch& solveOscillationEq() const
-        {
-            return solveOscillationEq_;
-        }
+    inline const Switch& solveOscillationEq() const
+    {
+        return solveOscillationEq_;
+    }
 
-        inline const scalar& y0() const
-        {
-            return y0_;
-        }
+    inline const scalar& y0() const { return y0_; }
 
-        inline const scalar& yDot0() const
-        {
-            return yDot0_;
-        }
+    inline const scalar& yDot0() const { return yDot0_; }
 
-        inline const scalar& TABComega() const
-        {
-            return TABComega_;
-        }
+    inline const scalar& TABComega() const { return TABComega_; }
 
-        inline const scalar& TABCmu() const
-        {
-            return TABCmu_;
-        }
+    inline const scalar& TABCmu() const { return TABCmu_; }
 
-        inline const scalar& TABtwoWeCrit() const
-        {
-            return TABtwoWeCrit_;
-        }
+    inline const scalar& TABtwoWeCrit() const { return TABtwoWeCrit_; }
 
 
     // Member Functions
 
-        //- Update the parcel properties and return true if a child parcel
-        //  should be added
-        virtual bool update
-        (
-            const scalar dt,
-            const vector& g,
-            scalar& d,
-            scalar& tc,
-            scalar& ms,
-            scalar& nParticle,
-            scalar& KHindex,
-            scalar& y,
-            scalar& yDot,
-            const scalar d0,
-            const scalar rho,
-            const scalar mu,
-            const scalar sigma,
-            const vector& U,
-            const scalar rhoc,
-            const scalar muc,
-            const vector& Urel,
-            const scalar Urmag,
-            const scalar tMom,
-            const label injectori,
-            scalar& dChild,
-            scalar& massChild
-        ) = 0;
+    //- Update the parcel properties and return true if a child parcel
+    //  should be added
+    virtual bool update(const scalar dt,
+                        const vector& g,
+                        scalar& d,
+                        scalar& tc,
+                        scalar& ms,
+                        scalar& nParticle,
+                        scalar& KHindex,
+                        scalar& y,
+                        scalar& yDot,
+                        const scalar d0,
+                        const scalar rho,
+                        const scalar mu,
+                        const scalar sigma,
+                        const vector& U,
+                        const scalar rhoc,
+                        const scalar muc,
+                        const vector& Urel,
+                        const scalar Urmag,
+                        const scalar tMom,
+                        const label injectori,
+                        scalar& dChild,
+                        scalar& massChild) = 0;
 };
 
 
@@ -195,19 +161,13 @@ public:
 #define makeBreakupModel(CloudType)                                            \
                                                                                \
     typedef Foam::CloudType::sprayCloudType sprayCloudType;                    \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::BreakupModel<sprayCloudType>,                                    \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(Foam::BreakupModel<sprayCloudType>,    \
+                                        0);                                    \
                                                                                \
     namespace Foam                                                             \
     {                                                                          \
-        defineTemplateRunTimeSelectionTable                                    \
-        (                                                                      \
-            BreakupModel<sprayCloudType>,                                      \
-            dictionary                                                         \
-        );                                                                     \
+    defineTemplateRunTimeSelectionTable(BreakupModel<sprayCloudType>,          \
+                                        dictionary);                           \
     }
 
 
@@ -216,15 +176,15 @@ public:
     typedef Foam::CloudType::sprayCloudType sprayCloudType;                    \
     defineNamedTemplateTypeNameAndDebug(Foam::SS<sprayCloudType>, 0);          \
                                                                                \
-    Foam::BreakupModel<sprayCloudType>::                                       \
-        adddictionaryConstructorToTable<Foam::SS<sprayCloudType>>              \
-            add##SS##CloudType##sprayCloudType##ConstructorToTable_;
+    Foam::BreakupModel<sprayCloudType>::adddictionaryConstructorToTable<       \
+        Foam::SS<sprayCloudType>>                                              \
+        add##SS##CloudType##sprayCloudType##ConstructorToTable_;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "BreakupModel.C"
+#include "BreakupModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -28,23 +28,22 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
-Foam::StationaryPhaseModel<BasePhaseModel>::StationaryPhaseModel
-(
+Foam::StationaryPhaseModel<BasePhaseModel>::StationaryPhaseModel(
     const phaseSystem& fluid,
     const word& phaseName,
     const bool referencePhase,
-    const label index
-)
-:
-    BasePhaseModel(fluid, phaseName, referencePhase, index)
-{}
+    const label index)
+: BasePhaseModel(fluid, phaseName, referencePhase, index)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
 Foam::StationaryPhaseModel<BasePhaseModel>::~StationaryPhaseModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -84,21 +83,18 @@ template<class BasePhaseModel>
 Foam::tmp<Foam::volVectorField>
 Foam::StationaryPhaseModel<BasePhaseModel>::U() const
 {
-    FatalErrorInFunction
-        << "Cannot access the velocity of a stationary phase"
-        << abort(FatalError);
+    FatalErrorInFunction << "Cannot access the velocity of a stationary phase"
+                         << abort(FatalError);
 
     return volVectorField::null();
 }
 
 
 template<class BasePhaseModel>
-Foam::volVectorField&
-Foam::StationaryPhaseModel<BasePhaseModel>::URef()
+Foam::volVectorField& Foam::StationaryPhaseModel<BasePhaseModel>::URef()
 {
-    FatalErrorInFunction
-        << "Cannot access the velocity of a stationary phase"
-        << abort(FatalError);
+    FatalErrorInFunction << "Cannot access the velocity of a stationary phase"
+                         << abort(FatalError);
 
     return const_cast<volVectorField&>(volVectorField::null());
 }
@@ -108,9 +104,8 @@ template<class BasePhaseModel>
 const Foam::volVectorField&
 Foam::StationaryPhaseModel<BasePhaseModel>::URef() const
 {
-    FatalErrorInFunction
-        << "Cannot access the velocity of a stationary phase"
-        << abort(FatalError);
+    FatalErrorInFunction << "Cannot access the velocity of a stationary phase"
+                         << abort(FatalError);
 
     return volVectorField::null();
 }
@@ -120,21 +115,18 @@ template<class BasePhaseModel>
 Foam::tmp<Foam::surfaceScalarField>
 Foam::StationaryPhaseModel<BasePhaseModel>::phi() const
 {
-    FatalErrorInFunction
-        << "Cannot access the flux of a stationary phase"
-        << abort(FatalError);
+    FatalErrorInFunction << "Cannot access the flux of a stationary phase"
+                         << abort(FatalError);
 
     return surfaceScalarField::null();
 }
 
 
 template<class BasePhaseModel>
-Foam::surfaceScalarField&
-Foam::StationaryPhaseModel<BasePhaseModel>::phiRef()
+Foam::surfaceScalarField& Foam::StationaryPhaseModel<BasePhaseModel>::phiRef()
 {
-    FatalErrorInFunction
-        << "Cannot access the flux of a stationary phase"
-        << abort(FatalError);
+    FatalErrorInFunction << "Cannot access the flux of a stationary phase"
+                         << abort(FatalError);
 
     return const_cast<surfaceScalarField&>(surfaceScalarField::null());
 }
@@ -144,9 +136,8 @@ template<class BasePhaseModel>
 const Foam::surfaceScalarField&
 Foam::StationaryPhaseModel<BasePhaseModel>::phiRef() const
 {
-    FatalErrorInFunction
-        << "Cannot access the flux of a stationary phase"
-        << abort(FatalError);
+    FatalErrorInFunction << "Cannot access the flux of a stationary phase"
+                         << abort(FatalError);
 
     return surfaceScalarField::null();
 }
@@ -166,8 +157,7 @@ Foam::StationaryPhaseModel<BasePhaseModel>::Uf() const
 
 
 template<class BasePhaseModel>
-Foam::surfaceVectorField&
-Foam::StationaryPhaseModel<BasePhaseModel>::UfRef()
+Foam::surfaceVectorField& Foam::StationaryPhaseModel<BasePhaseModel>::UfRef()
 {
     FatalErrorInFunction
         << "Cannot access the face velocity of a stationary phase"
@@ -193,9 +183,8 @@ template<class BasePhaseModel>
 Foam::tmp<Foam::surfaceScalarField>
 Foam::StationaryPhaseModel<BasePhaseModel>::alphaPhi() const
 {
-    FatalErrorInFunction
-        << "Cannot access the flux of a stationary phase"
-        << abort(FatalError);
+    FatalErrorInFunction << "Cannot access the flux of a stationary phase"
+                         << abort(FatalError);
 
     return surfaceScalarField::null();
 }
@@ -217,9 +206,8 @@ template<class BasePhaseModel>
 const Foam::surfaceScalarField&
 Foam::StationaryPhaseModel<BasePhaseModel>::alphaPhiRef() const
 {
-    FatalErrorInFunction
-        << "Cannot access the flux of a stationary phase"
-        << abort(FatalError);
+    FatalErrorInFunction << "Cannot access the flux of a stationary phase"
+                         << abort(FatalError);
 
     return surfaceScalarField::null();
 }
@@ -229,9 +217,8 @@ template<class BasePhaseModel>
 Foam::tmp<Foam::surfaceScalarField>
 Foam::StationaryPhaseModel<BasePhaseModel>::alphaRhoPhi() const
 {
-    FatalErrorInFunction
-        << "Cannot access the flux of a stationary phase"
-        << abort(FatalError);
+    FatalErrorInFunction << "Cannot access the flux of a stationary phase"
+                         << abort(FatalError);
 
     return surfaceScalarField::null();
 }
@@ -241,9 +228,8 @@ template<class BasePhaseModel>
 Foam::surfaceScalarField&
 Foam::StationaryPhaseModel<BasePhaseModel>::alphaRhoPhiRef()
 {
-    FatalErrorInFunction
-        << "Cannot access the flux of a stationary phase"
-        << abort(FatalError);
+    FatalErrorInFunction << "Cannot access the flux of a stationary phase"
+                         << abort(FatalError);
 
     return const_cast<surfaceScalarField&>(surfaceScalarField::null());
 }
@@ -253,9 +239,8 @@ template<class BasePhaseModel>
 const Foam::surfaceScalarField&
 Foam::StationaryPhaseModel<BasePhaseModel>::alphaRhoPhiRef() const
 {
-    FatalErrorInFunction
-        << "Cannot access the flux of a stationary phase"
-        << abort(FatalError);
+    FatalErrorInFunction << "Cannot access the flux of a stationary phase"
+                         << abort(FatalError);
 
     return surfaceScalarField::null();
 }
@@ -265,9 +250,8 @@ template<class BasePhaseModel>
 Foam::tmp<Foam::fvVectorMatrix>
 Foam::StationaryPhaseModel<BasePhaseModel>::UgradU() const
 {
-    FatalErrorInFunction
-        << "Cannot calculate UgradU of a stationary phase"
-        << abort(FatalError);
+    FatalErrorInFunction << "Cannot calculate UgradU of a stationary phase"
+                         << abort(FatalError);
 
     return tmp<fvVectorMatrix>(nullptr);
 }
@@ -277,9 +261,8 @@ template<class BasePhaseModel>
 Foam::tmp<Foam::fvVectorMatrix>
 Foam::StationaryPhaseModel<BasePhaseModel>::DUDt() const
 {
-    FatalErrorInFunction
-        << "Cannot calculate DUDt of a stationary phase"
-        << abort(FatalError);
+    FatalErrorInFunction << "Cannot calculate DUDt of a stationary phase"
+                         << abort(FatalError);
 
     return tmp<fvVectorMatrix>(nullptr);
 }
@@ -323,10 +306,7 @@ Foam::StationaryPhaseModel<BasePhaseModel>::divU() const
 
 
 template<class BasePhaseModel>
-void Foam::StationaryPhaseModel<BasePhaseModel>::divU
-(
-    tmp<volScalarField> divU
-)
+void Foam::StationaryPhaseModel<BasePhaseModel>::divU(tmp<volScalarField> divU)
 {
     FatalErrorInFunction
         << "Cannot set the dilatation rate of a stationary phase"
@@ -338,12 +318,9 @@ template<class BasePhaseModel>
 Foam::tmp<Foam::volScalarField>
 Foam::StationaryPhaseModel<BasePhaseModel>::k() const
 {
-    return volScalarField::New
-    (
-        IOobject::groupName("k", this->name()),
-        this->mesh(),
-        dimensionedScalar(sqr(dimVelocity), 0)
-    );
+    return volScalarField::New(IOobject::groupName("k", this->name()),
+                               this->mesh(),
+                               dimensionedScalar(sqr(dimVelocity), 0));
 }
 
 
@@ -351,9 +328,8 @@ template<class BasePhaseModel>
 Foam::tmp<Foam::surfaceScalarField>
 Foam::StationaryPhaseModel<BasePhaseModel>::pPrimef() const
 {
-    FatalErrorInFunction
-        << "Cannot access the pPrime of a stationary phase"
-        << abort(FatalError);
+    FatalErrorInFunction << "Cannot access the pPrime of a stationary phase"
+                         << abort(FatalError);
 
     return surfaceScalarField::null();
 }

@@ -78,63 +78,57 @@ namespace RASModels
 \*---------------------------------------------------------------------------*/
 
 class phasePressureModel
-:
-    public eddyViscosity<RASModel<phaseCompressible::momentumTransportModel>>
+: public eddyViscosity<RASModel<phaseCompressible::momentumTransportModel>>
 {
     // Private Data
 
-        const phaseModel& phase_;
+    const phaseModel& phase_;
 
-        //- Name of the continuous phase. Required for multi-solid cases.
-        word continuousPhaseName_;
+    //- Name of the continuous phase. Required for multi-solid cases.
+    word continuousPhaseName_;
 
-        // Phase pressure coefficients
+    // Phase pressure coefficients
 
-            //- Pre-exponential factor
-            scalar preAlphaExp_;
+    //- Pre-exponential factor
+    scalar preAlphaExp_;
 
-            //- Maximum limit of the exponential
-            scalar expMax_;
+    //- Maximum limit of the exponential
+    scalar expMax_;
 
-            //- g0
-            dimensionedScalar g0_;
+    //- g0
+    dimensionedScalar g0_;
 
 
     // Private Member Functions
 
-        void correctNut()
-        {}
+    void correctNut() {}
 
-        //- Return the continuous phase
-        const phaseModel& continuousPhase() const;
+    //- Return the continuous phase
+    const phaseModel& continuousPhase() const;
 
-        //- Return the phase-pressure'
-        //  (derivative of phase-pressure w.r.t. phase-fraction)
-        tmp<volScalarField> pPrime() const;
+    //- Return the phase-pressure'
+    //  (derivative of phase-pressure w.r.t. phase-fraction)
+    tmp<volScalarField> pPrime() const;
 
 
 public:
-
     //- Runtime type information
     TypeName("phasePressure");
 
 
     // Constructors
 
-        //- Construct from components
-        phasePressureModel
-        (
-            const volScalarField& alpha,
-            const volScalarField& rho,
-            const volVectorField& U,
-            const surfaceScalarField& alphaRhoPhi,
-            const surfaceScalarField& phi,
-            const viscosity& viscosity,
-            const word& type = typeName
-        );
+    //- Construct from components
+    phasePressureModel(const volScalarField& alpha,
+                       const volScalarField& rho,
+                       const volVectorField& U,
+                       const surfaceScalarField& alphaRhoPhi,
+                       const surfaceScalarField& phi,
+                       const viscosity& viscosity,
+                       const word& type = typeName);
 
-        //- Disallow default bitwise copy construction
-        phasePressureModel(const phasePressureModel&) = delete;
+    //- Disallow default bitwise copy construction
+    phasePressureModel(const phasePressureModel&) = delete;
 
 
     //- Destructor
@@ -143,51 +137,48 @@ public:
 
     // Member Functions
 
-        //- Re-read model coefficients if they have changed
-        virtual bool read();
+    //- Re-read model coefficients if they have changed
+    virtual bool read();
 
-        //- Return the effective viscosity
-        virtual tmp<volScalarField> nuEff() const
-        {
-            return this->nut();
-        }
+    //- Return the effective viscosity
+    virtual tmp<volScalarField> nuEff() const { return this->nut(); }
 
-        //- Return the effective viscosity on patch
-        virtual tmp<scalarField> nuEff(const label patchi) const
-        {
-            return this->nut(patchi);
-        }
+    //- Return the effective viscosity on patch
+    virtual tmp<scalarField> nuEff(const label patchi) const
+    {
+        return this->nut(patchi);
+    }
 
-        //- Return the turbulence kinetic energy
-        virtual tmp<volScalarField> k() const;
+    //- Return the turbulence kinetic energy
+    virtual tmp<volScalarField> k() const;
 
-        //- Return the turbulence kinetic energy dissipation rate
-        virtual tmp<volScalarField> epsilon() const;
+    //- Return the turbulence kinetic energy dissipation rate
+    virtual tmp<volScalarField> epsilon() const;
 
-        //- Return the turbulence specific dissipation rate
-        virtual tmp<volScalarField> omega() const;
+    //- Return the turbulence specific dissipation rate
+    virtual tmp<volScalarField> omega() const;
 
-        //- Return the stress tensor (0) [m^2/s^2]
-        virtual tmp<volSymmTensorField> R() const;
+    //- Return the stress tensor (0) [m^2/s^2]
+    virtual tmp<volSymmTensorField> R() const;
 
-        //- Return the face-phase-pressure'
-        //  (derivative of phase-pressure w.r.t. phase-fraction)
-        virtual tmp<surfaceScalarField> pPrimef() const;
+    //- Return the face-phase-pressure'
+    //  (derivative of phase-pressure w.r.t. phase-fraction)
+    virtual tmp<surfaceScalarField> pPrimef() const;
 
-        //- Return the effective stress
-        virtual tmp<surfaceVectorField> devTau() const;
+    //- Return the effective stress
+    virtual tmp<surfaceVectorField> devTau() const;
 
-        //- Return the source term for the momentum equation
-        virtual tmp<fvVectorMatrix> divDevTau(volVectorField& U) const;
+    //- Return the source term for the momentum equation
+    virtual tmp<fvVectorMatrix> divDevTau(volVectorField& U) const;
 
-        //- Correct the model
-        virtual void correct();
+    //- Correct the model
+    virtual void correct();
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const phasePressureModel&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const phasePressureModel&) = delete;
 };
 
 

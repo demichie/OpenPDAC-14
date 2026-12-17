@@ -28,45 +28,35 @@ License
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class Type>
-inline Type Foam::integrationScheme::explicitDelta
-(
-    const Type& phi,
-    const scalar dtEff,
-    const Type& Alpha,
-    const scalar Beta
-)
+inline Type Foam::integrationScheme::explicitDelta(const Type& phi,
+                                                   const scalar dtEff,
+                                                   const Type& Alpha,
+                                                   const scalar Beta)
 {
-    return (Alpha - Beta*phi)*dtEff;
+    return (Alpha - Beta * phi) * dtEff;
 }
 
 
 template<class Type>
-inline Type Foam::integrationScheme::delta
-(
-    const Type& phi,
-    const scalar dt,
-    const Type& Alpha,
-    const scalar Beta
-) const
+inline Type Foam::integrationScheme::delta(const Type& phi,
+                                           const scalar dt,
+                                           const Type& Alpha,
+                                           const scalar Beta) const
 {
     return explicitDelta(phi, dtEff(dt, Beta), Alpha, Beta);
 }
 
 
 template<class Type>
-inline Type Foam::integrationScheme::partialDelta
-(
-    const Type& phi,
-    const scalar dt,
-    const Type& Alpha,
-    const scalar Beta,
-    const Type& alphai,
-    const scalar betai
-) const
+inline Type Foam::integrationScheme::partialDelta(const Type& phi,
+                                                  const scalar dt,
+                                                  const Type& Alpha,
+                                                  const scalar Beta,
+                                                  const Type& alphai,
+                                                  const scalar betai) const
 {
-    return
-        explicitDelta(phi, dt, alphai, betai)
-      - explicitDelta(phi, sumDtEff(dt, Beta), Alpha, Beta)*betai;
+    return explicitDelta(phi, dt, alphai, betai)
+         - explicitDelta(phi, sumDtEff(dt, Beta), Alpha, Beta) * betai;
 }
 
 

@@ -63,46 +63,40 @@ namespace PackingModels
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class Explicit
-:
-    public PackingModel<CloudType>
+class Explicit : public PackingModel<CloudType>
 {
     // Private Data
 
-        //- Volume fraction average
-        const AveragingMethod<scalar>* volumeAverage_;
+    //- Volume fraction average
+    const AveragingMethod<scalar>* volumeAverage_;
 
-        //- Velocity average
-        const AveragingMethod<vector>* uAverage_;
+    //- Velocity average
+    const AveragingMethod<vector>* uAverage_;
 
-        //- Stress average field
-        autoPtr<AveragingMethod<scalar>> stressAverage_;
+    //- Stress average field
+    autoPtr<AveragingMethod<scalar>> stressAverage_;
 
-        //- Correction limiter
-        autoPtr<CorrectionLimitingMethod> correctionLimiting_;
+    //- Correction limiter
+    autoPtr<CorrectionLimitingMethod> correctionLimiting_;
 
 
 public:
-
     //- Runtime type information
     TypeName("explicit");
 
     // Constructors
 
-        //- Construct from components
-        Explicit(const dictionary& dict, CloudType& owner);
+    //- Construct from components
+    Explicit(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        Explicit(const Explicit<CloudType>& cm);
+    //- Construct copy
+    Explicit(const Explicit<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<PackingModel<CloudType>> clone() const
-        {
-            return autoPtr<PackingModel<CloudType>>
-            (
-                new Explicit<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<PackingModel<CloudType>> clone() const
+    {
+        return autoPtr<PackingModel<CloudType>>(new Explicit<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -111,15 +105,12 @@ public:
 
     // Member Functions
 
-        //- Calculate the inter particles stresses
-        virtual void cacheFields(const bool store);
+    //- Calculate the inter particles stresses
+    virtual void cacheFields(const bool store);
 
-        //- Calculate the velocity correction
-        virtual vector velocityCorrection
-        (
-            typename CloudType::parcelType& p,
-            const scalar deltaT
-        ) const;
+    //- Calculate the velocity correction
+    virtual vector velocityCorrection(typename CloudType::parcelType& p,
+                                      const scalar deltaT) const;
 };
 
 
@@ -131,7 +122,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "Explicit.C"
+#include "Explicit.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

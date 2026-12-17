@@ -34,35 +34,28 @@ License
 
 namespace Foam
 {
-    namespace fv
-    {
-        defineTypeNameAndDebug(phaseTurbulenceStabilisation, 0);
+namespace fv
+{
+defineTypeNameAndDebug(phaseTurbulenceStabilisation, 0);
 
-        addToRunTimeSelectionTable
-        (
-            fvModel,
-            phaseTurbulenceStabilisation,
-            dictionary
-        );
-    }
+addToRunTimeSelectionTable(fvModel, phaseTurbulenceStabilisation, dictionary);
+}
 }
 
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
-void Foam::fv::phaseTurbulenceStabilisation::addAlphaRhoSup
-(
+void Foam::fv::phaseTurbulenceStabilisation::addAlphaRhoSup(
     const volScalarField& alpha,
     const volScalarField& rho,
     const volScalarField& field,
     fvMatrix<scalar>& eqn,
-    tmp<volScalarField>
-    (phaseCompressible::momentumTransportModel::*psi)() const
-) const
+    tmp<volScalarField> (phaseCompressible::momentumTransportModel::*psi)()
+        const) const
 {
     if (debug)
     {
-        Info<< type() << ": applying source to " << eqn.psi().name() << endl;
+        Info << type() << ": applying source to " << eqn.psi().name() << endl;
     }
 
     const fvMesh& mesh = this->mesh();
@@ -70,87 +63,55 @@ void Foam::fv::phaseTurbulenceStabilisation::addAlphaRhoSup
     const phaseSystem::phaseModelPartialList& movingPhases =
         phase_.fluid().movingPhases();
 
-    volScalarField::Internal transferRate
-    (
-        volScalarField::Internal::New
-        (
-            "transferRate",
-            mesh,
-            dimensionedScalar(dimless/dimTime, 0)
-        )
-    );
-    volScalarField::Internal psiTransferRate
-    (
-        volScalarField::Internal::New
-        (
-            "psiTransferRate",
-            mesh,
-            dimensionedScalar((turbulence_.*psi)()().dimensions()/dimTime, 0)
-        )
-    );
+    volScalarField::Internal transferRate(volScalarField::Internal::New(
+        "transferRate", mesh, dimensionedScalar(dimless / dimTime, 0)));
+    volScalarField::Internal psiTransferRate(volScalarField::Internal::New(
+        "psiTransferRate",
+        mesh,
+        dimensionedScalar((turbulence_.*psi)()().dimensions() / dimTime, 0)));
 
     forAll(movingPhases, phasei)
     {
         if (movingPhases[phasei] != phase_)
         {
             const phaseCompressible::momentumTransportModel& turbulence =
-                mesh.lookupType<phaseCompressible::momentumTransportModel>
-                (
-                    phaseName_
-                );
+                mesh.lookupType<phaseCompressible::momentumTransportModel>(
+                    phaseName_);
 
             if (notNull(turbulence))
             {
-                const volScalarField::Internal phaseTransferRate
-                (
+                const volScalarField::Internal phaseTransferRate(
                     movingPhases[phasei]
-                   *min
-                    (
-                        turbulence.epsilon()/turbulence.k(),
-                        1.0/phase_.time().deltaT()
-                    )
-                );
+                    * min(turbulence.epsilon() / turbulence.k(),
+                          1.0 / phase_.time().deltaT()));
 
                 transferRate += phaseTransferRate;
-                psiTransferRate += phaseTransferRate*(turbulence.*psi)()();
+                psiTransferRate += phaseTransferRate * (turbulence.*psi)()();
             }
         }
     }
 
-    const volScalarField::Internal transferCoeff
-    (
-        max(alphaInversion_ - alpha(), scalar(0))*rho()
-    );
+    const volScalarField::Internal transferCoeff(
+        max(alphaInversion_ - alpha(), scalar(0)) * rho());
 
-    eqn += transferCoeff*psiTransferRate;
-    eqn -= fvm::Sp(transferCoeff*transferRate, eqn.psi());
+    eqn += transferCoeff * psiTransferRate;
+    eqn -= fvm::Sp(transferCoeff * transferRate, eqn.psi());
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::fv::phaseTurbulenceStabilisation::phaseTurbulenceStabilisation
-(
+Foam::fv::phaseTurbulenceStabilisation::phaseTurbulenceStabilisation(
     const word& sourceName,
     const word& modelType,
     const fvMesh& mesh,
-    const dictionary& dict
-)
-:
-    fvModel(sourceName, modelType, mesh, dict),
-    phaseName_(dict.lookup("phase")),
-    alphaInversion_("alphaInversion", dimless, dict),
-    phase_
-    (
-        mesh.lookupObject<phaseModel>(IOobject::groupName("alpha", phaseName_))
-    ),
-    turbulence_
-    (
-        mesh.lookupType<phaseCompressible::momentumTransportModel>
-        (
-            phaseName_
-        )
-    )
+    const dictionary& dict)
+: fvModel(sourceName, modelType, mesh, dict), phaseName_(dict.lookup("phase")),
+  alphaInversion_("alphaInversion", dimless, dict),
+  phase_(
+      mesh.lookupObject<phaseModel>(IOobject::groupName("alpha", phaseName_))),
+  turbulence_(
+      mesh.lookupType<phaseCompressible::momentumTransportModel>(phaseName_))
 {
     const word kName(IOobject::groupName("k", phaseName_));
     const word epsilonName(IOobject::groupName("epsilon", phaseName_));
@@ -181,78 +142,59 @@ Foam::wordList Foam::fv::phaseTurbulenceStabilisation::addSupFields() const
 }
 
 
-void Foam::fv::phaseTurbulenceStabilisation::addSup
-(
-    const volScalarField& alpha,
-    const volScalarField& rho,
-    const volScalarField& field,
-    fvMatrix<scalar>& eqn
-) const
+void Foam::fv::phaseTurbulenceStabilisation::addSup(const volScalarField& alpha,
+                                                    const volScalarField& rho,
+                                                    const volScalarField& field,
+                                                    fvMatrix<scalar>& eqn) const
 {
     if (field.name() == IOobject::groupName("k", phaseName_))
     {
-        addAlphaRhoSup
-        (
-            alpha,
-            rho,
-            field,
-            eqn,
-            &phaseCompressible::momentumTransportModel::k
-        );
+        addAlphaRhoSup(alpha,
+                       rho,
+                       field,
+                       eqn,
+                       &phaseCompressible::momentumTransportModel::k);
     }
     else if (field.name() == IOobject::groupName("epsilon", phaseName_))
     {
-        addAlphaRhoSup
-        (
-            alpha,
-            rho,
-            field,
-            eqn,
-            &phaseCompressible::momentumTransportModel::epsilon
-        );
+        addAlphaRhoSup(alpha,
+                       rho,
+                       field,
+                       eqn,
+                       &phaseCompressible::momentumTransportModel::epsilon);
     }
     else if (field.name() == IOobject::groupName("omega", phaseName_))
     {
-        addAlphaRhoSup
-        (
-            alpha,
-            rho,
-            field,
-            eqn,
-            &phaseCompressible::momentumTransportModel::omega
-        );
+        addAlphaRhoSup(alpha,
+                       rho,
+                       field,
+                       eqn,
+                       &phaseCompressible::momentumTransportModel::omega);
     }
     else
     {
-        FatalErrorInFunction
-            << "Support for field " << field.name() << " is not implemented"
-            << exit(FatalError);
+        FatalErrorInFunction << "Support for field " << field.name()
+                             << " is not implemented" << exit(FatalError);
     }
 }
 
 
-void Foam::fv::phaseTurbulenceStabilisation::topoChange
-(
-    const polyTopoChangeMap&
-)
-{}
-
-
-void Foam::fv::phaseTurbulenceStabilisation::mapMesh(const polyMeshMap& map)
-{}
-
-
-void Foam::fv::phaseTurbulenceStabilisation::distribute
-(
-    const polyDistributionMap&
-)
-{}
-
-
-bool Foam::fv::phaseTurbulenceStabilisation::movePoints()
+void Foam::fv::phaseTurbulenceStabilisation::topoChange(
+    const polyTopoChangeMap&)
 {
-    return true;
 }
+
+
+void Foam::fv::phaseTurbulenceStabilisation::mapMesh(const polyMeshMap& map) {}
+
+
+void Foam::fv::phaseTurbulenceStabilisation::distribute(
+    const polyDistributionMap&)
+{
+}
+
+
+bool Foam::fv::phaseTurbulenceStabilisation::movePoints() { return true; }
 
 
 // ************************************************************************* //

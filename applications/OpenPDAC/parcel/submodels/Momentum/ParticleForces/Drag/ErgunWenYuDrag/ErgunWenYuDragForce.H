@@ -52,37 +52,29 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class ErgunWenYuDragForce
-:
-    public WenYuDragForce<CloudType>
+class ErgunWenYuDragForce : public WenYuDragForce<CloudType>
 {
 public:
-
     //- Runtime type information
     TypeName("ErgunWenYuDrag");
 
 
     // Constructors
 
-        //- Construct from mesh
-        ErgunWenYuDragForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict
-        );
+    //- Construct from mesh
+    ErgunWenYuDragForce(CloudType& owner,
+                        const fvMesh& mesh,
+                        const dictionary& dict);
 
-        //- Construct copy
-        ErgunWenYuDragForce(const ErgunWenYuDragForce<CloudType>& df);
+    //- Construct copy
+    ErgunWenYuDragForce(const ErgunWenYuDragForce<CloudType>& df);
 
-        //- Construct and return a clone
-        virtual autoPtr<ParticleForce<CloudType>> clone() const
-        {
-            return autoPtr<ParticleForce<CloudType>>
-            (
-                new ErgunWenYuDragForce<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<ParticleForce<CloudType>> clone() const
+    {
+        return autoPtr<ParticleForce<CloudType>>(
+            new ErgunWenYuDragForce<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -91,18 +83,16 @@ public:
 
     // Member Functions
 
-        // Evaluation
+    // Evaluation
 
-            //- Calculate the coupled force
-            virtual forceSuSp calcCoupled
-            (
-                const typename CloudType::parcelType& p,
+    //- Calculate the coupled force
+    virtual forceSuSp
+    calcCoupled(const typename CloudType::parcelType& p,
                 const typename CloudType::parcelType::trackingData& td,
                 const scalar dt,
                 const scalar mass,
                 const scalar Re,
-                const scalar muc
-            ) const;
+                const scalar muc) const;
 };
 
 
@@ -113,7 +103,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ErgunWenYuDragForce.C"
+#include "ErgunWenYuDragForce.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

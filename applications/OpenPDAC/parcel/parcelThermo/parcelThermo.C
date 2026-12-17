@@ -28,53 +28,45 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::parcelThermo::parcelThermo(const fluidThermo& carrierThermo)
-:
-    liquids_(nullptr),
-    solids_(nullptr)
+: liquids_(nullptr), solids_(nullptr)
 {
-    Info<< "Creating component thermo properties:" << endl;
+    Info << "Creating component thermo properties:" << endl;
 
     if (carrierThermo.properties().found("liquids"))
     {
-        liquids_ = liquidMixtureProperties::New
-        (
-            carrierThermo.properties().subDict("liquids")
-        );
-        Info<< "    liquids - " << liquids_->components().size()
-            << " components" << endl;
+        liquids_ = liquidMixtureProperties::New(
+            carrierThermo.properties().subDict("liquids"));
+        Info << "    liquids - " << liquids_->components().size()
+             << " components" << endl;
     }
     else
     {
-        Info<< "    no liquid components" << endl;
+        Info << "    no liquid components" << endl;
     }
 
     if (carrierThermo.properties().found("solids"))
     {
-        solids_ = solidMixtureProperties::New
-        (
-            carrierThermo.properties().subDict("solids")
-        );
-        Info<< "    solids - " << solids_->components().size()
-            << " components" << endl;
+        solids_ = solidMixtureProperties::New(
+            carrierThermo.properties().subDict("solids"));
+        Info << "    solids - " << solids_->components().size() << " components"
+             << endl;
     }
     else
     {
-        Info<< "    no solid components" << endl;
+        Info << "    no solid components" << endl;
     }
 }
 
 
 Foam::parcelThermo::parcelThermo(const parcelThermo& pThermo)
-:
-    liquids_(pThermo.liquids_, false),
-    solids_(pThermo.solids_, false)
-{}
+: liquids_(pThermo.liquids_, false), solids_(pThermo.solids_, false)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::parcelThermo::~parcelThermo()
-{}
+Foam::parcelThermo::~parcelThermo() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -83,9 +75,8 @@ const Foam::liquidMixtureProperties& Foam::parcelThermo::liquids() const
 {
     if (!liquids_.valid())
     {
-        FatalErrorInFunction
-            << "liquids requested, but object is not allocated"
-            << abort(FatalError);
+        FatalErrorInFunction << "liquids requested, but object is not allocated"
+                             << abort(FatalError);
     }
 
     return liquids_();
@@ -96,20 +87,16 @@ const Foam::solidMixtureProperties& Foam::parcelThermo::solids() const
 {
     if (!solids_.valid())
     {
-        FatalErrorInFunction
-            << "solids requested, but object is not allocated"
-            << abort(FatalError);
+        FatalErrorInFunction << "solids requested, but object is not allocated"
+                             << abort(FatalError);
     }
 
     return solids_();
 }
 
 
-Foam::label Foam::parcelThermo::liquidId
-(
-    const word& cmptName,
-    bool allowNotfound
-) const
+Foam::label Foam::parcelThermo::liquidId(const word& cmptName,
+                                         bool allowNotfound) const
 {
     forAll(liquids().components(), i)
     {
@@ -121,20 +108,17 @@ Foam::label Foam::parcelThermo::liquidId
 
     if (!allowNotfound)
     {
-        FatalErrorInFunction
-            << "Unknown liquid component " << cmptName << ". Valid liquids are:"
-            << nl << liquids_->components() << exit(FatalError);
+        FatalErrorInFunction << "Unknown liquid component " << cmptName
+                             << ". Valid liquids are:" << nl
+                             << liquids_->components() << exit(FatalError);
     }
 
     return -1;
 }
 
 
-Foam::label Foam::parcelThermo::solidId
-(
-    const word& cmptName,
-    bool allowNotfound
-) const
+Foam::label Foam::parcelThermo::solidId(const word& cmptName,
+                                        bool allowNotfound) const
 {
     forAll(solids().components(), i)
     {
@@ -146,9 +130,9 @@ Foam::label Foam::parcelThermo::solidId
 
     if (!allowNotfound)
     {
-        FatalErrorInFunction
-            << "Unknown solid component " << cmptName << ". Valid solids are:"
-            << nl << solids_->components() << exit(FatalError);
+        FatalErrorInFunction << "Unknown solid component " << cmptName
+                             << ". Valid solids are:" << nl
+                             << solids_->components() << exit(FatalError);
     }
 
     return -1;

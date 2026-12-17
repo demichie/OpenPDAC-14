@@ -28,41 +28,34 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::NoHeatTransfer<CloudType>::NoHeatTransfer
-(
-    const dictionary&,
-    CloudType& owner
-)
-:
-    HeatTransferModel<CloudType>(owner)
-{}
+Foam::NoHeatTransfer<CloudType>::NoHeatTransfer(const dictionary&,
+                                                CloudType& owner)
+: HeatTransferModel<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::NoHeatTransfer<CloudType>::NoHeatTransfer
-(
-    const NoHeatTransfer<CloudType>& htm
-)
-:
-    HeatTransferModel<CloudType>(htm.owner_)
-{}
+Foam::NoHeatTransfer<CloudType>::NoHeatTransfer(
+    const NoHeatTransfer<CloudType>& htm)
+: HeatTransferModel<CloudType>(htm.owner_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::NoHeatTransfer<CloudType>::~NoHeatTransfer()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::scalar Foam::NoHeatTransfer<CloudType>::Nu
-(
-    const scalar,
-    const scalar
-) const
+Foam::scalar Foam::NoHeatTransfer<CloudType>::Nu(const scalar,
+                                                 const scalar) const
 {
     return 0.0;
 }

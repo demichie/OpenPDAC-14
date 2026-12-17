@@ -57,36 +57,31 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class BlobsSheetAtomisation
-:
-    public AtomisationModel<CloudType>
+class BlobsSheetAtomisation : public AtomisationModel<CloudType>
 {
     scalar B_;
     scalar angle_;
 
 
 public:
-
     //- Runtime type information
     TypeName("blobsSheetAtomisation");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        BlobsSheetAtomisation(const dictionary& dict, CloudType& cloud);
+    //- Construct from dictionary
+    BlobsSheetAtomisation(const dictionary& dict, CloudType& cloud);
 
-        //- Construct copy
-        BlobsSheetAtomisation(const BlobsSheetAtomisation<CloudType>& am);
+    //- Construct copy
+    BlobsSheetAtomisation(const BlobsSheetAtomisation<CloudType>& am);
 
-        //- Construct and return a clone
-        virtual autoPtr<AtomisationModel<CloudType>> clone() const
-        {
-            return autoPtr<AtomisationModel<CloudType>>
-            (
-                new BlobsSheetAtomisation<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<AtomisationModel<CloudType>> clone() const
+    {
+        return autoPtr<AtomisationModel<CloudType>>(
+            new BlobsSheetAtomisation<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -95,30 +90,27 @@ public:
 
     // Member Functions
 
-        //- Initial value of liquidCore
-        virtual scalar initLiquidCore() const;
+    //- Initial value of liquidCore
+    virtual scalar initLiquidCore() const;
 
-        //- Flag to indicate if chi needs to be calculated
-        virtual bool calcChi() const;
+    //- Flag to indicate if chi needs to be calculated
+    virtual bool calcChi() const;
 
-        virtual void update
-        (
-            const scalar dt,
-            scalar& d,
-            scalar& liquidCore,
-            scalar& tc,
-            const scalar rho,
-            const scalar mu,
-            const scalar sigma,
-            const scalar volFlowRate,
-            const scalar rhoAv,
-            const scalar Urel,
-            const vector& pos,
-            const vector& injectionPos,
-            const scalar pAmbient,
-            const scalar chi,
-            randomGenerator& rndGen
-        ) const;
+    virtual void update(const scalar dt,
+                        scalar& d,
+                        scalar& liquidCore,
+                        scalar& tc,
+                        const scalar rho,
+                        const scalar mu,
+                        const scalar sigma,
+                        const scalar volFlowRate,
+                        const scalar rhoAv,
+                        const scalar Urel,
+                        const vector& pos,
+                        const vector& injectionPos,
+                        const scalar pAmbient,
+                        const scalar chi,
+                        randomGenerator& rndGen) const;
 };
 
 
@@ -129,7 +121,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "BlobsSheetAtomisation.C"
+#include "BlobsSheetAtomisation.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

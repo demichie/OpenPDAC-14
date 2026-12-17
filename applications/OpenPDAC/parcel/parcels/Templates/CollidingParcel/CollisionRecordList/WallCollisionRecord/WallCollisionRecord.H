@@ -50,18 +50,12 @@ template<class Type>
 class WallCollisionRecord;
 
 template<class Type>
-inline bool operator==
-(
-    const WallCollisionRecord<Type>&,
-    const WallCollisionRecord<Type>&
-);
+inline bool operator==(const WallCollisionRecord<Type>&,
+                       const WallCollisionRecord<Type>&);
 
 template<class Type>
-inline bool operator!=
-(
-    const WallCollisionRecord<Type>&,
-    const WallCollisionRecord<Type>&
-);
+inline bool operator!=(const WallCollisionRecord<Type>&,
+                       const WallCollisionRecord<Type>&);
 
 template<class Type>
 Istream& operator>>(Istream&, WallCollisionRecord<Type>&);
@@ -79,43 +73,39 @@ class WallCollisionRecord
 {
     // Private Data
 
-        // //- Recording whether or not this record has been accessed
-        bool accessed_;
+    // //- Recording whether or not this record has been accessed
+    bool accessed_;
 
-        //- The position of wall impact relative to the particle centre
-        vector pRel_;
+    //- The position of wall impact relative to the particle centre
+    vector pRel_;
 
-        //- Collision data, stored as if the storing particle was the
-        //  first particle (particle A) in the collision.
-        Type data_;
+    //- Collision data, stored as if the storing particle was the
+    //  first particle (particle A) in the collision.
+    Type data_;
 
 
 public:
-
     // Static Data Members
 
-        //- Tolerance for detecting seriously erroneous wall matches
-        static const scalar errorCosAngle;
+    //- Tolerance for detecting seriously erroneous wall matches
+    static const scalar errorCosAngle;
 
 
     // Constructors
 
-        //- Construct null
-        WallCollisionRecord();
+    //- Construct null
+    WallCollisionRecord();
 
-        //- Construct from components
-        WallCollisionRecord
-        (
-            bool accessed,
-            const vector& pRel,
-            const Type& data = pTraits<Type>::zero
-        );
+    //- Construct from components
+    WallCollisionRecord(bool accessed,
+                        const vector& pRel,
+                        const Type& data = pTraits<Type>::zero);
 
-        //- Construct from Istream
-        WallCollisionRecord(Istream&);
+    //- Construct from Istream
+    WallCollisionRecord(Istream&);
 
-        //- Copy constructor
-        WallCollisionRecord(const WallCollisionRecord&);
+    //- Copy constructor
+    WallCollisionRecord(const WallCollisionRecord&);
 
 
     //- Destructor
@@ -125,68 +115,55 @@ public:
     // Member Functions
 
 
-        // Access
+    // Access
 
-            //- Return the pRel data
-            inline const vector& pRel() const;
+    //- Return the pRel data
+    inline const vector& pRel() const;
 
-            //- Return access to the collision data
-            inline const Type& collisionData() const;
+    //- Return access to the collision data
+    inline const Type& collisionData() const;
 
-            //- Return access to the collision data
-            inline Type& collisionData();
-
-
-        // Check
-
-            inline bool match(const vector& pRel, scalar radius);
-
-            //- Return the accessed status of the record
-            inline bool accessed() const;
+    //- Return access to the collision data
+    inline Type& collisionData();
 
 
-        // Edit
+    // Check
 
-            //- Set the accessed property of the record to accessed
-            inline void setAccessed();
+    inline bool match(const vector& pRel, scalar radius);
 
-            //- Set the accessed property of the record to unaccessed
-            inline void setUnaccessed();
+    //- Return the accessed status of the record
+    inline bool accessed() const;
+
+
+    // Edit
+
+    //- Set the accessed property of the record to accessed
+    inline void setAccessed();
+
+    //- Set the accessed property of the record to unaccessed
+    inline void setUnaccessed();
 
 
     // Member Operators
 
-        void operator=(const WallCollisionRecord&);
+    void operator=(const WallCollisionRecord&);
 
 
     // Friend Operators
 
-        friend bool operator== <Type>
-        (
-            const WallCollisionRecord<Type>&,
-            const WallCollisionRecord<Type>&
-        );
+    friend bool operator== <Type>(const WallCollisionRecord<Type>&,
+                                  const WallCollisionRecord<Type>&);
 
-        friend bool operator!= <Type>
-        (
-            const WallCollisionRecord<Type>&,
-            const WallCollisionRecord<Type>&
-        );
+    friend bool operator!= <Type>(const WallCollisionRecord<Type>&,
+                                  const WallCollisionRecord<Type>&);
 
 
     // IOstream Operators
 
-        friend Istream& operator>> <Type>
-        (
-            Istream&,
-            WallCollisionRecord<Type>&
-        );
+    friend Istream& operator>> <Type>(Istream&, WallCollisionRecord<Type>&);
 
-        friend Ostream& operator<< <Type>
-        (
-            Ostream&,
-            const WallCollisionRecord<Type>&
-        );
+    friend Ostream& operator<< <Type>(Ostream&,
+                                      const WallCollisionRecord<Type>&);
 };
 
 
@@ -201,7 +178,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "WallCollisionRecord.C"
+#include "WallCollisionRecord.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

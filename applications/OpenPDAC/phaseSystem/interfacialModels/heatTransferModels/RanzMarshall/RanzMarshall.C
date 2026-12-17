@@ -32,33 +32,27 @@ namespace Foam
 {
 namespace heatTransferModels
 {
-    defineTypeNameAndDebug(RanzMarshall, 0);
-    addToRunTimeSelectionTable(heatTransferModel, RanzMarshall, dictionary);
+defineTypeNameAndDebug(RanzMarshall, 0);
+addToRunTimeSelectionTable(heatTransferModel, RanzMarshall, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::heatTransferModels::RanzMarshall::RanzMarshall
-(
+Foam::heatTransferModels::RanzMarshall::RanzMarshall(
     const dictionary& dict,
     const phaseInterface& interface,
-    const bool registerObject
-)
-:
-    heatTransferModel(dict, interface, registerObject),
-    interface_
-    (
-        interface.modelCast<heatTransferModel, dispersedPhaseInterface>()
-    )
-{}
+    const bool registerObject)
+: heatTransferModel(dict, interface, registerObject),
+  interface_(interface.modelCast<heatTransferModel, dispersedPhaseInterface>())
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::heatTransferModels::RanzMarshall::~RanzMarshall()
-{}
+Foam::heatTransferModels::RanzMarshall::~RanzMarshall() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -66,14 +60,11 @@ Foam::heatTransferModels::RanzMarshall::~RanzMarshall()
 Foam::tmp<Foam::volScalarField>
 Foam::heatTransferModels::RanzMarshall::K(const scalar residualAlpha) const
 {
-    volScalarField Nu(2 + 0.6*sqrt(interface_.Re())*cbrt(interface_.Pr()));
+    volScalarField Nu(2 + 0.6 * sqrt(interface_.Re()) * cbrt(interface_.Pr()));
 
-    return
-        6
-       *max(interface_.dispersed(), residualAlpha)
-       *interface_.continuous().thermo().kappa()
-       *Nu
-       /sqr(interface_.dispersed().d());
+    return 6 * max(interface_.dispersed(), residualAlpha)
+         * interface_.continuous().thermo().kappa() * Nu
+         / sqr(interface_.dispersed().d());
 }
 
 

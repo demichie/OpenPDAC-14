@@ -61,40 +61,35 @@ namespace DampingModels
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class Relaxation
-:
-    public DampingModel<CloudType>
+class Relaxation : public DampingModel<CloudType>
 {
     // Private Data
 
-        //- Velocity average
-        const AveragingMethod<vector>* uAverage_;
+    //- Velocity average
+    const AveragingMethod<vector>* uAverage_;
 
-        //- Reciprocal of the time scale average
-        autoPtr<AveragingMethod<scalar>> oneByTimeScaleAverage_;
+    //- Reciprocal of the time scale average
+    autoPtr<AveragingMethod<scalar>> oneByTimeScaleAverage_;
 
 
 public:
-
     //- Runtime type information
     TypeName("relaxation");
 
     // Constructors
 
-        //- Construct from components
-        Relaxation(const dictionary& dict, CloudType& owner);
+    //- Construct from components
+    Relaxation(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        Relaxation(const Relaxation<CloudType>& cm);
+    //- Construct copy
+    Relaxation(const Relaxation<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<DampingModel<CloudType>> clone() const
-        {
-            return autoPtr<DampingModel<CloudType>>
-            (
-                new Relaxation<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<DampingModel<CloudType>> clone() const
+    {
+        return autoPtr<DampingModel<CloudType>>(
+            new Relaxation<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -103,15 +98,12 @@ public:
 
     //- Member Functions
 
-        //- Calculate the damping time scales
-        virtual void cacheFields(const bool store);
+    //- Calculate the damping time scales
+    virtual void cacheFields(const bool store);
 
-        //- Calculate the velocity correction
-        virtual vector velocityCorrection
-        (
-            typename CloudType::parcelType& p,
-            const scalar deltaT
-        ) const;
+    //- Calculate the velocity correction
+    virtual vector velocityCorrection(typename CloudType::parcelType& p,
+                                      const scalar deltaT) const;
 };
 
 
@@ -123,7 +115,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "Relaxation.C"
+#include "Relaxation.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -50,42 +50,32 @@ namespace Foam
                     Class segregatedDisplacedSidedPhaseInterface Declaration
 \*---------------------------------------------------------------------------*/
 
-class segregatedDisplacedSidedPhaseInterface
-:
-    public segregatedPhaseInterface,
-    public displacedPhaseInterface,
-    public sidedPhaseInterface
+class segregatedDisplacedSidedPhaseInterface : public segregatedPhaseInterface,
+                                               public displacedPhaseInterface,
+                                               public sidedPhaseInterface
 {
 protected:
-
     // Protected Member Functions
 
-        //- Return true if the phase interfaces are the same
-        virtual bool same(const phaseInterface& interface, bool strict) const;
+    //- Return true if the phase interfaces are the same
+    virtual bool same(const phaseInterface& interface, bool strict) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("segregatedDisplacedSidedPhaseInterface");
 
 
     // Constructors
 
-        //- Construct from phases
-        segregatedDisplacedSidedPhaseInterface
-        (
-            const phaseModel& phase,
-            const phaseModel& otherPhase,
-            const phaseModel& displacing
-        );
+    //- Construct from phases
+    segregatedDisplacedSidedPhaseInterface(const phaseModel& phase,
+                                           const phaseModel& otherPhase,
+                                           const phaseModel& displacing);
 
-        //- Construct from fluid and name
-        segregatedDisplacedSidedPhaseInterface
-        (
-            const phaseSystem& fluid,
-            const word& name
-        );
+    //- Construct from fluid and name
+    segregatedDisplacedSidedPhaseInterface(const phaseSystem& fluid,
+                                           const word& name);
 
 
     //- Destructor
@@ -94,8 +84,8 @@ public:
 
     // Member Functions
 
-        //- Name
-        virtual word name() const;
+    //- Name
+    virtual word name() const;
 };
 
 

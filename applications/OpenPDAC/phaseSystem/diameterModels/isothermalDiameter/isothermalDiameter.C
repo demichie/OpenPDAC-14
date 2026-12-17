@@ -32,41 +32,31 @@ namespace Foam
 {
 namespace diameterModels
 {
-    defineTypeNameAndDebug(isothermal, 0);
-    addToRunTimeSelectionTable(diameterModel, isothermal, dictionary);
+defineTypeNameAndDebug(isothermal, 0);
+addToRunTimeSelectionTable(diameterModel, isothermal, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::diameterModels::isothermal::isothermal
-(
-    const dictionary& diameterProperties,
-    const phaseModel& phase
-)
-:
-    spherical(diameterProperties, phase),
-    d0_("d0", dimLength, diameterProperties),
-    p0_("p0", dimPressure, diameterProperties),
-    d_
-    (
-        IOobject
-        (
-            IOobject::groupName("d", phase.name()),
-            phase.time().name(),
-            phase.mesh()
-        ),
-        phase.mesh(),
-        d0_
-    )
-{}
+Foam::diameterModels::isothermal::isothermal(
+    const dictionary& diameterProperties, const phaseModel& phase)
+: spherical(diameterProperties, phase),
+  d0_("d0", dimLength, diameterProperties),
+  p0_("p0", dimPressure, diameterProperties),
+  d_(IOobject(IOobject::groupName("d", phase.name()),
+              phase.time().name(),
+              phase.mesh()),
+     phase.mesh(),
+     d0_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::diameterModels::isothermal::~isothermal()
-{}
+Foam::diameterModels::isothermal::~isothermal() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -81,14 +71,12 @@ void Foam::diameterModels::isothermal::correct()
 {
     const volScalarField& p = phase().db().lookupObject<volScalarField>("p");
 
-    d_ = d0_*pow(p0_/p, 1.0/3.0);
+    d_ = d0_ * pow(p0_ / p, 1.0 / 3.0);
 }
 
 
-bool Foam::diameterModels::isothermal::read
-(
-    const dictionary& diameterProperties
-)
+bool Foam::diameterModels::isothermal::read(
+    const dictionary& diameterProperties)
 {
     d0_.read(diameterProperties);
     p0_.read(diameterProperties);

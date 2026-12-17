@@ -67,41 +67,35 @@ namespace ParticleStressModels
                              Class Lun Declaration
 \*---------------------------------------------------------------------------*/
 
-class Lun
-:
-    public ParticleStressModel
+class Lun : public ParticleStressModel
 {
     // Private Data
 
-        //- Coefficient of restitution
-        scalar e_;
+    //- Coefficient of restitution
+    scalar e_;
 
-        //- Smallest allowable difference from the packed volume fraction
-        scalar eps_;
+    //- Smallest allowable difference from the packed volume fraction
+    scalar eps_;
 
 
 public:
-
     //- Runtime type information
     TypeName("Lun");
 
 
     //- Constructors
 
-        //- Construct from components
-        Lun(const dictionary& dict);
+    //- Construct from components
+    Lun(const dictionary& dict);
 
-        //- Construct copy
-        Lun(const Lun& hc);
+    //- Construct copy
+    Lun(const Lun& hc);
 
-        //- Clone
-        virtual autoPtr<ParticleStressModel> clone() const
-        {
-            return autoPtr<ParticleStressModel>
-            (
-                new Lun(*this)
-            );
-        }
+    //- Clone
+    virtual autoPtr<ParticleStressModel> clone() const
+    {
+        return autoPtr<ParticleStressModel>(new Lun(*this));
+    }
 
 
     //- Destructor
@@ -110,21 +104,15 @@ public:
 
     //- Member Functions
 
-        //- Collision stress
-        tmp<Field<scalar>> tau
-        (
-            const Field<scalar>& alpha,
-            const Field<scalar>& rho,
-            const Field<scalar>& uRms
-        ) const;
+    //- Collision stress
+    tmp<Field<scalar>> tau(const Field<scalar>& alpha,
+                           const Field<scalar>& rho,
+                           const Field<scalar>& uRms) const;
 
-        //- Collision stress derivative w.r.t. the volume fraction
-        tmp<Field<scalar>> dTaudTheta
-        (
-            const Field<scalar>& alpha,
-            const Field<scalar>& rho,
-            const Field<scalar>& uRms
-        ) const;
+    //- Collision stress derivative w.r.t. the volume fraction
+    tmp<Field<scalar>> dTaudTheta(const Field<scalar>& alpha,
+                                  const Field<scalar>& rho,
+                                  const Field<scalar>& uRms) const;
 };
 
 

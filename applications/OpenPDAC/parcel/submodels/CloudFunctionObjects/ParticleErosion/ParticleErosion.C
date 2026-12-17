@@ -31,10 +31,8 @@ using namespace Foam::constant;
 // * * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * //
 
 template<class CloudType>
-Foam::label Foam::ParticleErosion<CloudType>::applyToPatch
-(
-    const label globalPatchi
-) const
+Foam::label
+Foam::ParticleErosion<CloudType>::applyToPatch(const label globalPatchi) const
 {
     forAll(patchIndices_, i)
     {
@@ -57,8 +55,7 @@ void Foam::ParticleErosion<CloudType>::write()
     }
     else
     {
-        FatalErrorInFunction
-            << "QPtr not valid" << abort(FatalError);
+        FatalErrorInFunction << "QPtr not valid" << abort(FatalError);
     }
 }
 
@@ -66,19 +63,14 @@ void Foam::ParticleErosion<CloudType>::write()
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ParticleErosion<CloudType>::ParticleErosion
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
-    QPtr_(nullptr),
-    patchIndices_(),
-    p_(this->typeDict().template lookup<scalar>("p")),
-    psi_(this->typeDict().template lookupOrDefault<scalar>("psi", 2.0)),
-    K_(this->typeDict().template lookupOrDefault<scalar>("K", 2.0))
+Foam::ParticleErosion<CloudType>::ParticleErosion(const dictionary& dict,
+                                                  CloudType& owner,
+                                                  const word& modelName)
+: CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
+  QPtr_(nullptr), patchIndices_(),
+  p_(this->typeDict().template lookup<scalar>("p")),
+  psi_(this->typeDict().template lookupOrDefault<scalar>("psi", 2.0)),
+  K_(this->typeDict().template lookupOrDefault<scalar>("K", 2.0))
 {
     const wordList allPatchNames = owner.mesh().poly().boundary().names();
     wordList patchName(this->typeDict().lookup("patches"));
@@ -90,9 +82,8 @@ Foam::ParticleErosion<CloudType>::ParticleErosion
 
         if (patchIDs.empty())
         {
-            WarningInFunction
-                << "Cannot find any patch names matching " << patchName[i]
-                << endl;
+            WarningInFunction << "Cannot find any patch names matching "
+                              << patchName[i] << endl;
         }
 
         uniquePatchIDs.insert(patchIDs);
@@ -106,25 +97,20 @@ Foam::ParticleErosion<CloudType>::ParticleErosion
 
 
 template<class CloudType>
-Foam::ParticleErosion<CloudType>::ParticleErosion
-(
-    const ParticleErosion<CloudType>& pe
-)
-:
-    CloudFunctionObject<CloudType>(pe),
-    QPtr_(nullptr),
-    patchIndices_(pe.patchIndices_),
-    p_(pe.p_),
-    psi_(pe.psi_),
-    K_(pe.K_)
-{}
+Foam::ParticleErosion<CloudType>::ParticleErosion(
+    const ParticleErosion<CloudType>& pe)
+: CloudFunctionObject<CloudType>(pe), QPtr_(nullptr),
+  patchIndices_(pe.patchIndices_), p_(pe.p_), psi_(pe.psi_), K_(pe.K_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ParticleErosion<CloudType>::~ParticleErosion()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -140,22 +126,13 @@ void Foam::ParticleErosion<CloudType>::preEvolve()
     {
         const fvMesh& mesh = this->owner().mesh();
 
-        QPtr_.reset
-        (
-            new volScalarField
-            (
-                IOobject
-                (
-                    this->owner().name() + ":Q",
-                    mesh.time().name(),
-                    mesh,
-                    IOobject::READ_IF_PRESENT,
-                    IOobject::NO_WRITE
-                ),
-                mesh,
-                dimensionedScalar(dimVolume, 0)
-            )
-        );
+        QPtr_.reset(new volScalarField(IOobject(this->owner().name() + ":Q",
+                                                mesh.time().name(),
+                                                mesh,
+                                                IOobject::READ_IF_PRESENT,
+                                                IOobject::NO_WRITE),
+                                       mesh,
+                                       dimensionedScalar(dimVolume, 0)));
     }
 }
 
@@ -186,24 +163,25 @@ void Foam::ParticleErosion<CloudType>::preFace(const parcelType& p)
         }
 
         const scalar magU = mag(U);
-        const vector UHat = U/magU;
+        const vector UHat = U / magU;
 
         // Impact angle
-        const scalar alpha = mathematical::pi/2 - acos(nw & UHat);
+        const scalar alpha = mathematical::pi / 2 - acos(nw & UHat);
 
         // Get the face value to accumulate into
         const label patchFacei = pp.whichFace(p.face());
         scalar& Q = QPtr_->boundaryFieldRef()[patchi][patchFacei];
 
         // Finnie's model
-        const scalar coeff = p.nParticle()*p.mass()*sqr(magU)/(p_*psi_*K_);
-        if (tan(alpha) < K_/6)
+        const scalar coeff =
+            p.nParticle() * p.mass() * sqr(magU) / (p_ * psi_ * K_);
+        if (tan(alpha) < K_ / 6)
         {
-            Q += coeff*(sin(2*alpha) - 6/K_*sqr(sin(alpha)));
+            Q += coeff * (sin(2 * alpha) - 6 / K_ * sqr(sin(alpha)));
         }
         else
         {
-            Q += coeff*(K_*sqr(cos(alpha))/6);
+            Q += coeff * (K_ * sqr(cos(alpha)) / 6);
         }
     }
 }

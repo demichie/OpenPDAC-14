@@ -38,57 +38,49 @@ const Foam::labelList& Foam::NoSurfaceFilm<CloudType>::filmPatches() const
 
 template<class CloudType>
 void Foam::NoSurfaceFilm<CloudType>::cacheFilmFields(const label filmi)
-{}
+{
+}
 
 
 template<class CloudType>
-void Foam::NoSurfaceFilm<CloudType>::setParcelProperties
-(
-    parcelType& p,
-    const label filmFacei
-) const
-{}
+void Foam::NoSurfaceFilm<CloudType>::setParcelProperties(
+    parcelType& p, const label filmFacei) const
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::NoSurfaceFilm<CloudType>::NoSurfaceFilm
-(
-    const dictionary&,
-    CloudType& owner
-)
-:
-    SurfaceFilmModel<CloudType>(owner)
-{}
+Foam::NoSurfaceFilm<CloudType>::NoSurfaceFilm(const dictionary&,
+                                              CloudType& owner)
+: SurfaceFilmModel<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::NoSurfaceFilm<CloudType>::NoSurfaceFilm
-(
-    const NoSurfaceFilm<CloudType>& sfm
-)
-:
-    SurfaceFilmModel<CloudType>(sfm.owner_)
-{}
+Foam::NoSurfaceFilm<CloudType>::NoSurfaceFilm(
+    const NoSurfaceFilm<CloudType>& sfm)
+: SurfaceFilmModel<CloudType>(sfm.owner_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::NoSurfaceFilm<CloudType>::~NoSurfaceFilm()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-bool Foam::NoSurfaceFilm<CloudType>::transferParcel
-(
-    parcelType&,
-    const polyPatch&,
-    bool&
-)
+bool Foam::NoSurfaceFilm<CloudType>::transferParcel(parcelType&,
+                                                    const polyPatch&,
+                                                    bool&)
 {
     return false;
 }
@@ -96,7 +88,8 @@ bool Foam::NoSurfaceFilm<CloudType>::transferParcel
 
 template<class CloudType>
 void Foam::NoSurfaceFilm<CloudType>::info(Ostream&)
-{}
+{
+}
 
 
 // ************************************************************************* //

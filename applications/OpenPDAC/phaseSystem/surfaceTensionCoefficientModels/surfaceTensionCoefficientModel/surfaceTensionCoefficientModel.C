@@ -29,32 +29,26 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(surfaceTensionCoefficientModel, 0);
-    defineRunTimeSelectionTable(surfaceTensionCoefficientModel, dictionary);
+defineTypeNameAndDebug(surfaceTensionCoefficientModel, 0);
+defineRunTimeSelectionTable(surfaceTensionCoefficientModel, dictionary);
 }
 
-const Foam::dimensionSet Foam::surfaceTensionCoefficientModel::dimSigma
-(
-    1, 0, -2, 0, 0
-);
+const Foam::dimensionSet
+    Foam::surfaceTensionCoefficientModel::dimSigma(1, 0, -2, 0, 0);
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::surfaceTensionCoefficientModel::surfaceTensionCoefficientModel
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    interface_(interface)
-{}
+Foam::surfaceTensionCoefficientModel::surfaceTensionCoefficientModel(
+    const dictionary& dict, const phaseInterface& interface)
+: interface_(interface)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::surfaceTensionCoefficientModel::~surfaceTensionCoefficientModel()
-{}
+Foam::surfaceTensionCoefficientModel::~surfaceTensionCoefficientModel() {}
 
 
 // ************************************************************************* //

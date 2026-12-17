@@ -51,28 +51,21 @@ namespace turbulentDispersionModels
              Class dispersedTurbulentDispersionModel Declaration
 \*---------------------------------------------------------------------------*/
 
-class dispersedTurbulentDispersionModel
-:
-    public turbulentDispersionModel
+class dispersedTurbulentDispersionModel : public turbulentDispersionModel
 {
 protected:
-
     // Protected data
 
-        //- Interface
-        const dispersedPhaseInterface interface_;
+    //- Interface
+    const dispersedPhaseInterface interface_;
 
 
 public:
-
     // Constructors
 
-        // Construct from a dictionary and an interface
-        dispersedTurbulentDispersionModel
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    // Construct from a dictionary and an interface
+    dispersedTurbulentDispersionModel(const dictionary& dict,
+                                      const phaseInterface& interface);
 
 
     //- Destructor
@@ -81,9 +74,9 @@ public:
 
     // Member Functions
 
-        //- Return a reference to the turbulence model for the continuous phase
-        const phaseCompressible::momentumTransportModel&
-            continuousTurbulence() const;
+    //- Return a reference to the turbulence model for the continuous phase
+    const phaseCompressible::momentumTransportModel&
+    continuousTurbulence() const;
 };
 
 

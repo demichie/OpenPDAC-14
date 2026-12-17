@@ -58,62 +58,49 @@ namespace AveragingMethods
 \*---------------------------------------------------------------------------*/
 
 template<class Type>
-class Basic
-:
-    public AveragingMethod<Type>
+class Basic : public AveragingMethod<Type>
 {
 public:
-
     // Public Typedefs
 
-        //- Gradient type
-        typedef typename AveragingMethod<Type>::GradType GradType;
+    //- Gradient type
+    typedef typename AveragingMethod<Type>::GradType GradType;
 
 
 private:
-
     // Private data
 
-        //- Cell average field
-        Field<Type>& data_;
+    //- Cell average field
+    Field<Type>& data_;
 
-        //- Gradient field
-        Field<GradType> dataGrad_;
+    //- Gradient field
+    Field<GradType> dataGrad_;
 
 
     // Private Member Functions
 
-        //- Re-calculate gradient
-        virtual void updateGrad();
+    //- Re-calculate gradient
+    virtual void updateGrad();
 
 
 public:
-
     //- Runtime type information
     TypeName("basic");
 
 
     //- Constructors
 
-        //- Construct from components
-        Basic
-        (
-            const IOobject& io,
-            const dictionary& dict,
-            const fvMesh &mesh
-        );
+    //- Construct from components
+    Basic(const IOobject& io, const dictionary& dict, const fvMesh& mesh);
 
-        //- Construct a copy
-        Basic(const Basic<Type>& am);
+    //- Construct a copy
+    Basic(const Basic<Type>& am);
 
-        //- Construct and return a clone
-        virtual autoPtr<AveragingMethod<Type>> clone() const
-        {
-            return autoPtr<AveragingMethod<Type>>
-            (
-                new Basic<Type>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<AveragingMethod<Type>> clone() const
+    {
+        return autoPtr<AveragingMethod<Type>>(new Basic<Type>(*this));
+    }
 
 
     //- Destructor
@@ -122,33 +109,24 @@ public:
 
     //- Member Functions
 
-        //- Add point value to interpolation
-        void add
-        (
-            const barycentric& coordinates,
-            const tetIndices& tetIs,
-            const Type& value
-        );
+    //- Add point value to interpolation
+    void add(const barycentric& coordinates,
+             const tetIndices& tetIs,
+             const Type& value);
 
-        //- Interpolate
-        Type interpolate
-        (
-            const barycentric& coordinates,
-            const tetIndices& tetIs
-        ) const;
+    //- Interpolate
+    Type interpolate(const barycentric& coordinates,
+                     const tetIndices& tetIs) const;
 
-        //- Interpolate gradient
-        GradType interpolateGrad
-        (
-            const barycentric& coordinates,
-            const tetIndices& tetIs
-        ) const;
+    //- Interpolate gradient
+    GradType interpolateGrad(const barycentric& coordinates,
+                             const tetIndices& tetIs) const;
 
-        //- Return an internal field of the average
-        tmp<Field<Type>> primitiveField() const;
+    //- Return an internal field of the average
+    tmp<Field<Type>> primitiveField() const;
 
-        //- Return an internal field of the gradient
-        tmp<Field<GradType>> internalFieldGrad() const;
+    //- Return an internal field of the gradient
+    tmp<Field<GradType>> internalFieldGrad() const;
 };
 
 
@@ -160,7 +138,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "Basic.C"
+#include "Basic.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

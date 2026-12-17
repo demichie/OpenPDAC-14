@@ -48,30 +48,24 @@ namespace surfaceTensionCoefficientModels
               Class constantSurfaceTensionCoefficient Declaration
 \*---------------------------------------------------------------------------*/
 
-class constantSurfaceTensionCoefficient
-:
-    public surfaceTensionCoefficientModel
+class constantSurfaceTensionCoefficient : public surfaceTensionCoefficientModel
 {
     // Private Data
 
-        //- Constant surface tension value
-        const dimensionedScalar sigma_;
+    //- Constant surface tension value
+    const dimensionedScalar sigma_;
 
 
 public:
-
     //- Runtime type information
     TypeName("constant");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        constantSurfaceTensionCoefficient
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    constantSurfaceTensionCoefficient(const dictionary& dict,
+                                      const phaseInterface& interface);
 
 
     //- Destructor
@@ -80,11 +74,11 @@ public:
 
     // Member Functions
 
-        //- Surface tension
-        virtual tmp<volScalarField> sigma() const;
+    //- Surface tension
+    virtual tmp<volScalarField> sigma() const;
 
-        //- Surface tension for a patch
-        virtual tmp<scalarField> sigma(const label patchi) const;
+    //- Surface tension for a patch
+    virtual tmp<scalarField> sigma(const label patchi) const;
 };
 
 

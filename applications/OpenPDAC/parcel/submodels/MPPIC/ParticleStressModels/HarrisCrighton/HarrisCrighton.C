@@ -32,103 +32,66 @@ namespace Foam
 {
 namespace ParticleStressModels
 {
-    defineTypeNameAndDebug(HarrisCrighton, 0);
+defineTypeNameAndDebug(HarrisCrighton, 0);
 
-    addToRunTimeSelectionTable
-    (
-        ParticleStressModel,
-        HarrisCrighton,
-        dictionary
-    );
+addToRunTimeSelectionTable(ParticleStressModel, HarrisCrighton, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::ParticleStressModels::HarrisCrighton::HarrisCrighton
-(
-    const dictionary& dict
-)
-:
-    ParticleStressModel(dict),
-    pSolid_(dict.template lookup<scalar>("pSolid")),
-    beta_(dict.template lookup<scalar>("beta")),
-    eps_(dict.template lookup<scalar>("eps"))
-{}
+Foam::ParticleStressModels::HarrisCrighton::HarrisCrighton(
+    const dictionary& dict)
+: ParticleStressModel(dict), pSolid_(dict.template lookup<scalar>("pSolid")),
+  beta_(dict.template lookup<scalar>("beta")),
+  eps_(dict.template lookup<scalar>("eps"))
+{
+}
 
 
-Foam::ParticleStressModels::HarrisCrighton::HarrisCrighton
-(
-    const HarrisCrighton& hc
-)
-:
-    ParticleStressModel(hc),
-    pSolid_(hc.pSolid_),
-    beta_(hc.beta_),
-    eps_(hc.eps_)
-{}
+Foam::ParticleStressModels::HarrisCrighton::HarrisCrighton(
+    const HarrisCrighton& hc)
+: ParticleStressModel(hc), pSolid_(hc.pSolid_), beta_(hc.beta_), eps_(hc.eps_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::ParticleStressModels::HarrisCrighton::~HarrisCrighton()
-{}
+Foam::ParticleStressModels::HarrisCrighton::~HarrisCrighton() {}
 
 
 // * * * * * * * * * * * * * Privare Member Functions  * * * * * * * * * * * //
 
 Foam::tmp<Foam::Field<Foam::scalar>>
-Foam::ParticleStressModels::HarrisCrighton::denominator
-(
-    const Field<scalar>& alpha
-) const
+Foam::ParticleStressModels::HarrisCrighton::denominator(
+    const Field<scalar>& alpha) const
 {
-    return
-        max
-        (
-            alphaPacked_ - alpha,
-            max(eps_*(1.0 - alpha), small)
-        );
+    return max(alphaPacked_ - alpha, max(eps_ * (1.0 - alpha), small));
 }
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::Field<Foam::scalar>>
-Foam::ParticleStressModels::HarrisCrighton::tau
-(
-    const Field<scalar>& alpha,
-    const Field<scalar>& rho,
-    const Field<scalar>& uSqr
-) const
+Foam::ParticleStressModels::HarrisCrighton::tau(const Field<scalar>& alpha,
+                                                const Field<scalar>& rho,
+                                                const Field<scalar>& uSqr) const
 {
-    return
-    (
-        pSolid_
-      * pow(alpha, beta_)
-      / denominator(alpha)
-    );
+    return (pSolid_ * pow(alpha, beta_) / denominator(alpha));
 }
 
 
 Foam::tmp<Foam::Field<Foam::scalar>>
-Foam::ParticleStressModels::HarrisCrighton::dTaudTheta
-(
+Foam::ParticleStressModels::HarrisCrighton::dTaudTheta(
     const Field<scalar>& alpha,
     const Field<scalar>& rho,
-    const Field<scalar>& uSqr
-) const
+    const Field<scalar>& uSqr) const
 {
     const Field<scalar> d(denominator(alpha));
 
-    return
-    (
-        pSolid_
-      * pow(alpha, beta_)
-      / d
-      * (beta_/alpha + 1.0/d)
-    );
+    return (pSolid_ * pow(alpha, beta_) / d * (beta_ / alpha + 1.0 / d));
 }
 
 

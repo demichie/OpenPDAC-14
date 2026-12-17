@@ -30,78 +30,60 @@ License
 
 template<class CloudType>
 Foam::DampingModel<CloudType>::DampingModel(CloudType& owner)
-:
-    CloudSubModelBase<CloudType>(owner),
-    timeScaleModel_(nullptr)
-{}
+: CloudSubModelBase<CloudType>(owner), timeScaleModel_(nullptr)
+{
+}
 
 
 template<class CloudType>
-Foam::DampingModel<CloudType>::DampingModel
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& type
-)
-:
-    CloudSubModelBase<CloudType>(owner, dict, typeName, type),
-    timeScaleModel_
-    (
-        TimeScaleModel::New
-        (
-            this->typeDict().subDict(TimeScaleModel::typeName)
-        )
-    )
-{}
+Foam::DampingModel<CloudType>::DampingModel(const dictionary& dict,
+                                            CloudType& owner,
+                                            const word& type)
+: CloudSubModelBase<CloudType>(owner, dict, typeName, type),
+  timeScaleModel_(
+      TimeScaleModel::New(this->typeDict().subDict(TimeScaleModel::typeName)))
+{
+}
 
 
 template<class CloudType>
 Foam::DampingModel<CloudType>::DampingModel(const DampingModel<CloudType>& cm)
-:
-    CloudSubModelBase<CloudType>(cm),
-    timeScaleModel_(cm.timeScaleModel_, false)
-{}
+: CloudSubModelBase<CloudType>(cm), timeScaleModel_(cm.timeScaleModel_, false)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::DampingModel<CloudType>::~DampingModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * *  Selector * * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::autoPtr<Foam::DampingModel<CloudType>>
-Foam::DampingModel<CloudType>::New
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::DampingModel<CloudType>::New(const dictionary& dict, CloudType& owner)
 {
     word modelType(dict.lookup(typeName));
 
-    Info<< indentOrNl << "Selecting damping model " << modelType << endl;
+    Info << indentOrNl << "Selecting damping model " << modelType << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(modelType);
 
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
-        FatalErrorInFunction
-            << "Unknown damping model type " << modelType
-            << ", constructor not in hash table" << nl << nl
-            << "    Valid damping model types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+        FatalErrorInFunction << "Unknown damping model type " << modelType
+                             << ", constructor not in hash table" << nl << nl
+                             << "    Valid damping model types are:" << nl
+                             << dictionaryConstructorTablePtr_->sortedToc()
+                             << exit(FatalError);
     }
 
-    return
-        autoPtr<DampingModel<CloudType>>
-        (
-            cstrIter()(dict, owner)
-        );
+    return autoPtr<DampingModel<CloudType>>(cstrIter()(dict, owner));
 }
 
 

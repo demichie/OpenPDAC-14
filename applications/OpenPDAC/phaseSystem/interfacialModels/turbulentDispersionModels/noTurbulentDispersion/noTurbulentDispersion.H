@@ -47,32 +47,25 @@ namespace turbulentDispersionModels
                     Class noTurbulentDispersion Declaration
 \*---------------------------------------------------------------------------*/
 
-class noTurbulentDispersion
-:
-    public turbulentDispersionModel
+class noTurbulentDispersion : public turbulentDispersionModel
 {
 private:
-
     // Private data
 
-        //- Interface
-        const phaseInterface interface_;
+    //- Interface
+    const phaseInterface interface_;
 
 
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        noTurbulentDispersion
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    noTurbulentDispersion(const dictionary& dict,
+                          const phaseInterface& interface);
 
 
     //- Destructor
@@ -81,9 +74,9 @@ public:
 
     // Member Functions
 
-        //- Turbulent diffusivity
-        //  multiplying the gradient of the phase-fraction
-        virtual tmp<volScalarField> D() const;
+    //- Turbulent diffusivity
+    //  multiplying the gradient of the phase-fraction
+    virtual tmp<volScalarField> D() const;
 };
 
 

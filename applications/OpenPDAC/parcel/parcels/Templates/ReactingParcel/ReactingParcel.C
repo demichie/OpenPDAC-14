@@ -35,31 +35,27 @@ using namespace Foam::constant::mathematical;
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::ReactingParcel<ParcelType>::calcPhaseChange
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar dt,
-    const scalar Re,
-    const scalar Pr,
-    const scalar Ts,
-    const scalar nus,
-    const scalar d,
-    const scalar T,
-    const scalar mass,
-    const label idPhase,
-    const scalar YPhase,
-    const scalarField& Y,
-    scalarField& dMassPC,
-    scalar& Sh,
-    scalar& N,
-    scalar& NCpW,
-    scalarField& Cs
-)
+void Foam::ReactingParcel<ParcelType>::calcPhaseChange(TrackCloudType& cloud,
+                                                       trackingData& td,
+                                                       const scalar dt,
+                                                       const scalar Re,
+                                                       const scalar Pr,
+                                                       const scalar Ts,
+                                                       const scalar nus,
+                                                       const scalar d,
+                                                       const scalar T,
+                                                       const scalar mass,
+                                                       const label idPhase,
+                                                       const scalar YPhase,
+                                                       const scalarField& Y,
+                                                       scalarField& dMassPC,
+                                                       scalar& Sh,
+                                                       scalar& N,
+                                                       scalar& NCpW,
+                                                       scalarField& Cs)
 {
     typedef typename TrackCloudType::thermoCloudType thermoCloudType;
-    const CompositionModel<thermoCloudType>& composition =
-        cloud.composition();
+    const CompositionModel<thermoCloudType>& composition = cloud.composition();
 
     typedef typename TrackCloudType::reactingCloudType reactingCloudType;
     PhaseChangeModel<reactingCloudType>& phaseChange = cloud.phaseChange();
@@ -88,37 +84,34 @@ void Foam::ReactingParcel<ParcelType>::calcPhaseChange
         static_cast<typename TrackCloudType::parcelType::trackingData&>(td);
 
     // Calculate mass transfer due to phase change
-    phaseChange.calculate
-    (
-        p,
-        ttd,
-        dt,
-        Re,
-        Pr,
-        d,
-        nus,
-        Tdash,
-        Tsdash,
-        td.pc(),
-        td.Tc(),
-        X,
-        dMassPC
-    );
+    phaseChange.calculate(p,
+                          ttd,
+                          dt,
+                          Re,
+                          Pr,
+                          d,
+                          nus,
+                          Tdash,
+                          Tsdash,
+                          td.pc(),
+                          td.Tc(),
+                          X,
+                          dMassPC);
 
     // Limit phase change mass by availability of each specie
-    dMassPC = min(mass*YPhase*Y, dMassPC);
+    dMassPC = min(mass * YPhase * Y, dMassPC);
 
     const scalar dMassTot = sum(dMassPC);
 
     // Add to cumulative phase change mass
-    phaseChange.addToPhaseChangeMass(this->nParticle_*dMassTot);
+    phaseChange.addToPhaseChangeMass(this->nParticle_ * dMassTot);
 
     forAll(dMassPC, i)
     {
         const label cid = composition.localToCarrierId(idPhase, i);
 
         const scalar dh = phaseChange.dh(cid, i, td.pc(), Tdash);
-        Sh -= dMassPC[i]*dh/dt;
+        Sh -= dMassPC[i] * dh / dt;
     }
 
 
@@ -126,7 +119,7 @@ void Foam::ReactingParcel<ParcelType>::calcPhaseChange
     if (cloud.heatTransfer().BirdCorrection())
     {
         // Average molecular weight of carrier mix - assumes perfect gas
-        const scalar Wc = td.rhoc()*RR*td.Tc()/td.pc();
+        const scalar Wc = td.rhoc() * RR * td.Tc() / td.pc();
 
         forAll(dMassPC, i)
         {
@@ -134,7 +127,7 @@ void Foam::ReactingParcel<ParcelType>::calcPhaseChange
 
             const scalar Cp = composition.carrier().Cpi(cid, td.pc(), Tsdash);
             const scalar W = composition.carrier().WiValue(cid);
-            const scalar Ni = dMassPC[i]/(this->areaS(d)*dt*W);
+            const scalar Ni = dMassPC[i] / (this->areaS(d) * dt * W);
 
             const scalar Dab =
                 composition.liquids().properties()[i].D(td.pc(), Tsdash, Wc);
@@ -143,22 +136,18 @@ void Foam::ReactingParcel<ParcelType>::calcPhaseChange
             N += Ni;
 
             // Sum of Ni*Cpi*Wi of emission species
-            NCpW += Ni*Cp*W;
+            NCpW += Ni * Cp * W;
 
             // Concentrations of emission species
-            Cs[cid] += Ni*d/(2.0*Dab);
+            Cs[cid] += Ni * d / (2.0 * Dab);
         }
     }
 }
 
 
 template<class ParcelType>
-Foam::scalar Foam::ReactingParcel<ParcelType>::updateMassFraction
-(
-    const scalar mass0,
-    const scalarField& dMass,
-    scalarField& Y
-) const
+Foam::scalar Foam::ReactingParcel<ParcelType>::updateMassFraction(
+    const scalar mass0, const scalarField& dMass, scalarField& Y) const
 {
     scalar mass1 = mass0 - sum(dMass);
 
@@ -167,7 +156,7 @@ Foam::scalar Foam::ReactingParcel<ParcelType>::updateMassFraction
     {
         forAll(Y, i)
         {
-            Y[i] = (Y[i]*mass0 - dMass[i])/mass1;
+            Y[i] = (Y[i] * mass0 - dMass[i]) / mass1;
         }
     }
 
@@ -178,41 +167,32 @@ Foam::scalar Foam::ReactingParcel<ParcelType>::updateMassFraction
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
-Foam::ReactingParcel<ParcelType>::ReactingParcel
-(
-    const ReactingParcel<ParcelType>& p
-)
-:
-    ParcelType(p),
-    Y_(p.Y_)
-{}
+Foam::ReactingParcel<ParcelType>::ReactingParcel(
+    const ReactingParcel<ParcelType>& p)
+: ParcelType(p), Y_(p.Y_)
+{
+}
 
 
 // * * * * * * * * * * * * *  Member Functions * * * * * * * * * * * * * * * //
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::ReactingParcel<ParcelType>::setCellValues
-(
-    TrackCloudType& cloud,
-    trackingData& td
-)
+void Foam::ReactingParcel<ParcelType>::setCellValues(TrackCloudType& cloud,
+                                                     trackingData& td)
 {
     ParcelType::setCellValues(cloud, td);
 
-    td.pc() = td.pInterp().interpolate
-    (
-        this->coordinates(),
-        this->currentTetIndices(td.mesh)
-    );
+    td.pc() = td.pInterp().interpolate(this->coordinates(),
+                                       this->currentTetIndices(td.mesh));
 
     if (td.pc() < cloud.constProps().pMin())
     {
         if (debug)
         {
-            WarningInFunction
-                << "Limiting observed pressure in cell " << this->cell()
-                << " to " << cloud.constProps().pMin() <<  nl << endl;
+            WarningInFunction << "Limiting observed pressure in cell "
+                              << this->cell() << " to "
+                              << cloud.constProps().pMin() << nl << endl;
         }
 
         td.pc() = cloud.constProps().pMin();
@@ -222,12 +202,8 @@ void Foam::ReactingParcel<ParcelType>::setCellValues
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::ReactingParcel<ParcelType>::cellValueSourceCorrection
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar dt
-)
+void Foam::ReactingParcel<ParcelType>::cellValueSourceCorrection(
+    TrackCloudType& cloud, trackingData& td, const scalar dt)
 {
     scalar addedMass = 0.0;
     scalar maxMassI = 0.0;
@@ -245,30 +221,31 @@ void Foam::ReactingParcel<ParcelType>::cellValueSourceCorrection
 
     const scalar massCell = this->massCell(td);
 
-    td.rhoc() += addedMass/cloud.pMesh().cellVolumes()[this->cell()];
+    td.rhoc() += addedMass / cloud.pMesh().cellVolumes()[this->cell()];
 
     const scalar massCellNew = massCell + addedMass;
-    td.Uc() = (td.Uc()*massCell + cloud.UTransRef()[this->cell()])/massCellNew;
+    td.Uc() =
+        (td.Uc() * massCell + cloud.UTransRef()[this->cell()]) / massCellNew;
 
     scalar CpEff = 0.0;
     forAll(cloud.rhoTrans(), i)
     {
-        scalar Y = cloud.rhoTrans(i)[this->cell()]/addedMass;
-        CpEff += Y*cloud.composition().carrier().Cpi(i, td.pc(), td.Tc());
+        scalar Y = cloud.rhoTrans(i)[this->cell()] / addedMass;
+        CpEff += Y * cloud.composition().carrier().Cpi(i, td.pc(), td.Tc());
     }
 
     const scalar Cpc = td.CpInterp().psi()[this->cell()];
-    td.Cpc() = (massCell*Cpc + addedMass*CpEff)/massCellNew;
+    td.Cpc() = (massCell * Cpc + addedMass * CpEff) / massCellNew;
 
-    td.Tc() += cloud.hsTransRef()[this->cell()]/(td.Cpc()*massCellNew);
+    td.Tc() += cloud.hsTransRef()[this->cell()] / (td.Cpc() * massCellNew);
 
     if (td.Tc() < cloud.constProps().TMin())
     {
         if (debug)
         {
-            WarningInFunction
-                << "Limiting observed temperature in cell " << this->cell()
-                << " to " << cloud.constProps().TMin() <<  nl << endl;
+            WarningInFunction << "Limiting observed temperature in cell "
+                              << this->cell() << " to "
+                              << cloud.constProps().TMin() << nl << endl;
         }
 
         td.Tc() = cloud.constProps().TMin();
@@ -278,8 +255,7 @@ void Foam::ReactingParcel<ParcelType>::cellValueSourceCorrection
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::ReactingParcel<ParcelType>::correctSurfaceValues
-(
+void Foam::ReactingParcel<ParcelType>::correctSurfaceValues(
     TrackCloudType& cloud,
     trackingData& td,
     const scalar T,
@@ -287,8 +263,7 @@ void Foam::ReactingParcel<ParcelType>::correctSurfaceValues
     scalar& rhos,
     scalar& mus,
     scalar& Prs,
-    scalar& kappas
-)
+    scalar& kappas)
 {
     // No correction if total concentration of emitted species is small
     if (!cloud.heatTransfer().BirdCorrection() || (sum(Cs) < small))
@@ -304,15 +279,15 @@ void Foam::ReactingParcel<ParcelType>::correctSurfaceValues
 
     forAll(Xinf, i)
     {
-        Xinf[i] = carrierThermo.Y(i)[this->cell()]/carrierThermo.WiValue(i);
+        Xinf[i] = carrierThermo.Y(i)[this->cell()] / carrierThermo.WiValue(i);
     }
     Xinf /= sum(Xinf);
 
     // Molar fraction of far field species at particle surface
-    const scalar Xsff = 1.0 - min(sum(Cs)*RR*this->T_/td.pc(), 1.0);
+    const scalar Xsff = 1.0 - min(sum(Cs) * RR * this->T_ / td.pc(), 1.0);
 
     // Surface carrier total molar concentration
-    const scalar CsTot = td.pc()/(RR*this->T_);
+    const scalar CsTot = td.pc() / (RR * this->T_);
 
     // Surface carrier composition (molar fraction)
     scalarField Xs(Xinf.size());
@@ -323,10 +298,10 @@ void Foam::ReactingParcel<ParcelType>::correctSurfaceValues
     forAll(Xs, i)
     {
         // Molar concentration of species at particle surface
-        const scalar Csi = Cs[i] + Xsff*Xinf[i]*CsTot;
+        const scalar Csi = Cs[i] + Xsff * Xinf[i] * CsTot;
 
-        Xs[i] = (2.0*Csi + Xinf[i]*CsTot)/3.0;
-        Ys[i] = Xs[i]*carrierThermo.WiValue(i);
+        Xs[i] = (2.0 * Csi + Xinf[i] * CsTot) / 3.0;
+        Ys[i] = Xs[i] * carrierThermo.WiValue(i);
     }
     Xs /= sum(Xs);
     Ys /= sum(Ys);
@@ -345,18 +320,18 @@ void Foam::ReactingParcel<ParcelType>::correctSurfaceValues
         const scalar sqrtW = sqrt(W);
         const scalar cbrtW = cbrt(W);
 
-        rhos += Xs[i]*W;
-        mus += Ys[i]*sqrtW*carrierThermo.mui(i, td.pc(), T);
-        kappas += Ys[i]*cbrtW*carrierThermo.kappai(i, td.pc(), T);
-        Cps += Xs[i]*carrierThermo.Cpi(i, td.pc(), T);
+        rhos += Xs[i] * W;
+        mus += Ys[i] * sqrtW * carrierThermo.mui(i, td.pc(), T);
+        kappas += Ys[i] * cbrtW * carrierThermo.kappai(i, td.pc(), T);
+        Cps += Xs[i] * carrierThermo.Cpi(i, td.pc(), T);
 
-        sumYiSqrtW += Ys[i]*sqrtW;
-        sumYiCbrtW += Ys[i]*cbrtW;
+        sumYiSqrtW += Ys[i] * sqrtW;
+        sumYiCbrtW += Ys[i] * cbrtW;
     }
 
     Cps = max(Cps, rootVSmall);
 
-    rhos *= td.pc()/(RR*T);
+    rhos *= td.pc() / (RR * T);
     rhos = max(rhos, rootVSmall);
 
     mus /= sumYiSqrtW;
@@ -365,22 +340,18 @@ void Foam::ReactingParcel<ParcelType>::correctSurfaceValues
     kappas /= sumYiCbrtW;
     kappas = max(kappas, rootVSmall);
 
-    Prs = Cps*mus/kappas;
+    Prs = Cps * mus / kappas;
 }
 
 
 template<class ParcelType>
 template<class TrackCloudType>
-void Foam::ReactingParcel<ParcelType>::calc
-(
-    TrackCloudType& cloud,
-    trackingData& td,
-    const scalar dt
-)
+void Foam::ReactingParcel<ParcelType>::calc(TrackCloudType& cloud,
+                                            trackingData& td,
+                                            const scalar dt)
 {
     typedef typename TrackCloudType::thermoCloudType thermoCloudType;
-    const CompositionModel<thermoCloudType>& composition =
-        cloud.composition();
+    const CompositionModel<thermoCloudType>& composition = cloud.composition();
 
 
     // Define local properties at beginning of time step
@@ -440,27 +411,24 @@ void Foam::ReactingParcel<ParcelType>::calc
     scalarField Cs(composition.carrier().species().size(), 0.0);
 
     // Calc mass and enthalpy transfer due to phase change
-    calcPhaseChange
-    (
-        cloud,
-        td,
-        dt,
-        Res,
-        Prs,
-        Ts,
-        mus/rhos,
-        d0,
-        T0,
-        mass0,
-        0,
-        1.0,
-        Y_,
-        dMassPC,
-        Sh,
-        Ne,
-        NCpW,
-        Cs
-    );
+    calcPhaseChange(cloud,
+                    td,
+                    dt,
+                    Res,
+                    Prs,
+                    Ts,
+                    mus / rhos,
+                    d0,
+                    T0,
+                    mass0,
+                    0,
+                    1.0,
+                    Y_,
+                    dMassPC,
+                    Sh,
+                    Ne,
+                    NCpW,
+                    Cs);
 
 
     // 2. Update the parcel properties due to change in mass
@@ -474,35 +442,35 @@ void Foam::ReactingParcel<ParcelType>::calc
     // Update particle density or diameter
     if (cloud.constProps().constantVolume())
     {
-        this->rho_ = mass1/this->volume();
+        this->rho_ = mass1 / this->volume();
     }
     else
     {
-        this->d_ = cbrt(mass1/this->rho_*6.0/pi);
+        this->d_ = cbrt(mass1 / this->rho_ * 6.0 / pi);
     }
 
     // Remove the particle when mass falls below minimum threshold
-    if (np0*mass1 < cloud.constProps().minParcelMass())
+    if (np0 * mass1 < cloud.constProps().minParcelMass())
     {
         td.keepParticle = false;
 
         if (cloud.solution().coupled())
         {
-            scalar dm = np0*mass0;
+            scalar dm = np0 * mass0;
 
             // Absorb parcel into carrier phase
             forAll(Y_, i)
             {
-                scalar dmi = dm*Y_[i];
+                scalar dmi = dm * Y_[i];
                 label gid = composition.localToCarrierId(0, i);
                 scalar hs = composition.carrier().hsi(gid, td.pc(), T0);
 
                 cloud.rhoTrans(gid)[this->cell()] += dmi;
-                cloud.hsTransRef()[this->cell()] += dmi*hs;
+                cloud.hsTransRef()[this->cell()] += dmi * hs;
             }
-            cloud.UTransRef()[this->cell()] += dm*U0;
+            cloud.UTransRef()[this->cell()] += dm * U0;
 
-            cloud.phaseChange().addToPhaseChangeMass(np0*mass1);
+            cloud.phaseChange().addToPhaseChangeMass(np0 * mass1);
         }
 
         return;
@@ -520,20 +488,8 @@ void Foam::ReactingParcel<ParcelType>::calc
     // ~~~~~~~~~~~~~
 
     // Calculate new particle temperature
-    this->T_ =
-        this->calcHeatTransfer
-        (
-            cloud,
-            td,
-            dt,
-            Res,
-            Prs,
-            kappas,
-            NCpW,
-            Sh,
-            dhsTrans,
-            Sph
-        );
+    this->T_ = this->calcHeatTransfer(
+        cloud, td, dt, Res, Prs, kappas, NCpW, Sh, dhsTrans, Sph);
 
     this->Cp_ = composition.Cp(0, Y_, td.pc(), T0);
 
@@ -554,31 +510,31 @@ void Foam::ReactingParcel<ParcelType>::calc
         // Transfer mass lost to carrier mass, momentum and enthalpy sources
         forAll(dMass, i)
         {
-            scalar dm = np0*dMass[i];
+            scalar dm = np0 * dMass[i];
             label gid = composition.localToCarrierId(0, i);
             scalar hs = composition.carrier().hsi(gid, td.pc(), T0);
 
             cloud.rhoTrans(gid)[this->cell()] += dm;
-            cloud.UTransRef()[this->cell()] += dm*U0;
-            cloud.hsTransRef()[this->cell()] += dm*hs;
+            cloud.UTransRef()[this->cell()] += dm * U0;
+            cloud.hsTransRef()[this->cell()] += dm * hs;
         }
 
         // Update momentum transfer
-        cloud.UTransRef()[this->cell()] += np0*dUTrans;
-        cloud.UCoeffRef()[this->cell()] += np0*Spu;
+        cloud.UTransRef()[this->cell()] += np0 * dUTrans;
+        cloud.UCoeffRef()[this->cell()] += np0 * Spu;
 
         // Update sensible enthalpy transfer
-        cloud.hsTransRef()[this->cell()] += np0*dhsTrans;
-        cloud.hsCoeffRef()[this->cell()] += np0*Sph;
+        cloud.hsTransRef()[this->cell()] += np0 * dhsTrans;
+        cloud.hsCoeffRef()[this->cell()] += np0 * Sph;
 
         // Update radiation fields
         if (cloud.radiation())
         {
             const scalar ap = this->areaP();
             const scalar T4 = pow4(T0);
-            cloud.radAreaP()[this->cell()] += dt*np0*ap;
-            cloud.radT4()[this->cell()] += dt*np0*T4;
-            cloud.radAreaPT4()[this->cell()] += dt*np0*ap*T4;
+            cloud.radAreaP()[this->cell()] += dt * np0 * ap;
+            cloud.radT4()[this->cell()] += dt * np0 * T4;
+            cloud.radAreaPT4()[this->cell()] += dt * np0 * ap * T4;
         }
     }
 }

@@ -54,32 +54,25 @@ namespace dragModels
                        Class dispersedDragModel Declaration
 \*---------------------------------------------------------------------------*/
 
-class dispersedDragModel
-:
-    public dragModel
+class dispersedDragModel : public dragModel
 {
 protected:
-
     // Protected data
 
-        //- Interface
-        const dispersedPhaseInterface interface_;
+    //- Interface
+    const dispersedPhaseInterface interface_;
 
-        //- Swarm correction
-        autoPtr<swarmCorrection> swarmCorrection_;
+    //- Swarm correction
+    autoPtr<swarmCorrection> swarmCorrection_;
 
 
 public:
-
     // Constructors
 
-        // Construct from a dictionary and an interface
-        dispersedDragModel
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    // Construct from a dictionary and an interface
+    dispersedDragModel(const dictionary& dict,
+                       const phaseInterface& interface,
+                       const bool registerObject);
 
 
     //- Destructor
@@ -88,24 +81,24 @@ public:
 
     // Member Functions
 
-        //- Drag coefficient
-        virtual tmp<volScalarField> CdRe() const = 0;
+    //- Drag coefficient
+    virtual tmp<volScalarField> CdRe() const = 0;
 
-        //- Return the phase-intensive drag coefficient Ki
-        //  used in the momentum equations
-        //    ddt(alpha1*rho1*U1) + ... = ... alphad*K*(U1-U2)
-        //    ddt(alpha2*rho2*U2) + ... = ... alphad*K*(U2-U1)
-        virtual tmp<volScalarField> Ki() const;
+    //- Return the phase-intensive drag coefficient Ki
+    //  used in the momentum equations
+    //    ddt(alpha1*rho1*U1) + ... = ... alphad*K*(U1-U2)
+    //    ddt(alpha2*rho2*U2) + ... = ... alphad*K*(U2-U1)
+    virtual tmp<volScalarField> Ki() const;
 
-        //- Return the drag coefficient K
-        //  used in the momentum equations
-        //    ddt(alpha1*rho1*U1) + ... = ... K*(U1-U2)
-        //    ddt(alpha2*rho2*U2) + ... = ... K*(U2-U1)
-        virtual tmp<volScalarField> K() const;
+    //- Return the drag coefficient K
+    //  used in the momentum equations
+    //    ddt(alpha1*rho1*U1) + ... = ... K*(U1-U2)
+    //    ddt(alpha2*rho2*U2) + ... = ... K*(U2-U1)
+    virtual tmp<volScalarField> K() const;
 
-        //- Return the drag coefficient Kf
-        //  used in the face-momentum equations
-        virtual tmp<surfaceScalarField> Kf() const;
+    //- Return the drag coefficient Kf
+    //  used in the face-momentum equations
+    virtual tmp<surfaceScalarField> Kf() const;
 };
 
 

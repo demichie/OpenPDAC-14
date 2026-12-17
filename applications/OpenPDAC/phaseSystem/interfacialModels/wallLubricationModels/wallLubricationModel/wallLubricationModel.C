@@ -31,9 +31,9 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(wallLubricationModel, 0);
-    defineBlendedInterfacialModelTypeNameAndDebug(wallLubricationModel, 0);
-    defineRunTimeSelectionTable(wallLubricationModel, dictionary);
+defineTypeNameAndDebug(wallLubricationModel, 0);
+defineBlendedInterfacialModelTypeNameAndDebug(wallLubricationModel, 0);
+defineRunTimeSelectionTable(wallLubricationModel, dictionary);
 }
 
 const Foam::dimensionSet Foam::wallLubricationModel::dimF(1, -2, -2, 0, 0);
@@ -41,13 +41,11 @@ const Foam::dimensionSet Foam::wallLubricationModel::dimF(1, -2, -2, 0, 0);
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
-Foam::tmp<Foam::volVectorField> Foam::wallLubricationModel::zeroGradWalls
-(
-    tmp<volVectorField> tFi
-) const
+Foam::tmp<Foam::volVectorField>
+Foam::wallLubricationModel::zeroGradWalls(tmp<volVectorField> tFi) const
 {
     volVectorField& Fi = tFi.ref();
-    const fvPatchList& patches =  Fi.mesh().boundary();
+    const fvPatchList& patches = Fi.mesh().boundary();
 
     volVectorField::Boundary& FiBf = Fi.boundaryFieldRef();
 
@@ -66,54 +64,35 @@ Foam::tmp<Foam::volVectorField> Foam::wallLubricationModel::zeroGradWalls
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::wallLubricationModel::wallLubricationModel
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    wallDependentModel(interface.mesh())
-{}
+Foam::wallLubricationModel::wallLubricationModel(
+    const dictionary& dict, const phaseInterface& interface)
+: wallDependentModel(interface.mesh())
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::wallLubricationModel::~wallLubricationModel()
-{}
+Foam::wallLubricationModel::~wallLubricationModel() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::volVectorField> Foam::blendedWallLubricationModel::F() const
 {
-    return
-        correctFixedFluxBCs
-        (
-            interface(),
-            evaluate
-            (
-                &wallLubricationModel::F,
-                "F",
-                wallLubricationModel::dimF
-            )
-        );
+    return correctFixedFluxBCs(
+        interface(),
+        evaluate(&wallLubricationModel::F, "F", wallLubricationModel::dimF));
 }
 
 
 Foam::tmp<Foam::surfaceScalarField>
 Foam::blendedWallLubricationModel::Ff() const
 {
-    return
-        correctFixedFluxBCs
-        (
-            interface(),
-            evaluate
-            (
-                &wallLubricationModel::Ff,
-                "Ff",
-                wallLubricationModel::dimF*dimArea
-            )
-        );
+    return correctFixedFluxBCs(interface(),
+                               evaluate(&wallLubricationModel::Ff,
+                                        "Ff",
+                                        wallLubricationModel::dimF * dimArea));
 }
 
 

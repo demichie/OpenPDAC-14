@@ -32,13 +32,10 @@ namespace Foam
 {
 namespace heatTransferModels
 {
-    defineTypeNameAndDebug(timeScaleFilteredHeatTransfer, 0);
-    addToRunTimeSelectionTable
-    (
-        heatTransferModel,
-        timeScaleFilteredHeatTransfer,
-        dictionary
-    );
+defineTypeNameAndDebug(timeScaleFilteredHeatTransfer, 0);
+addToRunTimeSelectionTable(heatTransferModel,
+                           timeScaleFilteredHeatTransfer,
+                           dictionary);
 }
 }
 
@@ -46,58 +43,36 @@ namespace heatTransferModels
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::heatTransferModels::timeScaleFilteredHeatTransfer::
-timeScaleFilteredHeatTransfer
-(
-    const dictionary& dict,
-    const phaseInterface& interface,
-    const bool registerObject
-)
-:
-    heatTransferModel
-    (
-        dict.subDict("heatTransferModel"),
-        interface,
-        registerObject
-    ),
-    interface_
-    (
-        interface.modelCast<heatTransferModel, dispersedPhaseInterface>()
-    ),
-    heatTransferModel_
-    (
-        heatTransferModel::New
-        (
-            dict.subDict("heatTransferModel"),
-            interface,
-            false
-        )
-    ),
-    minRelaxTime_("minRelaxTime", dimTime, dict)
-{}
+    timeScaleFilteredHeatTransfer(const dictionary& dict,
+                                  const phaseInterface& interface,
+                                  const bool registerObject)
+: heatTransferModel(
+      dict.subDict("heatTransferModel"), interface, registerObject),
+  interface_(interface.modelCast<heatTransferModel, dispersedPhaseInterface>()),
+  heatTransferModel_(heatTransferModel::New(
+      dict.subDict("heatTransferModel"), interface, false)),
+  minRelaxTime_("minRelaxTime", dimTime, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 Foam::heatTransferModels::timeScaleFilteredHeatTransfer::
-~timeScaleFilteredHeatTransfer()
-{}
+    ~timeScaleFilteredHeatTransfer()
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::volScalarField>
-Foam::heatTransferModels::timeScaleFilteredHeatTransfer::K
-(
-    const scalar residualAlpha
-) const
+Foam::heatTransferModels::timeScaleFilteredHeatTransfer::K(
+    const scalar residualAlpha) const
 {
-    const volScalarField limit
-    (
-        max(interface_.dispersed(), residualAlpha)
-       *interface_.dispersed().thermo().Cp()
-       *interface_.dispersed().rho()
-       /minRelaxTime_
-    );
+    const volScalarField limit(max(interface_.dispersed(), residualAlpha)
+                               * interface_.dispersed().thermo().Cp()
+                               * interface_.dispersed().rho() / minRelaxTime_);
 
     return min(heatTransferModel_->K(residualAlpha), limit);
 }

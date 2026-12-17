@@ -35,38 +35,39 @@ namespace Foam
 {
 namespace dragModels
 {
-    defineTypeNameAndDebug(NonSphericalGidaspowErgunWenYu, 0);
-    addToRunTimeSelectionTable(dragModel, NonSphericalGidaspowErgunWenYu, dictionary);
-    // Compatibility spelling for cases prepared with the research plugin.
-    addNamedToRunTimeSelectionTable
-    (
-        dragModel, NonSphericalGidaspowErgunWenYu, dictionary,
-        NonSphericalGidaspowErgunWenYuBlend
-    );
+defineTypeNameAndDebug(NonSphericalGidaspowErgunWenYu, 0);
+addToRunTimeSelectionTable(dragModel,
+                           NonSphericalGidaspowErgunWenYu,
+                           dictionary);
+// Compatibility spelling for cases prepared with the research plugin.
+addNamedToRunTimeSelectionTable(dragModel,
+                                NonSphericalGidaspowErgunWenYu,
+                                dictionary,
+                                NonSphericalGidaspowErgunWenYuBlend);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::dragModels::NonSphericalGidaspowErgunWenYu::NonSphericalGidaspowErgunWenYu
-(
-    const dictionary& dict,
-    const phaseInterface& interface,
-    const bool registerObject
-)
-:
-    dispersedDragModel(dict, interface, registerObject),
-    sphericity_("sphericity", dimless, dict),
-    NonSphericalErgun_(dict, interface, false),
-    NonSphericalWenYu_(dict, interface, false)
-{}
+Foam::dragModels::NonSphericalGidaspowErgunWenYu::
+    NonSphericalGidaspowErgunWenYu(const dictionary& dict,
+                                   const phaseInterface& interface,
+                                   const bool registerObject)
+: dispersedDragModel(dict, interface, registerObject),
+  sphericity_("sphericity", dimless, dict),
+  NonSphericalErgun_(dict, interface, false),
+  NonSphericalWenYu_(dict, interface, false)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::dragModels::NonSphericalGidaspowErgunWenYu::~NonSphericalGidaspowErgunWenYu()
-{}
+Foam::dragModels::NonSphericalGidaspowErgunWenYu::
+    ~NonSphericalGidaspowErgunWenYu()
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -75,8 +76,8 @@ Foam::tmp<Foam::volScalarField>
 Foam::dragModels::NonSphericalGidaspowErgunWenYu::CdRe() const
 {
     const volScalarField w(wenYuWeight(interface_.continuous()));
-    return (scalar(1) - w)*NonSphericalErgun_.CdRe()
-         + w*NonSphericalWenYu_.CdRe();
+    return (scalar(1) - w) * NonSphericalErgun_.CdRe()
+         + w * NonSphericalWenYu_.CdRe();
 }
 
 

@@ -29,23 +29,22 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
-Foam::SolidIsothermalPhaseModel<BasePhaseModel>::SolidIsothermalPhaseModel
-(
+Foam::SolidIsothermalPhaseModel<BasePhaseModel>::SolidIsothermalPhaseModel(
     const phaseSystem& fluid,
     const word& phaseName,
     const bool referencePhase,
-    const label index
-)
-:
-    BasePhaseModel(fluid, phaseName, referencePhase, index)
-{}
+    const label index)
+: BasePhaseModel(fluid, phaseName, referencePhase, index)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
 Foam::SolidIsothermalPhaseModel<BasePhaseModel>::~SolidIsothermalPhaseModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -66,10 +65,8 @@ bool Foam::SolidIsothermalPhaseModel<BasePhaseModel>::isothermal() const
 
 template<class BasePhaseModel>
 Foam::tmp<Foam::scalarField>
-Foam::SolidIsothermalPhaseModel<BasePhaseModel>::kappaEff
-(
-    const label patchi
-) const
+Foam::SolidIsothermalPhaseModel<BasePhaseModel>::kappaEff(
+    const label patchi) const
 {
     NotImplemented;
     return this->thermo().kappa().boundaryField()[patchi];

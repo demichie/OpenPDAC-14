@@ -102,56 +102,45 @@ void Foam::JohnsonJacksonParticleSlipFvPatchVectorField::updateCoeffs()
     const label patchi = patch().index();
     const auto& alpha = phase.boundaryField()[patchi];
     const auto& rho = phase.rho().boundaryField()[patchi];
-    const auto& nu = patch().lookupPatchField<volScalarField, scalar>
-    (
-        IOobject::groupName("nut", phase.name())
-    );
-    const auto& theta = patch().lookupPatchField<volScalarField, scalar>
-    (
-        IOobject::groupName("Theta", phase.name())
-    );
+    const auto& nu = patch().lookupPatchField<volScalarField, scalar>(
+        IOobject::groupName("nut", phase.name()));
+    const auto& theta = patch().lookupPatchField<volScalarField, scalar>(
+        IOobject::groupName("Theta", phase.name()));
     const scalarField thetaCell(theta.patchInternalField());
     const tmp<volScalarField> packing = fluid.alfasMax();
     const auto& P = packing().boundaryField()[patchi];
-    const auto& g = patch().lookupPatchField<volScalarField, scalar>
-    (
-        IOobject::groupName
-        (
-            Foam::typedName<RASModels::kineticTheoryModel>("gs0"), phase.name()
-        )
-    );
+    const auto& g =
+        patch().lookupPatchField<volScalarField, scalar>(IOobject::groupName(
+            Foam::typedName<RASModels::kineticTheoryModel>("gs0"),
+            phase.name()));
     // gs0 is NO_READ and starts at zero on restart before the first
     // kinetic corrector. Reconstruct the initial contact from the same RDF.
     scalarField contact(g);
     if (contact.size() && min(contact) <= 0)
     {
-        const auto initial = fluid.radial().g0
-        (
-            phase, fluid.phases()[fluid.continuousPhaseName()],
-            fluid.alphaMinFriction(), packing()
-        );
+        const auto initial =
+            fluid.radial().g0(phase,
+                              fluid.phases()[fluid.continuousPhaseName()],
+                              fluid.alphaMinFriction(),
+                              packing());
         contact = initial[phase.index()].boundaryField()[patchi];
     }
     const scalarField& delta = patch().deltaCoeffs();
     const dictionary& ctrl = db().time().controlDict();
-    const scalar coeff=ctrl.lookupOrDefault<scalar>("jjWallMu",0);
-    if (coeff<0)
+    const scalar coeff = ctrl.lookupOrDefault<scalar>("jjWallMu", 0);
+    if (coeff < 0)
         FatalErrorInFunction << "Negative jjWallMu" << exit(FatalError);
-    contactActive_ = coeff>0 && isA<wallFvPatch>(patch());
-    scalar residual=0, work=0;
-    label stick=0, slide=0;
-    const scalarField *pf=nullptr, *nf=nullptr;
+    contactActive_ = coeff > 0 && isA<wallFvPatch>(patch());
+    scalar residual = 0, work = 0;
+    label stick = 0, slide = 0;
+    const scalarField *pf = nullptr, *nf = nullptr;
     const vectorField ui(patchInternalField()), normal(patch().nf());
     if (contactActive_)
     {
-        pf=&patch().lookupPatchField<volScalarField,scalar>
-        (
-            IOobject::groupName("wallPf",phase.name())
-        );
-        nf=&patch().lookupPatchField<volScalarField,scalar>
-        (
-            IOobject::groupName("kineticTheory:nuFric",phase.name())
-        );
+        pf = &patch().lookupPatchField<volScalarField, scalar>(
+            IOobject::groupName("wallPf", phase.name()));
+        nf = &patch().lookupPatchField<volScalarField, scalar>(
+            IOobject::groupName("kineticTheory:nuFric", phase.name()));
         contactWork_.setSize(size());
     }
     impacts_.setSize(size());
@@ -160,38 +149,42 @@ void Foam::JohnsonJacksonParticleSlipFvPatchVectorField::updateCoeffs()
     {
         // Stationary wall. The alpha*rho factor is already in divDevTau.
         // Match only the kinetic shear traction to collisional wall work.
-        const scalar mass = max(alpha[f], scalar(0))*rho[f];
-        const scalar speed = constant::mathematical::pi*contact[f]
-            *sqrt(3*max(thetaCell[f], scalar(0)))/(6*max(P[f], vSmall));
-        impacts_[f] = mass*speed;
-        muK_[f] = mass*max(nu[f], scalar(0));
-        const scalar drag = specularityCoefficient_*impacts_[f];
+        const scalar mass = max(alpha[f], scalar(0)) * rho[f];
+        const scalar speed = constant::mathematical::pi * contact[f]
+                           * sqrt(3 * max(thetaCell[f], scalar(0)))
+                           / (6 * max(P[f], vSmall));
+        impacts_[f] = mass * speed;
+        muK_[f] = mass * max(nu[f], scalar(0));
+        const scalar drag = specularityCoefficient_ * impacts_[f];
         if (contactActive_)
         {
-            muK_[f] += mass*max((*nf)[f],scalar(0)); // total for work audit
-            const scalar A=muK_[f]*delta[f], Y=coeff*max((*pf)[f],scalar(0));
-            const scalar s=mag(ui[f]-normal[f]*(ui[f]&normal[f]));
-            valueFraction()[f]=1-pdacWall::ratio(s,A,drag,Y);
-            const scalar v=(1-valueFraction()[f])*s;
-            const scalar t=A*(s-v)-drag*v;
-            const scalar fWall=min(A*s,Y);
-            contactWork_[f]=fWall*v;
-            work+=patch().magSf()[f]*contactWork_[f];
-            residual=max(residual,mag(t-fWall));
-            if (Y>0 && s>0)
+            muK_[f] += mass * max((*nf)[f], scalar(0)); // total for work audit
+            const scalar A = muK_[f] * delta[f],
+                         Y = coeff * max((*pf)[f], scalar(0));
+            const scalar s = mag(ui[f] - normal[f] * (ui[f] & normal[f]));
+            valueFraction()[f] = 1 - pdacWall::ratio(s, A, drag, Y);
+            const scalar v = (1 - valueFraction()[f]) * s;
+            const scalar t = A * (s - v) - drag * v;
+            const scalar fWall = min(A * s, Y);
+            contactWork_[f] = fWall * v;
+            work += patch().magSf()[f] * contactWork_[f];
+            residual = max(residual, mag(t - fWall));
+            if (Y > 0 && s > 0)
             {
-                if (v==0) ++stick;
-                else ++slide;
+                if (v == 0) ++stick;
+                else
+                    ++slide;
             }
             continue;
         }
-        const scalar denom = drag + muK_[f]*delta[f];
-        valueFraction()[f] = denom > 0 ? drag/denom : 0;
+        const scalar denom = drag + muK_[f] * delta[f];
+        valueFraction()[f] = denom > 0 ? drag / denom : 0;
     }
 
-    if (contactActive_ && ctrl.lookupOrDefault<Switch>("auditJJWall",false))
+    if (contactActive_ && ctrl.lookupOrDefault<Switch>("auditJJWall", false))
         Pout << "JJcontact " << db().time().value() << ' ' << phase.name()
-             << ' ' << stick << ' ' << slide << ' ' << residual << ' ' << work << nl;
+             << ' ' << stick << ' ' << slide << ' ' << residual << ' ' << work
+             << nl;
     partialSlipFvPatchVectorField::updateCoeffs();
 }
 

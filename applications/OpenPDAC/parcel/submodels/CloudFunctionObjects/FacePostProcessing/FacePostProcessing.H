@@ -52,96 +52,84 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class FacePostProcessing
-:
-    public CloudFunctionObject<CloudType>
+class FacePostProcessing : public CloudFunctionObject<CloudType>
 {
     // Private Data
 
-        // Typedefs
+    // Typedefs
 
-            //- Convenience typedef for parcel type
-            typedef typename CloudType::parcelType parcelType;
+    //- Convenience typedef for parcel type
+    typedef typename CloudType::parcelType parcelType;
 
 
-        //- Face zone IDs
-        labelList faceZoneIndices_;
+    //- Face zone IDs
+    labelList faceZoneIndices_;
 
-        //- Surface output format
-        const word surfaceFormat_;
+    //- Surface output format
+    const word surfaceFormat_;
 
-        //- Flag to indicate whether data should be reset/cleared on writing
-        Switch resetOnWrite_;
+    //- Flag to indicate whether data should be reset/cleared on writing
+    Switch resetOnWrite_;
 
-        //- Total time
-        scalar totalTime_;
+    //- Total time
+    scalar totalTime_;
 
-        //- Mass storage
-        List<scalarField> mass_;
+    //- Mass storage
+    List<scalarField> mass_;
 
-        //- Mass total storage
-        List<scalarField> massTotal_;
+    //- Mass total storage
+    List<scalarField> massTotal_;
 
-        //- Mass flow rate storage
-        List<scalarField> massFlowRate_;
+    //- Mass flow rate storage
+    List<scalarField> massFlowRate_;
 
-        //- Flag to indicate whether data should be written to file
-        Switch log_;
+    //- Flag to indicate whether data should be written to file
+    Switch log_;
 
-        //- Output file pointer per zone
-        PtrList<OFstream> outputFilePtr_;
+    //- Output file pointer per zone
+    PtrList<OFstream> outputFilePtr_;
 
-        //- Last calculation time
-        scalar timeOld_;
+    //- Last calculation time
+    scalar timeOld_;
 
 
     // Private Member Functions
 
-        //- Helper function to create log files
-        void makeLogFile
-        (
-            const word& zoneName,
-            const label zoneI,
-            const label nFaces,
-            const scalar totArea
-        );
+    //- Helper function to create log files
+    void makeLogFile(const word& zoneName,
+                     const label zoneI,
+                     const label nFaces,
+                     const scalar totArea);
 
 
 protected:
-
     // Protected Member Functions
 
-        //- Write post-processing info
-        void write();
+    //- Write post-processing info
+    void write();
 
 
 public:
-
     //- Runtime type information
     TypeName("facePostProcessing");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        FacePostProcessing
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& modelName
-        );
+    //- Construct from dictionary
+    FacePostProcessing(const dictionary& dict,
+                       CloudType& owner,
+                       const word& modelName);
 
-        //- Construct copy
-        FacePostProcessing(const FacePostProcessing<CloudType>& ppm);
+    //- Construct copy
+    FacePostProcessing(const FacePostProcessing<CloudType>& ppm);
 
-        //- Construct and return a clone
-        virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
-        {
-            return autoPtr<CloudFunctionObject<CloudType>>
-            (
-                new FacePostProcessing<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
+    {
+        return autoPtr<CloudFunctionObject<CloudType>>(
+            new FacePostProcessing<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -150,19 +138,19 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return const access to the reset on write flag
-            inline const Switch& resetOnWrite() const;
+    //- Return const access to the reset on write flag
+    inline const Switch& resetOnWrite() const;
 
 
-        // Evaluation
+    // Evaluation
 
-            //- Post-patch hook
-            virtual void postPatch(const parcelType& p, const polyPatch& pp);
+    //- Post-patch hook
+    virtual void postPatch(const parcelType& p, const polyPatch& pp);
 
-            //- Post-face hook
-            virtual void preFace(const parcelType& p);
+    //- Post-face hook
+    virtual void preFace(const parcelType& p);
 };
 
 
@@ -177,7 +165,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "FacePostProcessing.C"
+#include "FacePostProcessing.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

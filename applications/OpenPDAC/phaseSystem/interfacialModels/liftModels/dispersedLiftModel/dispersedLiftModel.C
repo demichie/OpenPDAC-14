@@ -30,52 +30,39 @@ License
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::liftModels::dispersedLiftModel::dispersedLiftModel
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    liftModel(dict, interface),
-    interface_(interface.modelCast<liftModel, dispersedPhaseInterface>())
-{}
+Foam::liftModels::dispersedLiftModel::dispersedLiftModel(
+    const dictionary& dict, const phaseInterface& interface)
+: liftModel(dict, interface),
+  interface_(interface.modelCast<liftModel, dispersedPhaseInterface>())
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::liftModels::dispersedLiftModel::~dispersedLiftModel()
-{}
+Foam::liftModels::dispersedLiftModel::~dispersedLiftModel() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::volVectorField> Foam::liftModels::dispersedLiftModel::Fi() const
 {
-    return
-        Cl()
-       *interface_.continuous().rho()
-       *(
-            interface_.Ur() ^ fvc::curl(interface_.continuous().U())
-        );
+    return Cl() * interface_.continuous().rho()
+         * (interface_.Ur() ^ fvc::curl(interface_.continuous().U()));
 }
 
 
 Foam::tmp<Foam::volVectorField> Foam::liftModels::dispersedLiftModel::F() const
 {
-    return
-        interface_.sign()
-       *interface_.dispersed()
-       *Fi();
+    return interface_.sign() * interface_.dispersed() * Fi();
 }
 
 
 Foam::tmp<Foam::surfaceScalarField>
 Foam::liftModels::dispersedLiftModel::Ff() const
 {
-    return
-        interface_.sign()
-       *fvc::interpolate(interface_.dispersed())
-       *fvc::flux(Fi());
+    return interface_.sign() * fvc::interpolate(interface_.dispersed())
+         * fvc::flux(Fi());
 }
 
 

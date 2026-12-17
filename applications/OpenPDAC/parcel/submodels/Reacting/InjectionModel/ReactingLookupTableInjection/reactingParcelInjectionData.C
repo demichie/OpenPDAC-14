@@ -29,31 +29,26 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(reactingParcelInjectionData, 0);
+defineTypeNameAndDebug(reactingParcelInjectionData, 0);
 }
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::reactingParcelInjectionData::reactingParcelInjectionData()
-:
-    thermoParcelInjectionData(),
-    Y_()
-{}
+: thermoParcelInjectionData(), Y_()
+{
+}
 
 
-Foam::reactingParcelInjectionData::reactingParcelInjectionData
-(
-    const dictionary& dict
-)
-:
-    thermoParcelInjectionData(dict),
-    Y_(dict.lookup("Y"))
-{}
+Foam::reactingParcelInjectionData::reactingParcelInjectionData(
+    const dictionary& dict)
+: thermoParcelInjectionData(dict), Y_(dict.lookup("Y"))
+{
+}
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::reactingParcelInjectionData::~reactingParcelInjectionData()
-{}
+Foam::reactingParcelInjectionData::~reactingParcelInjectionData() {}
 
 
 // ************************************************************************* //

@@ -34,46 +34,43 @@ void Foam::SingleMixtureFraction<CloudType>::constructIds()
     {
         switch (this->phaseProps()[phaseI].phase())
         {
-            case phaseProperties::GAS:
-            {
-                idGas_ = phaseI;
-                break;
-            }
-            case phaseProperties::LIQUID:
-            {
-                idLiquid_ = phaseI;
-                break;
-            }
-            case phaseProperties::SOLID:
-            {
-                idSolid_ = phaseI;
-                break;
-            }
-            default:
-            {
-                FatalErrorInFunction
-                    << "Unknown phase enumeration" << nl << abort(FatalError);
-            }
+        case phaseProperties::GAS:
+        {
+            idGas_ = phaseI;
+            break;
+        }
+        case phaseProperties::LIQUID:
+        {
+            idLiquid_ = phaseI;
+            break;
+        }
+        case phaseProperties::SOLID:
+        {
+            idSolid_ = phaseI;
+            break;
+        }
+        default:
+        {
+            FatalErrorInFunction << "Unknown phase enumeration" << nl
+                                 << abort(FatalError);
+        }
         }
     }
 
     if (idGas_ < 0)
     {
-        FatalErrorInFunction
-            << "No gas phase found in phase list:" << nl
-            << this->phaseTypes() << exit(FatalError);
+        FatalErrorInFunction << "No gas phase found in phase list:" << nl
+                             << this->phaseTypes() << exit(FatalError);
     }
     if (idLiquid_ < 0)
     {
-        FatalErrorInFunction
-            << "No liquid phase found in phase list:" << nl
-            << this->phaseTypes() << exit(FatalError);
+        FatalErrorInFunction << "No liquid phase found in phase list:" << nl
+                             << this->phaseTypes() << exit(FatalError);
     }
     if (idSolid_ < 0)
     {
-        FatalErrorInFunction
-            << "No solid phase found in phase list:" << nl
-            << this->phaseTypes() << exit(FatalError);
+        FatalErrorInFunction << "No solid phase found in phase list:" << nl
+                             << this->phaseTypes() << exit(FatalError);
     }
 }
 
@@ -81,28 +78,21 @@ void Foam::SingleMixtureFraction<CloudType>::constructIds()
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::SingleMixtureFraction<CloudType>::SingleMixtureFraction
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    CompositionModel<CloudType>(dict, owner, typeName),
+Foam::SingleMixtureFraction<CloudType>::SingleMixtureFraction(
+    const dictionary& dict, CloudType& owner)
+: CompositionModel<CloudType>(dict, owner, typeName),
 
-    idGas_(-1),
-    idLiquid_(-1),
-    idSolid_(-1),
+  idGas_(-1), idLiquid_(-1), idSolid_(-1),
 
-    YMixture0_(3)
+  YMixture0_(3)
 {
     constructIds();
 
     if (this->phaseProps().size() != 3)
     {
-        FatalErrorInFunction
-            << "Incorrect number of phases: " << nl
-            << "    Please specify 1 gas, 1 liquid and 1 solid"
-            << exit(FatalError);
+        FatalErrorInFunction << "Incorrect number of phases: " << nl
+                             << "    Please specify 1 gas, 1 liquid and 1 solid"
+                             << exit(FatalError);
     }
 
     this->typeDict().lookup("YGasTot0") >> YMixture0_[idGas_];
@@ -112,31 +102,27 @@ Foam::SingleMixtureFraction<CloudType>::SingleMixtureFraction
     if (mag(sum(YMixture0_) - 1.0) > small)
     {
         FatalErrorInFunction
-            << "Sum of phases should be 1. Phase fractions:" << nl
-            << YMixture0_ << exit(FatalError);
+            << "Sum of phases should be 1. Phase fractions:" << nl << YMixture0_
+            << exit(FatalError);
     }
 }
 
 
 template<class CloudType>
-Foam::SingleMixtureFraction<CloudType>::SingleMixtureFraction
-(
-    const SingleMixtureFraction<CloudType>& cm
-)
-:
-    CompositionModel<CloudType>(cm),
-    idGas_(cm.idGas_),
-    idLiquid_(cm.idLiquid_),
-    idSolid_(cm.idSolid_),
-    YMixture0_(cm.YMixture0_)
-{}
+Foam::SingleMixtureFraction<CloudType>::SingleMixtureFraction(
+    const SingleMixtureFraction<CloudType>& cm)
+: CompositionModel<CloudType>(cm), idGas_(cm.idGas_), idLiquid_(cm.idLiquid_),
+  idSolid_(cm.idSolid_), YMixture0_(cm.YMixture0_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::SingleMixtureFraction<CloudType>::~SingleMixtureFraction()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //

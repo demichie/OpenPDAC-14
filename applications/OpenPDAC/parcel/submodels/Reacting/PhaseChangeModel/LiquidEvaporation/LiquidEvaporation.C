@@ -31,72 +31,56 @@ using namespace Foam::constant::mathematical;
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::tmp<Foam::scalarField> Foam::LiquidEvaporation<CloudType>::calcXc
-(
-    const label celli
-) const
+Foam::tmp<Foam::scalarField>
+Foam::LiquidEvaporation<CloudType>::calcXc(const label celli) const
 {
     scalarField Xc(this->owner().composition().carrier().Y().size());
 
     forAll(Xc, i)
     {
-        Xc[i] =
-            this->owner().composition().carrier().Y()[i][celli]
-           /this->owner().composition().carrier().WiValue(i);
+        Xc[i] = this->owner().composition().carrier().Y()[i][celli]
+              / this->owner().composition().carrier().WiValue(i);
     }
 
-    return Xc/sum(Xc);
+    return Xc / sum(Xc);
 }
 
 
 template<class CloudType>
-Foam::scalar Foam::LiquidEvaporation<CloudType>::Sh
-(
-    const scalar Re,
-    const scalar Sc
-) const
+Foam::scalar Foam::LiquidEvaporation<CloudType>::Sh(const scalar Re,
+                                                    const scalar Sc) const
 {
-    return 2.0 + 0.6*Foam::sqrt(Re)*cbrt(Sc);
+    return 2.0 + 0.6 * Foam::sqrt(Re) * cbrt(Sc);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::LiquidEvaporation<CloudType>::LiquidEvaporation
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    PhaseChangeModel<CloudType>(dict, owner, typeName),
-    liquids_(owner.thermo().liquids()),
-    condensation_
-    (
-        this->typeDict().template lookupOrDefault<Switch>
-        (
-            "condensation",
-            false
-        )
-    ),
-    activeLiquids_(this->typeDict().lookup("activeLiquids")),
-    liqToCarrierMap_(activeLiquids_.size(), -1),
-    liqToLiqMap_(activeLiquids_.size(), -1)
+Foam::LiquidEvaporation<CloudType>::LiquidEvaporation(const dictionary& dict,
+                                                      CloudType& owner)
+: PhaseChangeModel<CloudType>(dict, owner, typeName),
+  liquids_(owner.thermo().liquids()),
+  condensation_(
+      this->typeDict().template lookupOrDefault<Switch>("condensation", false)),
+  activeLiquids_(this->typeDict().lookup("activeLiquids")),
+  liqToCarrierMap_(activeLiquids_.size(), -1),
+  liqToLiqMap_(activeLiquids_.size(), -1)
 {
     if (activeLiquids_.size() == 0)
     {
         WarningInFunction
-            << "Evaporation model selected, but no active liquids defined"
-            << nl << endl;
+            << "Evaporation model selected, but no active liquids defined" << nl
+            << endl;
     }
     else
     {
-        Info<< "Participating liquid species:" << endl;
+        Info << "Participating liquid species:" << endl;
 
         // Determine mapping between liquid and carrier phase species
         forAll(activeLiquids_, i)
         {
-            Info<< "    " << activeLiquids_[i] << endl;
+            Info << "    " << activeLiquids_[i] << endl;
             liqToCarrierMap_[i] =
                 owner.composition().carrierId(activeLiquids_[i]);
         }
@@ -113,31 +97,27 @@ Foam::LiquidEvaporation<CloudType>::LiquidEvaporation
 
 
 template<class CloudType>
-Foam::LiquidEvaporation<CloudType>::LiquidEvaporation
-(
-    const LiquidEvaporation<CloudType>& pcm
-)
-:
-    PhaseChangeModel<CloudType>(pcm),
-    liquids_(pcm.owner().thermo().liquids()),
-    activeLiquids_(pcm.activeLiquids_),
-    liqToCarrierMap_(pcm.liqToCarrierMap_),
-    liqToLiqMap_(pcm.liqToLiqMap_)
-{}
+Foam::LiquidEvaporation<CloudType>::LiquidEvaporation(
+    const LiquidEvaporation<CloudType>& pcm)
+: PhaseChangeModel<CloudType>(pcm), liquids_(pcm.owner().thermo().liquids()),
+  activeLiquids_(pcm.activeLiquids_), liqToCarrierMap_(pcm.liqToCarrierMap_),
+  liqToLiqMap_(pcm.liqToLiqMap_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::LiquidEvaporation<CloudType>::~LiquidEvaporation()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::LiquidEvaporation<CloudType>::calculate
-(
+void Foam::LiquidEvaporation<CloudType>::calculate(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
@@ -150,17 +130,15 @@ void Foam::LiquidEvaporation<CloudType>::calculate
     const scalar pc,
     const scalar Tc,
     const scalarField& X,
-    scalarField& dMassPC
-) const
+    scalarField& dMassPC) const
 {
     // immediately evaporate mass that has reached critical condition
     if ((liquids_.Tc(X) - T) < small)
     {
         if (debug)
         {
-            WarningInFunction
-                << "Parcel reached critical conditions: "
-                << "evaporating all available mass" << endl;
+            WarningInFunction << "Parcel reached critical conditions: "
+                              << "evaporating all available mass" << endl;
         }
 
         forAll(activeLiquids_, i)
@@ -193,22 +171,22 @@ void Foam::LiquidEvaporation<CloudType>::calculate
         const scalar pSat = liquids_.properties()[lid].pv(pc, T);
 
         // Schmidt number
-        const scalar Sc = nu/(Dab + rootVSmall);
+        const scalar Sc = nu / (Dab + rootVSmall);
 
         // Sherwood number
         const scalar Sh = this->Sh(Re, Sc);
 
         // mass transfer coefficient [m/s]
-        const scalar kc = Sh*Dab/(d + rootVSmall);
+        const scalar kc = Sh * Dab / (d + rootVSmall);
 
         // vapour concentration at surface [kmol/m^3] at film temperature
-        const scalar Cs = X[lid]*pSat/(RR*Ts);
+        const scalar Cs = X[lid] * pSat / (RR * Ts);
 
         // vapour concentration in bulk gas [kmol/m^3] at film temperature
-        const scalar Cinf = Xc[gid]*pc/(RR*Ts);
+        const scalar Cinf = Xc[gid] * pc / (RR * Ts);
 
         // molar flux of vapour [kmol/m2/s]
-        scalar Ni = kc*(Cs - Cinf);
+        scalar Ni = kc * (Cs - Cinf);
 
         // limit if not permitting condensation
         if (!condensation_)
@@ -217,43 +195,40 @@ void Foam::LiquidEvaporation<CloudType>::calculate
         }
 
         // mass transfer [kg]
-        dMassPC[lid] += Ni*pi*sqr(d)*liquids_.properties()[lid].W()*dt;
+        dMassPC[lid] += Ni * pi * sqr(d) * liquids_.properties()[lid].W() * dt;
     }
 }
 
 
 template<class CloudType>
-Foam::scalar Foam::LiquidEvaporation<CloudType>::dh
-(
-    const label idc,
-    const label idl,
-    const scalar p,
-    const scalar T
-) const
+Foam::scalar Foam::LiquidEvaporation<CloudType>::dh(const label idc,
+                                                    const label idl,
+                                                    const scalar p,
+                                                    const scalar T) const
 {
     scalar dh = 0;
 
     typedef PhaseChangeModel<CloudType> parent;
     switch (parent::enthalpyTransfer_)
     {
-        case (parent::etLatentHeat):
-        {
-            dh = liquids_.properties()[idl].hl(p, T);
-            break;
-        }
-        case (parent::etEnthalpyDifference):
-        {
-            scalar hc = this->owner().composition().carrier().hai(idc, p, T);
-            scalar hp = liquids_.properties()[idl].ha(p, T);
+    case (parent::etLatentHeat):
+    {
+        dh = liquids_.properties()[idl].hl(p, T);
+        break;
+    }
+    case (parent::etEnthalpyDifference):
+    {
+        scalar hc = this->owner().composition().carrier().hai(idc, p, T);
+        scalar hp = liquids_.properties()[idl].ha(p, T);
 
-            dh = hc - hp;
-            break;
-        }
-        default:
-        {
-            FatalErrorInFunction
-                << "Unknown enthalpyTransfer type" << abort(FatalError);
-        }
+        dh = hc - hp;
+        break;
+    }
+    default:
+    {
+        FatalErrorInFunction << "Unknown enthalpyTransfer type"
+                             << abort(FatalError);
+    }
     }
 
     return dh;
@@ -261,21 +236,17 @@ Foam::scalar Foam::LiquidEvaporation<CloudType>::dh
 
 
 template<class CloudType>
-Foam::scalar Foam::LiquidEvaporation<CloudType>::Tvap
-(
-    const scalarField& X
-) const
+Foam::scalar
+Foam::LiquidEvaporation<CloudType>::Tvap(const scalarField& X) const
 {
     return liquids_.Tpt(X);
 }
 
 
 template<class CloudType>
-Foam::scalar Foam::LiquidEvaporation<CloudType>::TMax
-(
-    const scalar p,
-    const scalarField& X
-) const
+Foam::scalar
+Foam::LiquidEvaporation<CloudType>::TMax(const scalar p,
+                                         const scalarField& X) const
 {
     return liquids_.pvInvert(p, X);
 }

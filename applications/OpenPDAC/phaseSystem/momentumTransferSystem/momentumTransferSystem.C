@@ -51,58 +51,50 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(momentumTransferSystem, 0);
+defineTypeNameAndDebug(momentumTransferSystem, 0);
 }
 
 
-const Foam::word Foam::momentumTransferSystem::propertiesName
-(
-    "momentumTransfer"
-);
+const Foam::word
+    Foam::momentumTransferSystem::propertiesName("momentumTransfer");
 
 
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
 Foam::IOobject Foam::momentumTransferSystem::io(const phaseSystem& fluid)
 {
-    typeIOobject<IOdictionary> result
-    (
-        propertiesName,
-        fluid.mesh().time().constant(),
-        fluid.mesh(),
-        IOobject::MUST_READ_IF_MODIFIED,
-        IOobject::NO_WRITE
-    );
+    typeIOobject<IOdictionary> result(propertiesName,
+                                      fluid.mesh().time().constant(),
+                                      fluid.mesh(),
+                                      IOobject::MUST_READ_IF_MODIFIED,
+                                      IOobject::NO_WRITE);
 
     // Check for and warn about momentum transfer models being in the old
     // location in constant/phaseProperties
-    const wordList modelEntries
-    ({
-        modelName<blendedDragModel>(),
-        modelName<blendedVirtualMassModel>(),
-        modelName<blendedLiftModel>(),
-        modelName<blendedWallLubricationModel>(),
-        modelName<blendedTurbulentDispersionModel>()
-    });
+    const wordList modelEntries({modelName<blendedDragModel>(),
+                                 modelName<blendedVirtualMassModel>(),
+                                 modelName<blendedLiftModel>(),
+                                 modelName<blendedWallLubricationModel>(),
+                                 modelName<blendedTurbulentDispersionModel>()});
 
     OStringStream modelEntriesString;
     forAll(modelEntries, i)
     {
-        modelEntriesString<< modelEntries[i];
-        if (i < modelEntries.size() - 2) modelEntriesString<< ", ";
-        if (i == modelEntries.size() - 2) modelEntriesString<< " and ";
+        modelEntriesString << modelEntries[i];
+        if (i < modelEntries.size() - 2) modelEntriesString << ", ";
+        if (i == modelEntries.size() - 2) modelEntriesString << " and ";
     }
 
     if (!result.headerOk())
     {
         result.readOpt() = IOobject::NO_READ;
 
-        WarningInFunction
-            << "Specifying momentum transfer model entries - "
-            << modelEntriesString.str().c_str() << " - in "
-            << fluid.relativeObjectPath() << " is deprecated. These "
-            << "entries should now be specified in "
-            << result.relativeObjectPath() << "." << endl;
+        WarningInFunction << "Specifying momentum transfer model entries - "
+                          << modelEntriesString.str().c_str() << " - in "
+                          << fluid.relativeObjectPath()
+                          << " is deprecated. These "
+                          << "entries should now be specified in "
+                          << result.relativeObjectPath() << "." << endl;
     }
     else
     {
@@ -130,58 +122,36 @@ const Foam::dictionary& Foam::momentumTransferSystem::modelsDict() const
 {
     const word key = modelName<ModelType>();
 
-    return
-        readOpt() == IOobject::NO_READ && fluid_.found(key)
-      ? fluid_.subDict(key)
-      : subDict(key);
+    return readOpt() == IOobject::NO_READ && fluid_.found(key)
+             ? fluid_.subDict(key)
+             : subDict(key);
 }
-
 
 
 void Foam::momentumTransferSystem::readModels()
 {
-    dragModels_ =
-        generateBlendedInterfacialModels<blendedDragModel>
-        (
-            fluid_,
-            modelsDict<blendedDragModel>()
-        );
+    dragModels_ = generateBlendedInterfacialModels<blendedDragModel>(
+        fluid_, modelsDict<blendedDragModel>());
 
     virtualMassModels_ =
-        generateBlendedInterfacialModels<blendedVirtualMassModel>
-        (
-            fluid_,
-            modelsDict<blendedVirtualMassModel>()
-        );
+        generateBlendedInterfacialModels<blendedVirtualMassModel>(
+            fluid_, modelsDict<blendedVirtualMassModel>());
 
-    liftModels_ =
-        generateBlendedInterfacialModels<blendedLiftModel>
-        (
-            fluid_,
-            modelsDict<blendedLiftModel>()
-        );
+    liftModels_ = generateBlendedInterfacialModels<blendedLiftModel>(
+        fluid_, modelsDict<blendedLiftModel>());
 
     wallLubricationModels_ =
-        generateBlendedInterfacialModels<blendedWallLubricationModel>
-        (
-            fluid_,
-            modelsDict<blendedWallLubricationModel>()
-        );
+        generateBlendedInterfacialModels<blendedWallLubricationModel>(
+            fluid_, modelsDict<blendedWallLubricationModel>());
 
     turbulentDispersionModels_ =
-        generateBlendedInterfacialModels<blendedTurbulentDispersionModel>
-        (
-            fluid_,
-            modelsDict<blendedTurbulentDispersionModel>()
-        );
+        generateBlendedInterfacialModels<blendedTurbulentDispersionModel>(
+            fluid_, modelsDict<blendedTurbulentDispersionModel>());
 }
 
 
-void Foam::momentumTransferSystem::addTmpField
-(
-    tmp<surfaceScalarField>& result,
-    const tmp<surfaceScalarField>& field
-) const
+void Foam::momentumTransferSystem::addTmpField(
+    tmp<surfaceScalarField>& result, const tmp<surfaceScalarField>& field) const
 {
     if (result.valid())
     {
@@ -204,12 +174,10 @@ void Foam::momentumTransferSystem::addTmpField
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::momentumTransferSystem::momentumTransferSystem(const phaseSystem& fluid)
-:
-    IOdictionary(io(fluid)),
-    fluid_(fluid)
+: IOdictionary(io(fluid)), fluid_(fluid)
 {
-    Info<< indentOrNl << "Constructing " << typeName << " from "
-        << relativeObjectPath().c_str() << endl;
+    Info << indentOrNl << "Constructing " << typeName << " from "
+         << relativeObjectPath().c_str() << endl;
 
     printDictionary print(*this);
 
@@ -219,72 +187,38 @@ Foam::momentumTransferSystem::momentumTransferSystem(const phaseSystem& fluid)
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::momentumTransferSystem::~momentumTransferSystem()
-{}
+Foam::momentumTransferSystem::~momentumTransferSystem() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
-Foam::PtrList<Foam::surfaceScalarField>
-Foam::momentumTransferSystem::Fs() const
+Foam::PtrList<Foam::surfaceScalarField> Foam::momentumTransferSystem::Fs() const
 {
     PtrList<surfaceScalarField> Fs(fluid_.phases().size());
 
     // Add the lift force
-    forAllConstIter
-    (
-        liftModelTable,
-        liftModels_,
-        liftModelIter
-    )
+    forAllConstIter(liftModelTable, liftModels_, liftModelIter)
     {
         const phaseInterface& interface = liftModelIter()->interface();
 
         const volVectorField F(liftModelIter()->F());
 
-        addField
-        (
-            interface.phase1(),
-            "F",
-            fvc::flux(F),
-            Fs
-        );
-        addField
-        (
-            interface.phase2(),
-            "F",
-           -fvc::flux(F),
-            Fs
-        );
+        addField(interface.phase1(), "F", fvc::flux(F), Fs);
+        addField(interface.phase2(), "F", -fvc::flux(F), Fs);
     }
 
     // Add the wall lubrication force
-    forAllConstIter
-    (
-        wallLubricationModelTable,
-        wallLubricationModels_,
-        wallLubricationModelIter
-    )
+    forAllConstIter(wallLubricationModelTable,
+                    wallLubricationModels_,
+                    wallLubricationModelIter)
     {
         const phaseInterface& interface =
             wallLubricationModelIter()->interface();
 
         const volVectorField F(wallLubricationModelIter()->F());
 
-        addField
-        (
-            interface.phase1(),
-            "F",
-            fvc::flux(F),
-            Fs
-        );
-        addField
-        (
-            interface.phase2(),
-            "F",
-           -fvc::flux(F),
-            Fs
-        );
+        addField(interface.phase1(), "F", fvc::flux(F), Fs);
+        addField(interface.phase2(), "F", -fvc::flux(F), Fs);
     }
 
     // Add the phase pressure
@@ -292,51 +226,35 @@ Foam::momentumTransferSystem::Fs() const
     {
         const phaseModel& phase = fluid_.movingPhases()[movingPhasei];
 
-        addField
-        (
-            phase,
-            "F",
-            phase.phasePressureGradient()*fluid_.mesh().magSf(),
-            Fs
-        );
+        addField(phase,
+                 "F",
+                 phase.phasePressureGradient() * fluid_.mesh().magSf(),
+                 Fs);
     }
 
     // Add the turbulent dispersion force
-    forAllConstIter
-    (
-        turbulentDispersionModelTable,
-        turbulentDispersionModels_,
-        turbulentDispersionModelIter
-    )
+    forAllConstIter(turbulentDispersionModelTable,
+                    turbulentDispersionModels_,
+                    turbulentDispersionModelIter)
     {
         const phaseInterface& interface =
             turbulentDispersionModelIter()->interface();
 
-        const surfaceScalarField Df
-        (
-            fvc::interpolate(turbulentDispersionModelIter()->D())
-        );
+        const surfaceScalarField Df(
+            fvc::interpolate(turbulentDispersionModelIter()->D()));
 
         const volScalarField alpha12(interface.phase1() + interface.phase2());
-        const surfaceScalarField snGradAlpha1By12
-        (
-            fvc::snGrad
-            (
-                interface.phase1()
-               /max(alpha12, interface.phase1().residualAlpha())
-            )*fluid_.mesh().magSf()
-        );
-        const surfaceScalarField snGradAlpha2By12
-        (
-            fvc::snGrad
-            (
-                interface.phase2()
-               /max(alpha12, interface.phase2().residualAlpha())
-            )*fluid_.mesh().magSf()
-        );
+        const surfaceScalarField snGradAlpha1By12(
+            fvc::snGrad(interface.phase1()
+                        / max(alpha12, interface.phase1().residualAlpha()))
+            * fluid_.mesh().magSf());
+        const surfaceScalarField snGradAlpha2By12(
+            fvc::snGrad(interface.phase2()
+                        / max(alpha12, interface.phase2().residualAlpha()))
+            * fluid_.mesh().magSf());
 
-        addField(interface.phase1(), "F", Df*snGradAlpha1By12, Fs);
-        addField(interface.phase2(), "F", Df*snGradAlpha2By12, Fs);
+        addField(interface.phase1(), "F", Df * snGradAlpha1By12, Fs);
+        addField(interface.phase2(), "F", Df * snGradAlpha2By12, Fs);
     }
 
     return Fs;
@@ -349,60 +267,28 @@ Foam::momentumTransferSystem::Ffs() const
     PtrList<surfaceScalarField> Ffs(fluid_.phases().size());
 
     // Add the lift force
-    forAllConstIter
-    (
-        liftModelTable,
-        liftModels_,
-        liftModelIter
-    )
+    forAllConstIter(liftModelTable, liftModels_, liftModelIter)
     {
         const phaseInterface& interface = liftModelIter()->interface();
 
         const surfaceScalarField Ff(liftModelIter()->Ff());
 
-        addField
-        (
-            interface.phase1(),
-            "Ff",
-            Ff,
-            Ffs
-        );
-        addField
-        (
-            interface.phase2(),
-            "Ff",
-           -Ff,
-            Ffs
-        );
+        addField(interface.phase1(), "Ff", Ff, Ffs);
+        addField(interface.phase2(), "Ff", -Ff, Ffs);
     }
 
     // Add the wall lubrication force
-    forAllConstIter
-    (
-        wallLubricationModelTable,
-        wallLubricationModels_,
-        wallLubricationModelIter
-    )
+    forAllConstIter(wallLubricationModelTable,
+                    wallLubricationModels_,
+                    wallLubricationModelIter)
     {
         const phaseInterface& interface =
             wallLubricationModelIter()->interface();
 
         const surfaceScalarField Ff(wallLubricationModelIter()->Ff());
 
-        addField
-        (
-            interface.phase1(),
-            "Ff",
-            Ff,
-            Ffs
-        );
-        addField
-        (
-            interface.phase2(),
-            "Ff",
-           -Ff,
-            Ffs
-        );
+        addField(interface.phase1(), "Ff", Ff, Ffs);
+        addField(interface.phase2(), "Ff", -Ff, Ffs);
     }
 
     // Add the phase pressure
@@ -410,61 +296,43 @@ Foam::momentumTransferSystem::Ffs() const
     {
         const phaseModel& phase = fluid_.movingPhases()[movingPhasei];
 
-        addField
-        (
-            phase,
-            "Ff",
-            phase.phasePressureGradient()*fluid_.mesh().magSf(),
-            Ffs
-        );
+        addField(phase,
+                 "Ff",
+                 phase.phasePressureGradient() * fluid_.mesh().magSf(),
+                 Ffs);
     }
 
     // Add the turbulent dispersion force
-    forAllConstIter
-    (
-        turbulentDispersionModelTable,
-        turbulentDispersionModels_,
-        turbulentDispersionModelIter
-    )
+    forAllConstIter(turbulentDispersionModelTable,
+                    turbulentDispersionModels_,
+                    turbulentDispersionModelIter)
     {
         const phaseInterface& interface =
             turbulentDispersionModelIter()->interface();
 
-        const surfaceScalarField Df
-        (
-            fvc::interpolate(turbulentDispersionModelIter()->D())
-        );
+        const surfaceScalarField Df(
+            fvc::interpolate(turbulentDispersionModelIter()->D()));
 
         const volScalarField alpha12(interface.phase1() + interface.phase2());
-        const surfaceScalarField snGradAlpha1By12
-        (
-            fvc::snGrad
-            (
-                interface.phase1()
-               /max(alpha12, interface.phase1().residualAlpha())
-            )*fluid_.mesh().magSf()
-        );
-        const surfaceScalarField snGradAlpha2By12
-        (
-            fvc::snGrad
-            (
-                interface.phase2()
-               /max(alpha12, interface.phase2().residualAlpha())
-            )*fluid_.mesh().magSf()
-        );
+        const surfaceScalarField snGradAlpha1By12(
+            fvc::snGrad(interface.phase1()
+                        / max(alpha12, interface.phase1().residualAlpha()))
+            * fluid_.mesh().magSf());
+        const surfaceScalarField snGradAlpha2By12(
+            fvc::snGrad(interface.phase2()
+                        / max(alpha12, interface.phase2().residualAlpha()))
+            * fluid_.mesh().magSf());
 
-        addField(interface.phase1(), "F", Df*snGradAlpha1By12, Ffs);
-        addField(interface.phase2(), "F", Df*snGradAlpha2By12, Ffs);
+        addField(interface.phase1(), "F", Df * snGradAlpha1By12, Ffs);
+        addField(interface.phase2(), "F", Df * snGradAlpha2By12, Ffs);
     }
 
     return Ffs;
 }
 
 
-void Foam::momentumTransferSystem::invADVs
-(
-    List<UPtrList<scalarField>>& ADVs
-) const
+void Foam::momentumTransferSystem::invADVs(
+    List<UPtrList<scalarField>>& ADVs) const
 {
     const label n = ADVs.size();
 
@@ -474,9 +342,9 @@ void Foam::momentumTransferSystem::invADVs
 
     forAll(ADVs[0][0], ci)
     {
-        for (label i=0; i<n; i++)
+        for (label i = 0; i < n; i++)
         {
-            for (label j=0; j<n; j++)
+            for (label j = 0; j < n; j++)
             {
                 AD(i, j) = ADVs[i][j][ci];
             }
@@ -486,14 +354,14 @@ void Foam::momentumTransferSystem::invADVs
         // and back-substitution
         LUDecompose(AD, pivotIndices);
 
-        for (label j=0; j<n; j++)
+        for (label j = 0; j < n; j++)
         {
             source = Zero;
             source[j] = 1;
 
             LUBacksubstitute(AD, pivotIndices, source);
 
-            for (label i=0; i<n; i++)
+            for (label i = 0; i < n; i++)
             {
                 ADVs[i][j][ci] = source[i];
             }
@@ -503,24 +371,22 @@ void Foam::momentumTransferSystem::invADVs
 
 
 template<class GeoMesh>
-void Foam::momentumTransferSystem::invADVs
-(
-    PtrList<PtrList<GeometricField<scalar, GeoMesh>>>& ADVs
-) const
+void Foam::momentumTransferSystem::invADVs(
+    PtrList<PtrList<GeometricField<scalar, GeoMesh>>>& ADVs) const
 {
     const label n = ADVs.size();
 
     List<UPtrList<scalarField>> ADps(n);
 
-    for (label i=0; i<n; i++)
+    for (label i = 0; i < n; i++)
     {
         ADps[i].setSize(n);
 
-        for (label j=0; j<n; j++)
+        for (label j = 0; j < n; j++)
         {
             ADps[i].set(j, &ADVs[i][j]);
 
-            ADVs[i][j].dimensions().reset(dimless/ADVs[i][j].dimensions());
+            ADVs[i][j].dimensions().reset(dimless / ADVs[i][j].dimensions());
         }
     }
 
@@ -528,9 +394,9 @@ void Foam::momentumTransferSystem::invADVs
 
     forAll(ADVs[0][0].boundaryField(), patchi)
     {
-        for (label i=0; i<n; i++)
+        for (label i = 0; i < n; i++)
         {
-            for (label j=0; j<n; j++)
+            for (label j = 0; j < n; j++)
             {
                 ADps[i].set(j, &ADVs[i][j].boundaryFieldRef()[patchi]);
             }
@@ -541,13 +407,11 @@ void Foam::momentumTransferSystem::invADVs
 }
 
 
-void Foam::momentumTransferSystem::invADVs
-(
+void Foam::momentumTransferSystem::invADVs(
     const PtrList<volScalarField>& As,
     PtrList<volVectorField>& HVms,
     PtrList<PtrList<volScalarField>>& invADVs,
-    PtrList<PtrList<surfaceScalarField>>& invADVfs
-) const
+    PtrList<PtrList<surfaceScalarField>>& invADVfs) const
 {
     const label n = As.size();
 
@@ -573,12 +437,7 @@ void Foam::momentumTransferSystem::invADVs
     Kds_.clear();
 
     // Update the drag coefficients
-    forAllConstIter
-    (
-        dragModelTable,
-        dragModels_,
-        dragModelIter
-    )
+    forAllConstIter(dragModelTable, dragModels_, dragModelIter)
     {
         const phaseInterface& interface = dragModelIter()->interface();
 
@@ -589,19 +448,16 @@ void Foam::momentumTransferSystem::invADVs
         // Zero-gradient the drag coefficient to boundaries with fixed velocity
         forAll(Kd.boundaryField(), patchi)
         {
-            if
-            (
-                (
-                    !interface.phase1().stationary()
-                 && interface.phase1().U()()
-                   .boundaryField()[patchi].fixesValue()
-                )
-             && (
-                    !interface.phase2().stationary()
-                 && interface.phase2().U()()
-                   .boundaryField()[patchi].fixesValue()
-                )
-            )
+            if ((!interface.phase1().stationary()
+                 && interface.phase1()
+                        .U()()
+                        .boundaryField()[patchi]
+                        .fixesValue())
+                && (!interface.phase2().stationary()
+                    && interface.phase2()
+                           .U()()
+                           .boundaryField()[patchi]
+                           .fixesValue()))
             {
                 Kd.boundaryFieldRef()[patchi] =
                     Kd.boundaryField()[patchi].patchInternalField();
@@ -617,10 +473,9 @@ void Foam::momentumTransferSystem::invADVs
 
             if (i != -1)
             {
-                const volScalarField Kdij
-                (
-                    (otherPhase/max(otherPhase, otherPhase.residualAlpha()))*Kd
-                );
+                const volScalarField Kdij(
+                    (otherPhase / max(otherPhase, otherPhase.residualAlpha()))
+                    * Kd);
 
                 const surfaceScalarField Kdijf(fvc::interpolate(Kdij));
 
@@ -640,41 +495,31 @@ void Foam::momentumTransferSystem::invADVs
 
     // Clear the Kds_ if they are not needed for the optional dragCorrection
     const pimpleNoLoopControl& pimple = fluid_.pimple();
-    if (!pimple.dict().lookupOrDefault<Switch>("dragCorrection", false) &&
-        !pimple.dict().lookupOrDefault<Switch>("dragEnergyCorrection", false)
-       )
+    if (!pimple.dict().lookupOrDefault<Switch>("dragCorrection", false)
+        && !pimple.dict().lookupOrDefault<Switch>("dragEnergyCorrection",
+                                                  false))
     {
         Kds_.clear();
-        Info << "Kds clear" << endl; 
+        Info << "Kds clear" << endl;
     }
 
-    for (label i=0; i<n; i++)
+    for (label i = 0; i < n; i++)
     {
-        for (label j=0; j<n; j++)
+        for (label j = 0; j < n; j++)
         {
             if (!invADVs[i].set(j))
             {
-                invADVs[i].set
-                (
-                    j,
-                    volScalarField::New
-                    (
-                        "0",
-                        fluid_.mesh(),
-                        dimensionedScalar(As[0].dimensions(), 0)
-                    )
-                );
+                invADVs[i].set(j,
+                               volScalarField::New(
+                                   "0",
+                                   fluid_.mesh(),
+                                   dimensionedScalar(As[0].dimensions(), 0)));
 
-                invADVfs[i].set
-                (
-                    j,
-                    surfaceScalarField::New
-                    (
-                        "0",
-                        fluid_.mesh(),
-                        dimensionedScalar(As[0].dimensions(), 0)
-                    )
-                );
+                invADVfs[i].set(j,
+                                surfaceScalarField::New(
+                                    "0",
+                                    fluid_.mesh(),
+                                    dimensionedScalar(As[0].dimensions(), 0)));
             }
         }
     }
@@ -683,12 +528,7 @@ void Foam::momentumTransferSystem::invADVs
     PtrList<volScalarField> ADUDts(movingPhases.size());
     PtrList<volVectorField> HDUDts(movingPhases.size());
 
-    forAllConstIter
-    (
-        virtualMassModelTable,
-        virtualMassModels_,
-        VmIter
-    )
+    forAllConstIter(virtualMassModelTable, virtualMassModels_, VmIter)
     {
         const phaseInterface& interface = VmIter()->interface();
 
@@ -707,12 +547,7 @@ void Foam::momentumTransferSystem::invADVs
     }
 
     // Add the virtual mass contributions
-    forAllConstIter
-    (
-        virtualMassModelTable,
-        virtualMassModels_,
-        VmIter
-    )
+    forAllConstIter(virtualMassModelTable, virtualMassModels_, VmIter)
     {
         const phaseInterface& interface = VmIter()->interface();
         const volScalarField Vm(VmIter()->K());
@@ -726,42 +561,35 @@ void Foam::momentumTransferSystem::invADVs
 
             if (i != -1)
             {
-                const volScalarField VmPhase
-                (
-                    (otherPhase/max(otherPhase, otherPhase.residualAlpha()))*Vm
-                );
+                const volScalarField VmPhase(
+                    (otherPhase / max(otherPhase, otherPhase.residualAlpha()))
+                    * Vm);
 
                 {
-                    const volScalarField AVm(VmPhase*ADUDts[i]);
+                    const volScalarField AVm(VmPhase * ADUDts[i]);
 
                     invADVs[i][i] += AVm;
                     invADVfs[i][i] += fvc::interpolate(AVm);
 
-                    addField
-                    (
-                        i,
-                        IOobject::groupName("HVm", phase.name()),
-                        VmPhase*HDUDts[i],
-                        HVms
-                    );
+                    addField(i,
+                             IOobject::groupName("HVm", phase.name()),
+                             VmPhase * HDUDts[i],
+                             HVms);
                 }
 
                 const label j = movingPhases[otherPhase.index()];
 
                 if (j != -1)
                 {
-                    const volScalarField AVm(VmPhase*ADUDts[j]);
+                    const volScalarField AVm(VmPhase * ADUDts[j]);
 
                     invADVs[i][j] -= AVm;
                     invADVfs[i][j] -= fvc::interpolate(AVm);
 
-                    addField
-                    (
-                        i,
-                        IOobject::groupName("HVm", phase.name()),
-                        -VmPhase*HDUDts[j],
-                        HVms
-                    );
+                    addField(i,
+                             IOobject::groupName("HVm", phase.name()),
+                             -VmPhase * HDUDts[j],
+                             HVms);
                 }
             }
         }
@@ -773,11 +601,8 @@ void Foam::momentumTransferSystem::invADVs
 
 
 Foam::PtrList<Foam::PtrList<Foam::surfaceScalarField>>
-Foam::momentumTransferSystem::invADVfs
-(
-    const PtrList<surfaceScalarField>& Afs,
-    PtrList<surfaceScalarField>& HVmfs
-) const
+Foam::momentumTransferSystem::invADVfs(const PtrList<surfaceScalarField>& Afs,
+                                       PtrList<surfaceScalarField>& HVmfs) const
 {
     const label n = Afs.size();
 
@@ -796,12 +621,7 @@ Foam::momentumTransferSystem::invADVfs
             movingPhasei;
     }
 
-    forAllConstIter
-    (
-        dragModelTable,
-        dragModels_,
-        dragModelIter
-    )
+    forAllConstIter(dragModelTable, dragModels_, dragModelIter)
     {
         const phaseInterface& interface = dragModelIter()->interface();
         const surfaceScalarField Kdf(dragModelIter()->Kf());
@@ -815,15 +635,10 @@ Foam::momentumTransferSystem::invADVfs
 
             if (i != -1)
             {
-                const surfaceScalarField alphaf
-                (
-                    fvc::interpolate(otherPhase)
-                );
+                const surfaceScalarField alphaf(fvc::interpolate(otherPhase));
 
-                const surfaceScalarField Kdfij
-                (
-                    (alphaf/max(alphaf, otherPhase.residualAlpha()))*Kdf
-                );
+                const surfaceScalarField Kdfij(
+                    (alphaf / max(alphaf, otherPhase.residualAlpha())) * Kdf);
 
                 invADVfs[i][i] += Kdfij;
 
@@ -837,22 +652,17 @@ Foam::momentumTransferSystem::invADVfs
         }
     }
 
-    for (label i=0; i<n; i++)
+    for (label i = 0; i < n; i++)
     {
-        for (label j=0; j<n; j++)
+        for (label j = 0; j < n; j++)
         {
             if (!invADVfs[i].set(j))
             {
-                invADVfs[i].set
-                (
-                    j,
-                    surfaceScalarField::New
-                    (
-                        "0",
-                        fluid_.mesh(),
-                        dimensionedScalar(Afs[0].dimensions(), 0)
-                    )
-                );
+                invADVfs[i].set(j,
+                                surfaceScalarField::New(
+                                    "0",
+                                    fluid_.mesh(),
+                                    dimensionedScalar(Afs[0].dimensions(), 0)));
             }
         }
     }
@@ -861,12 +671,7 @@ Foam::momentumTransferSystem::invADVfs
     PtrList<volScalarField> AUgradUs(movingPhases.size());
     PtrList<volVectorField> HUgradUs(movingPhases.size());
 
-    forAllConstIter
-    (
-        virtualMassModelTable,
-        virtualMassModels_,
-        VmIter
-    )
+    forAllConstIter(virtualMassModelTable, virtualMassModels_, VmIter)
     {
         const phaseInterface& interface = VmIter()->interface();
 
@@ -885,12 +690,7 @@ Foam::momentumTransferSystem::invADVfs
     }
 
     // Add the virtual mass contributions
-    forAllConstIter
-    (
-        virtualMassModelTable,
-        virtualMassModels_,
-        VmIter
-    )
+    forAllConstIter(virtualMassModelTable, virtualMassModels_, VmIter)
     {
         const phaseInterface& interface = VmIter()->interface();
         const volScalarField Vm(VmIter()->K());
@@ -904,63 +704,41 @@ Foam::momentumTransferSystem::invADVfs
 
             if (i != -1)
             {
-                const volScalarField VmPhase
-                (
-                    (otherPhase/max(otherPhase, otherPhase.residualAlpha()))
-                   *Vm
-                );
+                const volScalarField VmPhase(
+                    (otherPhase / max(otherPhase, otherPhase.residualAlpha()))
+                    * Vm);
 
                 const surfaceScalarField VmPhasef(fvc::interpolate(VmPhase));
 
                 invADVfs[i][i] +=
-                    byDt(VmPhasef) + fvc::interpolate(VmPhase*AUgradUs[i]);
+                    byDt(VmPhasef) + fvc::interpolate(VmPhase * AUgradUs[i]);
 
-                addField
-                (
+                addField(
                     i,
                     IOobject::groupName("HVmf", phase.name()),
                     VmPhasef
-                   *byDt
-                    (
-                        fvc::absolute
-                        (
-                            fluid_.MRF().absolute
-                            (
-                                phase.phi()().oldTime()
-                            ),
-                            phase.U()
-                        )
-                    )
-                  + fvc::flux(VmPhase*HUgradUs[i]),
-                    HVmfs
-                );
+                            * byDt(fvc::absolute(
+                                fluid_.MRF().absolute(phase.phi()().oldTime()),
+                                phase.U()))
+                        + fvc::flux(VmPhase * HUgradUs[i]),
+                    HVmfs);
 
                 const label j = movingPhases[otherPhase.index()];
 
                 if (j != -1)
                 {
-                    invADVfs[i][j] -=
-                        byDt(VmPhasef) + fvc::interpolate(VmPhase*AUgradUs[j]);
+                    invADVfs[i][j] -= byDt(VmPhasef)
+                                    + fvc::interpolate(VmPhase * AUgradUs[j]);
 
-                    addField
-                    (
-                        i,
-                        IOobject::groupName("HVmf", phase.name()),
-                       -VmPhasef
-                       *byDt
-                        (
-                            fvc::absolute
-                            (
-                                fluid_.MRF().absolute
-                                (
-                                    otherPhase.phi()().oldTime()
-                                ),
-                                otherPhase.U()
-                            )
-                        )
-                      - fvc::flux(VmPhase*HUgradUs[j]),
-                        HVmfs
-                    );
+                    addField(i,
+                             IOobject::groupName("HVmf", phase.name()),
+                             -VmPhasef
+                                     * byDt(fvc::absolute(
+                                         fluid_.MRF().absolute(
+                                             otherPhase.phi()().oldTime()),
+                                         otherPhase.U()))
+                                 - fvc::flux(VmPhase * HUgradUs[j]),
+                             HVmfs);
                 }
             }
         }
@@ -972,11 +750,8 @@ Foam::momentumTransferSystem::invADVfs
 }
 
 
-Foam::tmp<Foam::surfaceScalarField>
-Foam::momentumTransferSystem::alphaDByAf
-(
-    const PtrList<volScalarField>& rAs
-) const
+Foam::tmp<Foam::surfaceScalarField> Foam::momentumTransferSystem::alphaDByAf(
+    const PtrList<volScalarField>& rAs) const
 {
     tmp<surfaceScalarField> alphaDByAf;
 
@@ -1000,13 +775,10 @@ Foam::momentumTransferSystem::alphaDByAf
         const phaseModel& phase = fluid_.movingPhases()[i];
         if (!commonLaw || phase.name() == gasName)
         {
-            addTmpField
-            (
-                alphaDByAf,
-                fvc::interpolate(max(phase, scalar(0)))
-               *fvc::interpolate(rAs[phase.index()])
-               *phase.pPrimef()
-            );
+            addTmpField(alphaDByAf,
+                        fvc::interpolate(max(phase, scalar(0)))
+                            * fvc::interpolate(rAs[phase.index()])
+                            * phase.pPrimef());
         }
     }
 
@@ -1014,10 +786,9 @@ Foam::momentumTransferSystem::alphaDByAf
     {
         if (fluid_.includeG0primeInPPrime())
         {
-            FatalErrorInFunction
-                << "The solid-pressure stabilizer requires "
-                << "includeG0primeInPPrime false."
-                << exit(FatalError);
+            FatalErrorInFunction << "The solid-pressure stabilizer requires "
+                                 << "includeG0primeInPPrime false."
+                                 << exit(FatalError);
         }
 
         const phaseModel& gas = fluid_.phases()[gasName];
@@ -1041,11 +812,8 @@ Foam::momentumTransferSystem::alphaDByAf
             }
 
             const auto& law = model->frictionalStress();
-            if
-            (
-                law.type() != commonLaw->type()
-             || law.pressureLawCoeffs() != lawCoeffs
-            )
+            if (law.type() != commonLaw->type()
+                || law.pressureLawCoeffs() != lawCoeffs)
             {
                 FatalErrorInFunction
                     << "Solid " << phase.name() << " has a different total "
@@ -1058,17 +826,13 @@ Foam::momentumTransferSystem::alphaDByAf
         const volScalarField packing(fluid_.alfasMax());
         const volScalarField denominator(max(solids, scalar(SMALL)));
         const dimensionedScalar& onset = fluid_.alphaMinFriction();
-        const volScalarField frictionPressure
-        (
-            commonLaw->totalPressure(solids, onset, packing)
-        );
-        const volScalarField frictionSlope
-        (
-            commonLaw->totalPressureSlope(solids, onset, packing)
-        );
-        const volScalarField cf(frictionPressure/denominator);
+        const volScalarField frictionPressure(
+            commonLaw->totalPressure(solids, onset, packing));
+        const volScalarField frictionSlope(
+            commonLaw->totalPressureSlope(solids, onset, packing));
+        const volScalarField cf(frictionPressure / denominator);
 
-        volScalarField transportedSolids(0*solids);
+        volScalarField transportedSolids(0 * solids);
         forAll(fluid_.movingPhases(), i)
         {
             const phaseModel& phase = fluid_.movingPhases()[i];
@@ -1077,12 +841,11 @@ Foam::momentumTransferSystem::alphaDByAf
                 transportedSolids += max(phase, scalar(0));
             }
         }
-        const volScalarField fraction(transportedSolids/denominator);
-        const volScalarField collectiveSlope
-        (
-            (1 - fraction*pos(solids - scalar(SMALL)))*frictionPressure/denominator
-          + fraction*frictionSlope
-        );
+        const volScalarField fraction(transportedSolids / denominator);
+        const volScalarField collectiveSlope(
+            (1 - fraction * pos(solids - scalar(SMALL))) * frictionPressure
+                / denominator
+            + fraction * frictionSlope);
 
         // Form the aggregate diagonal before interpolation. Keep the
         // frictional relative-mode slope when the collective slope is lower.
@@ -1097,19 +860,14 @@ Foam::momentumTransferSystem::alphaDByAf
                 continue;
             }
 
-            const surfaceScalarField mobility
-            (
-                interpolate.interpolate(max(phase, scalar(0))*rAs[phase.index()])
-            );
-            const volScalarField kinetic
-            (
-                phase.pressureStabilization()->kineticPressureCoefficient(packing)
-            );
+            const surfaceScalarField mobility(interpolate.interpolate(
+                max(phase, scalar(0)) * rAs[phase.index()]));
+            const volScalarField kinetic(
+                phase.pressureStabilization()->kineticPressureCoefficient(
+                    packing));
 
-            tmp<surfaceScalarField> term
-            (
-                mobility*interpolate.interpolate(kinetic + commonSlope)
-            );
+            tmp<surfaceScalarField> term(
+                mobility * interpolate.interpolate(kinetic + commonSlope));
             if (maximum.valid())
             {
                 maximum = max(maximum, term);
@@ -1118,7 +876,6 @@ Foam::momentumTransferSystem::alphaDByAf
             {
                 maximum = term;
             }
-
         }
 
         tmp<surfaceScalarField> pressure(maximum);
@@ -1134,41 +891,26 @@ Foam::momentumTransferSystem::alphaDByAf
     }
 
     // Add the turbulent dispersion
-    forAllConstIter
-    (
-        turbulentDispersionModelTable,
-        turbulentDispersionModels_,
-        turbulentDispersionModelIter
-    )
+    forAllConstIter(turbulentDispersionModelTable,
+                    turbulentDispersionModels_,
+                    turbulentDispersionModelIter)
     {
         const phaseInterface& interface =
             turbulentDispersionModelIter()->interface();
 
-        const surfaceScalarField alpha1f
-        (
-            fvc::interpolate(max(interface.phase1(), scalar(0)))
-        );
+        const surfaceScalarField alpha1f(
+            fvc::interpolate(max(interface.phase1(), scalar(0))));
 
-        const surfaceScalarField alpha2f
-        (
-            fvc::interpolate(max(interface.phase2(), scalar(0)))
-        );
+        const surfaceScalarField alpha2f(
+            fvc::interpolate(max(interface.phase2(), scalar(0))));
 
-        addTmpField
-        (
+        addTmpField(
             alphaDByAf,
-            alpha1f*alpha2f
-           /max(alpha1f + alpha2f, interface.phase1().residualAlpha())
-           *fvc::interpolate
-            (
-                max
-                (
-                    rAs[interface.phase1().index()],
-                    rAs[interface.phase2().index()]
-                )
-               *turbulentDispersionModelIter()->D()
-            )
-        );
+            alpha1f * alpha2f
+                / max(alpha1f + alpha2f, interface.phase1().residualAlpha())
+                * fvc::interpolate(max(rAs[interface.phase1().index()],
+                                       rAs[interface.phase2().index()])
+                                   * turbulentDispersionModelIter()->D()));
     }
 
     return alphaDByAf;
@@ -1185,28 +927,18 @@ Foam::momentumTransferSystem::ddtCorrs() const
     {
         const phaseModel& phase = fluid_.movingPhases()[movingPhasei];
 
-        addField
-        (
+        addField(
             phase,
             "ddtCorr",
-            fvc::ddtCorr
-            (
-                phase,
-                phase.rho(),
-                phase.U()(),
-                phase.phi()(),
-                phase.Uf()
-            ),
-            ddtCorrs
-        );
+            fvc::ddtCorr(
+                phase, phase.rho(), phase.U()(), phase.phi()(), phase.Uf()),
+            ddtCorrs);
     }
 
 
     const pimpleNoLoopControl& pimple = fluid_.pimple();
-    const Switch VmDdtCorr
-    (
-        pimple.dict().lookupOrDefault<Switch>("VmDdtCorrection", false)
-    );
+    const Switch VmDdtCorr(
+        pimple.dict().lookupOrDefault<Switch>("VmDdtCorrection", false));
 
     // Optionally ddd virtual mass correction
     if (VmDdtCorr)
@@ -1219,24 +951,11 @@ Foam::momentumTransferSystem::ddtCorrs() const
             const phaseModel& phase = fluid_.movingPhases()[movingPhasei];
             const label phasei = phase.index();
 
-            VmDdtCorrs.set
-            (
-                phasei,
-                fvc::ddtCorr
-                (
-                    phase.U()(),
-                    phase.phi()(),
-                    phase.Uf()
-                )
-            );
+            VmDdtCorrs.set(
+                phasei, fvc::ddtCorr(phase.U()(), phase.phi()(), phase.Uf()));
         }
 
-        forAllConstIter
-        (
-            virtualMassModelTable,
-            virtualMassModels_,
-            VmIter
-        )
+        forAllConstIter(virtualMassModelTable, virtualMassModels_, VmIter)
         {
             const phaseInterface& interface = VmIter()->interface();
             const volScalarField Vm(VmIter()->K());
@@ -1248,20 +967,15 @@ Foam::momentumTransferSystem::ddtCorrs() const
                 const phaseModel& otherPhase = iter.otherPhase();
                 const label otherPhasei = otherPhase.index();
 
-                const volScalarField VmPhase
-                (
-                    (otherPhase/max(otherPhase, otherPhase.residualAlpha()))
-                   *Vm
-                );
+                const volScalarField VmPhase(
+                    (otherPhase / max(otherPhase, otherPhase.residualAlpha()))
+                    * Vm);
 
-                addField
-                (
-                    phase,
-                    "ddtCorr",
-                    fvc::interpolate(VmPhase)
-                   *(VmDdtCorrs[phasei] - VmDdtCorrs[otherPhasei]),
-                    ddtCorrs
-                );
+                addField(phase,
+                         "ddtCorr",
+                         fvc::interpolate(VmPhase)
+                             * (VmDdtCorrs[phasei] - VmDdtCorrs[otherPhasei]),
+                         ddtCorrs);
             }
         }
     }
@@ -1270,11 +984,9 @@ Foam::momentumTransferSystem::ddtCorrs() const
 }
 
 
-void Foam::momentumTransferSystem::dragCorrs
-(
+void Foam::momentumTransferSystem::dragCorrs(
     PtrList<volVectorField>& dragCorrs,
-    PtrList<surfaceScalarField>& dragCorrfs
-) const
+    PtrList<surfaceScalarField>& dragCorrfs) const
 {
     labelList movingPhases(fluid_.phases().size(), -1);
     forAll(fluid_.movingPhases(), movingPhasei)
@@ -1286,11 +998,8 @@ void Foam::momentumTransferSystem::dragCorrs
     PtrList<volVectorField> Uphis(fluid_.movingPhases().size());
     forAll(fluid_.movingPhases(), movingPhasei)
     {
-        Uphis.set
-        (
-            movingPhasei,
-            fvc::reconstruct(fluid_.movingPhases()[movingPhasei].phi())
-        );
+        Uphis.set(movingPhasei,
+                  fvc::reconstruct(fluid_.movingPhases()[movingPhasei].phi()));
     }
 
     forAllConstIter(KdTable, Kds_, KdIter)
@@ -1308,38 +1017,30 @@ void Foam::momentumTransferSystem::dragCorrs
 
             if (i != -1)
             {
-                const volScalarField K1
-                (
-                    (otherPhase/max(otherPhase, otherPhase.residualAlpha()))*K
-                );
+                const volScalarField K1(
+                    (otherPhase / max(otherPhase, otherPhase.residualAlpha()))
+                    * K);
 
-                addField
-                (
-                    i,
-                    IOobject::groupName("dragCorr", phase.name()),
-                    K1*(j == -1 ? -Uphis[i] : (Uphis[j] - Uphis[i])),
-                    dragCorrs
-                );
+                addField(i,
+                         IOobject::groupName("dragCorr", phase.name()),
+                         K1 * (j == -1 ? -Uphis[i] : (Uphis[j] - Uphis[i])),
+                         dragCorrs);
 
-                addField
-                (
-                    i,
-                    IOobject::groupName("dragCorrf", phase.name()),
-                    fvc::interpolate(K1)
-                   *(j == -1 ? -phase.phi() : (otherPhase.phi() - phase.phi())),
-                    dragCorrfs
-                );
+                addField(i,
+                         IOobject::groupName("dragCorrf", phase.name()),
+                         fvc::interpolate(K1)
+                             * (j == -1 ? -phase.phi()
+                                        : (otherPhase.phi() - phase.phi())),
+                         dragCorrfs);
             }
         }
     }
 }
 
-void Foam::momentumTransferSystem::dragEnergy
-(
-    PtrList<volScalarField>& dragEnergyTransfers
-) const
+void Foam::momentumTransferSystem::dragEnergy(
+    PtrList<volScalarField>& dragEnergyTransfers) const
 {
-    Kds_.clear();             // Pulizia della cache interna
+    Kds_.clear(); // Pulizia della cache interna
 
     const word& continuousPhaseName = fluid_.continuousPhaseName();
     labelList movingPhases(fluid_.phases().size(), -1);
@@ -1352,20 +1053,12 @@ void Foam::momentumTransferSystem::dragEnergy
     PtrList<volVectorField> Uphis(fluid_.movingPhases().size());
     forAll(fluid_.movingPhases(), movingPhasei)
     {
-        Uphis.set
-        (
-            movingPhasei,
-            fvc::reconstruct(fluid_.movingPhases()[movingPhasei].phi())
-        );
+        Uphis.set(movingPhasei,
+                  fvc::reconstruct(fluid_.movingPhases()[movingPhasei].phi()));
     }
 
     // Update the drag coefficients
-    forAllConstIter
-    (
-        dragModelTable,
-        dragModels_,
-        dragModelIter
-    )
+    forAllConstIter(dragModelTable, dragModels_, dragModelIter)
     {
         const phaseInterface& interface = dragModelIter()->interface();
 
@@ -1376,19 +1069,16 @@ void Foam::momentumTransferSystem::dragEnergy
         // Zero-gradient the drag coefficient to boundaries with fixed velocity
         forAll(Kd.boundaryField(), patchi)
         {
-            if
-            (
-                (
-                    !interface.phase1().stationary()
-                 && interface.phase1().U()()
-                   .boundaryField()[patchi].fixesValue()
-                )
-             && (
-                    !interface.phase2().stationary()
-                 && interface.phase2().U()()
-                   .boundaryField()[patchi].fixesValue()
-                )
-            )
+            if ((!interface.phase1().stationary()
+                 && interface.phase1()
+                        .U()()
+                        .boundaryField()[patchi]
+                        .fixesValue())
+                && (!interface.phase2().stationary()
+                    && interface.phase2()
+                           .U()()
+                           .boundaryField()[patchi]
+                           .fixesValue()))
             {
                 Kd.boundaryFieldRef()[patchi] =
                     Kd.boundaryField()[patchi].patchInternalField();
@@ -1411,14 +1101,11 @@ void Foam::momentumTransferSystem::dragEnergy
 
             if (i != -1)
             {
-                const volScalarField K1
-                (
-                    (otherPhase/max(otherPhase, otherPhase.residualAlpha()))*K
-                );
-                const volVectorField dragForce
-                (
-                    K1 * (j == -1 ? -Uphis[i] : (Uphis[j] - Uphis[i]))
-                );
+                const volScalarField K1(
+                    (otherPhase / max(otherPhase, otherPhase.residualAlpha()))
+                    * K);
+                const volVectorField dragForce(
+                    K1 * (j == -1 ? -Uphis[i] : (Uphis[j] - Uphis[i])));
 
                 volScalarField dragEnergy(dragForce & Uphis[i]);
                 if (j != -1)
@@ -1438,27 +1125,23 @@ void Foam::momentumTransferSystem::dragEnergy
                     // A stationary dispersed partner has zero velocity.
                     dragEnergy = dimensionedScalar(dragEnergy.dimensions(), 0);
                 }
-                addField
-                (
-                    i, 
-                    IOobject::groupName("dragEnergyTransfer", phase.name()), 
-                    dragEnergy, 
-                    dragEnergyTransfers
-                );
+                addField(
+                    i,
+                    IOobject::groupName("dragEnergyTransfer", phase.name()),
+                    dragEnergy,
+                    dragEnergyTransfers);
             }
         }
     }
 }
 
-void Foam::momentumTransferSystem::dragDissipation
-(
-    PtrList<volScalarField>& dragDissipations
-) const
+void Foam::momentumTransferSystem::dragDissipation(
+    PtrList<volScalarField>& dragDissipations) const
 {
-    
-    Kds_.clear();             // Pulizia della cache interna
 
-    
+    Kds_.clear(); // Pulizia della cache interna
+
+
     const word& continuousPhaseName = fluid_.continuousPhaseName();
     labelList movingPhases(fluid_.phases().size(), -1);
     forAll(fluid_.movingPhases(), movingPhasei)
@@ -1470,20 +1153,12 @@ void Foam::momentumTransferSystem::dragDissipation
     PtrList<volVectorField> Uphis(fluid_.movingPhases().size());
     forAll(fluid_.movingPhases(), movingPhasei)
     {
-        Uphis.set
-        (
-            movingPhasei,
-            fvc::reconstruct(fluid_.movingPhases()[movingPhasei].phi())
-        );
+        Uphis.set(movingPhasei,
+                  fvc::reconstruct(fluid_.movingPhases()[movingPhasei].phi()));
     }
 
     // Update the drag coefficients
-    forAllConstIter
-    (
-        dragModelTable,
-        dragModels_,
-        dragModelIter
-    )
+    forAllConstIter(dragModelTable, dragModels_, dragModelIter)
     {
         const phaseInterface& interface = dragModelIter()->interface();
 
@@ -1494,19 +1169,16 @@ void Foam::momentumTransferSystem::dragDissipation
         // Zero-gradient the drag coefficient to boundaries with fixed velocity
         forAll(Kd.boundaryField(), patchi)
         {
-            if
-            (
-                (
-                    !interface.phase1().stationary()
-                 && interface.phase1().U()()
-                   .boundaryField()[patchi].fixesValue()
-                )
-             && (
-                    !interface.phase2().stationary()
-                 && interface.phase2().U()()
-                   .boundaryField()[patchi].fixesValue()
-                )
-            )
+            if ((!interface.phase1().stationary()
+                 && interface.phase1()
+                        .U()()
+                        .boundaryField()[patchi]
+                        .fixesValue())
+                && (!interface.phase2().stationary()
+                    && interface.phase2()
+                           .U()()
+                           .boundaryField()[patchi]
+                           .fixesValue()))
             {
                 Kd.boundaryFieldRef()[patchi] =
                     Kd.boundaryField()[patchi].patchInternalField();
@@ -1531,11 +1203,11 @@ void Foam::momentumTransferSystem::dragDissipation
             if (i != -1) // Moving phases only
             {
                 // Compute the drag coefficient K
-                const volScalarField K1
-                (
-                    (otherPhase/max(otherPhase, otherPhase.residualAlpha()))*K
-                );
-                volVectorField Urel((j == -1 ? -Uphis[i] : (Uphis[j] - Uphis[i])));
+                const volScalarField K1(
+                    (otherPhase / max(otherPhase, otherPhase.residualAlpha()))
+                    * K);
+                volVectorField Urel(
+                    (j == -1 ? -Uphis[i] : (Uphis[j] - Uphis[i])));
 
                 // initialize dissipation field
                 volScalarField dragDissipation(0.0 * K1 * magSqr(Urel));
@@ -1546,11 +1218,13 @@ void Foam::momentumTransferSystem::dragDissipation
                     // all the dissipation is assigned to the gas phase
                     dragDissipation = K1 * magSqr(Urel);
                 }
-                else if (otherPhase.name() == continuousPhaseName && j != -1) // solid phase
+                else if (otherPhase.name() == continuousPhaseName
+                         && j != -1) // solid phase
                 {
-                    // no dissipation assigned to disperse phase when other is gas
+                    // no dissipation assigned to disperse phase when other is
+                    // gas
                     dragDissipation = 0.0 * K1 * magSqr(Urel);
-                }                
+                }
                 // Case 2: Solid-Solid interaction
                 else if (j != -1)
                 {
@@ -1559,13 +1233,10 @@ void Foam::momentumTransferSystem::dragDissipation
                 }
 
                 // Add the dissipation to the i-th field of dragDissipations
-                addField
-                (
-                    i,
-                    IOobject::groupName("dragDissipation", phase.name()),
-                    dragDissipation,
-                    dragDissipations
-                );
+                addField(i,
+                         IOobject::groupName("dragDissipation", phase.name()),
+                         dragDissipation,
+                         dragDissipations);
             }
         }
     }

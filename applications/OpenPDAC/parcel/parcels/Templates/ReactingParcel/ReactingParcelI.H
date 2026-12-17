@@ -28,67 +28,55 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
-inline
-Foam::ReactingParcel<ParcelType>::constantProperties::constantProperties()
-:
-    ParcelType::constantProperties(),
-    pMin_(this->dict_, 0.0),
-    constantVolume_(this->dict_, false)
-{}
+inline Foam::ReactingParcel<
+    ParcelType>::constantProperties::constantProperties()
+: ParcelType::constantProperties(), pMin_(this->dict_, 0.0),
+  constantVolume_(this->dict_, false)
+{
+}
 
 
 template<class ParcelType>
-inline Foam::ReactingParcel<ParcelType>::constantProperties::constantProperties
-(
-    const constantProperties& cp
-)
-:
-    ParcelType::constantProperties(cp),
-    pMin_(cp.pMin_),
-    constantVolume_(cp.constantVolume_)
-{}
+inline Foam::ReactingParcel<ParcelType>::constantProperties::constantProperties(
+    const constantProperties& cp)
+: ParcelType::constantProperties(cp), pMin_(cp.pMin_),
+  constantVolume_(cp.constantVolume_)
+{
+}
 
 
 template<class ParcelType>
-inline Foam::ReactingParcel<ParcelType>::constantProperties::constantProperties
-(
-    const dictionary& parentDict
-)
-:
-    ParcelType::constantProperties(parentDict),
-    pMin_(this->dict_, "pMin", 1000.0),
-    constantVolume_(this->dict_, word("constantVolume"))
-{}
+inline Foam::ReactingParcel<ParcelType>::constantProperties::constantProperties(
+    const dictionary& parentDict)
+: ParcelType::constantProperties(parentDict),
+  pMin_(this->dict_, "pMin", 1000.0),
+  constantVolume_(this->dict_, word("constantVolume"))
+{
+}
 
 
 template<class ParcelType>
-inline Foam::ReactingParcel<ParcelType>::ReactingParcel
-(
+inline Foam::ReactingParcel<ParcelType>::ReactingParcel(
     const polyMesh& mesh,
     const barycentric& coordinates,
     const label celli,
     const label tetFacei,
     const label tetPti,
-    const label facei
-)
-:
-    ParcelType(mesh, coordinates, celli, tetFacei, tetPti, facei),
-    Y_(0)
-{}
+    const label facei)
+: ParcelType(mesh, coordinates, celli, tetFacei, tetPti, facei), Y_(0)
+{
+}
 
 
 template<class ParcelType>
-inline Foam::ReactingParcel<ParcelType>::ReactingParcel
-(
+inline Foam::ReactingParcel<ParcelType>::ReactingParcel(
     const meshSearch& searchEngine,
     const vector& position,
     const label celli,
-    label& nLocateBoundaryHits
-)
-:
-    ParcelType(searchEngine, position, celli, nLocateBoundaryHits),
-    Y_(0)
-{}
+    label& nLocateBoundaryHits)
+: ParcelType(searchEngine, position, celli, nLocateBoundaryHits), Y_(0)
+{
+}
 
 
 // * * * * * * * * * constantProperties Member Functions * * * * * * * * * * //

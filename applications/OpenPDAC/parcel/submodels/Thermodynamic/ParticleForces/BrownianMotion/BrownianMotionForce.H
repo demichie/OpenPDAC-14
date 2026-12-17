@@ -58,43 +58,35 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class BrownianMotionForce
-:
-    public ParticleForce<CloudType>
+class BrownianMotionForce : public ParticleForce<CloudType>
 {
     // Private Data
 
-        //- Molecular free path length [m]
-        const scalar lambda_;
+    //- Molecular free path length [m]
+    const scalar lambda_;
 
 
 public:
-
     //- Runtime type information
     TypeName("BrownianMotion");
 
 
     // Constructors
 
-        //- Construct from mesh
-        BrownianMotionForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict
-        );
+    //- Construct from mesh
+    BrownianMotionForce(CloudType& owner,
+                        const fvMesh& mesh,
+                        const dictionary& dict);
 
-        //- Construct copy
-        BrownianMotionForce(const BrownianMotionForce& bmf);
+    //- Construct copy
+    BrownianMotionForce(const BrownianMotionForce& bmf);
 
-        //- Construct and return a clone
-        virtual autoPtr<ParticleForce<CloudType>> clone() const
-        {
-            return autoPtr<ParticleForce<CloudType>>
-            (
-                new BrownianMotionForce<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<ParticleForce<CloudType>> clone() const
+    {
+        return autoPtr<ParticleForce<CloudType>>(
+            new BrownianMotionForce<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -103,24 +95,22 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return const access to the molecular free path length [m]
-            inline scalar lambda() const;
+    //- Return const access to the molecular free path length [m]
+    inline scalar lambda() const;
 
 
-        // Evaluation
+    // Evaluation
 
-            //- Calculate the coupled force
-            virtual forceSuSp calcCoupled
-            (
-                const typename CloudType::parcelType& p,
+    //- Calculate the coupled force
+    virtual forceSuSp
+    calcCoupled(const typename CloudType::parcelType& p,
                 const typename CloudType::parcelType::trackingData& td,
                 const scalar dt,
                 const scalar mass,
                 const scalar Re,
-                const scalar muc
-            ) const;
+                const scalar muc) const;
 };
 
 
@@ -133,7 +123,7 @@ public:
 #include "BrownianMotionForceI.H"
 
 #ifdef NoRepository
-    #include "BrownianMotionForce.C"
+#include "BrownianMotionForce.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

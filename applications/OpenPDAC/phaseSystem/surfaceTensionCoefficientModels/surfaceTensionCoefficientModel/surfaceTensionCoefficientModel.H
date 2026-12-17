@@ -54,47 +54,37 @@ namespace Foam
 class surfaceTensionCoefficientModel
 {
 protected:
-
     // Protected data
 
-        //- Interface
-        const phaseInterface interface_;
+    //- Interface
+    const phaseInterface interface_;
 
 
 public:
-
     //- Runtime type information
     TypeName("surfaceTensionModel");
 
 
     // Declare runtime construction
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        surfaceTensionCoefficientModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        ),
-        (dict, interface)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 surfaceTensionCoefficientModel,
+                                 dictionary,
+                                 (const dictionary& dict,
+                                  const phaseInterface& interface),
+                                 (dict, interface));
 
 
     // Static Data Members
 
-        //- Coefficient dimensions
-        static const dimensionSet dimSigma;
+    //- Coefficient dimensions
+    static const dimensionSet dimSigma;
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        surfaceTensionCoefficientModel
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    surfaceTensionCoefficientModel(const dictionary& dict,
+                                   const phaseInterface& interface);
 
 
     //- Destructor
@@ -103,27 +93,23 @@ public:
 
     // Selectors
 
-        static autoPtr<surfaceTensionCoefficientModel> New
-        (
-            const dictionary& subDicts,
-            const phaseInterface& interface,
-            const bool outer = false
-        );
+    static autoPtr<surfaceTensionCoefficientModel>
+    New(const dictionary& subDicts,
+        const phaseInterface& interface,
+        const bool outer = false);
 
-        static autoPtr<surfaceTensionCoefficientModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface
-        );
+    static autoPtr<surfaceTensionCoefficientModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface);
 
 
     // Member Functions
 
-        //- Surface tension
-        virtual tmp<volScalarField> sigma() const = 0;
+    //- Surface tension
+    virtual tmp<volScalarField> sigma() const = 0;
 
-        //- Surface tension for a patch
-        virtual tmp<scalarField> sigma(const label patchi) const = 0;
+    //- Surface tension for a patch
+    virtual tmp<scalarField> sigma(const label patchi) const = 0;
 };
 
 

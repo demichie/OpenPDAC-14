@@ -29,33 +29,24 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::CloudFunctionObjectList<CloudType>::CloudFunctionObjectList
-(
-    CloudType& owner
-)
-:
-    PtrList<CloudFunctionObject<CloudType>>(),
-    owner_(owner),
-    dict_(dictionary::null)
-{}
+Foam::CloudFunctionObjectList<CloudType>::CloudFunctionObjectList(
+    CloudType& owner)
+: PtrList<CloudFunctionObject<CloudType>>(), owner_(owner),
+  dict_(dictionary::null)
+{
+}
 
 
 template<class CloudType>
-Foam::CloudFunctionObjectList<CloudType>::CloudFunctionObjectList
-(
-    CloudType& owner,
-    const dictionary& dict
-)
-:
-    PtrList<CloudFunctionObject<CloudType>>(),
-    owner_(owner),
-    dict_(dict)
+Foam::CloudFunctionObjectList<CloudType>::CloudFunctionObjectList(
+    CloudType& owner, const dictionary& dict)
+: PtrList<CloudFunctionObject<CloudType>>(), owner_(owner), dict_(dict)
 {
     if (!functionObject::postProcess)
     {
         wordList modelNames(dict.toc());
 
-        Info<< "Constructing cloud functions" << endl;
+        Info << "Constructing cloud functions" << endl;
 
         if (modelNames.size() > 0)
         {
@@ -70,48 +61,38 @@ Foam::CloudFunctionObjectList<CloudType>::CloudFunctionObjectList
                 // read the type of the function object
                 const word objectType(modelDict.lookup("type"));
 
-                this->set
-                (
-                    i,
-                    CloudFunctionObject<CloudType>::New
-                    (
-                        modelDict,
-                        owner,
-                        objectType,
-                        modelName
-                    )
-                );
+                this->set(i,
+                          CloudFunctionObject<CloudType>::New(
+                              modelDict, owner, objectType, modelName));
             }
         }
         else
         {
-            Info<< "    none" << endl;
+            Info << "    none" << endl;
         }
     }
     else
     {
-        Info<< "Not constructing cloud functions" << endl;
+        Info << "Not constructing cloud functions" << endl;
     }
 }
 
 
 template<class CloudType>
-Foam::CloudFunctionObjectList<CloudType>::CloudFunctionObjectList
-(
-    const CloudFunctionObjectList& cfol
-)
-:
-    PtrList<CloudFunctionObject<CloudType>>(cfol),
-    owner_(cfol.owner_),
-    dict_(cfol.dict_)
-{}
+Foam::CloudFunctionObjectList<CloudType>::CloudFunctionObjectList(
+    const CloudFunctionObjectList& cfol)
+: PtrList<CloudFunctionObject<CloudType>>(cfol), owner_(cfol.owner_),
+  dict_(cfol.dict_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::CloudFunctionObjectList<CloudType>::~CloudFunctionObjectList()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -137,13 +118,11 @@ void Foam::CloudFunctionObjectList<CloudType>::postEvolve()
 
 
 template<class CloudType>
-void Foam::CloudFunctionObjectList<CloudType>::postMove
-(
+void Foam::CloudFunctionObjectList<CloudType>::postMove(
     typename CloudType::parcelType& p,
     const scalar dt,
     const point& position0,
-    bool& keepParticle
-)
+    bool& keepParticle)
 {
     forAll(*this, i)
     {
@@ -153,11 +132,8 @@ void Foam::CloudFunctionObjectList<CloudType>::postMove
 
 
 template<class CloudType>
-void Foam::CloudFunctionObjectList<CloudType>::postPatch
-(
-    const typename CloudType::parcelType& p,
-    const polyPatch& pp
-)
+void Foam::CloudFunctionObjectList<CloudType>::postPatch(
+    const typename CloudType::parcelType& p, const polyPatch& pp)
 {
     forAll(*this, i)
     {
@@ -167,10 +143,8 @@ void Foam::CloudFunctionObjectList<CloudType>::postPatch
 
 
 template<class CloudType>
-void Foam::CloudFunctionObjectList<CloudType>::preFace
-(
-    const typename CloudType::parcelType& p
-)
+void Foam::CloudFunctionObjectList<CloudType>::preFace(
+    const typename CloudType::parcelType& p)
 {
     forAll(*this, i)
     {
@@ -180,10 +154,8 @@ void Foam::CloudFunctionObjectList<CloudType>::preFace
 
 
 template<class CloudType>
-void Foam::CloudFunctionObjectList<CloudType>::postFace
-(
-    const typename CloudType::parcelType& p
-)
+void Foam::CloudFunctionObjectList<CloudType>::postFace(
+    const typename CloudType::parcelType& p)
 {
     forAll(*this, i)
     {

@@ -31,93 +31,59 @@ using namespace Foam::constant::mathematical;
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
-inline
-Foam::MomentumParcel<ParcelType>::constantProperties::constantProperties()
-:
-    dict_(dictionary::null),
-    parcelTypeId_(dict_, -1),
-    rhoMin_(dict_, 0.0),
-    rho0_(dict_, 0.0),
-    minParcelMass_(dict_, 0.0)
-{}
+inline Foam::MomentumParcel<
+    ParcelType>::constantProperties::constantProperties()
+: dict_(dictionary::null), parcelTypeId_(dict_, -1), rhoMin_(dict_, 0.0),
+  rho0_(dict_, 0.0), minParcelMass_(dict_, 0.0)
+{
+}
 
 
 template<class ParcelType>
-inline Foam::MomentumParcel<ParcelType>::constantProperties::constantProperties
-(
-    const constantProperties& cp
-)
-:
-    dict_(cp.dict_),
-    parcelTypeId_(cp.parcelTypeId_),
-    rhoMin_(cp.rhoMin_),
-    rho0_(cp.rho0_),
-    minParcelMass_(cp.minParcelMass_)
-{}
+inline Foam::MomentumParcel<ParcelType>::constantProperties::constantProperties(
+    const constantProperties& cp)
+: dict_(cp.dict_), parcelTypeId_(cp.parcelTypeId_), rhoMin_(cp.rhoMin_),
+  rho0_(cp.rho0_), minParcelMass_(cp.minParcelMass_)
+{
+}
 
 
 template<class ParcelType>
-inline Foam::MomentumParcel<ParcelType>::constantProperties::constantProperties
-(
-    const dictionary& parentDict
-)
-:
-    dict_(parentDict.subOrEmptyDict("constantProperties")),
-    parcelTypeId_(dict_, "parcelTypeId", -1),
-    rhoMin_(dict_, "rhoMin", 1e-15),
-    rho0_(dict_, "rho0"),
-    minParcelMass_(dict_, "minParcelMass", 1e-15)
-{}
+inline Foam::MomentumParcel<ParcelType>::constantProperties::constantProperties(
+    const dictionary& parentDict)
+: dict_(parentDict.subOrEmptyDict("constantProperties")),
+  parcelTypeId_(dict_, "parcelTypeId", -1), rhoMin_(dict_, "rhoMin", 1e-15),
+  rho0_(dict_, "rho0"), minParcelMass_(dict_, "minParcelMass", 1e-15)
+{
+}
 
 
 template<class ParcelType>
-inline Foam::MomentumParcel<ParcelType>::MomentumParcel
-(
+inline Foam::MomentumParcel<ParcelType>::MomentumParcel(
     const polyMesh& mesh,
     const barycentric& coordinates,
     const label celli,
     const label tetFacei,
     const label tetPti,
-    const label facei
-)
-:
-    ParcelType(mesh, coordinates, celli, tetFacei, tetPti, facei),
-    moving_(true),
-    typeId_(-1),
-    nParticle_(0),
-    d_(0.0),
-    dTarget_(0.0),
-    U_(Zero),
-    rho_(0.0),
-    phi_(0.0),
-    age_(0.0),
-    tTurb_(0.0),
-    UTurb_(Zero)
-{}
+    const label facei)
+: ParcelType(mesh, coordinates, celli, tetFacei, tetPti, facei), moving_(true),
+  typeId_(-1), nParticle_(0), d_(0.0), dTarget_(0.0), U_(Zero), rho_(0.0),
+  phi_(0.0), age_(0.0), tTurb_(0.0), UTurb_(Zero)
+{
+}
 
 
 template<class ParcelType>
-inline Foam::MomentumParcel<ParcelType>::MomentumParcel
-(
+inline Foam::MomentumParcel<ParcelType>::MomentumParcel(
     const meshSearch& searchEngine,
     const vector& position,
     const label celli,
-    label& nLocateBoundaryHits
-)
-:
-    ParcelType(searchEngine, position, celli, nLocateBoundaryHits),
-    moving_(true),
-    typeId_(-1),
-    nParticle_(0),
-    d_(0.0),
-    dTarget_(0.0),
-    U_(Zero),
-    rho_(0.0),
-    phi_(0.0),
-    age_(0.0),
-    tTurb_(0.0),
-    UTurb_(Zero)
-{}
+    label& nLocateBoundaryHits)
+: ParcelType(searchEngine, position, celli, nLocateBoundaryHits), moving_(true),
+  typeId_(-1), nParticle_(0), d_(0.0), dTarget_(0.0), U_(Zero), rho_(0.0),
+  phi_(0.0), age_(0.0), tTurb_(0.0), UTurb_(Zero)
+{
+}
 
 
 // * * * * * * * * * constantProperties Member Functions * * * * * * * * * * //
@@ -317,26 +283,24 @@ inline Foam::vector& Foam::MomentumParcel<ParcelType>::UTurb()
 
 
 template<class ParcelType>
-inline Foam::scalar Foam::MomentumParcel<ParcelType>::massCell
-(
-    const trackingData& td
-) const
+inline Foam::scalar
+Foam::MomentumParcel<ParcelType>::massCell(const trackingData& td) const
 {
-    return td.rhoc()*td.mesh.cellVolumes()[this->cell()];
+    return td.rhoc() * td.mesh.cellVolumes()[this->cell()];
 }
 
 
 template<class ParcelType>
 inline Foam::scalar Foam::MomentumParcel<ParcelType>::mass() const
 {
-    return rho_*volume();
+    return rho_ * volume();
 }
 
 
 template<class ParcelType>
 inline Foam::scalar Foam::MomentumParcel<ParcelType>::momentOfInertia() const
 {
-    return 0.1*mass()*sqr(d_);
+    return 0.1 * mass() * sqr(d_);
 }
 
 
@@ -350,7 +314,7 @@ inline Foam::scalar Foam::MomentumParcel<ParcelType>::volume() const
 template<class ParcelType>
 inline Foam::scalar Foam::MomentumParcel<ParcelType>::volume(const scalar d)
 {
-    return pi/6.0*pow3(d);
+    return pi / 6.0 * pow3(d);
 }
 
 
@@ -364,7 +328,7 @@ inline Foam::scalar Foam::MomentumParcel<ParcelType>::areaP() const
 template<class ParcelType>
 inline Foam::scalar Foam::MomentumParcel<ParcelType>::areaP(const scalar d)
 {
-    return 0.25*areaS(d);
+    return 0.25 * areaS(d);
 }
 
 
@@ -378,83 +342,68 @@ inline Foam::scalar Foam::MomentumParcel<ParcelType>::areaS() const
 template<class ParcelType>
 inline Foam::scalar Foam::MomentumParcel<ParcelType>::areaS(const scalar d)
 {
-    return pi*d*d;
+    return pi * d * d;
 }
 
 
 template<class ParcelType>
-inline Foam::scalar Foam::MomentumParcel<ParcelType>::Re
-(
-    const trackingData& td
-) const
+inline Foam::scalar
+Foam::MomentumParcel<ParcelType>::Re(const trackingData& td) const
 {
     return Re(td.rhoc(), U_, td.Uc(), d_, td.muc());
 }
 
 
 template<class ParcelType>
-inline Foam::scalar Foam::MomentumParcel<ParcelType>::Re
-(
-    const scalar rhoc,
-    const vector& U,
-    const vector& Uc,
-    const scalar d,
-    const scalar muc
-)
+inline Foam::scalar Foam::MomentumParcel<ParcelType>::Re(const scalar rhoc,
+                                                         const vector& U,
+                                                         const vector& Uc,
+                                                         const scalar d,
+                                                         const scalar muc)
 {
-    return rhoc*mag(U - Uc)*d/max(muc, rootVSmall);
+    return rhoc * mag(U - Uc) * d / max(muc, rootVSmall);
 }
 
 
 template<class ParcelType>
-inline Foam::scalar Foam::MomentumParcel<ParcelType>::We
-(
-    const trackingData& td,
-    const scalar sigma
-) const
+inline Foam::scalar
+Foam::MomentumParcel<ParcelType>::We(const trackingData& td,
+                                     const scalar sigma) const
 {
     return We(td.rhoc(), U_, td.Uc(), d_, sigma);
 }
 
 
 template<class ParcelType>
-inline Foam::scalar Foam::MomentumParcel<ParcelType>::We
-(
-    const scalar rhoc,
-    const vector& U,
-    const vector& Uc,
-    const scalar d,
-    const scalar sigma
-)
+inline Foam::scalar Foam::MomentumParcel<ParcelType>::We(const scalar rhoc,
+                                                         const vector& U,
+                                                         const vector& Uc,
+                                                         const scalar d,
+                                                         const scalar sigma)
 {
-    return rhoc*magSqr(U - Uc)*d/max(sigma, rootVSmall);
+    return rhoc * magSqr(U - Uc) * d / max(sigma, rootVSmall);
 }
 
 
 template<class ParcelType>
-inline Foam::scalar Foam::MomentumParcel<ParcelType>::Eo
-(
-    const trackingData& td,
-    const scalar sigma
-) const
+inline Foam::scalar
+Foam::MomentumParcel<ParcelType>::Eo(const trackingData& td,
+                                     const scalar sigma) const
 {
     return Eo(td.g(), rho_, td.rhoc(), U_, d_, sigma);
 }
 
 
 template<class ParcelType>
-inline Foam::scalar Foam::MomentumParcel<ParcelType>::Eo
-(
-    const vector& g,
-    const scalar rho,
-    const scalar rhoc,
-    const vector& U,
-    const scalar d,
-    const scalar sigma
-)
+inline Foam::scalar Foam::MomentumParcel<ParcelType>::Eo(const vector& g,
+                                                         const scalar rho,
+                                                         const scalar rhoc,
+                                                         const vector& U,
+                                                         const scalar d,
+                                                         const scalar sigma)
 {
-    const vector dir = U/max(mag(U), rootVSmall);
-    return mag(g & dir)*mag(rho - rhoc)*sqr(d)/max(sigma, rootVSmall);
+    const vector dir = U / max(mag(U), rootVSmall);
+    return mag(g & dir) * mag(rho - rhoc) * sqr(d) / max(sigma, rootVSmall);
 }
 
 

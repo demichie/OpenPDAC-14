@@ -29,16 +29,13 @@ License
 
 template<class CloudType>
 Foam::autoPtr<Foam::PatchInteractionModel<CloudType>>
-Foam::PatchInteractionModel<CloudType>::New
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::PatchInteractionModel<CloudType>::New(const dictionary& dict,
+                                            CloudType& owner)
 {
     const word modelType(dict.lookup("patchInteractionModel"));
 
-    Info<< indentOrNl
-        << "Selecting patch interaction model " << modelType << endl;
+    Info << indentOrNl << "Selecting patch interaction model " << modelType
+         << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(modelType);
@@ -46,11 +43,9 @@ Foam::PatchInteractionModel<CloudType>::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalErrorInFunction
-            << "Unknown patch interaction model type "
-            << modelType << nl << nl
+            << "Unknown patch interaction model type " << modelType << nl << nl
             << "Valid patch interaction model types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+            << dictionaryConstructorTablePtr_->sortedToc() << exit(FatalError);
     }
 
     return autoPtr<PatchInteractionModel<CloudType>>(cstrIter()(dict, owner));

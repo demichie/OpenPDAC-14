@@ -34,23 +34,17 @@ Foam::string Foam::CollidingParcel<ParcelType>::propertyList_ =
     Foam::CollidingParcel<ParcelType>::propertyList();
 
 template<class ParcelType>
-const std::size_t Foam::CollidingParcel<ParcelType>::sizeofFields_
-(
+const std::size_t Foam::CollidingParcel<ParcelType>::sizeofFields_(
     offsetof(CollidingParcel<ParcelType>, collisionRecords_)
-  - offsetof(CollidingParcel<ParcelType>, f_)
-);
+    - offsetof(CollidingParcel<ParcelType>, f_));
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
 Foam::CollidingParcel<ParcelType>::CollidingParcel(Istream& is, bool readFields)
-:
-    ParcelType(is, readFields),
-    f_(Zero),
-    angularMomentum_(Zero),
-    torque_(Zero),
-    collisionRecords_()
+: ParcelType(is, readFields), f_(Zero), angularMomentum_(Zero), torque_(Zero),
+  collisionRecords_()
 {
     if (readFields)
     {
@@ -69,11 +63,8 @@ Foam::CollidingParcel<ParcelType>::CollidingParcel(Istream& is, bool readFields)
     }
 
     // Check state of Istream
-    is.check
-    (
-        "CollidingParcel<ParcelType>::Collisions"
-        "(const polyMesh&, Istream&, bool)"
-    );
+    is.check("CollidingParcel<ParcelType>::Collisions"
+             "(const polyMesh&, Istream&, bool)");
 }
 
 
@@ -88,75 +79,49 @@ void Foam::CollidingParcel<ParcelType>::readFields(CloudType& c)
     IOField<vector> f(c.fieldIOobject("f", IOobject::MUST_READ), write);
     c.checkFieldIOobject(c, f);
 
-    IOField<vector> angularMomentum
-    (
-        c.fieldIOobject("angularMomentum", IOobject::MUST_READ),
-        write
-    );
+    IOField<vector> angularMomentum(
+        c.fieldIOobject("angularMomentum", IOobject::MUST_READ), write);
     c.checkFieldIOobject(c, angularMomentum);
 
-    IOField<vector> torque
-    (
-        c.fieldIOobject("torque", IOobject::MUST_READ),
-        write
-    );
+    IOField<vector> torque(c.fieldIOobject("torque", IOobject::MUST_READ),
+                           write);
     c.checkFieldIOobject(c, torque);
 
-    labelFieldCompactIOField collisionRecordsPairAccessed
-    (
+    labelFieldCompactIOField collisionRecordsPairAccessed(
         c.fieldIOobject("collisionRecordsPairAccessed", IOobject::MUST_READ),
-        write
-    );
+        write);
     c.checkFieldFieldIOobject(c, collisionRecordsPairAccessed);
 
-    labelFieldCompactIOField collisionRecordsPairOrigProcOfOther
-    (
-        c.fieldIOobject
-        (
-            "collisionRecordsPairOrigProcOfOther",
-            IOobject::MUST_READ
-        ),
-        write
-    );
+    labelFieldCompactIOField collisionRecordsPairOrigProcOfOther(
+        c.fieldIOobject("collisionRecordsPairOrigProcOfOther",
+                        IOobject::MUST_READ),
+        write);
     c.checkFieldFieldIOobject(c, collisionRecordsPairOrigProcOfOther);
 
-    labelFieldCompactIOField collisionRecordsPairOrigIdOfOther
-    (
-        c.fieldIOobject
-        (
-            "collisionRecordsPairOrigIdOfOther",
-            IOobject::MUST_READ
-        ),
-        write
-    );
+    labelFieldCompactIOField collisionRecordsPairOrigIdOfOther(
+        c.fieldIOobject("collisionRecordsPairOrigIdOfOther",
+                        IOobject::MUST_READ),
+        write);
     c.checkFieldFieldIOobject(c, collisionRecordsPairOrigProcOfOther);
 
-    pairDataFieldCompactIOField collisionRecordsPairData
-    (
+    pairDataFieldCompactIOField collisionRecordsPairData(
         c.fieldIOobject("collisionRecordsPairData", IOobject::MUST_READ),
-        write
-    );
+        write);
     c.checkFieldFieldIOobject(c, collisionRecordsPairData);
 
-    labelFieldCompactIOField collisionRecordsWallAccessed
-    (
+    labelFieldCompactIOField collisionRecordsWallAccessed(
         c.fieldIOobject("collisionRecordsWallAccessed", IOobject::MUST_READ),
-        write
-    );
+        write);
     c.checkFieldFieldIOobject(c, collisionRecordsWallAccessed);
 
-    vectorFieldCompactIOField collisionRecordsWallPRel
-    (
+    vectorFieldCompactIOField collisionRecordsWallPRel(
         c.fieldIOobject("collisionRecordsWallPRel", IOobject::MUST_READ),
-        write
-    );
+        write);
     c.checkFieldFieldIOobject(c, collisionRecordsWallPRel);
 
-    wallDataFieldCompactIOField collisionRecordsWallData
-    (
+    wallDataFieldCompactIOField collisionRecordsWallData(
         c.fieldIOobject("collisionRecordsWallData", IOobject::MUST_READ),
-        write
-    );
+        write);
     c.checkFieldFieldIOobject(c, collisionRecordsWallData);
 
     label i = 0;
@@ -169,16 +134,14 @@ void Foam::CollidingParcel<ParcelType>::readFields(CloudType& c)
         p.angularMomentum_ = angularMomentum[i];
         p.torque_ = torque[i];
 
-        p.collisionRecords_ = collisionRecordList
-        (
-            collisionRecordsPairAccessed[i],
-            collisionRecordsPairOrigProcOfOther[i],
-            collisionRecordsPairOrigIdOfOther[i],
-            collisionRecordsPairData[i],
-            collisionRecordsWallAccessed[i],
-            collisionRecordsWallPRel[i],
-            collisionRecordsWallData[i]
-        );
+        p.collisionRecords_ =
+            collisionRecordList(collisionRecordsPairAccessed[i],
+                                collisionRecordsPairOrigProcOfOther[i],
+                                collisionRecordsPairOrigIdOfOther[i],
+                                collisionRecordsPairData[i],
+                                collisionRecordsWallAccessed[i],
+                                collisionRecordsWallPRel[i],
+                                collisionRecordsWallData[i]);
 
         i++;
     }
@@ -194,52 +157,27 @@ void Foam::CollidingParcel<ParcelType>::writeFields(const CloudType& c)
     label np = c.size();
 
     IOField<vector> f(c.fieldIOobject("f", IOobject::NO_READ), np);
-    IOField<vector> angularMomentum
-    (
-        c.fieldIOobject("angularMomentum", IOobject::NO_READ),
-        np
-    );
+    IOField<vector> angularMomentum(
+        c.fieldIOobject("angularMomentum", IOobject::NO_READ), np);
     IOField<vector> torque(c.fieldIOobject("torque", IOobject::NO_READ), np);
 
-    labelFieldCompactIOField collisionRecordsPairAccessed
-    (
-        c.fieldIOobject("collisionRecordsPairAccessed", IOobject::NO_READ),
-        np
-    );
-    labelFieldCompactIOField collisionRecordsPairOrigProcOfOther
-    (
-        c.fieldIOobject
-        (
-            "collisionRecordsPairOrigProcOfOther",
-            IOobject::NO_READ
-        ),
-        np
-    );
-    labelFieldCompactIOField collisionRecordsPairOrigIdOfOther
-    (
+    labelFieldCompactIOField collisionRecordsPairAccessed(
+        c.fieldIOobject("collisionRecordsPairAccessed", IOobject::NO_READ), np);
+    labelFieldCompactIOField collisionRecordsPairOrigProcOfOther(
+        c.fieldIOobject("collisionRecordsPairOrigProcOfOther",
+                        IOobject::NO_READ),
+        np);
+    labelFieldCompactIOField collisionRecordsPairOrigIdOfOther(
         c.fieldIOobject("collisionRecordsPairOrigIdOfOther", IOobject::NO_READ),
-        np
-    );
-    pairDataFieldCompactIOField collisionRecordsPairData
-    (
-        c.fieldIOobject("collisionRecordsPairData", IOobject::NO_READ),
-        np
-    );
-    labelFieldCompactIOField collisionRecordsWallAccessed
-    (
-        c.fieldIOobject("collisionRecordsWallAccessed", IOobject::NO_READ),
-        np
-    );
-    vectorFieldCompactIOField collisionRecordsWallPRel
-    (
-        c.fieldIOobject("collisionRecordsWallPRel", IOobject::NO_READ),
-        np
-    );
-    wallDataFieldCompactIOField collisionRecordsWallData
-    (
-        c.fieldIOobject("collisionRecordsWallData", IOobject::NO_READ),
-        np
-    );
+        np);
+    pairDataFieldCompactIOField collisionRecordsPairData(
+        c.fieldIOobject("collisionRecordsPairData", IOobject::NO_READ), np);
+    labelFieldCompactIOField collisionRecordsWallAccessed(
+        c.fieldIOobject("collisionRecordsWallAccessed", IOobject::NO_READ), np);
+    vectorFieldCompactIOField collisionRecordsWallPRel(
+        c.fieldIOobject("collisionRecordsWallPRel", IOobject::NO_READ), np);
+    wallDataFieldCompactIOField collisionRecordsWallData(
+        c.fieldIOobject("collisionRecordsWallData", IOobject::NO_READ), np);
 
     label i = 0;
 
@@ -283,36 +221,26 @@ void Foam::CollidingParcel<ParcelType>::writeFields(const CloudType& c)
 // * * * * * * * * * * * * * * * IOstream Operators  * * * * * * * * * * * * //
 
 template<class ParcelType>
-Foam::Ostream& Foam::operator<<
-(
-    Ostream& os,
-    const CollidingParcel<ParcelType>& p
-)
+Foam::Ostream& Foam::operator<<(Ostream& os,
+                                const CollidingParcel<ParcelType>& p)
 {
     if (os.format() == IOstream::ASCII)
     {
-        os  << static_cast<const ParcelType&>(p)
-            << token::SPACE << p.f_
-            << token::SPACE << p.angularMomentum_
-            << token::SPACE << p.torque_
-            << token::SPACE << p.collisionRecords_;
+        os << static_cast<const ParcelType&>(p) << token::SPACE << p.f_
+           << token::SPACE << p.angularMomentum_ << token::SPACE << p.torque_
+           << token::SPACE << p.collisionRecords_;
     }
     else
     {
-        os  << static_cast<const ParcelType&>(p);
-        os.write
-        (
-            reinterpret_cast<const char*>(&p.f_),
-            CollidingParcel<ParcelType>::sizeofFields_
-        );
-        os  << p.collisionRecords();
+        os << static_cast<const ParcelType&>(p);
+        os.write(reinterpret_cast<const char*>(&p.f_),
+                 CollidingParcel<ParcelType>::sizeofFields_);
+        os << p.collisionRecords();
     }
 
     // Check state of Ostream
-    os.check
-    (
-        "Ostream& operator<<(Ostream&, const CollidingParcel<ParcelType>&)"
-    );
+    os.check(
+        "Ostream& operator<<(Ostream&, const CollidingParcel<ParcelType>&)");
 
     return os;
 }

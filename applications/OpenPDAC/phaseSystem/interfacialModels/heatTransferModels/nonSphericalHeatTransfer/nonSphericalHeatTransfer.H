@@ -50,31 +50,25 @@ namespace heatTransferModels
                     Class nonSphericalHeatTransfer Declaration
 \*---------------------------------------------------------------------------*/
 
-class nonSphericalHeatTransfer
-:
-    public sphericalHeatTransfer
+class nonSphericalHeatTransfer : public sphericalHeatTransfer
 {
     // Private Data
 
-        //- Non-spherical factor
-        const dimensionedScalar factor_;
+    //- Non-spherical factor
+    const dimensionedScalar factor_;
 
 
 public:
-
     //- Runtime type information
     TypeName("nonSpherical");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        nonSphericalHeatTransfer
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    //- Construct from a dictionary and an interface
+    nonSphericalHeatTransfer(const dictionary& dict,
+                             const phaseInterface& interface,
+                             const bool registerObject);
 
 
     //- Destructor
@@ -83,8 +77,8 @@ public:
 
     // Member Functions
 
-        //- The heat transfer function K used in the enthalpy equation
-        tmp<volScalarField> K(const scalar residualAlpha) const;
+    //- The heat transfer function K used in the enthalpy equation
+    tmp<volScalarField> K(const scalar residualAlpha) const;
 };
 
 

@@ -32,29 +32,26 @@ namespace Foam
 {
 namespace dragModels
 {
-    defineTypeNameAndDebug(SchillerNaumann, 0);
-    addToRunTimeSelectionTable(dragModel, SchillerNaumann, dictionary);
+defineTypeNameAndDebug(SchillerNaumann, 0);
+addToRunTimeSelectionTable(dragModel, SchillerNaumann, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::dragModels::SchillerNaumann::SchillerNaumann
-(
+Foam::dragModels::SchillerNaumann::SchillerNaumann(
     const dictionary& dict,
     const phaseInterface& interface,
-    const bool registerObject
-)
-:
-    dispersedDragModel(dict, interface, registerObject)
-{}
+    const bool registerObject)
+: dispersedDragModel(dict, interface, registerObject)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::dragModels::SchillerNaumann::~SchillerNaumann()
-{}
+Foam::dragModels::SchillerNaumann::~SchillerNaumann() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -64,7 +61,7 @@ Foam::tmp<Foam::volScalarField> Foam::dragModels::SchillerNaumann::CdRe() const
     const volScalarField Re(interface_.Re());
 
     // The two positive branches meet at their unique intersection.
-    return max(24*(1.0 + 0.15*pow(Re, 0.687)), 0.44*Re);
+    return max(24 * (1.0 + 0.15 * pow(Re, 0.687)), 0.44 * Re);
 }
 
 

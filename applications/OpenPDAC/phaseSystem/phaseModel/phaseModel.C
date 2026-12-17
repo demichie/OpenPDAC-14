@@ -32,44 +32,30 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(phaseModel, 0);
-    defineRunTimeSelectionTable(phaseModel, phaseSystem);
+defineTypeNameAndDebug(phaseModel, 0);
+defineRunTimeSelectionTable(phaseModel, phaseSystem);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::phaseModel::phaseModel
-(
-    const phaseSystem& fluid,
-    const word& phaseName,
-    const bool referencePhase,
-    const label index
-)
-:
-    volScalarField
-    (
-        IOobject
-        (
-            IOobject::groupName("alpha", phaseName),
-            fluid.mesh().time().name(),
-            fluid.mesh(),
-            referencePhase ? IOobject::NO_READ : IOobject::MUST_READ,
-            IOobject::AUTO_WRITE
-        ),
-        fluid.mesh(),
-        dimensionedScalar(dimless, 0)
-    ),
-    fluid_(fluid),
-    name_(phaseName),
-    index_(index),
-    residualAlpha_
-    (
-        "residualAlpha",
-        dimless,
-        fluid.subDict(phaseName).lookup("residualAlpha")
-    ),
-    alphaMax_(fluid.subDict(phaseName).lookupOrDefault("alphaMax", 1.0))
+Foam::phaseModel::phaseModel(const phaseSystem& fluid,
+                             const word& phaseName,
+                             const bool referencePhase,
+                             const label index)
+: volScalarField(
+      IOobject(IOobject::groupName("alpha", phaseName),
+               fluid.mesh().time().name(),
+               fluid.mesh(),
+               referencePhase ? IOobject::NO_READ : IOobject::MUST_READ,
+               IOobject::AUTO_WRITE),
+      fluid.mesh(),
+      dimensionedScalar(dimless, 0)),
+  fluid_(fluid), name_(phaseName), index_(index),
+  residualAlpha_("residualAlpha",
+                 dimless,
+                 fluid.subDict(phaseName).lookup("residualAlpha")),
+  alphaMax_(fluid.subDict(phaseName).lookupOrDefault("alphaMax", 1.0))
 {
     diameterModel_ = diameterModel::New(fluid.subDict(phaseName), *this);
 }
@@ -84,34 +70,21 @@ Foam::autoPtr<Foam::phaseModel> Foam::phaseModel::clone() const
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::phaseModel::~phaseModel()
-{}
+Foam::phaseModel::~phaseModel() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-const Foam::word& Foam::phaseModel::name() const
-{
-    return name_;
-}
+const Foam::word& Foam::phaseModel::name() const { return name_; }
 
 
-const Foam::word& Foam::phaseModel::keyword() const
-{
-    return name_;
-}
+const Foam::word& Foam::phaseModel::keyword() const { return name_; }
 
 
-Foam::label Foam::phaseModel::index() const
-{
-    return index_;
-}
+Foam::label Foam::phaseModel::index() const { return index_; }
 
 
-const Foam::phaseSystem& Foam::phaseModel::fluid() const
-{
-    return fluid_;
-}
+const Foam::phaseSystem& Foam::phaseModel::fluid() const { return fluid_; }
 
 
 const Foam::dimensionedScalar& Foam::phaseModel::residualAlpha() const
@@ -120,10 +93,7 @@ const Foam::dimensionedScalar& Foam::phaseModel::residualAlpha() const
 }
 
 
-Foam::scalar Foam::phaseModel::alphaMax() const
-{
-    return alphaMax_;
-}
+Foam::scalar Foam::phaseModel::alphaMax() const { return alphaMax_; }
 
 
 Foam::tmp<Foam::volScalarField> Foam::phaseModel::d() const
@@ -138,62 +108,43 @@ const Foam::diameterModel& Foam::phaseModel::diameter() const
 }
 
 
-Foam::diameterModel& Foam::phaseModel::diameter()
-{
-    return diameterModel_();
-}
+Foam::diameterModel& Foam::phaseModel::diameter() { return diameterModel_(); }
 
 
-void Foam::phaseModel::correct()
-{
-    diameterModel_->correct();
-}
+void Foam::phaseModel::correct() { diameterModel_->correct(); }
 
 
-void Foam::phaseModel::correctContinuityError(const volScalarField& source)
-{}
+void Foam::phaseModel::correctContinuityError(const volScalarField& source) {}
 
 
-void Foam::phaseModel::correctKinematics()
-{}
+void Foam::phaseModel::correctKinematics() {}
 
 
-void Foam::phaseModel::correctThermo()
-{}
+void Foam::phaseModel::correctThermo() {}
 
 
-void Foam::phaseModel::correctReactions()
-{}
+void Foam::phaseModel::correctReactions() {}
 
 
-void Foam::phaseModel::correctSpecies()
-{}
+void Foam::phaseModel::correctSpecies() {}
 
 
-void Foam::phaseModel::predictMomentumTransport()
-{}
+void Foam::phaseModel::predictMomentumTransport() {}
 
 
-void Foam::phaseModel::predictThermophysicalTransport()
-{}
+void Foam::phaseModel::predictThermophysicalTransport() {}
 
 
-void Foam::phaseModel::correctMomentumTransport()
-{}
+void Foam::phaseModel::correctMomentumTransport() {}
 
 
-void Foam::phaseModel::correctThermophysicalTransport()
-{}
+void Foam::phaseModel::correctThermophysicalTransport() {}
 
 
-void Foam::phaseModel::correctUf()
-{}
+void Foam::phaseModel::correctUf() {}
 
 
-bool Foam::phaseModel::read()
-{
-    return diameterModel_->read();
-}
+bool Foam::phaseModel::read() { return diameterModel_->read(); }
 
 
 void Foam::phaseModel::correctInflowOutflow(surfaceScalarField& alphaPhi) const
@@ -208,7 +159,7 @@ void Foam::phaseModel::correctInflowOutflow(surfaceScalarField& alphaPhi) const
 
         if (!alphaPhip.coupled())
         {
-            alphaPhip = phiBf[patchi]*alphaBf[patchi];
+            alphaPhip = phiBf[patchi] * alphaBf[patchi];
         }
     }
 }
@@ -217,7 +168,7 @@ void Foam::phaseModel::correctInflowOutflow(surfaceScalarField& alphaPhi) const
 Foam::tmp<Foam::surfaceScalarField>
 Foam::phaseModel::phasePressureGradient() const
 {
-    return pPrimef()*fvc::snGrad(*this);
+    return pPrimef() * fvc::snGrad(*this);
 }
 
 

@@ -55,132 +55,114 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class ModelType>
-class BlendedInterfacialModel
-:
-    public regIOobject
+class BlendedInterfacialModel : public regIOobject
 {
     // Private Data
 
-        //- The interface
-        const phaseInterface interface_;
+    //- The interface
+    const phaseInterface interface_;
 
-        //- Blending method
-        autoPtr<blendingMethod> blending_;
+    //- Blending method
+    autoPtr<blendingMethod> blending_;
 
-        //- Model for general configurations
-        autoPtr<ModelType> modelGeneral_;
+    //- Model for general configurations
+    autoPtr<ModelType> modelGeneral_;
 
-        //- Model for phase 1 dispersed in phase 2
-        autoPtr<ModelType> model1DispersedIn2_;
+    //- Model for phase 1 dispersed in phase 2
+    autoPtr<ModelType> model1DispersedIn2_;
 
-        //- Model for phase 2 dispersed in phase 1
-        autoPtr<ModelType> model2DispersedIn1_;
+    //- Model for phase 2 dispersed in phase 1
+    autoPtr<ModelType> model2DispersedIn1_;
 
-        //- Model for phase 1 segregated with phase 2
-        autoPtr<ModelType> model1SegregatedWith2_;
+    //- Model for phase 1 segregated with phase 2
+    autoPtr<ModelType> model1SegregatedWith2_;
 
-        //- Models for general configurations displaced by a third phase
-        PtrList<ModelType> modelsGeneralDisplaced_;
+    //- Models for general configurations displaced by a third phase
+    PtrList<ModelType> modelsGeneralDisplaced_;
 
-        //- Models for phase 1 dispersed in phase 2 displaced by a third phase
-        PtrList<ModelType> models1DispersedIn2Displaced_;
+    //- Models for phase 1 dispersed in phase 2 displaced by a third phase
+    PtrList<ModelType> models1DispersedIn2Displaced_;
 
-        //- Models for phase 2 dispersed in phase 1 displaced by a third phase
-        PtrList<ModelType> models2DispersedIn1Displaced_;
+    //- Models for phase 2 dispersed in phase 1 displaced by a third phase
+    PtrList<ModelType> models2DispersedIn1Displaced_;
 
-        //- Models for phase 1 segregated with phase 2 displaced by a third
-        //  phase
-        PtrList<ModelType> models1SegregatedWith2Displaced_;
+    //- Models for phase 1 segregated with phase 2 displaced by a third
+    //  phase
+    PtrList<ModelType> models1SegregatedWith2Displaced_;
 
-        //- Time index of last check
-        mutable label checkTimeIndex_;
+    //- Time index of last check
+    mutable label checkTimeIndex_;
 
 
     // Private Member Functions
 
-        //- Check compatibility of the available models and the blending method
-        void check() const;
+    //- Check compatibility of the available models and the blending method
+    void check() const;
 
-        //- Calculate the blending coefficients
-        template<class GeoMesh>
-        void calculateBlendingCoeffs
-        (
-            const UPtrList<const volScalarField>& alphas,
-            tmp<GeometricField<scalar, GeoMesh>>& fG,
-            tmp<GeometricField<scalar, GeoMesh>>& f1D2,
-            tmp<GeometricField<scalar, GeoMesh>>& f2D1,
-            tmp<GeometricField<scalar, GeoMesh>>& fS,
-            PtrList<GeometricField<scalar, GeoMesh>>& fGD,
-            PtrList<GeometricField<scalar, GeoMesh>>& f1D2D,
-            PtrList<GeometricField<scalar, GeoMesh>>& f2D1D,
-            PtrList<GeometricField<scalar, GeoMesh>>& fSD
-        ) const;
+    //- Calculate the blending coefficients
+    template<class GeoMesh>
+    void calculateBlendingCoeffs(
+        const UPtrList<const volScalarField>& alphas,
+        tmp<GeometricField<scalar, GeoMesh>>& fG,
+        tmp<GeometricField<scalar, GeoMesh>>& f1D2,
+        tmp<GeometricField<scalar, GeoMesh>>& f2D1,
+        tmp<GeometricField<scalar, GeoMesh>>& fS,
+        PtrList<GeometricField<scalar, GeoMesh>>& fGD,
+        PtrList<GeometricField<scalar, GeoMesh>>& f1D2D,
+        PtrList<GeometricField<scalar, GeoMesh>>& f2D1D,
+        PtrList<GeometricField<scalar, GeoMesh>>& fSD) const;
 
-        //- Write out a set or surface that visualises the various models'
-        //  utilisation of the blending space
-        void postProcessBlendingCoefficients(const word& format) const;
+    //- Write out a set or surface that visualises the various models'
+    //  utilisation of the blending space
+    void postProcessBlendingCoefficients(const word& format) const;
 
 
 protected:
-
     // Protected Member Functions
 
-        //- Return a blended field
-        template<class Type, class GeoMesh, class ... Args>
-        tmp<GeometricField<Type, GeoMesh>> evaluate
-        (
-            tmp<GeometricField<Type, GeoMesh>>
-            (ModelType::*method)(Args ...) const,
-            const word& name,
-            const dimensionSet& dims,
-            Args ... args
-        ) const;
+    //- Return a blended field
+    template<class Type, class GeoMesh, class... Args>
+    tmp<GeometricField<Type, GeoMesh>>
+    evaluate(tmp<GeometricField<Type, GeoMesh>> (ModelType::*method)(Args...)
+                 const,
+             const word& name,
+             const dimensionSet& dims,
+             Args... args) const;
 
-        //- Return a table of blended fields
-        template<class Type, class GeoMesh, class ... Args>
-        HashPtrTable<GeometricField<Type, GeoMesh>> evaluate
-        (
-            HashPtrTable<GeometricField<Type, GeoMesh>>
-            (ModelType::*method)(Args ...) const,
-            const word& name,
-            const dimensionSet& dims,
-            Args ... args
-        ) const;
+    //- Return a table of blended fields
+    template<class Type, class GeoMesh, class... Args>
+    HashPtrTable<GeometricField<Type, GeoMesh>>
+    evaluate(HashPtrTable<GeometricField<Type, GeoMesh>> (ModelType::*method)(
+                 Args...) const,
+             const word& name,
+             const dimensionSet& dims,
+             Args... args) const;
 
-        //- Return a bool combined (or) from all models
-        template<class ... Args>
-        bool evaluate
-        (
-            bool (ModelType::*method)(Args ...) const,
-            Args ... args
-        ) const;
+    //- Return a bool combined (or) from all models
+    template<class... Args>
+    bool evaluate(bool (ModelType::*method)(Args...) const, Args... args) const;
 
-        //- Return a hashed word list combined from all models
-        template<class ... Args>
-        hashedWordList evaluate
-        (
-            const hashedWordList& (ModelType::*method)(Args ...) const,
-            Args ... args
-        ) const;
+    //- Return a hashed word list combined from all models
+    template<class... Args>
+    hashedWordList evaluate(const hashedWordList& (ModelType::*method)(Args...)
+                                const,
+                            Args... args) const;
 
 
 public:
-
     //- Public Type Definitions
 
-        //- The underlying model type
-        typedef ModelType modelType;
+    //- The underlying model type
+    typedef ModelType modelType;
 
-        //- Required phase interface types
-        typedef TypeSet<> requiredPhaseInterfaces;
+    //- Required phase interface types
+    typedef TypeSet<> requiredPhaseInterfaces;
 
-        //- Allowed phase interface types
-        typedef TypeSet
-        <
-            dispersedPhaseInterface,
-            segregatedPhaseInterface,
-            displacedPhaseInterface
-        > allowedPhaseInterfaces;
+    //- Allowed phase interface types
+    typedef TypeSet<dispersedPhaseInterface,
+                    segregatedPhaseInterface,
+                    displacedPhaseInterface>
+        allowedPhaseInterfaces;
 
 
     //- Runtime type information
@@ -189,21 +171,15 @@ public:
 
     // Constructors
 
-        //- Construct from a dictionary, an interface and a blending dictionary
-        template<class ... Args>
-        BlendedInterfacialModel
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface,
-            const dictionary& blendingDict,
-            const Args& ... args
-        );
+    //- Construct from a dictionary, an interface and a blending dictionary
+    template<class... Args>
+    BlendedInterfacialModel(const UPtrList<const dictionary>& subDicts,
+                            const phaseInterface& interface,
+                            const dictionary& blendingDict,
+                            const Args&... args);
 
-        //- Disallow default bitwise copy construction
-        BlendedInterfacialModel
-        (
-            const BlendedInterfacialModel<ModelType>&
-        ) = delete;
+    //- Disallow default bitwise copy construction
+    BlendedInterfacialModel(const BlendedInterfacialModel<ModelType>&) = delete;
 
 
     //- Destructor
@@ -212,17 +188,17 @@ public:
 
     // Member Functions
 
-        //- Access the interface
-        const phaseInterface& interface() const;
+    //- Access the interface
+    const phaseInterface& interface() const;
 
-        //- Dummy write for regIOobject
-        bool writeData(Ostream& os) const;
+    //- Dummy write for regIOobject
+    bool writeData(Ostream& os) const;
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const BlendedInterfacialModel<ModelType>&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const BlendedInterfacialModel<ModelType>&) = delete;
 };
 
 
@@ -230,15 +206,12 @@ public:
 
 #define defineBlendedInterfacialModelTypeNameAndDebug(ModelType, DebugSwitch)  \
                                                                                \
-    defineTemplateTypeNameAndDebugWithName                                     \
-    (                                                                          \
+    defineTemplateTypeNameAndDebugWithName(                                    \
         BlendedInterfacialModel<ModelType>,                                    \
-        (                                                                      \
-            word(BlendedInterfacialModel<ModelType>::typeName_()) + "<"        \
-          + ModelType::typeName + ">"                                          \
-        ).c_str(),                                                             \
-        DebugSwitch                                                            \
-    );
+        (word(BlendedInterfacialModel<ModelType>::typeName_()) + "<"           \
+         + ModelType::typeName + ">")                                          \
+            .c_str(),                                                          \
+        DebugSwitch);
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -248,7 +221,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "BlendedInterfacialModel.C"
+#include "BlendedInterfacialModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

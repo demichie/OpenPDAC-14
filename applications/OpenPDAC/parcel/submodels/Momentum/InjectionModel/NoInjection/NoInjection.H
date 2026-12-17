@@ -47,33 +47,28 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class NoInjection
-:
-    public InjectionModel<CloudType>
+class NoInjection : public InjectionModel<CloudType>
 {
 
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from components
-        NoInjection(const dictionary&, CloudType&, const word&);
+    //- Construct from components
+    NoInjection(const dictionary&, CloudType&, const word&);
 
-        //- Construct copy
-        NoInjection(const NoInjection<CloudType>& im);
+    //- Construct copy
+    NoInjection(const NoInjection<CloudType>& im);
 
-        //- Construct and return a clone
-        virtual autoPtr<InjectionModel<CloudType>> clone() const
-        {
-            return autoPtr<InjectionModel<CloudType>>
-            (
-                new NoInjection<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<InjectionModel<CloudType>> clone() const
+    {
+        return autoPtr<InjectionModel<CloudType>>(
+            new NoInjection<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -82,43 +77,37 @@ public:
 
     // Member Functions
 
-        //- Return the end-of-injection time
-        virtual scalar timeEnd() const;
+    //- Return the end-of-injection time
+    virtual scalar timeEnd() const;
 
-        //- Number of parcels to introduce relative to SOI
-        virtual scalar nParcelsToInject(const scalar time0, const scalar time1);
+    //- Number of parcels to introduce relative to SOI
+    virtual scalar nParcelsToInject(const scalar time0, const scalar time1);
 
-        //- Parcel mass to introduce relative to SOI
-        virtual scalar massToInject(const scalar time0, const scalar time1);
+    //- Parcel mass to introduce relative to SOI
+    virtual scalar massToInject(const scalar time0, const scalar time1);
 
 
-        // Injection geometry
+    // Injection geometry
 
-            //- Set the injection position and owner cell, tetFace and tetPt
-            virtual void setPositionAndCell
-            (
-                const meshSearch& searchEngine,
-                const label parcelI,
-                const label nParcels,
-                const scalar time,
-                barycentric& coordinates,
-                label& celli,
-                label& tetFacei,
-                label& tetPti,
-                label& facei
-            );
+    //- Set the injection position and owner cell, tetFace and tetPt
+    virtual void setPositionAndCell(const meshSearch& searchEngine,
+                                    const label parcelI,
+                                    const label nParcels,
+                                    const scalar time,
+                                    barycentric& coordinates,
+                                    label& celli,
+                                    label& tetFacei,
+                                    label& tetPti,
+                                    label& facei);
 
-            virtual void setProperties
-            (
-                const label parcelI,
-                const label nParcels,
-                const scalar time,
-                typename CloudType::parcelType::trackingData& td,
-                typename CloudType::parcelType& parcel
-            );
+    virtual void setProperties(const label parcelI,
+                               const label nParcels,
+                               const scalar time,
+                               typename CloudType::parcelType::trackingData& td,
+                               typename CloudType::parcelType& parcel);
 
-            //- Flag to identify whether model fully describes the parcel
-            virtual bool fullyDescribed() const;
+    //- Flag to identify whether model fully describes the parcel
+    virtual bool fullyDescribed() const;
 };
 
 
@@ -129,7 +118,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "NoInjection.C"
+#include "NoInjection.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

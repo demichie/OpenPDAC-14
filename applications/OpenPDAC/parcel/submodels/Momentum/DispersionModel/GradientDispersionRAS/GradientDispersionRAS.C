@@ -32,27 +32,19 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::GradientDispersionRAS<CloudType>::GradientDispersionRAS
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    DispersionRASModel<CloudType>(dict, owner),
-    gradkPtr_(nullptr),
-    ownGradK_(false)
-{}
+Foam::GradientDispersionRAS<CloudType>::GradientDispersionRAS(
+    const dictionary& dict, CloudType& owner)
+: DispersionRASModel<CloudType>(dict, owner), gradkPtr_(nullptr),
+  ownGradK_(false)
+{
+}
 
 
 template<class CloudType>
-Foam::GradientDispersionRAS<CloudType>::GradientDispersionRAS
-(
-    const GradientDispersionRAS<CloudType>& dm
-)
-:
-    DispersionRASModel<CloudType>(dm),
-    gradkPtr_(dm.gradkPtr_),
-    ownGradK_(dm.ownGradK_)
+Foam::GradientDispersionRAS<CloudType>::GradientDispersionRAS(
+    const GradientDispersionRAS<CloudType>& dm)
+: DispersionRASModel<CloudType>(dm), gradkPtr_(dm.gradkPtr_),
+  ownGradK_(dm.ownGradK_)
 {
     dm.ownGradK_ = false;
 }
@@ -92,15 +84,12 @@ void Foam::GradientDispersionRAS<CloudType>::cacheFields(const bool store)
 
 
 template<class CloudType>
-Foam::vector Foam::GradientDispersionRAS<CloudType>::update
-(
-    const scalar dt,
-    const label celli,
-    const vector& U,
-    const vector& Uc,
-    vector& UTurb,
-    scalar& tTurb
-)
+Foam::vector Foam::GradientDispersionRAS<CloudType>::update(const scalar dt,
+                                                            const label celli,
+                                                            const vector& U,
+                                                            const vector& Uc,
+                                                            vector& UTurb,
+                                                            scalar& tTurb)
 {
     const polyMesh& mesh = this->owner().mesh();
 
@@ -116,7 +105,7 @@ Foam::vector Foam::GradientDispersionRAS<CloudType>::update
     const scalar UrelMag = mag(U - Uc - UTurb);
 
     const scalar tTurbLoc =
-        min(k/epsilon, cps*pow(k, 1.5)/epsilon/(UrelMag + small));
+        min(k / epsilon, cps * pow(k, 1.5) / epsilon / (UrelMag + small));
 
 
     // Parcel is perturbed by the turbulence
@@ -128,8 +117,8 @@ Foam::vector Foam::GradientDispersionRAS<CloudType>::update
         {
             tTurb = 0.0;
 
-            const scalar sigma = sqrt(2.0*k/3.0);
-            const vector dir = -gradk/(mag(gradk) + small);
+            const scalar sigma = sqrt(2.0 * k / 3.0);
+            const vector dir = -gradk / (mag(gradk) + small);
 
             scalar fac = 0.0;
 
@@ -146,7 +135,7 @@ Foam::vector Foam::GradientDispersionRAS<CloudType>::update
                 fac = mag(stdNormal.sample());
             }
 
-            UTurb = sigma*fac*dir;
+            UTurb = sigma * fac * dir;
 
             meshTools::constrainDirection(mesh, mesh.solutionD(), UTurb);
         }

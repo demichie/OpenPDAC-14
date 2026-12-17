@@ -40,8 +40,7 @@ License
 
 #define makeSprayParcelBreakupModels(CloudType)                                \
                                                                                \
-    makeBreakupModel(CloudType)                                                \
-    makeBreakupModelType(NoBreakup, CloudType);                                \
+    makeBreakupModel(CloudType) makeBreakupModelType(NoBreakup, CloudType);    \
     makeBreakupModelType(PilchErdman, CloudType);                              \
     makeBreakupModelType(ReitzDiwakar, CloudType);                             \
     makeBreakupModelType(ReitzKHRT, CloudType);                                \

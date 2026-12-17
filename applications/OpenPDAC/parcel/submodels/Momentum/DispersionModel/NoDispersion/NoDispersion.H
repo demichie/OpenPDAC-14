@@ -44,32 +44,27 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class NoDispersion
-:
-    public DispersionModel<CloudType>
+class NoDispersion : public DispersionModel<CloudType>
 {
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from components
-        NoDispersion(const dictionary& dict, CloudType& owner);
+    //- Construct from components
+    NoDispersion(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        NoDispersion(const NoDispersion<CloudType>& dm);
+    //- Construct copy
+    NoDispersion(const NoDispersion<CloudType>& dm);
 
-        //- Construct and return a clone
-        virtual autoPtr<DispersionModel<CloudType>> clone() const
-        {
-            return autoPtr<DispersionModel<CloudType>>
-            (
-                new NoDispersion<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<DispersionModel<CloudType>> clone() const
+    {
+        return autoPtr<DispersionModel<CloudType>>(
+            new NoDispersion<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -78,16 +73,13 @@ public:
 
     // Member Functions
 
-        //- Update (disperse particles)
-        virtual vector update
-        (
-            const scalar dt,
-            const label celli,
-            const vector& U,
-            const vector& Uc,
-            vector& UTurb,
-            scalar& tTurb
-        );
+    //- Update (disperse particles)
+    virtual vector update(const scalar dt,
+                          const label celli,
+                          const vector& U,
+                          const vector& Uc,
+                          vector& UTurb,
+                          scalar& tTurb);
 };
 
 
@@ -98,7 +90,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "NoDispersion.C"
+#include "NoDispersion.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

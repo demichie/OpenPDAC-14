@@ -60,43 +60,25 @@ Foam::RASModels::phasePressureModel::continuousPhase() const
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::RASModels::phasePressureModel::phasePressureModel
-(
+Foam::RASModels::phasePressureModel::phasePressureModel(
     const volScalarField& alpha,
     const volScalarField& rho,
     const volVectorField& U,
     const surfaceScalarField& alphaRhoPhi,
     const surfaceScalarField& phi,
     const viscosity& viscosity,
-    const word& type
-)
-:
-    eddyViscosity<RASModel<phaseCompressible::momentumTransportModel>>
-    (
-        type,
-        alpha,
-        rho,
-        U,
-        alphaRhoPhi,
-        phi,
-        viscosity
-    ),
+    const word& type)
+: eddyViscosity<RASModel<phaseCompressible::momentumTransportModel>>(
+      type, alpha, rho, U, alphaRhoPhi, phi, viscosity),
 
-    phase_(refCast<const phaseModel>(viscosity)),
+  phase_(refCast<const phaseModel>(viscosity)),
 
-    continuousPhaseName_
-    (
-        typeDict().lookupOrDefault("continuousPhase", word::null)
-    ),
+  continuousPhaseName_(
+      typeDict().lookupOrDefault("continuousPhase", word::null)),
 
-    preAlphaExp_(typeDict().lookup<scalar>("preAlphaExp")),
-    expMax_(typeDict().lookup<scalar>("expMax")),
-    g0_
-    (
-        "g0",
-        dimensionSet(1, -1, -2, 0, 0),
-        typeDict().lookup("g0")
-    )
+  preAlphaExp_(typeDict().lookup<scalar>("preAlphaExp")),
+  expMax_(typeDict().lookup<scalar>("expMax")),
+  g0_("g0", dimensionSet(1, -1, -2, 0, 0), typeDict().lookup("g0"))
 {
     nut_ == dimensionedScalar(nut_.dimensions(), 0);
 }
@@ -104,19 +86,15 @@ Foam::RASModels::phasePressureModel::phasePressureModel
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::RASModels::phasePressureModel::~phasePressureModel()
-{}
+Foam::RASModels::phasePressureModel::~phasePressureModel() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 bool Foam::RASModels::phasePressureModel::read()
 {
-    if
-    (
-        eddyViscosity<RASModel<phaseCompressible::momentumTransportModel>>::
-        read()
-    )
+    if (eddyViscosity<
+            RASModel<phaseCompressible::momentumTransportModel>>::read())
     {
         continuousPhaseName_ =
             typeDict().lookupOrDefault("continuousPhase", word::null);
@@ -134,8 +112,7 @@ bool Foam::RASModels::phasePressureModel::read()
 }
 
 
-Foam::tmp<Foam::volScalarField>
-Foam::RASModels::phasePressureModel::k() const
+Foam::tmp<Foam::volScalarField> Foam::RASModels::phasePressureModel::k() const
 {
     NotImplemented;
     return nut_;
@@ -161,20 +138,10 @@ Foam::RASModels::phasePressureModel::omega() const
 Foam::tmp<Foam::volSymmTensorField>
 Foam::RASModels::phasePressureModel::R() const
 {
-    return tmp<volSymmTensorField>
-    (
-        volSymmTensorField::New
-        (
-            IOobject::groupName("R", U_.group()),
-            mesh_,
-            dimensioned<symmTensor>
-            (
-                "R",
-                dimensionSet(0, 2, -2, 0, 0),
-                Zero
-            )
-        )
-    );
+    return tmp<volSymmTensorField>(volSymmTensorField::New(
+        IOobject::groupName("R", U_.group()),
+        mesh_,
+        dimensioned<symmTensor>("R", dimensionSet(0, 2, -2, 0, 0), Zero)));
 }
 
 
@@ -183,37 +150,23 @@ Foam::RASModels::phasePressureModel::pPrime() const
 {
     const phaseModel& continuousPhase = this->continuousPhase();
 
-    const volScalarField alphaSolids
-    (
-        IOobject
-        (
-            IOobject::groupName("alphaSolids", U_.group()),
-            mesh_.time().name(),
-            mesh_,
-            IOobject::NO_READ,
-            IOobject::NO_WRITE
-        ),
-        scalar(1) - continuousPhase
-    );
+    const volScalarField alphaSolids(
+        IOobject(IOobject::groupName("alphaSolids", U_.group()),
+                 mesh_.time().name(),
+                 mesh_,
+                 IOobject::NO_READ,
+                 IOobject::NO_WRITE),
+        scalar(1) - continuousPhase);
 
     const volScalarField alphaSolidsMax(phase_.fluid().alfasMax());
 
-    tmp<volScalarField> tpPrime
-    (
-        volScalarField::New
-        (
-            IOobject::groupName("pPrime", U_.group()),
-            g0_
-           *min
-            (
-                exp(preAlphaExp_*(alphaSolids - alphaSolidsMax)),
-                expMax_
-            )
-        )
-    );
+    tmp<volScalarField> tpPrime(volScalarField::New(
+        IOobject::groupName("pPrime", U_.group()),
+        g0_
+            * min(exp(preAlphaExp_ * (alphaSolids - alphaSolidsMax)),
+                  expMax_)));
 
-    volScalarField::Boundary& bpPrime =
-        tpPrime.ref().boundaryFieldRef();
+    volScalarField::Boundary& bpPrime = tpPrime.ref().boundaryFieldRef();
 
     forAll(bpPrime, patchi)
     {
@@ -230,53 +183,31 @@ Foam::RASModels::phasePressureModel::pPrime() const
 Foam::tmp<Foam::surfaceScalarField>
 Foam::RASModels::phasePressureModel::pPrimef() const
 {
-    return surfaceScalarField::New
-    (
-        IOobject::groupName("pPrimef", U_.group()),
-        fvc::interpolate(pPrime())
-    );
+    return surfaceScalarField::New(IOobject::groupName("pPrimef", U_.group()),
+                                   fvc::interpolate(pPrime()));
 }
 
 
 Foam::tmp<Foam::surfaceVectorField>
 Foam::RASModels::phasePressureModel::devTau() const
 {
-    return tmp<surfaceVectorField>
-    (
-        surfaceVectorField::New
-        (
-            IOobject::groupName("devTau", U_.group()),
-            mesh_,
-            dimensioned<vector>
-            (
-                "devTau",
-                rho_.dimensions()*dimensionSet(0, 2, -2, 0, 0),
-                Zero
-            )
-        )
-    );
+    return tmp<surfaceVectorField>(surfaceVectorField::New(
+        IOobject::groupName("devTau", U_.group()),
+        mesh_,
+        dimensioned<vector>(
+            "devTau", rho_.dimensions() * dimensionSet(0, 2, -2, 0, 0), Zero)));
 }
 
 
 Foam::tmp<Foam::fvVectorMatrix>
-Foam::RASModels::phasePressureModel::divDevTau
-(
-    volVectorField& U
-) const
+Foam::RASModels::phasePressureModel::divDevTau(volVectorField& U) const
 {
-    return tmp<fvVectorMatrix>
-    (
-        new fvVectorMatrix
-        (
-            U,
-            rho_.dimensions()*dimensionSet(0, 4, -2, 0, 0)
-        )
-    );
+    return tmp<fvVectorMatrix>(new fvVectorMatrix(
+        U, rho_.dimensions() * dimensionSet(0, 4, -2, 0, 0)));
 }
 
 
-void Foam::RASModels::phasePressureModel::correct()
-{}
+void Foam::RASModels::phasePressureModel::correct() {}
 
 
 // ************************************************************************* //

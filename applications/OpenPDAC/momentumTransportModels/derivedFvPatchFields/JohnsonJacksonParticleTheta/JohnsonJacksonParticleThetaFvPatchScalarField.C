@@ -107,32 +107,26 @@ void Foam::JohnsonJacksonParticleThetaFvPatchScalarField::updateCoeffs()
 
     const phaseModel& phase(fluid.phases()[internalField().group()]);
 
-    const auto& U = patch().lookupPatchField<volVectorField, vector>
-    (
-        IOobject::groupName("U", phase.name())
-    );
-    const auto& slip = refCast<const JohnsonJacksonParticleSlipFvPatchVectorField>(U);
+    const auto& U = patch().lookupPatchField<volVectorField, vector>(
+        IOobject::groupName("U", phase.name()));
+    const auto& slip =
+        refCast<const JohnsonJacksonParticleSlipFvPatchVectorField>(U);
     if (mag(slip.specularity() - specularityCoefficient_) > small)
     {
-        WarningInFunction
-            << "Using U specularity " << slip.specularity()
-            << " instead of Theta specularity " << specularityCoefficient_
-            << " for " << phase.name() << " on " << patch().name() << endl;
+        WarningInFunction << "Using U specularity " << slip.specularity()
+                          << " instead of Theta specularity "
+                          << specularityCoefficient_ << " for " << phase.name()
+                          << " on " << patch().name() << endl;
         specularityCoefficient_ = slip.specularity();
     }
-    const auto& kappa = patch().lookupPatchField<volScalarField, scalar>
-    (
-        IOobject::groupName
-        (
-            Foam::typedName<RASModels::kineticTheoryModel>("kappa"), phase.name()
-        )
-    );
+    const auto& kappa =
+        patch().lookupPatchField<volScalarField, scalar>(IOobject::groupName(
+            Foam::typedName<RASModels::kineticTheoryModel>("kappa"),
+            phase.name()));
     const scalarField& delta = patch().deltaCoeffs();
     const vectorField n(patch().nf());
-    const bool audit = db().time().controlDict().lookupOrDefault<Switch>
-    (
-        "auditJJWall", false
-    );
+    const bool audit =
+        db().time().controlDict().lookupOrDefault<Switch>("auditJJWall", false);
     if (!audit && input_.size()) input_.clear();
     if (audit)
     {
@@ -148,24 +142,26 @@ void Foam::JohnsonJacksonParticleThetaFvPatchScalarField::updateCoeffs()
         // exist (field construction), leave the energy flux at zero.
         const bool ready = slip.impacts().size() == size();
         const scalar R = ready ? slip.impacts()[f] : 0;
-        const vector v = U[f] - n[f]*(n[f] & U[f]);
-        const scalar C = R*slip.specularity()*magSqr(v);
-        const scalar H = 1.5*R*(1 - sqr(restitutionCoefficient_));
+        const vector v = U[f] - n[f] * (n[f] & U[f]);
+        const scalar C = R * slip.specularity() * magSqr(v);
+        const scalar H = 1.5 * R * (1 - sqr(restitutionCoefficient_));
         const scalar K = kappa[f];
-        const scalar den = K*delta[f] + H;
+        const scalar den = K * delta[f] + H;
         // Mixed condition K*dTheta/dn = C - H*Theta_wall. Avoid C/H
         // near the elastic limit by putting production in refGrad.
-        valueFraction()[f] = den > 0 ? H/den : 0;
+        valueFraction()[f] = den > 0 ? H / den : 0;
         refValue()[f] = 0;
-        refGrad()[f] = K > 0 ? C/K : 0;
-        if (K <= 0 && H > 0) refValue()[f] = C/H;
+        refGrad()[f] = K > 0 ? C / K : 0;
+        if (K <= 0 && H > 0) refValue()[f] = C / H;
         if (!audit && input_.size()) input_.clear();
-    if (audit)
+        if (audit)
         {
             input_[f] = C;
             loss_[f] = H;
             mechanical_[f] = ready
-                ? slip.muK()[f]*delta[f]*((Ui[f] - U[f]) & v) - slip.contactWork(f) : 0;
+                               ? slip.muK()[f] * delta[f] * ((Ui[f] - U[f]) & v)
+                                     - slip.contactWork(f)
+                               : 0;
         }
     }
 
@@ -173,31 +169,31 @@ void Foam::JohnsonJacksonParticleThetaFvPatchScalarField::updateCoeffs()
 }
 
 
-void Foam::JohnsonJacksonParticleThetaFvPatchScalarField::evaluate
-(
-    const Pstream::commsTypes comms
-)
+void Foam::JohnsonJacksonParticleThetaFvPatchScalarField::evaluate(
+    const Pstream::commsTypes comms)
 {
     mixedFvPatchScalarField::evaluate(comms);
     if (!input_.size() || input_.size() != size()) return;
     const scalarField cell(patchInternalField());
     const scalarField& delta = patch().deltaCoeffs();
     const scalarField& area = patch().magSf();
-    scalar power=0, heat=0, sink=0, flux=0, maxHeat=0, maxWork=0;
+    scalar power = 0, heat = 0, sink = 0, flux = 0, maxHeat = 0, maxWork = 0;
     forAll(cell, f)
     {
-        const scalar D = loss_[f]*operator[](f);
-        const scalar q = conductivity_[f]*delta[f]*(operator[](f) - cell[f]);
-        power += area[f]*mechanical_[f];
-        heat += area[f]*input_[f];
-        sink += area[f]*D;
-        flux += area[f]*q;
+        const scalar D = loss_[f] * operator[](f);
+        const scalar q =
+            conductivity_[f] * delta[f] * (operator[](f) - cell[f]);
+        power += area[f] * mechanical_[f];
+        heat += area[f] * input_[f];
+        sink += area[f] * D;
+        flux += area[f] * q;
         maxHeat = max(maxHeat, mag(q + D - input_[f]));
         maxWork = max(maxWork, mag(mechanical_[f] - input_[f]));
     }
-    Pout << "JJbalance " << db().time().value() << ' ' << internalField().group()
-         << ' ' << patch().name() << ' ' << power << ' ' << heat << ' '
-         << sink << ' ' << flux << ' ' << maxHeat << ' ' << maxWork << endl;
+    Pout << "JJbalance " << db().time().value() << ' '
+         << internalField().group() << ' ' << patch().name() << ' ' << power
+         << ' ' << heat << ' ' << sink << ' ' << flux << ' ' << maxHeat << ' '
+         << maxWork << endl;
 }
 
 

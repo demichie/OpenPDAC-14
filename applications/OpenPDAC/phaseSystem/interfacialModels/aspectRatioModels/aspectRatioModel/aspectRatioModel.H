@@ -55,41 +55,30 @@ namespace Foam
 class aspectRatioModel
 {
 protected:
-
     // Protected data
 
-        //- Interface
-        const dispersedPhaseInterface interface_;
+    //- Interface
+    const dispersedPhaseInterface interface_;
 
 
 public:
-
     //- Runtime type information
     TypeName("aspectRatioModel");
 
 
     // Declare runtime construction
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        aspectRatioModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        ),
-        (dict, interface)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 aspectRatioModel,
+                                 dictionary,
+                                 (const dictionary& dict,
+                                  const phaseInterface& interface),
+                                 (dict, interface));
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        aspectRatioModel
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    aspectRatioModel(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -98,17 +87,14 @@ public:
 
     // Selectors
 
-        static autoPtr<aspectRatioModel> New
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    static autoPtr<aspectRatioModel> New(const dictionary& dict,
+                                         const phaseInterface& interface);
 
 
     // Member Functions
 
-        //- Aspect ratio
-        virtual tmp<volScalarField> E() const = 0;
+    //- Aspect ratio
+    virtual tmp<volScalarField> E() const = 0;
 };
 
 

@@ -54,54 +54,43 @@ class TimeScaleModel
 {
     // Private Member Functions
 
-        //- Disallow default bitwise assignment
-        void operator=(const TimeScaleModel&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const TimeScaleModel&) = delete;
 
 
 protected:
-
     // Protected data
 
-        //- Close pack volume fraction
-        scalar alphaPacked_;
+    //- Close pack volume fraction
+    scalar alphaPacked_;
 
-        //- Coefficient of restitution
-        scalar e_;
+    //- Coefficient of restitution
+    scalar e_;
 
 
 public:
-
     //- Runtime type information
     TypeName("timeScaleModel");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        TimeScaleModel,
-        dictionary,
-        (const dictionary& dict),
-        (dict)
-    );
+    declareRunTimeSelectionTable(
+        autoPtr, TimeScaleModel, dictionary, (const dictionary& dict), (dict));
 
 
     //- Constructors
 
-        //- Construct from components
-        TimeScaleModel(const dictionary& dict);
+    //- Construct from components
+    TimeScaleModel(const dictionary& dict);
 
-        //- Construct a copy
-        TimeScaleModel(const TimeScaleModel& sm);
+    //- Construct a copy
+    TimeScaleModel(const TimeScaleModel& sm);
 
-        //- Construct and return a clone
-        virtual autoPtr<TimeScaleModel> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<TimeScaleModel> clone() const = 0;
 
 
     //- Selector
-    static autoPtr<TimeScaleModel> New
-    (
-        const dictionary& dict
-    );
+    static autoPtr<TimeScaleModel> New(const dictionary& dict);
 
 
     //- Destructor
@@ -110,14 +99,12 @@ public:
 
     //- Member Functions
 
-        //- Time scale
-        virtual tmp<FieldField<Field, scalar>> oneByTau
-        (
-            const FieldField<Field, scalar>& alpha,
-            const FieldField<Field, scalar>& r32,
-            const FieldField<Field, scalar>& uSqr,
-            const FieldField<Field, scalar>& f
-        ) const = 0;
+    //- Time scale
+    virtual tmp<FieldField<Field, scalar>>
+    oneByTau(const FieldField<Field, scalar>& alpha,
+             const FieldField<Field, scalar>& r32,
+             const FieldField<Field, scalar>& uSqr,
+             const FieldField<Field, scalar>& f) const = 0;
 };
 
 

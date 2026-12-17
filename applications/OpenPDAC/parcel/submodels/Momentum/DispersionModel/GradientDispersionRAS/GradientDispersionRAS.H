@@ -46,45 +46,39 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class GradientDispersionRAS
-:
-    public DispersionRASModel<CloudType>
+class GradientDispersionRAS : public DispersionRASModel<CloudType>
 {
 protected:
-
     // Protected data
 
-        // Locally cached turbulence fields
+    // Locally cached turbulence fields
 
-            //- Gradient of k
-            const volVectorField* gradkPtr_;
+    //- Gradient of k
+    const volVectorField* gradkPtr_;
 
-            //- Take ownership of the grad(k)
-            mutable bool ownGradK_;
+    //- Take ownership of the grad(k)
+    mutable bool ownGradK_;
 
 
 public:
-
     //- Runtime type information
     TypeName("gradientDispersionRAS");
 
 
     // Constructors
 
-        //- Construct from components
-        GradientDispersionRAS(const dictionary& dict, CloudType& owner);
+    //- Construct from components
+    GradientDispersionRAS(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        GradientDispersionRAS(const GradientDispersionRAS<CloudType>& dm);
+    //- Construct copy
+    GradientDispersionRAS(const GradientDispersionRAS<CloudType>& dm);
 
-        //- Construct and return a clone
-        virtual autoPtr<DispersionModel<CloudType>> clone() const
-        {
-            return autoPtr<DispersionModel<CloudType>>
-            (
-                new GradientDispersionRAS<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<DispersionModel<CloudType>> clone() const
+    {
+        return autoPtr<DispersionModel<CloudType>>(
+            new GradientDispersionRAS<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -93,19 +87,16 @@ public:
 
     // Member Functions
 
-        //- Cache carrier fields
-        virtual void cacheFields(const bool store);
+    //- Cache carrier fields
+    virtual void cacheFields(const bool store);
 
-        //- Update (disperse particles)
-        virtual vector update
-        (
-            const scalar dt,
-            const label celli,
-            const vector& U,
-            const vector& Uc,
-            vector& UTurb,
-            scalar& tTurb
-        );
+    //- Update (disperse particles)
+    virtual vector update(const scalar dt,
+                          const label celli,
+                          const vector& U,
+                          const vector& Uc,
+                          vector& UTurb,
+                          scalar& tTurb);
 };
 
 
@@ -116,7 +107,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "GradientDispersionRAS.C"
+#include "GradientDispersionRAS.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

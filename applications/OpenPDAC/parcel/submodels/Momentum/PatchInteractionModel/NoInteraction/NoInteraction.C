@@ -28,42 +28,35 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::NoInteraction<CloudType>::NoInteraction
-(
-    const dictionary&,
-    CloudType& owner
-)
-:
-    PatchInteractionModel<CloudType>(owner)
-{}
+Foam::NoInteraction<CloudType>::NoInteraction(const dictionary&,
+                                              CloudType& owner)
+: PatchInteractionModel<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::NoInteraction<CloudType>::NoInteraction
-(
-    const NoInteraction<CloudType>& pim
-)
-:
-    PatchInteractionModel<CloudType>(pim)
-{}
+Foam::NoInteraction<CloudType>::NoInteraction(
+    const NoInteraction<CloudType>& pim)
+: PatchInteractionModel<CloudType>(pim)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::NoInteraction<CloudType>::~NoInteraction()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-bool Foam::NoInteraction<CloudType>::correct
-(
-    typename CloudType::parcelType& p,
-    const polyPatch&,
-    bool&
-)
+bool Foam::NoInteraction<CloudType>::correct(typename CloudType::parcelType& p,
+                                             const polyPatch&,
+                                             bool&)
 {
     return false;
 }

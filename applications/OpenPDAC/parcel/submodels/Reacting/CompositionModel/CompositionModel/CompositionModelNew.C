@@ -29,15 +29,11 @@ License
 
 template<class CloudType>
 Foam::autoPtr<Foam::CompositionModel<CloudType>>
-Foam::CompositionModel<CloudType>::New
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::CompositionModel<CloudType>::New(const dictionary& dict, CloudType& owner)
 {
     const word modelType(dict.lookup("compositionModel"));
 
-    Info<< indentOrNl << "Selecting composition model " << modelType << endl;
+    Info << indentOrNl << "Selecting composition model " << modelType << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(modelType);
@@ -45,8 +41,7 @@ Foam::CompositionModel<CloudType>::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalErrorInFunction
-            << "Unknown composition model type "
-            << modelType << nl << nl
+            << "Unknown composition model type " << modelType << nl << nl
             << "Valid composition model types are:" << nl
             << dictionaryConstructorTablePtr_->sortedToc() << nl
             << exit(FatalError);

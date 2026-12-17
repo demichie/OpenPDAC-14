@@ -29,15 +29,15 @@ License
 
 template<class CloudType>
 const Foam::dimensionSet Foam::NumberFlux<CloudType>::dimensions =
-    dimless/dimTime;
+    dimless / dimTime;
 
 template<class CloudType>
 const Foam::dimensionSet Foam::VolumeFlux<CloudType>::dimensions =
-    dimVolume/dimTime;
+    dimVolume / dimTime;
 
 template<class CloudType>
 const Foam::dimensionSet Foam::MassFlux<CloudType>::dimensions =
-    dimMass/dimTime;
+    dimMass / dimTime;
 
 
 // * * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * //
@@ -53,11 +53,8 @@ void Foam::Flux<CloudType, Derived>::write()
 
 
 template<class CloudType, class Derived>
-void Foam::Flux<CloudType, Derived>::accumulate
-(
-    const parcelType& p,
-    const bool isPre
-)
+void Foam::Flux<CloudType, Derived>::accumulate(const parcelType& p,
+                                                const bool isPre)
 {
     const polyMesh& mesh = this->owner().mesh();
     const polyBoundaryMesh& bMesh = mesh.boundary();
@@ -74,57 +71,42 @@ void Foam::Flux<CloudType, Derived>::accumulate
     const scalar sign = own == isPre ? +1 : -1;
 
     scalar& phif =
-        isInternal
-      ? phi_[facei]
-      : phi_.boundaryFieldRef()[patchi][patchFacei];
+        isInternal ? phi_[facei] : phi_.boundaryFieldRef()[patchi][patchFacei];
 
-    phif += sign*Derived::dPhiDeltaT(p)/mesh.time().deltaTValue();
+    phif += sign * Derived::dPhiDeltaT(p) / mesh.time().deltaTValue();
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType, class Derived>
-Foam::Flux<CloudType, Derived>::Flux
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    CloudFunctionObject<CloudType>(dict, owner, modelName, Derived::typeName),
-    write_(dict.lookupOrDefault<bool>("write", true)),
-    phi_
-    (
-        IOobject
-        (
-            this->owner().name() + ":" + Derived::typeName,
-            this->owner().mesh().time().name(),
-            this->owner().mesh()
-        ),
-        this->owner().mesh(),
-        dimensionedScalar(Derived::dimensions, 0)
-    )
-{}
+Foam::Flux<CloudType, Derived>::Flux(const dictionary& dict,
+                                     CloudType& owner,
+                                     const word& modelName)
+: CloudFunctionObject<CloudType>(dict, owner, modelName, Derived::typeName),
+  write_(dict.lookupOrDefault<bool>("write", true)),
+  phi_(IOobject(this->owner().name() + ":" + Derived::typeName,
+                this->owner().mesh().time().name(),
+                this->owner().mesh()),
+       this->owner().mesh(),
+       dimensionedScalar(Derived::dimensions, 0))
+{
+}
 
 
 template<class CloudType, class Derived>
-Foam::Flux<CloudType, Derived>::Flux
-(
-    const Flux<CloudType, Derived>& ppm
-)
-:
-    CloudFunctionObject<CloudType>(ppm),
-    write_(ppm.write_),
-    phi_(ppm.phi_)
-{}
+Foam::Flux<CloudType, Derived>::Flux(const Flux<CloudType, Derived>& ppm)
+: CloudFunctionObject<CloudType>(ppm), write_(ppm.write_), phi_(ppm.phi_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType, class Derived>
 Foam::Flux<CloudType, Derived>::~Flux()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //

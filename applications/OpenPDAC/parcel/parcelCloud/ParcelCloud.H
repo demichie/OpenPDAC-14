@@ -43,62 +43,46 @@ namespace Foam
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<class CloudType>
-class ParcelCloud
-:
-    public CloudType,
-    virtual public parcelCloud
+class ParcelCloud : public CloudType, virtual public parcelCloud
 {
 public:
-
     // Constructors
 
-        //- Inherit base constructors
-        using CloudType::CloudType;
+    //- Inherit base constructors
+    using CloudType::CloudType;
 
 
     // Member Functions
 
-        // Mesh changes
+    // Mesh changes
 
-            //- Call this before a topology change. Stores the particles global
-            //  positions in the database for use during mapping.
-            virtual void storeGlobalPositions()
-            {
-                CloudType::storeGlobalPositions();
-            }
+    //- Call this before a topology change. Stores the particles global
+    //  positions in the database for use during mapping.
+    virtual void storeGlobalPositions() { CloudType::storeGlobalPositions(); }
 
-            //- Update topology using the given map
-            virtual void topoChange(const polyTopoChangeMap& map)
-            {
-                CloudType::topoChange(map);
-            }
+    //- Update topology using the given map
+    virtual void topoChange(const polyTopoChangeMap& map)
+    {
+        CloudType::topoChange(map);
+    }
 
-            //- Update from another mesh using the given map
-            virtual void mapMesh(const polyMeshMap& map)
-            {
-                CloudType::mapMesh(map);
-            }
+    //- Update from another mesh using the given map
+    virtual void mapMesh(const polyMeshMap& map) { CloudType::mapMesh(map); }
 
-            //- Redistribute or update using the given distribution map
-            virtual void distribute(const polyDistributionMap& map)
-            {
-                CloudType::distribute(map);
-            }
+    //- Redistribute or update using the given distribution map
+    virtual void distribute(const polyDistributionMap& map)
+    {
+        CloudType::distribute(map);
+    }
 
 
-        // Evolution
+    // Evolution
 
-            //- Evolve the cloud
-            virtual void evolve()
-            {
-                CloudType::evolve();
-            }
+    //- Evolve the cloud
+    virtual void evolve() { CloudType::evolve(); }
 
-            //- Does this cloud provide source terms to the carrier?
-            virtual bool coupled()
-            {
-                return CloudType::solution().coupled();
-            }
+    //- Does this cloud provide source terms to the carrier?
+    virtual bool coupled() { return CloudType::solution().coupled(); }
 };
 
 

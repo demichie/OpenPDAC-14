@@ -28,30 +28,20 @@ License
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
 template<class ModelType>
-bool Foam::phaseSystem::foundInterfacialModel
-(
-    const phaseInterface& interface
-) const
+bool Foam::phaseSystem::foundInterfacialModel(
+    const phaseInterface& interface) const
 {
-    return
-        mesh().foundObject<ModelType>
-        (
-            IOobject::groupName(ModelType::typeName, interface.name())
-        );
+    return mesh().foundObject<ModelType>(
+        IOobject::groupName(ModelType::typeName, interface.name()));
 }
 
 
 template<class ModelType>
-const ModelType& Foam::phaseSystem::lookupInterfacialModel
-(
-    const phaseInterface& interface
-) const
+const ModelType&
+Foam::phaseSystem::lookupInterfacialModel(const phaseInterface& interface) const
 {
-    return
-        mesh().lookupObject<ModelType>
-        (
-            IOobject::groupName(ModelType::typeName, interface.name())
-        );
+    return mesh().lookupObject<ModelType>(
+        IOobject::groupName(ModelType::typeName, interface.name()));
 }
 
 

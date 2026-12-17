@@ -59,49 +59,42 @@ namespace diameterModels
                          Class linearTsub Declaration
 \*---------------------------------------------------------------------------*/
 
-class linearTsub
-:
-    public spherical
+class linearTsub : public spherical
 {
     // Private Data
 
-        //- Name of the liquid phase that is used to determine subcooling
-        //  temperature
-        word liquidPhaseName_;
+    //- Name of the liquid phase that is used to determine subcooling
+    //  temperature
+    word liquidPhaseName_;
 
-        //- Reference diameter for low subcooling temperature
-        dimensionedScalar d2_;
+    //- Reference diameter for low subcooling temperature
+    dimensionedScalar d2_;
 
-        //- Subcooling temperature where low subcooling diameter is reached
-        dimensionedScalar Tsub2_;
+    //- Subcooling temperature where low subcooling diameter is reached
+    dimensionedScalar Tsub2_;
 
-        //- Reference diameter for high subcooling temperature
-        dimensionedScalar d1_;
+    //- Reference diameter for high subcooling temperature
+    dimensionedScalar d1_;
 
-        //- Subcooling temperature where high subcooling diameter is reached
-        dimensionedScalar Tsub1_;
+    //- Subcooling temperature where high subcooling diameter is reached
+    dimensionedScalar Tsub1_;
 
-        //- The saturation curve
-        autoPtr<saturationTemperatureModel> saturationModelPtr_;
+    //- The saturation curve
+    autoPtr<saturationTemperatureModel> saturationModelPtr_;
 
-        //- Diameter field
-        volScalarField d_;
+    //- Diameter field
+    volScalarField d_;
 
 
 public:
-
     //- Runtime type information
     TypeName("linearTsub");
 
 
     // Constructors
 
-        //- Construct from dictionary and phase
-        linearTsub
-        (
-            const dictionary& diameterProperties,
-            const phaseModel& phase
-        );
+    //- Construct from dictionary and phase
+    linearTsub(const dictionary& diameterProperties, const phaseModel& phase);
 
 
     //- Destructor
@@ -110,14 +103,14 @@ public:
 
     // Member Functions
 
-        //- Get the diameter field
-        virtual tmp<volScalarField> d() const;
+    //- Get the diameter field
+    virtual tmp<volScalarField> d() const;
 
-        //- Correct the model
-        virtual void correct();
+    //- Correct the model
+    virtual void correct();
 
-        //- Read diameter properties dictionary
-        virtual bool read(const dictionary& diameterProperties);
+    //- Read diameter properties dictionary
+    virtual bool read(const dictionary& diameterProperties);
 };
 
 

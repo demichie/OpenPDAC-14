@@ -27,17 +27,15 @@ License
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-Foam::autoPtr<Foam::blendingMethod> Foam::blendingMethod::New
-(
-    const word& modelTypeName,
-    const dictionary& dict,
-    const phaseInterface& interface
-)
+Foam::autoPtr<Foam::blendingMethod>
+Foam::blendingMethod::New(const word& modelTypeName,
+                          const dictionary& dict,
+                          const phaseInterface& interface)
 {
     const word blendingMethodType(dict.lookup("type"));
 
-    Info<< indentOrNl << "Selecting " << typeName << ' ' << blendingMethodType
-        << " for " << modelTypeName << " for " << interface.name() << endl;
+    Info << indentOrNl << "Selecting " << typeName << ' ' << blendingMethodType
+         << " for " << modelTypeName << " for " << interface.name() << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(blendingMethodType);
@@ -45,8 +43,8 @@ Foam::autoPtr<Foam::blendingMethod> Foam::blendingMethod::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalIOErrorInFunction(dict)
-            << "Unknown blendingMethod type "
-            << blendingMethodType << endl << endl
+            << "Unknown blendingMethod type " << blendingMethodType << endl
+            << endl
             << "Valid blendingMethod types are : " << endl
             << dictionaryConstructorTablePtr_->sortedToc()
             << exit(FatalIOError);

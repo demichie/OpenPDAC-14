@@ -29,15 +29,12 @@ License
 
 template<class CloudType>
 Foam::autoPtr<Foam::HeatTransferModel<CloudType>>
-Foam::HeatTransferModel<CloudType>::New
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::HeatTransferModel<CloudType>::New(const dictionary& dict,
+                                        CloudType& owner)
 {
     const word modelType(dict.lookup("heatTransferModel"));
 
-    Info<< indentOrNl << "Selecting heat transfer model " << modelType << endl;
+    Info << indentOrNl << "Selecting heat transfer model " << modelType << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(modelType);
@@ -45,8 +42,7 @@ Foam::HeatTransferModel<CloudType>::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalIOErrorInFunction(dict)
-            << "Unknown heat transfer model type "
-            << modelType << nl << nl
+            << "Unknown heat transfer model type " << modelType << nl << nl
             << "Valid heat transfer model types are:" << nl
             << dictionaryConstructorTablePtr_->sortedToc()
             << exit(FatalIOError);

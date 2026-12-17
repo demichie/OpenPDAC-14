@@ -32,47 +32,30 @@ using namespace Foam::constant::mathematical;
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ManualInjection<CloudType>::ManualInjection
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    InjectionModel<CloudType>(dict, owner, modelName, typeName),
-    positionsFile_(this->typeDict().lookup("positionsFile")),
-    positions_
-    (
-        IOobject
-        (
-            positionsFile_,
-            owner.time().constant(),
-            owner.mesh(),
-            IOobject::MUST_READ,
-            IOobject::NO_WRITE
-        )
-    ),
-    diameters_(positions_.size()),
-    injectorCoordinates_(positions_.size(), barycentric::uniform(NaN)),
-    injectorCells_(positions_.size(), -1),
-    injectorTetFaces_(positions_.size(), -1),
-    injectorTetPts_(positions_.size(), -1),
-    massTotal_(this->readMassTotal(dict, owner)),
-    U0_(this->typeDict().lookup("U0")),
-    sizeDistribution_
-    (
-        distribution::New
-        (
-            dimLength,
-            this->typeDict().subDict("sizeDistribution"),
-            this->sizeSampleQ(),
-            owner.rndGen().generator()
-        )
-    ),
-    ignoreOutOfBounds_
-    (
-        this->typeDict().lookupOrDefault("ignoreOutOfBounds", false)
-    )
+Foam::ManualInjection<CloudType>::ManualInjection(const dictionary& dict,
+                                                  CloudType& owner,
+                                                  const word& modelName)
+: InjectionModel<CloudType>(dict, owner, modelName, typeName),
+  positionsFile_(this->typeDict().lookup("positionsFile")),
+  positions_(IOobject(positionsFile_,
+                      owner.time().constant(),
+                      owner.mesh(),
+                      IOobject::MUST_READ,
+                      IOobject::NO_WRITE)),
+  diameters_(positions_.size()),
+  injectorCoordinates_(positions_.size(), barycentric::uniform(NaN)),
+  injectorCells_(positions_.size(), -1),
+  injectorTetFaces_(positions_.size(), -1),
+  injectorTetPts_(positions_.size(), -1),
+  massTotal_(this->readMassTotal(dict, owner)),
+  U0_(this->typeDict().lookup("U0")),
+  sizeDistribution_(
+      distribution::New(dimLength,
+                        this->typeDict().subDict("sizeDistribution"),
+                        this->sizeSampleQ(),
+                        owner.rndGen().generator())),
+  ignoreOutOfBounds_(
+      this->typeDict().lookupOrDefault("ignoreOutOfBounds", false))
 {
     topoChange();
 
@@ -85,31 +68,25 @@ Foam::ManualInjection<CloudType>::ManualInjection
 
 
 template<class CloudType>
-Foam::ManualInjection<CloudType>::ManualInjection
-(
-    const ManualInjection<CloudType>& im
-)
-:
-    InjectionModel<CloudType>(im),
-    positionsFile_(im.positionsFile_),
-    positions_(im.positions_),
-    diameters_(im.diameters_),
-    injectorCoordinates_(im.injectorCoordinates_),
-    injectorCells_(im.injectorCells_),
-    injectorTetFaces_(im.injectorTetFaces_),
-    injectorTetPts_(im.injectorTetPts_),
-    massTotal_(im.massTotal_),
-    U0_(im.U0_),
-    sizeDistribution_(im.sizeDistribution_, false),
-    ignoreOutOfBounds_(im.ignoreOutOfBounds_)
-{}
+Foam::ManualInjection<CloudType>::ManualInjection(
+    const ManualInjection<CloudType>& im)
+: InjectionModel<CloudType>(im), positionsFile_(im.positionsFile_),
+  positions_(im.positions_), diameters_(im.diameters_),
+  injectorCoordinates_(im.injectorCoordinates_),
+  injectorCells_(im.injectorCells_), injectorTetFaces_(im.injectorTetFaces_),
+  injectorTetPts_(im.injectorTetPts_), massTotal_(im.massTotal_), U0_(im.U0_),
+  sizeDistribution_(im.sizeDistribution_, false),
+  ignoreOutOfBounds_(im.ignoreOutOfBounds_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ManualInjection<CloudType>::~ManualInjection()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -125,19 +102,13 @@ void Foam::ManualInjection<CloudType>::topoChange()
 
     forAll(positions_, pI)
     {
-        if
-        (
-            !this->findCellAtPosition
-            (
-                searchEngine,
-                positions_[pI],
-                injectorCoordinates_[pI],
-                injectorCells_[pI],
-                injectorTetFaces_[pI],
-                injectorTetPts_[pI],
-                !ignoreOutOfBounds_
-            )
-        )
+        if (!this->findCellAtPosition(searchEngine,
+                                      positions_[pI],
+                                      injectorCoordinates_[pI],
+                                      injectorCells_[pI],
+                                      injectorTetFaces_[pI],
+                                      injectorTetPts_[pI],
+                                      !ignoreOutOfBounds_))
         {
             keep[pI] = false;
             nRejected++;
@@ -153,8 +124,8 @@ void Foam::ManualInjection<CloudType>::topoChange()
         inplaceSubset(keep, injectorTetFaces_);
         inplaceSubset(keep, injectorTetPts_);
 
-        Info<< "    " << nRejected
-            << " particles ignored, out of bounds" << endl;
+        Info << "    " << nRejected << " particles ignored, out of bounds"
+             << endl;
     }
 }
 
@@ -168,11 +139,8 @@ Foam::scalar Foam::ManualInjection<CloudType>::timeEnd() const
 
 
 template<class CloudType>
-Foam::scalar Foam::ManualInjection<CloudType>::nParcelsToInject
-(
-    const scalar t0,
-    const scalar t1
-)
+Foam::scalar Foam::ManualInjection<CloudType>::nParcelsToInject(const scalar t0,
+                                                                const scalar t1)
 {
     // All parcels introduced at SOI
     if (0 >= t0 && 0 < t1)
@@ -187,11 +155,8 @@ Foam::scalar Foam::ManualInjection<CloudType>::nParcelsToInject
 
 
 template<class CloudType>
-Foam::scalar Foam::ManualInjection<CloudType>::massToInject
-(
-    const scalar t0,
-    const scalar t1
-)
+Foam::scalar Foam::ManualInjection<CloudType>::massToInject(const scalar t0,
+                                                            const scalar t1)
 {
     // All parcels introduced at SOI
     if (0 >= t0 && 0 < t1)
@@ -206,8 +171,7 @@ Foam::scalar Foam::ManualInjection<CloudType>::massToInject
 
 
 template<class CloudType>
-void Foam::ManualInjection<CloudType>::setPositionAndCell
-(
+void Foam::ManualInjection<CloudType>::setPositionAndCell(
     const meshSearch& searchEngine,
     const label parcelI,
     const label,
@@ -216,8 +180,7 @@ void Foam::ManualInjection<CloudType>::setPositionAndCell
     label& celli,
     label& tetFacei,
     label& tetPti,
-    label& facei
-)
+    label& facei)
 {
     coordinates = injectorCoordinates_[parcelI];
     celli = injectorCells_[parcelI];
@@ -227,14 +190,12 @@ void Foam::ManualInjection<CloudType>::setPositionAndCell
 
 
 template<class CloudType>
-void Foam::ManualInjection<CloudType>::setProperties
-(
+void Foam::ManualInjection<CloudType>::setProperties(
     const label parcelI,
     const label,
     const scalar,
     typename CloudType::parcelType::trackingData& td,
-    typename CloudType::parcelType& parcel
-)
+    typename CloudType::parcelType& parcel)
 {
     // set particle velocity
     parcel.U() = U0_;

@@ -29,10 +29,8 @@ License
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::dictionary Foam::ScaledForce<CloudType>::modelDict
-(
-    const dictionary& dict
-) const
+Foam::dictionary
+Foam::ScaledForce<CloudType>::modelDict(const dictionary& dict) const
 {
     dictionary modelDict(dict);
     modelDict.add<word>("type", dict.lookup<word>("forceType"), true);
@@ -43,88 +41,67 @@ Foam::dictionary Foam::ScaledForce<CloudType>::modelDict
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ScaledForce<CloudType>::ScaledForce
-(
-    CloudType& owner,
-    const fvMesh& mesh,
-    const dictionary& dict
-)
-:
-    ParticleForce<CloudType>(owner, mesh, dict, typeName, true),
-    model_
-    (
-        ParticleForce<CloudType>::New
-        (
-            owner,
-            mesh,
-            modelDict(dict),
-            dict.lookup<word>("forceType")
-        )
-    ),
-    factor_(this->coeffs().template lookup<scalar>("factor"))
-{}
+Foam::ScaledForce<CloudType>::ScaledForce(CloudType& owner,
+                                          const fvMesh& mesh,
+                                          const dictionary& dict)
+: ParticleForce<CloudType>(owner, mesh, dict, typeName, true),
+  model_(ParticleForce<CloudType>::New(
+      owner, mesh, modelDict(dict), dict.lookup<word>("forceType"))),
+  factor_(this->coeffs().template lookup<scalar>("factor"))
+{
+}
 
 
 template<class CloudType>
-Foam::ScaledForce<CloudType>::ScaledForce
-(
-    const ScaledForce<CloudType>& df
-)
-:
-    ParticleForce<CloudType>(df),
-    model_(df.model_, false),
-    factor_(1)
-{}
+Foam::ScaledForce<CloudType>::ScaledForce(const ScaledForce<CloudType>& df)
+: ParticleForce<CloudType>(df), model_(df.model_, false), factor_(1)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ScaledForce<CloudType>::~ScaledForce()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::forceSuSp Foam::ScaledForce<CloudType>::calcCoupled
-(
+Foam::forceSuSp Foam::ScaledForce<CloudType>::calcCoupled(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
     const scalar mass,
     const scalar Re,
-    const scalar muc
-) const
+    const scalar muc) const
 {
-    return factor_*model_->calcCoupled(p, td, dt, mass, Re, muc);
+    return factor_ * model_->calcCoupled(p, td, dt, mass, Re, muc);
 }
 
 
 template<class CloudType>
-Foam::forceSuSp Foam::ScaledForce<CloudType>::calcNonCoupled
-(
+Foam::forceSuSp Foam::ScaledForce<CloudType>::calcNonCoupled(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
     const scalar mass,
     const scalar Re,
-    const scalar muc
-) const
+    const scalar muc) const
 {
-    return factor_*model_->calcCoupled(p, td, dt, mass, Re, muc);
+    return factor_ * model_->calcCoupled(p, td, dt, mass, Re, muc);
 }
 
 
 template<class CloudType>
-Foam::scalar Foam::ScaledForce<CloudType>::massAdd
-(
+Foam::scalar Foam::ScaledForce<CloudType>::massAdd(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
-    const scalar mass
-) const
+    const scalar mass) const
 {
-    return factor_*model_->massAdd(p, td, mass);
+    return factor_ * model_->massAdd(p, td, mass);
 }
 
 

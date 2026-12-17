@@ -55,40 +55,31 @@ class phaseSystem;
 class diffusiveMassTransferModel
 {
 public:
-
     //- Runtime type information
     TypeName("diffusiveMassTransferModel");
 
 
     // Declare runtime construction
 
-        declareRunTimeSelectionTable
-        (
-            autoPtr,
-            diffusiveMassTransferModel,
-            dictionary,
-            (
-                const dictionary& dict,
-                const phaseInterface& interface
-            ),
-            (dict, interface)
-        );
+    declareRunTimeSelectionTable(autoPtr,
+                                 diffusiveMassTransferModel,
+                                 dictionary,
+                                 (const dictionary& dict,
+                                  const phaseInterface& interface),
+                                 (dict, interface));
 
 
     // Static Data Members
 
-        //- Coefficient dimensions
-        static const dimensionSet dimK;
+    //- Coefficient dimensions
+    static const dimensionSet dimK;
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        diffusiveMassTransferModel
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    diffusiveMassTransferModel(const dictionary& dict,
+                               const phaseInterface& interface);
 
 
     //- Destructor
@@ -97,18 +88,16 @@ public:
 
     // Selectors
 
-        static autoPtr<diffusiveMassTransferModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface
-        );
+    static autoPtr<diffusiveMassTransferModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface);
 
 
     // Member Functions
 
-        //- The implicit mass transfer coefficient
-        //  Note: this has had the species mass diffusivity factored out
-        virtual tmp<volScalarField> K() const = 0;
+    //- The implicit mass transfer coefficient
+    //  Note: this has had the species mass diffusivity factored out
+    virtual tmp<volScalarField> K() const = 0;
 };
 
 
@@ -117,44 +106,33 @@ public:
 \*---------------------------------------------------------------------------*/
 
 class blendedDiffusiveMassTransferModel
-:
-    public BlendedInterfacialModel<diffusiveMassTransferModel>
+: public BlendedInterfacialModel<diffusiveMassTransferModel>
 {
 public:
-
     // Constructors
 
-        //- Inherit base class constructors
-        using
-            BlendedInterfacialModel<diffusiveMassTransferModel>::
-            BlendedInterfacialModel;
+    //- Inherit base class constructors
+    using BlendedInterfacialModel<
+        diffusiveMassTransferModel>::BlendedInterfacialModel;
 
 
     // Selectors
 
-        inline static autoPtr<blendedDiffusiveMassTransferModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface,
-            const dictionary& blendingDict
-        )
-        {
-            return autoPtr<blendedDiffusiveMassTransferModel>
-            (
-                new blendedDiffusiveMassTransferModel
-                (
-                    subDicts,
-                    interface,
-                    blendingDict
-                )
-            );
-        }
+    inline static autoPtr<blendedDiffusiveMassTransferModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface,
+        const dictionary& blendingDict)
+    {
+        return autoPtr<blendedDiffusiveMassTransferModel>(
+            new blendedDiffusiveMassTransferModel(
+                subDicts, interface, blendingDict));
+    }
 
 
     // Member Functions
 
-        //- Return the mass transfer coefficient
-        tmp<volScalarField> K() const;
+    //- Return the mass transfer coefficient
+    tmp<volScalarField> K() const;
 };
 
 
@@ -163,38 +141,27 @@ public:
 \*---------------------------------------------------------------------------*/
 
 class sidedBlendedDiffusiveMassTransferModel
-:
-    public SidedInterfacialModel<blendedDiffusiveMassTransferModel>
+: public SidedInterfacialModel<blendedDiffusiveMassTransferModel>
 {
 public:
-
     // Constructors
 
-        //- Inherit base class constructors
-        using
-            SidedInterfacialModel<blendedDiffusiveMassTransferModel>::
-            SidedInterfacialModel;
+    //- Inherit base class constructors
+    using SidedInterfacialModel<
+        blendedDiffusiveMassTransferModel>::SidedInterfacialModel;
 
 
     // Selectors
 
-        inline static autoPtr<sidedBlendedDiffusiveMassTransferModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface,
-            const dictionary& blendingDict
-        )
-        {
-            return autoPtr<sidedBlendedDiffusiveMassTransferModel>
-            (
-                new sidedBlendedDiffusiveMassTransferModel
-                (
-                    subDicts,
-                    interface,
-                    blendingDict
-                )
-            );
-        }
+    inline static autoPtr<sidedBlendedDiffusiveMassTransferModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface,
+        const dictionary& blendingDict)
+    {
+        return autoPtr<sidedBlendedDiffusiveMassTransferModel>(
+            new sidedBlendedDiffusiveMassTransferModel(
+                subDicts, interface, blendingDict));
+    }
 };
 
 
@@ -203,38 +170,31 @@ public:
 \*---------------------------------------------------------------------------*/
 
 class sidedDiffusiveMassTransferModel
-:
-    public SidedInterfacialModel<diffusiveMassTransferModel>
+: public SidedInterfacialModel<diffusiveMassTransferModel>
 {
 public:
-
     // Constructors
 
-        //- Inherit base class constructors
-        using
-            SidedInterfacialModel<diffusiveMassTransferModel>::
-            SidedInterfacialModel;
+    //- Inherit base class constructors
+    using SidedInterfacialModel<
+        diffusiveMassTransferModel>::SidedInterfacialModel;
 
 
     // Selectors
 
-        inline static autoPtr<sidedDiffusiveMassTransferModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface
-        )
-        {
-            return autoPtr<sidedDiffusiveMassTransferModel>
-            (
-                new sidedDiffusiveMassTransferModel(subDicts, interface)
-            );
-        }
+    inline static autoPtr<sidedDiffusiveMassTransferModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface)
+    {
+        return autoPtr<sidedDiffusiveMassTransferModel>(
+            new sidedDiffusiveMassTransferModel(subDicts, interface));
+    }
 
 
     // Member Functions
 
-        //- Return the mass transfer coefficient
-        tmp<volScalarField> KinThe(const phaseModel& phase) const;
+    //- Return the mass transfer coefficient
+    tmp<volScalarField> KinThe(const phaseModel& phase) const;
 };
 
 
@@ -243,44 +203,33 @@ public:
 \*---------------------------------------------------------------------------*/
 
 class blendedSidedDiffusiveMassTransferModel
-:
-    public BlendedInterfacialModel<sidedDiffusiveMassTransferModel>
+: public BlendedInterfacialModel<sidedDiffusiveMassTransferModel>
 {
 public:
-
     // Constructors
 
-        //- Inherit base class constructors
-        using
-            BlendedInterfacialModel<sidedDiffusiveMassTransferModel>::
-            BlendedInterfacialModel;
+    //- Inherit base class constructors
+    using BlendedInterfacialModel<
+        sidedDiffusiveMassTransferModel>::BlendedInterfacialModel;
 
 
     // Selectors
 
-        inline static autoPtr<blendedSidedDiffusiveMassTransferModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface,
-            const dictionary& blendingDict
-        )
-        {
-            return autoPtr<blendedSidedDiffusiveMassTransferModel>
-            (
-                new blendedSidedDiffusiveMassTransferModel
-                (
-                    subDicts,
-                    interface,
-                    blendingDict
-                )
-            );
-        }
+    inline static autoPtr<blendedSidedDiffusiveMassTransferModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface,
+        const dictionary& blendingDict)
+    {
+        return autoPtr<blendedSidedDiffusiveMassTransferModel>(
+            new blendedSidedDiffusiveMassTransferModel(
+                subDicts, interface, blendingDict));
+    }
 
 
     // Member Functions
 
-        //- Return the mass transfer coefficient
-        tmp<volScalarField> KinThe(const phaseModel& phase) const;
+    //- Return the mass transfer coefficient
+    tmp<volScalarField> KinThe(const phaseModel& phase) const;
 };
 
 

@@ -56,33 +56,26 @@ namespace wallLubricationModels
                             Class Antal Declaration
 \*---------------------------------------------------------------------------*/
 
-class Antal
-:
-    public dispersedWallLubricationModel
+class Antal : public dispersedWallLubricationModel
 {
     // Private Data
 
-        //- Coefficient 1
-        const dimensionedScalar Cw1_;
+    //- Coefficient 1
+    const dimensionedScalar Cw1_;
 
-        //- Coefficient 2
-        const dimensionedScalar Cw2_;
+    //- Coefficient 2
+    const dimensionedScalar Cw2_;
 
 
 public:
-
     //- Runtime type information
     TypeName("Antal");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        Antal
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    Antal(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -91,9 +84,9 @@ public:
 
     // Member Functions
 
-        //- Return phase-intensive wall lubrication force. Note that this is
-        //  signed relative to dispersed-continuous, not phase1-phase2.
-        virtual tmp<volVectorField> Fi() const;
+    //- Return phase-intensive wall lubrication force. Note that this is
+    //  signed relative to dispersed-continuous, not phase1-phase2.
+    virtual tmp<volVectorField> Fi() const;
 };
 
 

@@ -50,49 +50,40 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class PressureGradientPForce
-:
-    public ParticleForce<CloudType>
+class PressureGradientPForce : public ParticleForce<CloudType>
 {
 protected:
-
     // Protected data
 
-        //- Name of velocity field
-        const word PName_;
+    //- Name of velocity field
+    const word PName_;
 
-        //- Rate of change of carrier phase velocity interpolator
-        autoPtr<interpolation<vector>> gradPInterpPtr_;
+    //- Rate of change of carrier phase velocity interpolator
+    autoPtr<interpolation<vector>> gradPInterpPtr_;
 
 
 public:
-
     //- Runtime type information
     TypeName("PressureGradientP");
 
 
     // Constructors
 
-        //- Construct from mesh
-        PressureGradientPForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict,
-            const word& forceType = typeName
-        );
+    //- Construct from mesh
+    PressureGradientPForce(CloudType& owner,
+                           const fvMesh& mesh,
+                           const dictionary& dict,
+                           const word& forceType = typeName);
 
-        //- Construct copy
-        PressureGradientPForce(const PressureGradientPForce& pgf);
+    //- Construct copy
+    PressureGradientPForce(const PressureGradientPForce& pgf);
 
-        //- Construct and return a clone
-        virtual autoPtr<ParticleForce<CloudType>> clone() const
-        {
-            return autoPtr<ParticleForce<CloudType>>
-            (
-                new PressureGradientPForce<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<ParticleForce<CloudType>> clone() const
+    {
+        return autoPtr<ParticleForce<CloudType>>(
+            new PressureGradientPForce<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -101,35 +92,31 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return the rate of change of carrier phase velocity interpolator
-            inline const interpolation<vector>& gradPInterp() const;
+    //- Return the rate of change of carrier phase velocity interpolator
+    inline const interpolation<vector>& gradPInterp() const;
 
 
-        // Evaluation
+    // Evaluation
 
-            //- Cache fields
-            virtual void cacheFields(const bool store);
+    //- Cache fields
+    virtual void cacheFields(const bool store);
 
-            //- Calculate the non-coupled force
-            virtual forceSuSp calcCoupled
-            (
-                const typename CloudType::parcelType& p,
+    //- Calculate the non-coupled force
+    virtual forceSuSp
+    calcCoupled(const typename CloudType::parcelType& p,
                 const typename CloudType::parcelType::trackingData& td,
                 const scalar dt,
                 const scalar mass,
                 const scalar Re,
-                const scalar muc
-            ) const;
+                const scalar muc) const;
 
-            //- Return the added mass
-            virtual scalar massAdd
-            (
-                const typename CloudType::parcelType& p,
-                const typename CloudType::parcelType::trackingData& td,
-                const scalar mass
-            ) const;
+    //- Return the added mass
+    virtual scalar
+    massAdd(const typename CloudType::parcelType& p,
+            const typename CloudType::parcelType::trackingData& td,
+            const scalar mass) const;
 };
 
 
@@ -142,7 +129,7 @@ public:
 #include "PressureGradientPForceI.H"
 
 #ifdef NoRepository
-    #include "PressureGradientPForce.C"
+#include "PressureGradientPForce.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

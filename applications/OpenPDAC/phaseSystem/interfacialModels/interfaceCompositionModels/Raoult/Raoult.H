@@ -50,36 +50,29 @@ namespace interfaceCompositionModels
                            Class Raoult Declaration
 \*---------------------------------------------------------------------------*/
 
-class Raoult
-:
-    public interfaceCompositionModel
+class Raoult : public interfaceCompositionModel
 {
     // Private Data
 
-        //- Non-vapour species fraction
-        volScalarField YNonVapour_;
+    //- Non-vapour species fraction
+    volScalarField YNonVapour_;
 
-        //- Non-vapour species fraction derivative w.r.t. temperature
-        volScalarField YNonVapourPrime_;
+    //- Non-vapour species fraction derivative w.r.t. temperature
+    volScalarField YNonVapourPrime_;
 
-        //- Species' individual composition models
-        HashPtrTable<interfaceCompositionModel> speciesModels_;
+    //- Species' individual composition models
+    HashPtrTable<interfaceCompositionModel> speciesModels_;
 
 
 public:
-
     //- Runtime type information
     TypeName("Raoult");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        Raoult
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    Raoult(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -88,22 +81,16 @@ public:
 
     // Member Functions
 
-        //- Update the composition
-        virtual void update(const volScalarField& Tf);
+    //- Update the composition
+    virtual void update(const volScalarField& Tf);
 
-        //- The interface species fraction
-        virtual tmp<volScalarField> Yf
-        (
-            const word& speciesName,
-            const volScalarField& Tf
-        ) const;
+    //- The interface species fraction
+    virtual tmp<volScalarField> Yf(const word& speciesName,
+                                   const volScalarField& Tf) const;
 
-        //- The interface species fraction derivative w.r.t. temperature
-        virtual tmp<volScalarField> YfPrime
-        (
-            const word& speciesName,
-            const volScalarField& Tf
-        ) const;
+    //- The interface species fraction derivative w.r.t. temperature
+    virtual tmp<volScalarField> YfPrime(const word& speciesName,
+                                        const volScalarField& Tf) const;
 };
 
 

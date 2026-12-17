@@ -31,12 +31,8 @@ License
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::WallLocalSpringSliderDashpot<CloudType>::findMinMaxProperties
-(
-    scalar& rMin,
-    scalar& rhoMax,
-    scalar& UMagMax
-) const
+void Foam::WallLocalSpringSliderDashpot<CloudType>::findMinMaxProperties(
+    scalar& rMin, scalar& rhoMax, scalar& UMagMax) const
 {
     rMin = vGreat;
     rhoMax = -vGreat;
@@ -52,18 +48,14 @@ void Foam::WallLocalSpringSliderDashpot<CloudType>::findMinMaxProperties
 
         if (useEquivalentSize_)
         {
-            dEff *= cbrt(p.nParticle()*volumeFactor_);
+            dEff *= cbrt(p.nParticle() * volumeFactor_);
         }
 
         rMin = min(dEff, rMin);
 
         rhoMax = max(p.rho(), rhoMax);
 
-        UMagMax = max
-        (
-            mag(p.U()) + mag(p.omega())*dEff/2,
-            UMagMax
-        );
+        UMagMax = max(mag(p.U()) + mag(p.omega()) * dEff / 2, UMagMax);
     }
 
     // Transform the minimum diameter into minimum radius
@@ -74,14 +66,12 @@ void Foam::WallLocalSpringSliderDashpot<CloudType>::findMinMaxProperties
 
 
 template<class CloudType>
-void Foam::WallLocalSpringSliderDashpot<CloudType>::evaluateWall
-(
+void Foam::WallLocalSpringSliderDashpot<CloudType>::evaluateWall(
     typename CloudType::parcelType& p,
     const point& site,
     const WallSiteData<vector>& data,
     scalar pREff,
-    bool cohesion
-) const
+    bool cohesion) const
 {
     const polyMesh& mesh = this->owner().mesh();
 
@@ -105,70 +95,65 @@ void Foam::WallLocalSpringSliderDashpot<CloudType>::evaluateWall
 
     scalar normalOverlapMag = max(pREff - r_PW_mag, 0.0);
 
-    vector rHat_PW = r_PW/(r_PW_mag + vSmall);
+    vector rHat_PW = r_PW / (r_PW_mag + vSmall);
 
-    scalar kN = (4.0/3.0)*sqrt(pREff)*Estar;
+    scalar kN = (4.0 / 3.0) * sqrt(pREff) * Estar;
 
-    scalar etaN = alpha*sqrt(p.mass()*kN)*pow025(normalOverlapMag);
+    scalar etaN = alpha * sqrt(p.mass() * kN) * pow025(normalOverlapMag);
 
     vector fN_PW =
-        rHat_PW
-       *(kN*pow(normalOverlapMag, b) - etaN*(U_PW & rHat_PW));
+        rHat_PW * (kN * pow(normalOverlapMag, b) - etaN * (U_PW & rHat_PW));
 
     // Cohesion force, energy density multiplied by the area of wall/particle
     // overlap
     if (cohesion)
     {
-        fN_PW +=
-           -cohesionEnergyDensity
-           *constant::mathematical::pi*(sqr(pREff) - sqr(r_PW_mag))
-           *rHat_PW;
+        fN_PW += -cohesionEnergyDensity * constant::mathematical::pi
+               * (sqr(pREff) - sqr(r_PW_mag)) * rHat_PW;
     }
 
     p.f() += fN_PW;
 
     vector USlip_PW =
-        U_PW - (U_PW & rHat_PW)*rHat_PW
-      + (p.omega() ^ (pREff*-rHat_PW));
+        U_PW - (U_PW & rHat_PW) * rHat_PW + (p.omega() ^ (pREff * -rHat_PW));
 
     scalar deltaT = this->owner().mesh().time().deltaTValue();
 
     vector& tangentialOverlap_PW =
         p.collisionRecords().matchWallRecord(-r_PW, pREff).collisionData();
 
-    tangentialOverlap_PW += USlip_PW*deltaT;
+    tangentialOverlap_PW += USlip_PW * deltaT;
 
     scalar tangentialOverlapMag = mag(tangentialOverlap_PW);
 
     if (tangentialOverlapMag > vSmall)
     {
-        scalar kT = 8.0*sqrt(pREff*normalOverlapMag)*Gstar;
+        scalar kT = 8.0 * sqrt(pREff * normalOverlapMag) * Gstar;
 
         scalar etaT = etaN;
 
         // Tangential force
         vector fT_PW;
 
-        if (kT*tangentialOverlapMag > mu*mag(fN_PW))
+        if (kT * tangentialOverlapMag > mu * mag(fN_PW))
         {
             // Tangential force greater than sliding friction,
             // particle slips
 
-            fT_PW = -mu*mag(fN_PW)*USlip_PW/mag(USlip_PW);
+            fT_PW = -mu * mag(fN_PW) * USlip_PW / mag(USlip_PW);
 
             tangentialOverlap_PW = Zero;
         }
         else
         {
-            fT_PW =
-                -kT*tangentialOverlapMag
-               *tangentialOverlap_PW/tangentialOverlapMag
-              - etaT*USlip_PW;
+            fT_PW = -kT * tangentialOverlapMag * tangentialOverlap_PW
+                      / tangentialOverlapMag
+                  - etaT * USlip_PW;
         }
 
         p.f() += fT_PW;
 
-        p.torque() += (pREff*-rHat_PW) ^ fT_PW;
+        p.torque() += (pREff * -rHat_PW) ^ fT_PW;
     }
 }
 
@@ -176,28 +161,15 @@ void Foam::WallLocalSpringSliderDashpot<CloudType>::evaluateWall
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::WallLocalSpringSliderDashpot<CloudType>::WallLocalSpringSliderDashpot
-(
-    const dictionary& dict,
-    CloudType& cloud
-)
-:
-    WallModel<CloudType>(dict, cloud, typeName),
-    Estar_(),
-    Gstar_(),
-    alpha_(),
-    b_(),
-    mu_(),
-    cohesionEnergyDensity_(),
-    cohesion_(),
-    patchMap_(),
-    maxEstarIndex_(-1),
-    collisionResolutionSteps_
-    (
-        this->typeDict().template lookup<scalar>("collisionResolutionSteps")
-    ),
-    volumeFactor_(1.0),
-    useEquivalentSize_(Switch(this->typeDict().lookup("useEquivalentSize")))
+Foam::WallLocalSpringSliderDashpot<CloudType>::WallLocalSpringSliderDashpot(
+    const dictionary& dict, CloudType& cloud)
+: WallModel<CloudType>(dict, cloud, typeName), Estar_(), Gstar_(), alpha_(),
+  b_(), mu_(), cohesionEnergyDensity_(), cohesion_(), patchMap_(),
+  maxEstarIndex_(-1),
+  collisionResolutionSteps_(
+      this->typeDict().template lookup<scalar>("collisionResolutionSteps")),
+  volumeFactor_(1.0),
+  useEquivalentSize_(Switch(this->typeDict().lookup("useEquivalentSize")))
 {
     if (useEquivalentSize_)
     {
@@ -239,10 +211,8 @@ Foam::WallLocalSpringSliderDashpot<CloudType>::WallLocalSpringSliderDashpot
 
     forAll(wallPatchIndices, wPI)
     {
-        const dictionary& patchCoeffDict
-        (
-            this->typeDict().subDict(bMesh[wallPatchIndices[wPI]].name())
-        );
+        const dictionary& patchCoeffDict(
+            this->typeDict().subDict(bMesh[wallPatchIndices[wPI]].name()));
 
         patchMap_[wallPatchIndices[wPI]] = wPI;
 
@@ -250,9 +220,10 @@ Foam::WallLocalSpringSliderDashpot<CloudType>::WallLocalSpringSliderDashpot
 
         scalar E = patchCoeffDict.template lookup<scalar>("youngsModulus");
 
-        Estar_[wPI] = 1/((1 - sqr(pNu))/pE + (1 - sqr(nu))/E);
+        Estar_[wPI] = 1 / ((1 - sqr(pNu)) / pE + (1 - sqr(nu)) / E);
 
-        Gstar_[wPI] = 1/(2*((2 + pNu - sqr(pNu))/pE + (2 + nu - sqr(nu))/E));
+        Gstar_[wPI] =
+            1 / (2 * ((2 + pNu - sqr(pNu)) / pE + (2 + nu - sqr(nu)) / E));
 
         alpha_[wPI] = patchCoeffDict.template lookup<scalar>("alpha");
 
@@ -279,24 +250,23 @@ Foam::WallLocalSpringSliderDashpot<CloudType>::WallLocalSpringSliderDashpot
 
 template<class CloudType>
 Foam::WallLocalSpringSliderDashpot<CloudType>::~WallLocalSpringSliderDashpot()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::scalar Foam::WallLocalSpringSliderDashpot<CloudType>::pREff
-(
-    const typename CloudType::parcelType& p
-) const
+Foam::scalar Foam::WallLocalSpringSliderDashpot<CloudType>::pREff(
+    const typename CloudType::parcelType& p) const
 {
     if (useEquivalentSize_)
     {
-        return p.d()/2*cbrt(p.nParticle()*volumeFactor_);
+        return p.d() / 2 * cbrt(p.nParticle() * volumeFactor_);
     }
     else
     {
-        return p.d()/2;
+        return p.d() / 2;
     }
 }
 
@@ -321,51 +291,36 @@ Foam::label Foam::WallLocalSpringSliderDashpot<CloudType>::nSubCycles() const
 
     // Note:  pi^(7/5)*(5/4)^(2/5) = 5.429675
     const scalar minCollisionDeltaT =
-        5.429675
-       *rMin
-       *pow(rhoMax/(Estar_[maxEstarIndex_]*sqrt(UMagMax) + small), 0.4)
-       /collisionResolutionSteps_;
+        5.429675 * rMin
+        * pow(rhoMax / (Estar_[maxEstarIndex_] * sqrt(UMagMax) + small), 0.4)
+        / collisionResolutionSteps_;
 
-    return ceil(this->owner().time().deltaTValue()/minCollisionDeltaT);
+    return ceil(this->owner().time().deltaTValue() / minCollisionDeltaT);
 }
 
 
 template<class CloudType>
-void Foam::WallLocalSpringSliderDashpot<CloudType>::evaluateWall
-(
+void Foam::WallLocalSpringSliderDashpot<CloudType>::evaluateWall(
     typename CloudType::parcelType& p,
     const List<point>& flatSitePoints,
     const List<WallSiteData<vector>>& flatSiteData,
     const List<point>& sharpSitePoints,
-    const List<WallSiteData<vector>>& sharpSiteData
-) const
+    const List<WallSiteData<vector>>& sharpSiteData) const
 {
     scalar pREff = this->pREff(p);
 
     forAll(flatSitePoints, siteI)
     {
-        evaluateWall
-        (
-            p,
-            flatSitePoints[siteI],
-            flatSiteData[siteI],
-            pREff,
-            true
-        );
+        evaluateWall(
+            p, flatSitePoints[siteI], flatSiteData[siteI], pREff, true);
     }
 
     forAll(sharpSitePoints, siteI)
     {
         // Treating sharp sites like flat sites, except suppress cohesion
 
-        evaluateWall
-        (
-            p,
-            sharpSitePoints[siteI],
-            sharpSiteData[siteI],
-            pREff,
-            false
-        );
+        evaluateWall(
+            p, sharpSitePoints[siteI], sharpSiteData[siteI], pREff, false);
     }
 }
 

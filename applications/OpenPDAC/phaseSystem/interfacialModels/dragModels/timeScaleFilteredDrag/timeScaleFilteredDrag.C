@@ -33,24 +33,21 @@ namespace Foam
 {
 namespace dragModels
 {
-    defineTypeNameAndDebug(timeScaleFilteredDrag, 0);
-    addToRunTimeSelectionTable(dragModel, timeScaleFilteredDrag, dictionary);
+defineTypeNameAndDebug(timeScaleFilteredDrag, 0);
+addToRunTimeSelectionTable(dragModel, timeScaleFilteredDrag, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::dragModels::timeScaleFilteredDrag::timeScaleFilteredDrag
-(
+Foam::dragModels::timeScaleFilteredDrag::timeScaleFilteredDrag(
     const dictionary& dict,
     const phaseInterface& interface,
-    const bool registerObject
-)
-:
-    dispersedDragModel(dict.subDict("dragModel"), interface, registerObject),
-    dragModel_(dragModel::New(dict.subDict("dragModel"), interface)),
-    minRelaxTime_("minRelaxTime", dimTime, dict)
+    const bool registerObject)
+: dispersedDragModel(dict.subDict("dragModel"), interface, registerObject),
+  dragModel_(dragModel::New(dict.subDict("dragModel"), interface)),
+  minRelaxTime_("minRelaxTime", dimTime, dict)
 {
     if (!isA<dispersedDragModel>(dragModel_()))
     {
@@ -64,8 +61,7 @@ Foam::dragModels::timeScaleFilteredDrag::timeScaleFilteredDrag
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::dragModels::timeScaleFilteredDrag::~timeScaleFilteredDrag()
-{}
+Foam::dragModels::timeScaleFilteredDrag::~timeScaleFilteredDrag() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -73,16 +69,10 @@ Foam::dragModels::timeScaleFilteredDrag::~timeScaleFilteredDrag()
 Foam::tmp<Foam::volScalarField>
 Foam::dragModels::timeScaleFilteredDrag::CdRe() const
 {
-    const volScalarField limit
-    (
-        sqr(interface_.dispersed().d())
-       *interface_.dispersed().rho()
-       /0.75
-       /swarmCorrection_->Cs()
-       /interface_.continuous().rho()
-       /interface_.continuous().fluidThermo().nu()
-       /minRelaxTime_
-    );
+    const volScalarField limit(
+        sqr(interface_.dispersed().d()) * interface_.dispersed().rho() / 0.75
+        / swarmCorrection_->Cs() / interface_.continuous().rho()
+        / interface_.continuous().fluidThermo().nu() / minRelaxTime_);
 
     return min(refCast<const dispersedDragModel>(dragModel_()).CdRe(), limit);
 }

@@ -55,8 +55,7 @@ Foam::kineticTheoryModels::viscosityModel::~viscosityModel() {}
 
 bool Foam::kineticTheoryModels::viscosityModel::read(const dictionary& dict)
 {
-    const dictionary& coeffDict =
-        dict.optionalTypeDict(type());
+    const dictionary& coeffDict = dict.optionalTypeDict(type());
     return readCoeffs(coeffDict);
 }
 

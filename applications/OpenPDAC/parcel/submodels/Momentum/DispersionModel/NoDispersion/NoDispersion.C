@@ -29,37 +29,35 @@ License
 
 template<class CloudType>
 Foam::NoDispersion<CloudType>::NoDispersion(const dictionary&, CloudType& owner)
-:
-    DispersionModel<CloudType>(owner)
-{}
+: DispersionModel<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
 Foam::NoDispersion<CloudType>::NoDispersion(const NoDispersion<CloudType>& dm)
-:
-    DispersionModel<CloudType>(dm.owner_)
-{}
+: DispersionModel<CloudType>(dm.owner_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::NoDispersion<CloudType>::~NoDispersion()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::vector Foam::NoDispersion<CloudType>::update
-(
-    const scalar,
-    const label,
-    const vector&,
-    const vector& Uc,
-    vector&,
-    scalar&
-)
+Foam::vector Foam::NoDispersion<CloudType>::update(const scalar,
+                                                   const label,
+                                                   const vector&,
+                                                   const vector& Uc,
+                                                   vector&,
+                                                   scalar&)
 {
     return Uc;
 }

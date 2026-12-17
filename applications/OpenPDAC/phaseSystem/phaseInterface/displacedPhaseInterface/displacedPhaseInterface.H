@@ -47,48 +47,36 @@ namespace Foam
                    Class displacedPhaseInterface Declaration
 \*---------------------------------------------------------------------------*/
 
-class displacedPhaseInterface
-:
-    virtual public phaseInterface
+class displacedPhaseInterface : virtual public phaseInterface
 {
 private:
-
     // Private Data
 
-        //- Displacing phase
-        const phaseModel& displacing_;
+    //- Displacing phase
+    const phaseModel& displacing_;
 
 
 protected:
-
     // Protected Member Functions
 
-        //- Return true if the phase interfaces are the same
-        virtual bool same(const phaseInterface& interface, bool strict) const;
+    //- Return true if the phase interfaces are the same
+    virtual bool same(const phaseInterface& interface, bool strict) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("displacedPhaseInterface");
 
 
     // Constructors
 
-        //- Construct from phases
-        displacedPhaseInterface
-        (
-            const phaseModel& phase1,
-            const phaseModel& phase2,
-            const phaseModel& displacing
-        );
+    //- Construct from phases
+    displacedPhaseInterface(const phaseModel& phase1,
+                            const phaseModel& phase2,
+                            const phaseModel& displacing);
 
-        //- Construct from fluid and name
-        displacedPhaseInterface
-        (
-            const phaseSystem& fluid,
-            const word& name
-        );
+    //- Construct from fluid and name
+    displacedPhaseInterface(const phaseSystem& fluid, const word& name);
 
 
     //- Destructor
@@ -97,23 +85,20 @@ public:
 
     // Static Member Functions
 
-        //- Return the separator that delimits this interface's name
-        static word separator()
-        {
-            return "displacedBy";
-        }
+    //- Return the separator that delimits this interface's name
+    static word separator() { return "displacedBy"; }
 
 
     // Member Functions
 
-        //- Name
-        virtual word name() const;
+    //- Name
+    virtual word name() const;
 
 
-        // Access
+    // Access
 
-            //- Displacing phase
-            const phaseModel& displacing() const;
+    //- Displacing phase
+    const phaseModel& displacing() const;
 };
 
 

@@ -68,7 +68,7 @@ Foam::CollidingCloud<CloudType>::rotationalKineticEnergyOfSystem() const
         const parcelType& p = iter();
 
         rotationalKineticEnergy +=
-            p.nParticle()*0.5*p.momentOfInertia()*(p.omega() & p.omega());
+            p.nParticle() * 0.5 * p.momentOfInertia() * (p.omega() & p.omega());
     }
 
     return rotationalKineticEnergy;

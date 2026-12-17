@@ -31,9 +31,7 @@ License
 namespace Foam
 {
 
-struct wordReAndDictionary
-:
-    public Tuple2<wordRe, dictionary>
+struct wordReAndDictionary : public Tuple2<wordRe, dictionary>
 {
     using Tuple2<wordRe, dictionary>::Tuple2;
 
@@ -58,14 +56,10 @@ inline Ostream& operator<<(Ostream& os, const wordReAndDictionary& wd)
 }
 
 
-inline wordReAndDictionary::wordReAndDictionary()
-{}
+inline wordReAndDictionary::wordReAndDictionary() {}
 
 
-inline wordReAndDictionary::wordReAndDictionary(Istream& is)
-{
-    is >> *this;
-}
+inline wordReAndDictionary::wordReAndDictionary(Istream& is) { is >> *this; }
 
 }
 
@@ -73,27 +67,19 @@ inline wordReAndDictionary::wordReAndDictionary(Istream& is)
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::LocalInteraction<CloudType>::LocalInteraction
-(
-    const dictionary& dict,
-    CloudType& cloud
-)
-:
-    PatchInteractionModel<CloudType>(dict, cloud, typeName),
-    patchInteractionTypes_
-    (
-        this->owner().mesh().poly().boundary().size(),
-        PatchInteractionModel<CloudType>::itOther
-    ),
-    patchEs_(this->owner().mesh().poly().boundary().size(), NaN),
-    patchMus_(this->owner().mesh().poly().boundary().size(), NaN),
-    nEscape_(this->owner().mesh().poly().boundary().size(), 0),
-    massEscape_(this->owner().mesh().poly().boundary().size(), scalar(0)),
-    nStick_(this->owner().mesh().poly().boundary().size(), 0),
-    massStick_(this->owner().mesh().poly().boundary().size(), scalar(0)),
-    writeFields_(this->typeDict().lookupOrDefault("writeFields", false)),
-    massEscapePtr_(nullptr),
-    massStickPtr_(nullptr)
+Foam::LocalInteraction<CloudType>::LocalInteraction(const dictionary& dict,
+                                                    CloudType& cloud)
+: PatchInteractionModel<CloudType>(dict, cloud, typeName),
+  patchInteractionTypes_(this->owner().mesh().poly().boundary().size(),
+                         PatchInteractionModel<CloudType>::itOther),
+  patchEs_(this->owner().mesh().poly().boundary().size(), NaN),
+  patchMus_(this->owner().mesh().poly().boundary().size(), NaN),
+  nEscape_(this->owner().mesh().poly().boundary().size(), 0),
+  massEscape_(this->owner().mesh().poly().boundary().size(), scalar(0)),
+  nStick_(this->owner().mesh().poly().boundary().size(), 0),
+  massStick_(this->owner().mesh().poly().boundary().size(), scalar(0)),
+  writeFields_(this->typeDict().lookupOrDefault("writeFields", false)),
+  massEscapePtr_(nullptr), massStickPtr_(nullptr)
 {
     const polyBoundaryMesh& patches = this->owner().mesh().poly().boundary();
 
@@ -102,15 +88,15 @@ Foam::LocalInteraction<CloudType>::LocalInteraction
         const word massEscapeName(this->owner().name() + ":massEscape");
         const word massStickName(this->owner().name() + ":massStick");
 
-        Info<< "    Interaction fields will be written to " << massEscapeName
-            << " and " << massStickName << endl;
+        Info << "    Interaction fields will be written to " << massEscapeName
+             << " and " << massStickName << endl;
 
         (void)massEscape();
         (void)massStick();
-}
+    }
     else
     {
-        Info<< "    Interaction fields will not be written" << endl;
+        Info << "    Interaction fields will not be written" << endl;
     }
 
     // Get the patch-settings dictionaries
@@ -121,18 +107,13 @@ Foam::LocalInteraction<CloudType>::LocalInteraction
     }
     else
     {
-        const List<wordReAndDictionary> patchNameAndDicts
-        (
-            this->typeDict().lookup("patches")
-        );
+        const List<wordReAndDictionary> patchNameAndDicts(
+            this->typeDict().lookup("patches"));
 
         forAll(patchNameAndDicts, dicti)
         {
-            patchesDict.set
-            (
-                keyType(string(patchNameAndDicts[dicti].first())),
-                patchNameAndDicts[dicti].second()
-            );
+            patchesDict.set(keyType(string(patchNameAndDicts[dicti].first())),
+                            patchNameAndDicts[dicti].second());
         }
     }
 
@@ -179,9 +160,8 @@ Foam::LocalInteraction<CloudType>::LocalInteraction
             if (patchType != patches[patchi].type())
             {
                 FatalErrorInFunction
-                    << "Type " << patchType
-                    << " specified for patch " << patchName
-                    << " does not match the patch type "
+                    << "Type " << patchType << " specified for patch "
+                    << patchName << " does not match the patch type "
                     << patches[patchi].type() << exit(FatalError);
             }
         }
@@ -193,11 +173,10 @@ Foam::LocalInteraction<CloudType>::LocalInteraction
         if (it == PatchInteractionModel<CloudType>::itOther)
         {
             FatalErrorInFunction
-                << "Unknown patch interaction type "
-                << itName << " for patch " << patchName
-                << ". Valid types are:"
-                << PatchInteractionModel<CloudType>::interactionTypeNames_
-                << nl << exit(FatalError);
+                << "Unknown patch interaction type " << itName << " for patch "
+                << patchName << ". Valid types are:"
+                << PatchInteractionModel<CloudType>::interactionTypeNames_ << nl
+                << exit(FatalError);
         }
 
         patchInteractionTypes_[patchi] = it;
@@ -214,37 +193,30 @@ Foam::LocalInteraction<CloudType>::LocalInteraction
     {
         FatalErrorInFunction
             << "No interaction type was specified for non-constraint patches: "
-            << unspecifiedNonConstraintPatches
-            << exit(FatalError);
+            << unspecifiedNonConstraintPatches << exit(FatalError);
     }
 }
 
 
 template<class CloudType>
-Foam::LocalInteraction<CloudType>::LocalInteraction
-(
-    const LocalInteraction<CloudType>& pim
-)
-:
-    PatchInteractionModel<CloudType>(pim),
-    patchInteractionTypes_(pim.patchInteractionTypes_),
-    patchEs_(pim.patchEs_),
-    patchMus_(pim.patchMus_),
-    nEscape_(pim.nEscape_),
-    massEscape_(pim.massEscape_),
-    nStick_(pim.nStick_),
-    massStick_(pim.massStick_),
-    writeFields_(pim.writeFields_),
-    massEscapePtr_(nullptr),
-    massStickPtr_(nullptr)
-{}
+Foam::LocalInteraction<CloudType>::LocalInteraction(
+    const LocalInteraction<CloudType>& pim)
+: PatchInteractionModel<CloudType>(pim),
+  patchInteractionTypes_(pim.patchInteractionTypes_), patchEs_(pim.patchEs_),
+  patchMus_(pim.patchMus_), nEscape_(pim.nEscape_),
+  massEscape_(pim.massEscape_), nStick_(pim.nStick_),
+  massStick_(pim.massStick_), writeFields_(pim.writeFields_),
+  massEscapePtr_(nullptr), massStickPtr_(nullptr)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::LocalInteraction<CloudType>::~LocalInteraction()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
@@ -256,22 +228,14 @@ Foam::volScalarField& Foam::LocalInteraction<CloudType>::massEscape()
     {
         const fvMesh& mesh = this->owner().mesh();
 
-        massEscapePtr_.reset
-        (
-            new volScalarField
-            (
-                IOobject
-                (
-                    this->owner().name() + ":massEscape",
-                    mesh.time().name(),
-                    mesh,
-                    IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
-                ),
-                mesh,
-                dimensionedScalar(dimMass, 0)
-            )
-        );
+        massEscapePtr_.reset(
+            new volScalarField(IOobject(this->owner().name() + ":massEscape",
+                                        mesh.time().name(),
+                                        mesh,
+                                        IOobject::READ_IF_PRESENT,
+                                        IOobject::AUTO_WRITE),
+                               mesh,
+                               dimensionedScalar(dimMass, 0)));
     }
 
     return massEscapePtr_();
@@ -285,22 +249,14 @@ Foam::volScalarField& Foam::LocalInteraction<CloudType>::massStick()
     {
         const fvMesh& mesh = this->owner().mesh();
 
-        massStickPtr_.reset
-        (
-            new volScalarField
-            (
-                IOobject
-                (
-                    this->owner().name() + ":massStick",
-                    mesh.time().name(),
-                    mesh,
-                    IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
-                ),
-                mesh,
-                dimensionedScalar(dimMass, 0)
-            )
-        );
+        massStickPtr_.reset(
+            new volScalarField(IOobject(this->owner().name() + ":massStick",
+                                        mesh.time().name(),
+                                        mesh,
+                                        IOobject::READ_IF_PRESENT,
+                                        IOobject::AUTO_WRITE),
+                               mesh,
+                               dimensionedScalar(dimMass, 0)));
     }
 
     return massStickPtr_();
@@ -308,12 +264,8 @@ Foam::volScalarField& Foam::LocalInteraction<CloudType>::massStick()
 
 
 template<class CloudType>
-bool Foam::LocalInteraction<CloudType>::correct
-(
-    typename CloudType::parcelType& p,
-    const polyPatch& pp,
-    bool& keepParticle
-)
+bool Foam::LocalInteraction<CloudType>::correct(
+    typename CloudType::parcelType& p, const polyPatch& pp, bool& keepParticle)
 {
     const label patchi = pp.index();
 
@@ -324,80 +276,80 @@ bool Foam::LocalInteraction<CloudType>::correct
 
     switch (patchInteractionTypes_[patchi])
     {
-        case PatchInteractionModel<CloudType>::itNone:
+    case PatchInteractionModel<CloudType>::itNone:
+    {
+        return false;
+    }
+
+    case PatchInteractionModel<CloudType>::itEscape:
+    {
+        const scalar dm = p.mass() * p.nParticle();
+
+        keepParticle = false;
+        p.moving() = false;
+        p.U() = Zero;
+        nEscape_[patchi]++;
+        massEscape_[patchi] += dm;
+
+        if (writeFields_)
         {
-            return false;
+            const label patchFacei = pp.whichFace(p.face());
+            massEscape().boundaryFieldRef()[patchi][patchFacei] += dm;
         }
 
-        case PatchInteractionModel<CloudType>::itEscape:
+        return true;
+    }
+
+    case PatchInteractionModel<CloudType>::itStick:
+    {
+        const scalar dm = p.mass() * p.nParticle();
+
+        keepParticle = true;
+        p.moving() = false;
+        p.U() = Zero;
+        nStick_[patchi]++;
+        massStick_[patchi] += dm;
+
+        if (writeFields_)
         {
-            const scalar dm = p.mass()*p.nParticle();
-
-            keepParticle = false;
-            p.moving() = false;
-            p.U() = Zero;
-            nEscape_[patchi] ++;
-            massEscape_[patchi] += dm;
-
-            if (writeFields_)
-            {
-                const label patchFacei = pp.whichFace(p.face());
-                massEscape().boundaryFieldRef()[patchi][patchFacei] += dm;
-            }
-
-            return true;
+            const label patchFacei = pp.whichFace(p.face());
+            massStick().boundaryFieldRef()[patchi][patchFacei] += dm;
         }
 
-        case PatchInteractionModel<CloudType>::itStick:
+        return true;
+    }
+
+    case PatchInteractionModel<CloudType>::itRebound:
+    {
+        keepParticle = true;
+        p.moving() = true;
+
+        vector nw, Up;
+        this->owner().patchData(p, pp, nw, Up);
+
+        // Make motion relative to patch velocity
+        p.U() -= Up;
+
+        const scalar Un = p.U() & nw;
+        const vector Ut = p.U() - Un * nw;
+
+        if (Un > 0)
         {
-            const scalar dm = p.mass()*p.nParticle();
-
-            keepParticle = true;
-            p.moving() = false;
-            p.U() = Zero;
-            nStick_[patchi] ++;
-            massStick_[patchi] += dm;
-
-            if (writeFields_)
-            {
-                const label patchFacei = pp.whichFace(p.face());
-                massStick().boundaryFieldRef()[patchi][patchFacei] += dm;
-            }
-
-            return true;
+            p.U() -= (1 + patchEs_[patchi]) * Un * nw;
         }
 
-        case PatchInteractionModel<CloudType>::itRebound:
-        {
-            keepParticle = true;
-            p.moving() = true;
+        p.U() -= patchMus_[patchi] * Ut;
 
-            vector nw, Up;
-            this->owner().patchData(p, pp, nw, Up);
+        // Return velocity to global space
+        p.U() += Up;
 
-            // Make motion relative to patch velocity
-            p.U() -= Up;
+        return true;
+    }
 
-            const scalar Un = p.U() & nw;
-            const vector Ut = p.U() - Un*nw;
-
-            if (Un > 0)
-            {
-                p.U() -= (1 + patchEs_[patchi])*Un*nw;
-            }
-
-            p.U() -= patchMus_[patchi]*Ut;
-
-            // Return velocity to global space
-            p.U() += Up;
-
-            return true;
-        }
-
-        default:
-        {
-            return false;
-        }
+    default:
+    {
+        return false;
+    }
     }
 
     return false;
@@ -411,7 +363,8 @@ void Foam::LocalInteraction<CloudType>::info(Ostream& os)
 
     // Determine the number of non-processor patches
     label nPatches = patches.size();
-    for (; isA<processorPolyPatch>(patches[nPatches - 1]); nPatches --);
+    for (; isA<processorPolyPatch>(patches[nPatches - 1]); nPatches--)
+        ;
 
     // Retrieve any stored data
     labelList npe0(nPatches, 0);
@@ -443,20 +396,17 @@ void Foam::LocalInteraction<CloudType>::info(Ostream& os)
     Pstream::listCombineGather(mps, plusEqOp<scalar>());
     SubField<scalar>(mps) += mps0;
 
-    for (label patchi = 0; patchi < nPatches; ++ patchi)
+    for (label patchi = 0; patchi < nPatches; ++patchi)
     {
-        if
-        (
-            patchInteractionTypes_[patchi]
-         != PatchInteractionModel<CloudType>::itNone
-        )
+        if (patchInteractionTypes_[patchi]
+            != PatchInteractionModel<CloudType>::itNone)
         {
-            os  << "    Parcel fate (number, mass)      : patch "
-                << this->owner().mesh().poly().boundary()[patchi].name() << nl
-                << "      - escape                      = " << npe[patchi]
-                << ", " << mpe[patchi] << nl
-                << "      - stick                       = " << nps[patchi]
-                << ", " << mps[patchi] << nl;
+            os << "    Parcel fate (number, mass)      : patch "
+               << this->owner().mesh().poly().boundary()[patchi].name() << nl
+               << "      - escape                      = " << npe[patchi]
+               << ", " << mpe[patchi] << nl
+               << "      - stick                       = " << nps[patchi]
+               << ", " << mps[patchi] << nl;
         }
     }
 

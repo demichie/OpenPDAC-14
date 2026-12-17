@@ -87,106 +87,92 @@ namespace fv
                       Class phaseTurbulenceStabilisation Declaration
 \*---------------------------------------------------------------------------*/
 
-class phaseTurbulenceStabilisation
-:
-    public fvModel
+class phaseTurbulenceStabilisation : public fvModel
 {
     // Private Data
 
-        //- The name of the Lagrangian phase
-        word phaseName_;
+    //- The name of the Lagrangian phase
+    word phaseName_;
 
-        //- Field names
-        wordList fieldNames_;
+    //- Field names
+    wordList fieldNames_;
 
-        //- Phase-fraction below which turbulence property blending is applied
-        dimensionedScalar alphaInversion_;
+    //- Phase-fraction below which turbulence property blending is applied
+    dimensionedScalar alphaInversion_;
 
-        //- Reference to the phase
-        const phaseModel& phase_;
+    //- Reference to the phase
+    const phaseModel& phase_;
 
-        //- Reference to the mixture turbulence model
-        const phaseCompressible::momentumTransportModel& turbulence_;
+    //- Reference to the mixture turbulence model
+    const phaseCompressible::momentumTransportModel& turbulence_;
 
 
     // Private Member Functions
 
-        //- Add contribution to phase psi equation
-        void addAlphaRhoSup
-        (
-            const volScalarField& alpha,
-            const volScalarField& rho,
-            const volScalarField& field,
-            fvMatrix<scalar>& eqn,
-            tmp<volScalarField>
-            (phaseCompressible::momentumTransportModel::*psi)() const
-        ) const;
+    //- Add contribution to phase psi equation
+    void addAlphaRhoSup(
+        const volScalarField& alpha,
+        const volScalarField& rho,
+        const volScalarField& field,
+        fvMatrix<scalar>& eqn,
+        tmp<volScalarField> (phaseCompressible::momentumTransportModel::*psi)()
+            const) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("phaseTurbulenceStabilisation");
 
 
     // Constructors
 
-        //- Construct from explicit source name and mesh
-        phaseTurbulenceStabilisation
-        (
-            const word& sourceName,
-            const word& modelType,
-            const fvMesh& mesh,
-            const dictionary& dict
-        );
+    //- Construct from explicit source name and mesh
+    phaseTurbulenceStabilisation(const word& sourceName,
+                                 const word& modelType,
+                                 const fvMesh& mesh,
+                                 const dictionary& dict);
 
-        //- Disallow default bitwise copy construction
-        phaseTurbulenceStabilisation
-        (
-            const phaseTurbulenceStabilisation&
-        ) = delete;
+    //- Disallow default bitwise copy construction
+    phaseTurbulenceStabilisation(const phaseTurbulenceStabilisation&) = delete;
 
 
     // Member Functions
 
-        // Checks
+    // Checks
 
-            //- Return the list of fields for which the option adds source term
-            //  to the transport equation
-            virtual wordList addSupFields() const;
-
-
-        // Sources
-
-            //- Add contribution to phase k, epsilon or omega equation
-            virtual void addSup
-            (
-                const volScalarField& alpha,
-                const volScalarField& rho,
-                const volScalarField& field,
-                fvMatrix<scalar>& eqn
-            ) const;
+    //- Return the list of fields for which the option adds source term
+    //  to the transport equation
+    virtual wordList addSupFields() const;
 
 
-        // Mesh changes
+    // Sources
 
-            //- Update topology using the given map
-            virtual void topoChange(const polyTopoChangeMap&);
+    //- Add contribution to phase k, epsilon or omega equation
+    virtual void addSup(const volScalarField& alpha,
+                        const volScalarField& rho,
+                        const volScalarField& field,
+                        fvMatrix<scalar>& eqn) const;
 
-            //- Update from another mesh using the given map
-            virtual void mapMesh(const polyMeshMap&);
 
-            //- Redistribute or update using the given distribution map
-            virtual void distribute(const polyDistributionMap&);
+    // Mesh changes
 
-            //- Update for mesh motion
-            virtual bool movePoints();
+    //- Update topology using the given map
+    virtual void topoChange(const polyTopoChangeMap&);
+
+    //- Update from another mesh using the given map
+    virtual void mapMesh(const polyMeshMap&);
+
+    //- Redistribute or update using the given distribution map
+    virtual void distribute(const polyDistributionMap&);
+
+    //- Update for mesh motion
+    virtual bool movePoints();
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const phaseTurbulenceStabilisation&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const phaseTurbulenceStabilisation&) = delete;
 };
 
 

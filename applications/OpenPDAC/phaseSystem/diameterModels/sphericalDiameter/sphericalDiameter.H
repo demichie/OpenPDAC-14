@@ -49,24 +49,17 @@ namespace diameterModels
                           Class spherical Declaration
 \*---------------------------------------------------------------------------*/
 
-class spherical
-:
-    public diameterModel
+class spherical : public diameterModel
 {
 public:
-
     //- Runtime type information
     TypeName("spherical");
 
 
     // Constructors
 
-        //- Construct from dictionary and phase
-        spherical
-        (
-            const dictionary& diameterProperties,
-            const phaseModel& phase
-        );
+    //- Construct from dictionary and phase
+    spherical(const dictionary& diameterProperties, const phaseModel& phase);
 
 
     //- Destructor
@@ -75,8 +68,8 @@ public:
 
     // Member Functions
 
-        //- Get the surface area per unit volume field
-        virtual tmp<volScalarField> Av() const;
+    //- Get the surface area per unit volume field
+    virtual tmp<volScalarField> Av() const;
 };
 
 

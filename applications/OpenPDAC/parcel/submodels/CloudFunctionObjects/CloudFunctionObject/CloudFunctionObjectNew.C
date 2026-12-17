@@ -29,16 +29,13 @@ License
 
 template<class CloudType>
 Foam::autoPtr<Foam::CloudFunctionObject<CloudType>>
-Foam::CloudFunctionObject<CloudType>::New
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& objectType,
-    const word& modelName
-)
+Foam::CloudFunctionObject<CloudType>::New(const dictionary& dict,
+                                          CloudType& owner,
+                                          const word& objectType,
+                                          const word& modelName)
 {
-    Info<< "    Selecting cloud function " << modelName << " of type "
-        << objectType << endl;
+    Info << "    Selecting cloud function " << modelName << " of type "
+         << objectType << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(objectType);
@@ -46,22 +43,13 @@ Foam::CloudFunctionObject<CloudType>::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalErrorInFunction
-            << "Unknown cloud function type "
-            << objectType << nl << nl
+            << "Unknown cloud function type " << objectType << nl << nl
             << "Valid cloud function types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+            << dictionaryConstructorTablePtr_->sortedToc() << exit(FatalError);
     }
 
-    return autoPtr<CloudFunctionObject<CloudType>>
-    (
-        cstrIter()
-        (
-            dict,
-            owner,
-            modelName
-        )
-    );
+    return autoPtr<CloudFunctionObject<CloudType>>(
+        cstrIter()(dict, owner, modelName));
 }
 
 

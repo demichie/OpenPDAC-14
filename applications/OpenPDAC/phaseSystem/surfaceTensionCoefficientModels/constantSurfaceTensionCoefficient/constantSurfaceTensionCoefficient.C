@@ -32,13 +32,10 @@ namespace Foam
 {
 namespace surfaceTensionCoefficientModels
 {
-    defineTypeNameAndDebug(constantSurfaceTensionCoefficient, 0);
-    addToRunTimeSelectionTable
-    (
-        surfaceTensionCoefficientModel,
-        constantSurfaceTensionCoefficient,
-        dictionary
-    );
+defineTypeNameAndDebug(constantSurfaceTensionCoefficient, 0);
+addToRunTimeSelectionTable(surfaceTensionCoefficientModel,
+                           constantSurfaceTensionCoefficient,
+                           dictionary);
 }
 }
 
@@ -46,53 +43,37 @@ namespace surfaceTensionCoefficientModels
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::surfaceTensionCoefficientModels::constantSurfaceTensionCoefficient::
-constantSurfaceTensionCoefficient
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    surfaceTensionCoefficientModel(dict, interface),
-    sigma_("sigma", dimSigma, dict)
-{}
+    constantSurfaceTensionCoefficient(const dictionary& dict,
+                                      const phaseInterface& interface)
+: surfaceTensionCoefficientModel(dict, interface),
+  sigma_("sigma", dimSigma, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 Foam::surfaceTensionCoefficientModels::constantSurfaceTensionCoefficient::
-~constantSurfaceTensionCoefficient()
-{}
+    ~constantSurfaceTensionCoefficient()
+{
+}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField>
-Foam::surfaceTensionCoefficientModels::constantSurfaceTensionCoefficient::
-sigma() const
+Foam::tmp<Foam::volScalarField> Foam::surfaceTensionCoefficientModels::
+    constantSurfaceTensionCoefficient::sigma() const
 {
-    return volScalarField::New
-    (
-        "sigma",
-        interface_.mesh(),
-        sigma_
-    );
+    return volScalarField::New("sigma", interface_.mesh(), sigma_);
 }
 
 
 Foam::tmp<Foam::scalarField>
-Foam::surfaceTensionCoefficientModels::constantSurfaceTensionCoefficient::sigma
-(
-    const label patchi
-) const
+Foam::surfaceTensionCoefficientModels::constantSurfaceTensionCoefficient::sigma(
+    const label patchi) const
 {
-    return tmp<scalarField>
-    (
-        new scalarField
-        (
-            interface_.mesh().boundary()[patchi].size(),
-            sigma_.value()
-        )
-    );
+    return tmp<scalarField>(new scalarField(
+        interface_.mesh().boundary()[patchi].size(), sigma_.value()));
 }
 
 

@@ -32,34 +32,28 @@ namespace Foam
 {
 namespace wallLubricationModels
 {
-    defineTypeNameAndDebug(TomiyamaWallLubrication, 0);
-    addToRunTimeSelectionTable
-    (
-        wallLubricationModel,
-        TomiyamaWallLubrication,
-        dictionary
-    );
+defineTypeNameAndDebug(TomiyamaWallLubrication, 0);
+addToRunTimeSelectionTable(wallLubricationModel,
+                           TomiyamaWallLubrication,
+                           dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::wallLubricationModels::TomiyamaWallLubrication::TomiyamaWallLubrication
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    dispersedWallLubricationModel(dict, interface),
-    D_("Cwd", dimLength, dict)
-{}
+Foam::wallLubricationModels::TomiyamaWallLubrication::TomiyamaWallLubrication(
+    const dictionary& dict, const phaseInterface& interface)
+: dispersedWallLubricationModel(dict, interface), D_("Cwd", dimLength, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 Foam::wallLubricationModels::TomiyamaWallLubrication::~TomiyamaWallLubrication()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -74,23 +68,12 @@ Foam::wallLubricationModels::TomiyamaWallLubrication::Fi() const
 
     const volScalarField Eo(interface_.Eo());
 
-    return zeroGradWalls
-    (
-        (
-            pos0(Eo - 1)*neg(Eo - 5)*exp(-0.933*Eo + 0.179)
-          + pos0(Eo - 5)*neg(Eo - 33)*(0.00599*Eo - 0.0187)
-          + pos0(Eo - 33)*0.179
-        )
-       *0.5
-       *interface_.dispersed().d()
-       *(
-            1/sqr(y)
-          - 1/sqr(D_ - y)
-        )
-       *interface_.continuous().rho()
-       *magSqr(Ur - (Ur & n)*n)
-       *n
-    );
+    return zeroGradWalls(
+        (pos0(Eo - 1) * neg(Eo - 5) * exp(-0.933 * Eo + 0.179)
+         + pos0(Eo - 5) * neg(Eo - 33) * (0.00599 * Eo - 0.0187)
+         + pos0(Eo - 33) * 0.179)
+        * 0.5 * interface_.dispersed().d() * (1 / sqr(y) - 1 / sqr(D_ - y))
+        * interface_.continuous().rho() * magSqr(Ur - (Ur & n) * n) * n);
 }
 
 

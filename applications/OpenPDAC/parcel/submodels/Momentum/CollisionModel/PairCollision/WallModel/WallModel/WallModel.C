@@ -28,39 +28,33 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::WallModel<CloudType>::WallModel
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& type
-)
-:
-    dict_(dict),
-    owner_(owner),
-    coeffDict_(dict.typeDict(type))
-{}
+Foam::WallModel<CloudType>::WallModel(const dictionary& dict,
+                                      CloudType& owner,
+                                      const word& type)
+: dict_(dict), owner_(owner), coeffDict_(dict.typeDict(type))
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::WallModel<CloudType>::~WallModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-const CloudType&
-Foam::WallModel<CloudType>::owner() const
+const CloudType& Foam::WallModel<CloudType>::owner() const
 {
     return owner_;
 }
 
 
 template<class CloudType>
-CloudType&
-Foam::WallModel<CloudType>::owner()
+CloudType& Foam::WallModel<CloudType>::owner()
 {
     return owner_;
 }
@@ -74,8 +68,7 @@ const Foam::dictionary& Foam::WallModel<CloudType>::dict() const
 
 
 template<class CloudType>
-const Foam::dictionary&
-Foam::WallModel<CloudType>::typeDict() const
+const Foam::dictionary& Foam::WallModel<CloudType>::typeDict() const
 {
     return coeffDict_;
 }

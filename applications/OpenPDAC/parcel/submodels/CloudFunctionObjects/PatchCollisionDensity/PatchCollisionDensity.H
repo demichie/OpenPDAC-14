@@ -58,70 +58,61 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class PatchCollisionDensity
-:
-    public CloudFunctionObject<CloudType>
+class PatchCollisionDensity : public CloudFunctionObject<CloudType>
 {
     // Private Data
 
-        typedef typename CloudType::particleType parcelType;
+    typedef typename CloudType::particleType parcelType;
 
-        //- The threshold for a collision
-        const scalar minSpeed_;
+    //- The threshold for a collision
+    const scalar minSpeed_;
 
-        //- The field of the number of collisions per unit area
-        volScalarField::Boundary numberCollisionDensity_;
+    //- The field of the number of collisions per unit area
+    volScalarField::Boundary numberCollisionDensity_;
 
-        //- The field of the number of collisions per unit area at the last
-        //  output
-        volScalarField::Boundary numberCollisionDensity0_;
+    //- The field of the number of collisions per unit area at the last
+    //  output
+    volScalarField::Boundary numberCollisionDensity0_;
 
-        //- The field of the mass of collisions per unit area
-        volScalarField::Boundary massCollisionDensity_;
+    //- The field of the mass of collisions per unit area
+    volScalarField::Boundary massCollisionDensity_;
 
-        //- The field of the mass of collisions per unit area at the last
-        //  output
-        volScalarField::Boundary massCollisionDensity0_;
+    //- The field of the mass of collisions per unit area at the last
+    //  output
+    volScalarField::Boundary massCollisionDensity0_;
 
-        //- The time at the last output
-        scalar time0_;
+    //- The time at the last output
+    scalar time0_;
 
 
 protected:
-
     // Protected Member Functions
 
-        //- Write post-processing info
-        void write();
+    //- Write post-processing info
+    void write();
 
 
 public:
-
     //- Runtime type information
     TypeName("patchCollisionDensity");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        PatchCollisionDensity
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& modelName
-        );
+    //- Construct from dictionary
+    PatchCollisionDensity(const dictionary& dict,
+                          CloudType& owner,
+                          const word& modelName);
 
-        //- Construct copy
-        PatchCollisionDensity(const PatchCollisionDensity<CloudType>& ppm);
+    //- Construct copy
+    PatchCollisionDensity(const PatchCollisionDensity<CloudType>& ppm);
 
-        //- Construct and return a clone
-        virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
-        {
-            return autoPtr<CloudFunctionObject<CloudType>>
-            (
-                new PatchCollisionDensity<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
+    {
+        return autoPtr<CloudFunctionObject<CloudType>>(
+            new PatchCollisionDensity<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -130,13 +121,13 @@ public:
 
     // Member Functions
 
-        // Evaluation
+    // Evaluation
 
-            //- Pre-evolve hook
-            virtual void preEvolve();
+    //- Pre-evolve hook
+    virtual void preEvolve();
 
-            //- Pre-face hook
-            virtual void preFace(const parcelType& p);
+    //- Pre-face hook
+    virtual void preFace(const parcelType& p);
 };
 
 
@@ -147,7 +138,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "PatchCollisionDensity.C"
+#include "PatchCollisionDensity.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

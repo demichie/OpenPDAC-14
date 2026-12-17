@@ -57,8 +57,7 @@ Foam::kineticTheoryModels::frictionalStressModel::~frictionalStressModel() {}
 bool Foam::kineticTheoryModels::frictionalStressModel::read(
     const dictionary& dict)
 {
-    const dictionary& coeffDict =
-        dict.optionalTypeDict(type());
+    const dictionary& coeffDict = dict.optionalTypeDict(type());
     return readCoeffs(coeffDict);
 }
 
@@ -68,12 +67,11 @@ Foam::kineticTheoryModels::frictionalStressModel::frictionalPressure(
     const phaseModel& phase,
     const phaseModel& continuousPhase,
     const dimensionedScalar& alphaMinFriction,
-    const volScalarField& packing
-) const
+    const volScalarField& packing) const
 {
     const volScalarField solids(1 - continuousPhase);
-    return (phase/max(solids, scalar(SMALL)))
-        *totalPressure(solids, alphaMinFriction, packing);
+    return (phase / max(solids, scalar(SMALL)))
+         * totalPressure(solids, alphaMinFriction, packing);
 }
 
 
@@ -82,17 +80,15 @@ Foam::kineticTheoryModels::frictionalStressModel::frictionalPressurePrime(
     const phaseModel& phase,
     const phaseModel& continuousPhase,
     const dimensionedScalar& alphaMinFriction,
-    const volScalarField& packing
-) const
+    const volScalarField& packing) const
 {
     const volScalarField solids(1 - continuousPhase);
     const volScalarField denominator(max(solids, scalar(SMALL)));
-    const volScalarField fraction(phase/denominator);
+    const volScalarField fraction(phase / denominator);
 
-    return
-        (1 - fraction*pos(solids - scalar(SMALL)))
-       *totalPressure(solids, alphaMinFriction, packing)/denominator
-      + fraction*totalPressureSlope(solids, alphaMinFriction, packing);
+    return (1 - fraction * pos(solids - scalar(SMALL)))
+             * totalPressure(solids, alphaMinFriction, packing) / denominator
+         + fraction * totalPressureSlope(solids, alphaMinFriction, packing);
 }
 
 

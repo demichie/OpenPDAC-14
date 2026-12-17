@@ -72,11 +72,9 @@ word modelName()
 }
 
 
-inline UPtrList<const dictionary> modelSubDicts
-(
-    const dictionary& dict,
-    const wordHashSet& ignoreKeys = wordHashSet()
-)
+inline UPtrList<const dictionary>
+modelSubDicts(const dictionary& dict,
+              const wordHashSet& ignoreKeys = wordHashSet())
 {
     UPtrList<const dictionary> result(dict.size());
 
@@ -86,7 +84,7 @@ inline UPtrList<const dictionary> modelSubDicts
     {
         if (ignoreKeys.found(iter().keyword())) continue;
 
-        result.set(n ++, &iter().dict());
+        result.set(n++, &iter().dict());
     }
 
     result.resize(n);
@@ -102,8 +100,7 @@ const dictionary& modelSubDict(const UPtrList<const dictionary>& subDicts)
     {
         FatalErrorInFunction
             << "No many matching entries for construction of a "
-            << ModelType::typeName
-            << exit(FatalError);
+            << ModelType::typeName << exit(FatalError);
     }
 
     if (subDicts.size() > 1)
@@ -116,8 +113,7 @@ const dictionary& modelSubDict(const UPtrList<const dictionary>& subDicts)
 
         FatalErrorInFunction
             << "Too many matching entries for construction of a "
-            << ModelType::typeName << nl << toc
-            << exit(FatalError);
+            << ModelType::typeName << nl << toc << exit(FatalError);
     }
 
     return subDicts.first();
@@ -125,76 +121,57 @@ const dictionary& modelSubDict(const UPtrList<const dictionary>& subDicts)
 
 
 template<class ModelType, typename = void>
-struct ModelPhaseInterfaceTypes
-:
-    public std::false_type
+struct ModelPhaseInterfaceTypes : public std::false_type
 {
     typedef TypeSet<> required;
 
     typedef TypeSet<> allowed;
 
-    typedef TypeSet
-    <
-        dispersedPhaseInterface,
-        segregatedPhaseInterface,
-        displacedPhaseInterface,
-        sidedPhaseInterface
-    > prohibited;
+    typedef TypeSet<dispersedPhaseInterface,
+                    segregatedPhaseInterface,
+                    displacedPhaseInterface,
+                    sidedPhaseInterface>
+        prohibited;
 };
 
 template<class ModelType>
 struct ModelPhaseInterfaceTypes<ModelType, VoidT<typename ModelType::modelType>>
-:
-    public std::true_type
+: public std::true_type
 {
-    typedef typename
-        TypeSetConcatenate
-        <
-            typename ModelPhaseInterfaceTypes
-            <
-                typename ModelType::modelType
-            >::required,
-            typename ModelType::requiredPhaseInterfaces
-        >::type required;
+    typedef typename TypeSetConcatenate<
+        typename ModelPhaseInterfaceTypes<
+            typename ModelType::modelType>::required,
+        typename ModelType::requiredPhaseInterfaces>::type required;
 
-    typedef typename
-        TypeSetConcatenate
-        <
-            typename ModelPhaseInterfaceTypes
-            <
-                typename ModelType::modelType
-            >::allowed,
-            typename ModelType::allowedPhaseInterfaces
-        >::type allowed;
+    typedef typename TypeSetConcatenate<
+        typename ModelPhaseInterfaceTypes<
+            typename ModelType::modelType>::allowed,
+        typename ModelType::allowedPhaseInterfaces>::type allowed;
 
-    typedef typename
-        TypeSetRemove
-        <
-            typename ModelPhaseInterfaceTypes<void>::prohibited,
-            allowed
-        >::type prohibited;
+    typedef typename TypeSetRemove<
+        typename ModelPhaseInterfaceTypes<void>::prohibited,
+        allowed>::type prohibited;
 };
 
 
 template<class ModelType>
 bool isModelPhaseInterfaceType(const phaseInterface& interface)
 {
-    return
-        ModelPhaseInterfaceTypes<ModelType>::required::isAll(interface)
-     && !ModelPhaseInterfaceTypes<ModelType>::prohibited::isAny(interface);
+    return ModelPhaseInterfaceTypes<ModelType>::required::isAll(interface)
+        && !ModelPhaseInterfaceTypes<ModelType>::prohibited::isAny(interface);
 }
 
 
 template<class InterfaceTypeSet>
 struct PhaseInterfaceInfo;
 
-template<class InterfaceType, class ... InterfaceTypes>
-struct PhaseInterfaceInfo<TypeSet<InterfaceType, InterfaceTypes ...>>
+template<class InterfaceType, class... InterfaceTypes>
+struct PhaseInterfaceInfo<TypeSet<InterfaceType, InterfaceTypes...>>
 {
     string operator()(const char* andOr) const
     {
         const string subS =
-            PhaseInterfaceInfo<TypeSet<InterfaceTypes ...>>()(andOr);
+            PhaseInterfaceInfo<TypeSet<InterfaceTypes...>>()(andOr);
 
         string type(InterfaceType::typeName_());
         type.removeTrailing("PhaseInterface");
@@ -202,32 +179,23 @@ struct PhaseInterfaceInfo<TypeSet<InterfaceType, InterfaceTypes ...>>
         const string s =
             type + " (i.e., contains '_" + InterfaceType::separator() + "_')";
 
-        return
-            sizeof ... (InterfaceTypes) == 0
-          ? s.c_str()
-          : sizeof ... (InterfaceTypes) == 1
-          ? s + ' ' + andOr + ' ' + subS
-          : s + ", " + subS;
+        return sizeof...(InterfaceTypes) == 0 ? s.c_str()
+             : sizeof...(InterfaceTypes) == 1 ? s + ' ' + andOr + ' ' + subS
+                                              : s + ", " + subS;
     }
 };
 
 template<>
 struct PhaseInterfaceInfo<TypeSet<>>
 {
-    inline string operator()(const char* andOr) const
-    {
-        return string();
-    }
+    inline string operator()(const char* andOr) const { return string(); }
 };
 
 
 template<class ModelType>
-void checkInterfacialModelsDict
-(
-    const phaseSystem& fluid,
-    const dictionary& dict,
-    const wordHashSet& ignoreKeys = wordHashSet()
-)
+void checkInterfacialModelsDict(const phaseSystem& fluid,
+                                const dictionary& dict,
+                                const wordHashSet& ignoreKeys = wordHashSet())
 {
     forAllConstIter(dictionary, dict, iter)
     {
@@ -247,50 +215,40 @@ void checkInterfacialModelsDict
                 << " is not of suitable type for construction of a "
                 << ModelType::typeName << '.';
 
-            const string requiredInfo =
-                PhaseInterfaceInfo
-                <
-                    typename ModelPhaseInterfaceTypes<ModelType>::required
-                >()("and");
+            const string requiredInfo = PhaseInterfaceInfo<
+                typename ModelPhaseInterfaceTypes<ModelType>::required>()(
+                "and");
 
             if (requiredInfo.size())
             {
-                FatalIOError
-                    << " The interface must be of type "
-                    << requiredInfo.c_str() << '.';
+                FatalIOError << " The interface must be of type "
+                             << requiredInfo.c_str() << '.';
             }
 
-            const string prohibitedInfo =
-                PhaseInterfaceInfo
-                <
-                    typename ModelPhaseInterfaceTypes<ModelType>::prohibited
-                >()("or");
+            const string prohibitedInfo = PhaseInterfaceInfo<
+                typename ModelPhaseInterfaceTypes<ModelType>::prohibited>()(
+                "or");
 
             if (prohibitedInfo.size())
             {
-                FatalIOError
-                    << " The interface must NOT be of type "
-                    << prohibitedInfo.c_str() << '.';
+                FatalIOError << " The interface must NOT be of type "
+                             << prohibitedInfo.c_str() << '.';
             }
 
-            FatalIOError
-                << exit(FatalIOError);
+            FatalIOError << exit(FatalIOError);
         }
     }
 }
 
 
-template<class ModelType, class ... InterfaceTypes, class ... Args>
-void generateInterfacialModels
-(
-    PtrList<phaseInterface>& interfaces,
-    PtrList<ModelType>& models,
-    const phaseSystem& fluid,
-    const UPtrList<const dictionary>& subDicts,
-    const wordHashSet& ignoreKeys,
-    const phaseInterface& interface,
-    const Args& ... args
-)
+template<class ModelType, class... InterfaceTypes, class... Args>
+void generateInterfacialModels(PtrList<phaseInterface>& interfaces,
+                               PtrList<ModelType>& models,
+                               const phaseSystem& fluid,
+                               const UPtrList<const dictionary>& subDicts,
+                               const wordHashSet& ignoreKeys,
+                               const phaseInterface& interface,
+                               const Args&... args)
 {
     // Construct sub-dictionaries and associated interfaces
     hashedWordList names;
@@ -307,22 +265,19 @@ void generateInterfacialModels
             phaseInterface::New(fluid, modelName);
 
         // Check the interface against the model's permitted interface types
-        if
-        (
-            isNull(interface)
-         && !isModelPhaseInterfaceType<ModelType>(modelInterfacePtr())
-        ) continue;
+        if (isNull(interface)
+            && !isModelPhaseInterfaceType<ModelType>(modelInterfacePtr()))
+            continue;
 
         // Convert the interface to the first specified type possible
         autoPtr<phaseInterface> interfacePtr =
-            TypeSet<InterfaceTypes ...>::clone(modelInterfacePtr());
+            TypeSet<InterfaceTypes...>::clone(modelInterfacePtr());
         if (!interfacePtr.valid())
         {
             FatalIOErrorInFunction(modelDict)
                 << "The interface " << modelName
                 << " is not of suitable type for construction of a "
-                << ModelType::typeName
-                << exit(FatalIOError);
+                << ModelType::typeName << exit(FatalIOError);
         }
 
         // If constructing for a specific interface then combine with this
@@ -350,25 +305,20 @@ void generateInterfacialModels
     // Construct the models
     forAll(interfaces, i)
     {
-        models.set(i, ModelType::New(subDictss[i], interfaces[i], args ...));
+        models.set(i, ModelType::New(subDictss[i], interfaces[i], args...));
     }
 }
 
 
-template<class ModelType, class ... Args>
-Foam::HashPtrTable
-<
-    ModelType,
-    Foam::phaseInterfaceKey,
-    Foam::phaseInterfaceKey::hash
-> generateInterfacialModels
-(
-    const phaseSystem& fluid,
-    const dictionary& dict,
-    const wordHashSet& ignoreKeys,
-    const bool ignoreNonModelPhaseInterfaceTypes,
-    const Args& ... args
-)
+template<class ModelType, class... Args>
+Foam::HashPtrTable<ModelType,
+                   Foam::phaseInterfaceKey,
+                   Foam::phaseInterfaceKey::hash>
+generateInterfacialModels(const phaseSystem& fluid,
+                          const dictionary& dict,
+                          const wordHashSet& ignoreKeys,
+                          const bool ignoreNonModelPhaseInterfaceTypes,
+                          const Args&... args)
 {
     // Check that the dictionary has the correct interface types in it
     if (!ignoreNonModelPhaseInterfaceTypes)
@@ -379,16 +329,14 @@ Foam::HashPtrTable
     // Construct lists of interfaces and models
     PtrList<phaseInterface> listInterfaces;
     PtrList<ModelType> listModels;
-    generateInterfacialModels<ModelType, phaseInterface>
-    (
+    generateInterfacialModels<ModelType, phaseInterface>(
         listInterfaces,
         listModels,
         fluid,
         modelSubDicts(dict, ignoreKeys),
         wordHashSet(),
         NullObjectRef<phaseInterface>(),
-        args ...
-    );
+        args...);
 
     // Transfer to a keyed table
     HashPtrTable<ModelType, phaseInterfaceKey, phaseInterfaceKey::hash> models;
@@ -402,25 +350,13 @@ Foam::HashPtrTable
 
 
 template<class ModelType>
-Foam::HashPtrTable
-<
-    ModelType,
-    Foam::phaseInterfaceKey,
-    Foam::phaseInterfaceKey::hash
-> generateInterfacialModels
-(
-    const phaseSystem& fluid,
-    const dictionary& dict
-)
+Foam::HashPtrTable<ModelType,
+                   Foam::phaseInterfaceKey,
+                   Foam::phaseInterfaceKey::hash>
+generateInterfacialModels(const phaseSystem& fluid, const dictionary& dict)
 {
-    return
-        generateInterfacialModels<ModelType>
-        (
-            fluid,
-            dict,
-            wordHashSet(),
-            false
-        );
+    return generateInterfacialModels<ModelType>(
+        fluid, dict, wordHashSet(), false);
 }
 
 

@@ -30,83 +30,60 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebugWithName
-    (
-        segregatedDisplacedPhaseInterface,
-        separatorsToTypeName
-        ({
-            segregatedPhaseInterface::separator(),
-            displacedPhaseInterface::separator()
-        }).c_str(),
-        0
-    );
-    addToRunTimeSelectionTable
-    (
-        phaseInterface,
-        segregatedDisplacedPhaseInterface,
-        word
-    );
+defineTypeNameAndDebugWithName(
+    segregatedDisplacedPhaseInterface,
+    separatorsToTypeName({segregatedPhaseInterface::separator(),
+                          displacedPhaseInterface::separator()})
+        .c_str(),
+    0);
+addToRunTimeSelectionTable(phaseInterface,
+                           segregatedDisplacedPhaseInterface,
+                           word);
 }
 
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
-bool Foam::segregatedDisplacedPhaseInterface::same
-(
-    const phaseInterface& interface,
-    bool strict
-) const
+bool Foam::segregatedDisplacedPhaseInterface::same(
+    const phaseInterface& interface, bool strict) const
 {
-    return
-        (!strict || isType<segregatedDisplacedPhaseInterface>(interface))
-     && segregatedPhaseInterface::same(interface, false)
-     && displacedPhaseInterface::same(interface, false);
+    return (!strict || isType<segregatedDisplacedPhaseInterface>(interface))
+        && segregatedPhaseInterface::same(interface, false)
+        && displacedPhaseInterface::same(interface, false);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::segregatedDisplacedPhaseInterface::segregatedDisplacedPhaseInterface
-(
+Foam::segregatedDisplacedPhaseInterface::segregatedDisplacedPhaseInterface(
     const phaseModel& phase1,
     const phaseModel& phase2,
-    const phaseModel& displacing
-)
-:
-    phaseInterface(phase1, phase2),
-    segregatedPhaseInterface(phase1, phase2),
-    displacedPhaseInterface(phase1, phase2, displacing)
-{}
+    const phaseModel& displacing)
+: phaseInterface(phase1, phase2), segregatedPhaseInterface(phase1, phase2),
+  displacedPhaseInterface(phase1, phase2, displacing)
+{
+}
 
 
-Foam::segregatedDisplacedPhaseInterface::segregatedDisplacedPhaseInterface
-(
-    const phaseSystem& fluid,
-    const word& name
-)
-:
-    phaseInterface(fluid, name),
-    segregatedPhaseInterface(fluid, name),
-    displacedPhaseInterface(fluid, name)
-{}
+Foam::segregatedDisplacedPhaseInterface::segregatedDisplacedPhaseInterface(
+    const phaseSystem& fluid, const word& name)
+: phaseInterface(fluid, name), segregatedPhaseInterface(fluid, name),
+  displacedPhaseInterface(fluid, name)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::segregatedDisplacedPhaseInterface::~segregatedDisplacedPhaseInterface()
-{}
+Foam::segregatedDisplacedPhaseInterface::~segregatedDisplacedPhaseInterface() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
 Foam::word Foam::segregatedDisplacedPhaseInterface::name() const
 {
-    return
-        segregatedPhaseInterface::name()
-      + '_'
-      + displacedPhaseInterface::separator()
-      + '_'
-      + displacing().name();
+    return segregatedPhaseInterface::name() + '_'
+         + displacedPhaseInterface::separator() + '_' + displacing().name();
 }
 
 

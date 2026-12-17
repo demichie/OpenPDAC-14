@@ -28,73 +28,57 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
+inline Foam::CollidingParcel<
+    ParcelType>::constantProperties::constantProperties()
+: ParcelType::constantProperties(), youngsModulus_(this->dict_, 0.0),
+  poissonsRatio_(this->dict_, 0.0)
+{
+}
+
+
+template<class ParcelType>
 inline Foam::CollidingParcel<ParcelType>::constantProperties::
-constantProperties()
-:
-    ParcelType::constantProperties(),
-    youngsModulus_(this->dict_, 0.0),
-    poissonsRatio_(this->dict_, 0.0)
-{}
+    constantProperties(const constantProperties& cp)
+: ParcelType::constantProperties(cp), youngsModulus_(cp.youngsModulus_),
+  poissonsRatio_(cp.poissonsRatio_)
+{
+}
 
 
 template<class ParcelType>
-inline Foam::CollidingParcel<ParcelType>::constantProperties::constantProperties
-(
-    const constantProperties& cp
-)
-:
-    ParcelType::constantProperties(cp),
-    youngsModulus_(cp.youngsModulus_),
-    poissonsRatio_(cp.poissonsRatio_)
-{}
+inline Foam::CollidingParcel<ParcelType>::constantProperties::
+    constantProperties(const dictionary& parentDict)
+: ParcelType::constantProperties(parentDict),
+  youngsModulus_(this->dict_, "youngsModulus"),
+  poissonsRatio_(this->dict_, "poissonsRatio")
+{
+}
 
 
 template<class ParcelType>
-inline Foam::CollidingParcel<ParcelType>::constantProperties::constantProperties
-(
-    const dictionary& parentDict
-)
-:
-    ParcelType::constantProperties(parentDict),
-    youngsModulus_(this->dict_, "youngsModulus"),
-    poissonsRatio_(this->dict_, "poissonsRatio")
-{}
-
-
-template<class ParcelType>
-inline Foam::CollidingParcel<ParcelType>::CollidingParcel
-(
+inline Foam::CollidingParcel<ParcelType>::CollidingParcel(
     const polyMesh& mesh,
     const barycentric& coordinates,
     const label celli,
     const label tetFacei,
     const label tetPti,
-    const label facei
-)
-:
-    ParcelType(mesh, coordinates, celli, tetFacei, tetPti, facei),
-    f_(Zero),
-    angularMomentum_(Zero),
-    torque_(Zero),
-    collisionRecords_()
-{}
+    const label facei)
+: ParcelType(mesh, coordinates, celli, tetFacei, tetPti, facei), f_(Zero),
+  angularMomentum_(Zero), torque_(Zero), collisionRecords_()
+{
+}
 
 
 template<class ParcelType>
-inline Foam::CollidingParcel<ParcelType>::CollidingParcel
-(
+inline Foam::CollidingParcel<ParcelType>::CollidingParcel(
     const meshSearch& searchEngine,
     const vector& position,
     const label celli,
-    label& nLocateBoundaryHits
-)
-:
-    ParcelType(searchEngine, position, celli, nLocateBoundaryHits),
-    f_(Zero),
-    angularMomentum_(Zero),
-    torque_(Zero),
-    collisionRecords_()
-{}
+    label& nLocateBoundaryHits)
+: ParcelType(searchEngine, position, celli, nLocateBoundaryHits), f_(Zero),
+  angularMomentum_(Zero), torque_(Zero), collisionRecords_()
+{
+}
 
 
 // * * * * * * * * * constantProperties Member Functions * * * * * * * * * * //
@@ -179,7 +163,7 @@ Foam::CollidingParcel<ParcelType>::collisionRecords()
 template<class ParcelType>
 inline Foam::vector Foam::CollidingParcel<ParcelType>::omega() const
 {
-    return angularMomentum_/this->momentOfInertia();
+    return angularMomentum_ / this->momentOfInertia();
 }
 
 

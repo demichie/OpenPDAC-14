@@ -58,39 +58,31 @@ namespace IATEsources
                       Class randomCoalescence Declaration
 \*---------------------------------------------------------------------------*/
 
-class randomCoalescence
-:
-    public IATEsource
+class randomCoalescence : public IATEsource
 {
     // Private Data
 
-        dimensionedScalar Crc_;
-        dimensionedScalar C_;
-        dimensionedScalar alphaMax_;
+    dimensionedScalar Crc_;
+    dimensionedScalar C_;
+    dimensionedScalar alphaMax_;
 
 
 public:
-
     //- Runtime type information
     TypeName("randomCoalescence");
 
     // Constructors
 
-        randomCoalescence
-        (
-            const IATE& iate,
-            const dictionary& dict
-        );
+    randomCoalescence(const IATE& iate, const dictionary& dict);
 
 
     //- Destructor
-    virtual ~randomCoalescence()
-    {}
+    virtual ~randomCoalescence() {}
 
 
     // Member Functions
 
-        virtual tmp<fvScalarMatrix> R(volScalarField& kappai) const;
+    virtual tmp<fvScalarMatrix> R(volScalarField& kappai) const;
 };
 
 

@@ -70,8 +70,8 @@ namespace RASModels
 
 class kineticTheoryModel
 : public eddyViscosity<RASModel<phaseCompressible::momentumTransportModel>>,
-    public phasePressureGradientModel,
-    public phasePressureStabilizationModel
+  public phasePressureGradientModel,
+  public phasePressureStabilizationModel
 {
     // Private Data
 
@@ -149,12 +149,9 @@ class kineticTheoryModel
 
     // Private Member Functions
 
-    void faceFriction
-    (
-        const volVectorField& U,
-        surfaceScalarField& mu,
-        surfaceVectorField& correction
-    ) const;
+    void faceFriction(const volVectorField& U,
+                      surfaceScalarField& mu,
+                      surfaceVectorField& correction) const;
 
     void correctNut() {}
 
@@ -168,11 +165,9 @@ class kineticTheoryModel
     tmp<volScalarField> pPrime() const;
 
     //- Kinetic-collisional pressure coefficient for the current phase
-    tmp<volScalarField> granularPressurePrime
-    (
-        const phaseModel& continuousPhase,
-        const volScalarField& alphasMax
-    ) const;
+    tmp<volScalarField>
+    granularPressurePrime(const phaseModel& continuousPhase,
+                          const volScalarField& alphasMax) const;
 
 
     PtrList<volScalarField> updateContacts(const volScalarField& packing);
@@ -241,13 +236,11 @@ public:
     // (derivative of phase-pressure w.r.t. phase-fraction)
     virtual tmp<surfaceScalarField> pPrimef() const;
 
-    tmp<volScalarField> kineticPressureCoefficient
-    (
-        const volScalarField& packing
-    ) const override;
+    tmp<volScalarField>
+    kineticPressureCoefficient(const volScalarField& packing) const override;
 
     const kineticTheoryModels::frictionalStressModel&
-        frictionalStress() const override
+    frictionalStress() const override
     {
         return frictionalStressModel_();
     }

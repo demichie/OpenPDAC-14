@@ -53,51 +53,43 @@ class ParticleStressModel
 {
     // Private Member Functions
 
-        //- Disallow default bitwise assignment
-        void operator=(const ParticleStressModel&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const ParticleStressModel&) = delete;
 
 
 protected:
-
     // Protected data
 
-        //- Close pack volume fraction
-        scalar alphaPacked_;
+    //- Close pack volume fraction
+    scalar alphaPacked_;
 
 
 public:
-
     //- Runtime type information
     TypeName("particleStressModel");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        ParticleStressModel,
-        dictionary,
-        (const dictionary& dict),
-        (dict)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 ParticleStressModel,
+                                 dictionary,
+                                 (const dictionary& dict),
+                                 (dict));
 
 
     //- Constructors
 
-        //- Construct from components
-        ParticleStressModel(const dictionary& dict);
+    //- Construct from components
+    ParticleStressModel(const dictionary& dict);
 
-        //- Construct a copy
-        ParticleStressModel(const ParticleStressModel& sm);
+    //- Construct a copy
+    ParticleStressModel(const ParticleStressModel& sm);
 
-        //- Construct and return a clone
-        virtual autoPtr<ParticleStressModel> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<ParticleStressModel> clone() const = 0;
 
 
     //- Selector
-    static autoPtr<ParticleStressModel> New
-    (
-        const dictionary& dict
-    );
+    static autoPtr<ParticleStressModel> New(const dictionary& dict);
 
 
     //- Destructor
@@ -106,32 +98,24 @@ public:
 
     //- Member Functions
 
-        //- Access max volume fraction
-        scalar alphaPacked() const;
+    //- Access max volume fraction
+    scalar alphaPacked() const;
 
-        //- Collision stress
-        virtual tmp<Field<scalar>> tau
-        (
-            const Field<scalar>& alpha,
-            const Field<scalar>& rho,
-            const Field<scalar>& uRms
-        ) const = 0;
+    //- Collision stress
+    virtual tmp<Field<scalar>> tau(const Field<scalar>& alpha,
+                                   const Field<scalar>& rho,
+                                   const Field<scalar>& uRms) const = 0;
 
-        //- Collision stress derivative w.r.t. the volume fraction
-        virtual tmp<Field<scalar>> dTaudTheta
-        (
-            const Field<scalar>& alpha,
-            const Field<scalar>& rho,
-            const Field<scalar>& uRms
-        ) const = 0;
+    //- Collision stress derivative w.r.t. the volume fraction
+    virtual tmp<Field<scalar>> dTaudTheta(const Field<scalar>& alpha,
+                                          const Field<scalar>& rho,
+                                          const Field<scalar>& uRms) const = 0;
 
-        //- Collision stress using FieldFields
-        tmp<FieldField<Field, scalar>> tau
-        (
-            const FieldField<Field, scalar>& alpha,
-            const FieldField<Field, scalar>& rho,
-            const FieldField<Field, scalar>& uRms
-        ) const;
+    //- Collision stress using FieldFields
+    tmp<FieldField<Field, scalar>>
+    tau(const FieldField<Field, scalar>& alpha,
+        const FieldField<Field, scalar>& rho,
+        const FieldField<Field, scalar>& uRms) const;
 };
 
 

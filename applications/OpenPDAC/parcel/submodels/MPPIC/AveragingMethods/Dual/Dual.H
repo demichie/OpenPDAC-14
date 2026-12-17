@@ -62,74 +62,61 @@ namespace AveragingMethods
 \*---------------------------------------------------------------------------*/
 
 template<class Type>
-class Dual
-:
-    public AveragingMethod<Type>
+class Dual : public AveragingMethod<Type>
 {
 public:
-
     // Public Typedefs
 
-        //- Gradient type
-        typedef typename AveragingMethod<Type>::GradType GradType;
+    //- Gradient type
+    typedef typename AveragingMethod<Type>::GradType GradType;
 
 
 private:
-
     // Private data
 
-        //- Volume of the cell-centered regions
-        const Field<scalar>& volumeCell_;
+    //- Volume of the cell-centered regions
+    const Field<scalar>& volumeCell_;
 
-        //- Volume of the point-centered regions
-        Field<scalar> volumeDual_;
+    //- Volume of the point-centered regions
+    Field<scalar> volumeDual_;
 
-        //- Data on the cells
-        Field<Type>& dataCell_;
+    //- Data on the cells
+    Field<Type>& dataCell_;
 
-        //- Data on the points
-        Field<Type>& dataDual_;
+    //- Data on the points
+    Field<Type>& dataDual_;
 
 
     // Private static member functions
 
-        //- Return the size of the FieldField parts
-        static autoPtr<labelList> size(const fvMesh &mesh);
+    //- Return the size of the FieldField parts
+    static autoPtr<labelList> size(const fvMesh& mesh);
 
 
     // Private Member Functions
 
-        //- Sync point data over processor boundaries
-        void syncDualData();
+    //- Sync point data over processor boundaries
+    void syncDualData();
 
 
 public:
-
     //- Runtime type information
     TypeName("dual");
 
 
     //- Constructors
 
-        //- Construct from components
-        Dual
-        (
-            const IOobject& io,
-            const dictionary& dict,
-            const fvMesh &mesh
-        );
+    //- Construct from components
+    Dual(const IOobject& io, const dictionary& dict, const fvMesh& mesh);
 
-        //- Construct a copy
-        Dual(const Dual<Type>& am);
+    //- Construct a copy
+    Dual(const Dual<Type>& am);
 
-        //- Construct and return a clone
-        virtual autoPtr<AveragingMethod<Type>> clone() const
-        {
-            return autoPtr<AveragingMethod<Type>>
-            (
-                new Dual<Type>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<AveragingMethod<Type>> clone() const
+    {
+        return autoPtr<AveragingMethod<Type>>(new Dual<Type>(*this));
+    }
 
 
     //- Destructor
@@ -138,37 +125,28 @@ public:
 
     //- Member Functions
 
-        //- Add point value to interpolation
-        void add
-        (
-            const barycentric& coordinates,
-            const tetIndices& tetIs,
-            const Type& value
-        );
+    //- Add point value to interpolation
+    void add(const barycentric& coordinates,
+             const tetIndices& tetIs,
+             const Type& value);
 
-        //- Interpolate
-        Type interpolate
-        (
-            const barycentric& coordinates,
-            const tetIndices& tetIs
-        ) const;
+    //- Interpolate
+    Type interpolate(const barycentric& coordinates,
+                     const tetIndices& tetIs) const;
 
-        //- Interpolate gradient
-        GradType interpolateGrad
-        (
-            const barycentric& coordinates,
-            const tetIndices& tetIs
-        ) const;
+    //- Interpolate gradient
+    GradType interpolateGrad(const barycentric& coordinates,
+                             const tetIndices& tetIs) const;
 
-        //- Calculate the average
-        void average();
-        void average(const AveragingMethod<scalar>& weight);
+    //- Calculate the average
+    void average();
+    void average(const AveragingMethod<scalar>& weight);
 
-        //- Return an internal field of the average
-        tmp<Field<Type>> primitiveField() const;
+    //- Return an internal field of the average
+    tmp<Field<Type>> primitiveField() const;
 
-        //- Return an internal field of the gradient
-        tmp<Field<GradType>> internalFieldGrad() const;
+    //- Return an internal field of the gradient
+    tmp<Field<GradType>> internalFieldGrad() const;
 };
 
 
@@ -180,7 +158,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "Dual.C"
+#include "Dual.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

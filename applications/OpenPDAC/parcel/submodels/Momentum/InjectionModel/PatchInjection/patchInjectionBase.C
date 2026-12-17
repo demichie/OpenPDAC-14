@@ -35,17 +35,10 @@ License
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::patchInjectionBase::patchInjectionBase
-(
-    const polyMesh& mesh,
-    const word& patchName
-)
-:
-    patchName_(patchName),
-    patchId_(mesh.boundary().findIndex(patchName_)),
-    sumProcArea_(),
-    sumFaceArea_(),
-    sumFaceTriArea_()
+Foam::patchInjectionBase::patchInjectionBase(const polyMesh& mesh,
+                                             const word& patchName)
+: patchName_(patchName), patchId_(mesh.boundary().findIndex(patchName_)),
+  sumProcArea_(), sumFaceArea_(), sumFaceTriArea_()
 {
     if (patchId_ < 0)
     {
@@ -60,19 +53,16 @@ Foam::patchInjectionBase::patchInjectionBase
 
 
 Foam::patchInjectionBase::patchInjectionBase(const patchInjectionBase& pib)
-:
-    patchName_(pib.patchName_),
-    patchId_(pib.patchId_),
-    sumProcArea_(pib.sumProcArea_),
-    sumFaceArea_(pib.sumFaceArea_),
-    sumFaceTriArea_(pib.sumFaceTriArea_)
-{}
+: patchName_(pib.patchName_), patchId_(pib.patchId_),
+  sumProcArea_(pib.sumProcArea_), sumFaceArea_(pib.sumFaceArea_),
+  sumFaceTriArea_(pib.sumFaceTriArea_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::patchInjectionBase::~patchInjectionBase()
-{}
+Foam::patchInjectionBase::~patchInjectionBase() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -102,12 +92,9 @@ void Foam::patchInjectionBase::topoChange(const polyMesh& mesh)
         const label celli = patch.faceCells()[patchFacei];
 
         scalar patchFaceArea = 0;
-        for
-        (
-            label patchFaceTrii = 0;
-            patchFaceTrii < patch[patchFacei].nTriangles();
-            ++ patchFaceTrii
-        )
+        for (label patchFaceTrii = 0;
+             patchFaceTrii < patch[patchFacei].nTriangles();
+             ++patchFaceTrii)
         {
             const tetIndices tet(celli, facei, patchFaceTrii + 1);
 
@@ -123,32 +110,25 @@ void Foam::patchInjectionBase::topoChange(const polyMesh& mesh)
     sumProcArea_[Pstream::myProcNo()] = patchArea;
     Pstream::listCombineGather(sumProcArea_, maxEqOp<scalar>());
     Pstream::listCombineScatter(sumProcArea_);
-    for (label proci = 1; proci < Pstream::nProcs(); proci ++)
+    for (label proci = 1; proci < Pstream::nProcs(); proci++)
     {
         sumProcArea_[proci] += sumProcArea_[proci - 1];
     }
 }
 
 
-void Foam::patchInjectionBase::setPositionAndCell
-(
-    const fvMesh& mesh,
-    randomGenerator& rndGen,
-    barycentric& coordinates,
-    label& celli,
-    label& tetFacei,
-    label& tetPti,
-    label& facei
-)
+void Foam::patchInjectionBase::setPositionAndCell(const fvMesh& mesh,
+                                                  randomGenerator& rndGen,
+                                                  barycentric& coordinates,
+                                                  label& celli,
+                                                  label& tetFacei,
+                                                  label& tetPti,
+                                                  label& facei)
 {
     // Linear searching for area fractions
-    auto findArea = []
-    (
-        const scalarList& areas,
-        scalar& area
-    )
+    auto findArea = [](const scalarList& areas, scalar& area)
     {
-        for (label i = areas.size(); i > 0; i --)
+        for (label i = areas.size(); i > 0; i--)
         {
             if (area >= areas[i - 1])
             {
@@ -162,7 +142,7 @@ void Foam::patchInjectionBase::setPositionAndCell
 
     const polyPatch& patch = mesh.poly().boundary()[patchId_];
 
-    scalar area = injectionModel::globalScalar01(rndGen)*sumProcArea_.last();
+    scalar area = injectionModel::globalScalar01(rndGen) * sumProcArea_.last();
 
     if (patch.size() > 0)
     {

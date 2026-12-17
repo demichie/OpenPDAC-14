@@ -28,54 +28,44 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::AtomisationModel<CloudType>::AtomisationModel
-(
-    CloudType& owner
-)
-:
-    CloudSubModelBase<CloudType>(owner)
-{}
+Foam::AtomisationModel<CloudType>::AtomisationModel(CloudType& owner)
+: CloudSubModelBase<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::AtomisationModel<CloudType>::AtomisationModel
-(
-    const AtomisationModel<CloudType>& am
-)
-:
-    CloudSubModelBase<CloudType>(am)
-{}
+Foam::AtomisationModel<CloudType>::AtomisationModel(
+    const AtomisationModel<CloudType>& am)
+: CloudSubModelBase<CloudType>(am)
+{
+}
 
 
 template<class CloudType>
-Foam::AtomisationModel<CloudType>::AtomisationModel
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& type
-)
-:
-    CloudSubModelBase<CloudType>(owner, dict, typeName, type)
-{}
+Foam::AtomisationModel<CloudType>::AtomisationModel(const dictionary& dict,
+                                                    CloudType& owner,
+                                                    const word& type)
+: CloudSubModelBase<CloudType>(owner, dict, typeName, type)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::AtomisationModel<CloudType>::~AtomisationModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::scalar Foam::AtomisationModel<CloudType>::Taverage
-(
-    const scalar& Tl,
-    const scalar& Tc
-) const
+Foam::scalar Foam::AtomisationModel<CloudType>::Taverage(const scalar& Tl,
+                                                         const scalar& Tc) const
 {
-    return (2.0*Tl + Tc)/3.0;
+    return (2.0 * Tl + Tc) / 3.0;
 }
 
 

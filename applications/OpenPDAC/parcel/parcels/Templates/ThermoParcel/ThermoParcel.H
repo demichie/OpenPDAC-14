@@ -52,11 +52,7 @@ template<class ParcelType>
 class ThermoParcel;
 
 template<class ParcelType>
-Ostream& operator<<
-(
-    Ostream&,
-    const ThermoParcel<ParcelType>&
-);
+Ostream& operator<<(Ostream&, const ThermoParcel<ParcelType>&);
 
 
 /*---------------------------------------------------------------------------*\
@@ -71,367 +67,325 @@ TemplateName(ThermoParcel);
 \*---------------------------------------------------------------------------*/
 
 template<class ParcelType>
-class ThermoParcel
-:
-    public ParcelType,
-    public ThermoParcelName
+class ThermoParcel : public ParcelType, public ThermoParcelName
 {
     // Private Data
 
-        //- Size in bytes of the fields
-        static const std::size_t sizeofFields_;
+    //- Size in bytes of the fields
+    static const std::size_t sizeofFields_;
 
 
 public:
-
     //- Class to hold thermo particle constant properties
-    class constantProperties
-    :
-        public ParcelType::constantProperties
+    class constantProperties : public ParcelType::constantProperties
     {
 
         // Private Data
 
-            //- Particle initial temperature [K]
-            demandDrivenEntry<scalar> T0_;
+        //- Particle initial temperature [K]
+        demandDrivenEntry<scalar> T0_;
 
-            //- Minimum temperature [K]
-            demandDrivenEntry<scalar> TMin_;
+        //- Minimum temperature [K]
+        demandDrivenEntry<scalar> TMin_;
 
-            //- Maximum temperature [K]
-            demandDrivenEntry<scalar> TMax_;
+        //- Maximum temperature [K]
+        demandDrivenEntry<scalar> TMax_;
 
-            //- Particle specific heat capacity [J/kg/K]
-            demandDrivenEntry<scalar> Cp0_;
+        //- Particle specific heat capacity [J/kg/K]
+        demandDrivenEntry<scalar> Cp0_;
 
-            //- Particle emissivity [] (radiation)
-            demandDrivenEntry<scalar> epsilon0_;
+        //- Particle emissivity [] (radiation)
+        demandDrivenEntry<scalar> epsilon0_;
 
-            //- Particle scattering factor [] (radiation)
-            demandDrivenEntry<scalar> f0_;
+        //- Particle scattering factor [] (radiation)
+        demandDrivenEntry<scalar> f0_;
 
 
     public:
-
         // Constructors
 
-            //- Null constructor
-            constantProperties();
+        //- Null constructor
+        constantProperties();
 
-            //- Copy constructor
-            constantProperties(const constantProperties& cp);
+        //- Copy constructor
+        constantProperties(const constantProperties& cp);
 
-            //- Construct from dictionary
-            constantProperties(const dictionary& parentDict);
+        //- Construct from dictionary
+        constantProperties(const dictionary& parentDict);
 
 
         // Member Functions
 
-            // Access
+        // Access
 
-                //- Return const access to the particle initial temperature [K]
-                inline scalar T0() const;
+        //- Return const access to the particle initial temperature [K]
+        inline scalar T0() const;
 
-                //- Return const access to minimum temperature [K]
-                inline scalar TMin() const;
+        //- Return const access to minimum temperature [K]
+        inline scalar TMin() const;
 
-                //- Return const access to maximum temperature [K]
-                inline scalar TMax() const;
+        //- Return const access to maximum temperature [K]
+        inline scalar TMax() const;
 
-                //- Set the maximum temperature [K]
-                inline void setTMax(const scalar TMax);
+        //- Set the maximum temperature [K]
+        inline void setTMax(const scalar TMax);
 
-                //- Return const access to the particle specific heat capacity
-                //  [J/kg/K]
-                inline scalar Cp0() const;
+        //- Return const access to the particle specific heat capacity
+        //  [J/kg/K]
+        inline scalar Cp0() const;
 
-                //- Return const access to the particle emissivity []
-                //  Active for radiation only
-                inline scalar epsilon0() const;
+        //- Return const access to the particle emissivity []
+        //  Active for radiation only
+        inline scalar epsilon0() const;
 
-                //- Return const access to the particle scattering factor []
-                //  Active for radiation only
-                inline scalar f0() const;
+        //- Return const access to the particle scattering factor []
+        //  Active for radiation only
+        inline scalar f0() const;
     };
 
 
-    class trackingData
-    :
-        public ParcelType::trackingData
+    class trackingData : public ParcelType::trackingData
     {
     private:
-
         // Private Data
 
-            //- Local copy of carrier specific heat field
-            //  Cp not stored on carrier thermo, but returned as tmp<...>
-            const volScalarField Cp_;
+        //- Local copy of carrier specific heat field
+        //  Cp not stored on carrier thermo, but returned as tmp<...>
+        const volScalarField Cp_;
 
-            //- Local copy of carrier thermal conductivity field
-            //  kappa not stored on carrier thermo, but returned as tmp<...>
-            const volScalarField kappa_;
-
-
-            // Interpolators for continuous phase fields
-
-                //- Interpolator for continuous phase pressure field
-                autoPtr<interpolation<scalar>> pInterp_;
-
-                //- Temperature field interpolator
-                autoPtr<interpolation<scalar>> TInterp_;
-
-                //- Specific heat capacity field interpolator
-                autoPtr<interpolation<scalar>> CpInterp_;
-
-                //- Thermal conductivity field interpolator
-                autoPtr<interpolation<scalar>> kappaInterp_;
-
-                //- Radiation field interpolator
-                autoPtr<interpolation<scalar>> GInterp_;
+        //- Local copy of carrier thermal conductivity field
+        //  kappa not stored on carrier thermo, but returned as tmp<...>
+        const volScalarField kappa_;
 
 
-            // Cached continuous phase properties
+        // Interpolators for continuous phase fields
 
-                //- Pressure [Pa]
-                scalar pc_;
+        //- Interpolator for continuous phase pressure field
+        autoPtr<interpolation<scalar>> pInterp_;
 
-                //- Temperature [K]
-                scalar Tc_;
+        //- Temperature field interpolator
+        autoPtr<interpolation<scalar>> TInterp_;
 
-                //- Specific heat capacity [J/kg/K]
-                scalar Cpc_;
+        //- Specific heat capacity field interpolator
+        autoPtr<interpolation<scalar>> CpInterp_;
+
+        //- Thermal conductivity field interpolator
+        autoPtr<interpolation<scalar>> kappaInterp_;
+
+        //- Radiation field interpolator
+        autoPtr<interpolation<scalar>> GInterp_;
+
+
+        // Cached continuous phase properties
+
+        //- Pressure [Pa]
+        scalar pc_;
+
+        //- Temperature [K]
+        scalar Tc_;
+
+        //- Specific heat capacity [J/kg/K]
+        scalar Cpc_;
 
 
     public:
-
         // Constructors
 
-            //- Construct from components
-            template <class TrackCloudType>
-            inline trackingData(const TrackCloudType& cloud);
+        //- Construct from components
+        template<class TrackCloudType>
+        inline trackingData(const TrackCloudType& cloud);
 
 
         // Member Functions
 
-            //- Return access to the locally stored carrier Cp field
-            inline const volScalarField& Cp() const;
+        //- Return access to the locally stored carrier Cp field
+        inline const volScalarField& Cp() const;
 
-            //- Return access to the locally stored carrier kappa field
-            inline const volScalarField& kappa() const;
+        //- Return access to the locally stored carrier kappa field
+        inline const volScalarField& kappa() const;
 
-            //- Return const access to the interpolator for continuous phase
-            //  pressure field
-            inline const interpolation<scalar>& pInterp() const;
+        //- Return const access to the interpolator for continuous phase
+        //  pressure field
+        inline const interpolation<scalar>& pInterp() const;
 
-            //- Return const access to the interpolator for continuous
-            //  phase temperature field
-            inline const interpolation<scalar>& TInterp() const;
+        //- Return const access to the interpolator for continuous
+        //  phase temperature field
+        inline const interpolation<scalar>& TInterp() const;
 
-            //- Return const access to the interpolator for continuous
-            //  phase specific heat capacity field
-            inline const interpolation<scalar>& CpInterp() const;
+        //- Return const access to the interpolator for continuous
+        //  phase specific heat capacity field
+        inline const interpolation<scalar>& CpInterp() const;
 
-            //- Return const access to the interpolator for continuous
-            //  phase thermal conductivity field
-            inline const interpolation<scalar>& kappaInterp() const;
+        //- Return const access to the interpolator for continuous
+        //  phase thermal conductivity field
+        inline const interpolation<scalar>& kappaInterp() const;
 
-            //- Return const access to the interpolator for continuous
-            //  radiation field
-            inline const interpolation<scalar>& GInterp() const;
+        //- Return const access to the interpolator for continuous
+        //  radiation field
+        inline const interpolation<scalar>& GInterp() const;
 
-            //- Return the continuous phase pressure
-            inline scalar pc() const;
+        //- Return the continuous phase pressure
+        inline scalar pc() const;
 
-            //- Access the continuous phase pressure
-            inline scalar& pc();
+        //- Access the continuous phase pressure
+        inline scalar& pc();
 
-            //- Return the continuous phase temperature
-            inline scalar Tc() const;
+        //- Return the continuous phase temperature
+        inline scalar Tc() const;
 
-            //- Access the continuous phase temperature
-            inline scalar& Tc();
+        //- Access the continuous phase temperature
+        inline scalar& Tc();
 
-            //- Return the continuous phase specific heat capacity
-            inline scalar Cpc() const;
+        //- Return the continuous phase specific heat capacity
+        inline scalar Cpc() const;
 
-            //- Access the continuous phase specific heat capacity
-            inline scalar& Cpc();
+        //- Access the continuous phase specific heat capacity
+        inline scalar& Cpc();
     };
 
 
 protected:
-
     // Protected data
 
-        // Parcel properties
+    // Parcel properties
 
-            //- Temperature [K]
-            scalar T_;
+    //- Temperature [K]
+    scalar T_;
 
-            //- Specific heat capacity [J/kg/K]
-            scalar Cp_;
+    //- Specific heat capacity [J/kg/K]
+    scalar Cp_;
 
 
     // Protected Member Functions
 
-        //- Calculate new particle temperature
-        template<class TrackCloudType>
-        scalar calcHeatTransfer
-        (
-            TrackCloudType& cloud,
-            trackingData& td,
-            const scalar dt,           // timestep
-            const scalar Re,           // Reynolds number
-            const scalar Pr,           // Prandtl number - surface
-            const scalar kappa,        // Thermal conductivity - surface
-            const scalar NCpW,         // Sum of N*Cp*W of emission species
-            const scalar Sh,           // explicit particle enthalpy source
-            scalar& dhsTrans,          // sensible enthalpy transfer to carrier
-            scalar& Sph                // linearised heat transfer coefficient
-        );
+    //- Calculate new particle temperature
+    template<class TrackCloudType>
+    scalar
+    calcHeatTransfer(TrackCloudType& cloud,
+                     trackingData& td,
+                     const scalar dt,    // timestep
+                     const scalar Re,    // Reynolds number
+                     const scalar Pr,    // Prandtl number - surface
+                     const scalar kappa, // Thermal conductivity - surface
+                     const scalar NCpW,  // Sum of N*Cp*W of emission species
+                     const scalar Sh,    // explicit particle enthalpy source
+                     scalar& dhsTrans, // sensible enthalpy transfer to carrier
+                     scalar& Sph       // linearised heat transfer coefficient
+    );
 
 
 public:
-
     // Static Data Members
 
-        //- String representation of properties
-        AddToPropertyList
-        (
-            ParcelType,
-            " T"
-          + " Cp"
-        );
+    //- String representation of properties
+    AddToPropertyList(ParcelType, " T" + " Cp");
 
 
     // Constructors
 
-        //- Construct from mesh, coordinates and topology
-        //  Other properties initialised as null
-        inline ThermoParcel
-        (
-            const polyMesh& mesh,
-            const barycentric& coordinates,
-            const label celli,
-            const label tetFacei,
-            const label tetPti,
-            const label facei
-        );
+    //- Construct from mesh, coordinates and topology
+    //  Other properties initialised as null
+    inline ThermoParcel(const polyMesh& mesh,
+                        const barycentric& coordinates,
+                        const label celli,
+                        const label tetFacei,
+                        const label tetPti,
+                        const label facei);
 
-        //- Construct from a position and a cell, searching for the rest of the
-        //  required topology. Other properties are initialised as null.
-        inline ThermoParcel
-        (
-            const meshSearch& searchEngine,
-            const vector& position,
-            const label celli,
-            label& nLocateBoundaryHits
-        );
+    //- Construct from a position and a cell, searching for the rest of the
+    //  required topology. Other properties are initialised as null.
+    inline ThermoParcel(const meshSearch& searchEngine,
+                        const vector& position,
+                        const label celli,
+                        label& nLocateBoundaryHits);
 
-        //- Construct from Istream
-        ThermoParcel(Istream& is, bool readFields = true);
+    //- Construct from Istream
+    ThermoParcel(Istream& is, bool readFields = true);
 
-        //- Construct as a copy
-        ThermoParcel(const ThermoParcel& p);
+    //- Construct as a copy
+    ThermoParcel(const ThermoParcel& p);
 
-        //- Construct and return a clone
-        virtual autoPtr<particle> clone() const
-        {
-            return autoPtr<particle>(new ThermoParcel(*this));
-        }
+    //- Construct and return a clone
+    virtual autoPtr<particle> clone() const
+    {
+        return autoPtr<particle>(new ThermoParcel(*this));
+    }
 
-        //- Construct from Istream and return
-        static autoPtr<ThermoParcel> New(Istream& is)
-        {
-            return autoPtr<ThermoParcel>(new ThermoParcel(is));
-        }
+    //- Construct from Istream and return
+    static autoPtr<ThermoParcel> New(Istream& is)
+    {
+        return autoPtr<ThermoParcel>(new ThermoParcel(is));
+    }
 
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return const access to temperature
-            inline scalar T() const;
+    //- Return const access to temperature
+    inline scalar T() const;
 
-            //- Return const access to specific heat capacity
-            inline scalar Cp() const;
-
-
-        // Edit
-
-            //- Return access to temperature
-            inline scalar& T();
-
-            //- Return access to specific heat capacity
-            inline scalar& Cp();
+    //- Return const access to specific heat capacity
+    inline scalar Cp() const;
 
 
-        // Main calculation loop
+    // Edit
 
-            //- Set cell values
-            template<class TrackCloudType>
-            void setCellValues(TrackCloudType& cloud, trackingData& td);
+    //- Return access to temperature
+    inline scalar& T();
 
-            //- Correct cell values using latest transfer information
-            template<class TrackCloudType>
-            void cellValueSourceCorrection
-            (
-                TrackCloudType& cloud,
-                trackingData& td,
-                const scalar dt
-            );
-
-            //- Calculate surface thermo properties
-            template<class TrackCloudType>
-            void calcSurfaceValues
-            (
-                const TrackCloudType& cloud,
-                const trackingData& td,
-                const scalar T,
-                scalar& Ts,
-                scalar& rhos,
-                scalar& mus,
-                scalar& Pr,
-                scalar& kappas
-            ) const;
-
-            //- Update parcel properties over the time interval
-            template<class TrackCloudType>
-            void calc
-            (
-                TrackCloudType& cloud,
-                trackingData& td,
-                const scalar dt
-            );
+    //- Return access to specific heat capacity
+    inline scalar& Cp();
 
 
-        // I-O
+    // Main calculation loop
 
-            //- Read
-            template<class CloudType>
-            static void readFields(CloudType& c);
+    //- Set cell values
+    template<class TrackCloudType>
+    void setCellValues(TrackCloudType& cloud, trackingData& td);
 
-            //- Write
-            template<class CloudType>
-            static void writeFields(const CloudType& c);
+    //- Correct cell values using latest transfer information
+    template<class TrackCloudType>
+    void cellValueSourceCorrection(TrackCloudType& cloud,
+                                   trackingData& td,
+                                   const scalar dt);
 
-            //- Write
-            template<class CloudType, class CompositionType>
-            static void writeFields
-            (
-                const CloudType& c,
-                const CompositionType& compModel
-            );
+    //- Calculate surface thermo properties
+    template<class TrackCloudType>
+    void calcSurfaceValues(const TrackCloudType& cloud,
+                           const trackingData& td,
+                           const scalar T,
+                           scalar& Ts,
+                           scalar& rhos,
+                           scalar& mus,
+                           scalar& Pr,
+                           scalar& kappas) const;
+
+    //- Update parcel properties over the time interval
+    template<class TrackCloudType>
+    void calc(TrackCloudType& cloud, trackingData& td, const scalar dt);
+
+
+    // I-O
+
+    //- Read
+    template<class CloudType>
+    static void readFields(CloudType& c);
+
+    //- Write
+    template<class CloudType>
+    static void writeFields(const CloudType& c);
+
+    //- Write
+    template<class CloudType, class CompositionType>
+    static void writeFields(const CloudType& c,
+                            const CompositionType& compModel);
 
 
     // Ostream Operator
 
-        friend Ostream& operator<< <ParcelType>
-        (
-            Ostream&,
-            const ThermoParcel<ParcelType>&
-        );
+    friend Ostream& operator<< <ParcelType>(Ostream&,
+                                            const ThermoParcel<ParcelType>&);
 };
 
 
@@ -447,7 +401,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ThermoParcel.C"
+#include "ThermoParcel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

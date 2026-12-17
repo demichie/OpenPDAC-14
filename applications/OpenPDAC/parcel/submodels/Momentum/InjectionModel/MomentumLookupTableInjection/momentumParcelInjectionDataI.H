@@ -39,10 +39,7 @@ inline const Foam::vector& Foam::momentumParcelInjectionData::U() const
 }
 
 
-inline Foam::scalar Foam::momentumParcelInjectionData::d() const
-{
-    return d_;
-}
+inline Foam::scalar Foam::momentumParcelInjectionData::d() const { return d_; }
 
 
 inline Foam::scalar Foam::momentumParcelInjectionData::rho() const
@@ -57,34 +54,19 @@ inline Foam::scalar Foam::momentumParcelInjectionData::mDot() const
 }
 
 
-inline Foam::point& Foam::momentumParcelInjectionData::x()
-{
-    return x_;
-}
+inline Foam::point& Foam::momentumParcelInjectionData::x() { return x_; }
 
 
-inline Foam::vector& Foam::momentumParcelInjectionData::U()
-{
-    return U_;
-}
+inline Foam::vector& Foam::momentumParcelInjectionData::U() { return U_; }
 
 
-inline Foam::scalar& Foam::momentumParcelInjectionData::d()
-{
-    return d_;
-}
+inline Foam::scalar& Foam::momentumParcelInjectionData::d() { return d_; }
 
 
-inline Foam::scalar& Foam::momentumParcelInjectionData::rho()
-{
-    return rho_;
-}
+inline Foam::scalar& Foam::momentumParcelInjectionData::rho() { return rho_; }
 
 
-inline Foam::scalar& Foam::momentumParcelInjectionData::mDot()
-{
-    return mDot_;
-}
+inline Foam::scalar& Foam::momentumParcelInjectionData::mDot() { return mDot_; }
 
 
 // ************************************************************************* //

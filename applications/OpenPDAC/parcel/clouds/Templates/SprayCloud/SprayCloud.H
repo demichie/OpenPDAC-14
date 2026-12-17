@@ -69,110 +69,90 @@ TemplateName(SprayCloud);
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class SprayCloud
-:
-    public CloudType,
-    public SprayCloudName
+class SprayCloud : public CloudType, public SprayCloudName
 {
 public:
-
     // Public Typedefs
 
-        //- Type of cloud this cloud was instantiated for
-        typedef CloudType cloudType;
+    //- Type of cloud this cloud was instantiated for
+    typedef CloudType cloudType;
 
-        //- Type of parcel the cloud was instantiated for
-        typedef typename CloudType::particleType parcelType;
+    //- Type of parcel the cloud was instantiated for
+    typedef typename CloudType::particleType parcelType;
 
-        //- Convenience typedef for this cloud type
-        typedef SprayCloud<CloudType> sprayCloudType;
+    //- Convenience typedef for this cloud type
+    typedef SprayCloud<CloudType> sprayCloudType;
 
 
 private:
-
     // Private Data
 
-        //- Cloud copy pointer
-        autoPtr<SprayCloud<CloudType>> cloudCopyPtr_;
+    //- Cloud copy pointer
+    autoPtr<SprayCloud<CloudType>> cloudCopyPtr_;
 
 
 protected:
-
     // Protected data
 
-        // References to the cloud sub-models
+    // References to the cloud sub-models
 
-            //- Atomisation model
-            autoPtr<AtomisationModel<SprayCloud<CloudType>>>
-                atomisationModel_;
+    //- Atomisation model
+    autoPtr<AtomisationModel<SprayCloud<CloudType>>> atomisationModel_;
 
-            //- Break-up model
-            autoPtr<BreakupModel<SprayCloud<CloudType>>> breakupModel_;
+    //- Break-up model
+    autoPtr<BreakupModel<SprayCloud<CloudType>>> breakupModel_;
 
 
     // Protected Member Functions
 
-        // Initialisation
+    // Initialisation
 
-            //- Set cloud sub-models
-            void setModels();
+    //- Set cloud sub-models
+    void setModels();
 
 
-        // Cloud evolution functions
+    // Cloud evolution functions
 
-            //- Reset state of cloud
-            void cloudReset(SprayCloud<CloudType>& c);
+    //- Reset state of cloud
+    void cloudReset(SprayCloud<CloudType>& c);
 
 
 public:
-
     // Constructors
 
-        //- Construct given carrier gas fields
-        SprayCloud
-        (
-            const word& cloudName,
-            const volScalarField& rho,
-            const volVectorField& U,
-            const dimensionedVector& g,
-            const fluidThermo& carrierThermo,
-            bool readFields = true
-        );
+    //- Construct given carrier gas fields
+    SprayCloud(const word& cloudName,
+               const volScalarField& rho,
+               const volVectorField& U,
+               const dimensionedVector& g,
+               const fluidThermo& carrierThermo,
+               bool readFields = true);
 
-        //- Copy constructor with new name
-        SprayCloud(SprayCloud<CloudType>& c, const word& name);
+    //- Copy constructor with new name
+    SprayCloud(SprayCloud<CloudType>& c, const word& name);
 
-        //- Copy constructor with new name - creates bare cloud
-        SprayCloud
-        (
-            const fvMesh& mesh,
-            const word& name,
-            const SprayCloud<CloudType>& c
-        );
+    //- Copy constructor with new name - creates bare cloud
+    SprayCloud(const fvMesh& mesh,
+               const word& name,
+               const SprayCloud<CloudType>& c);
 
-        //- Disallow default bitwise copy construction
-        SprayCloud(const SprayCloud&) = delete;
+    //- Disallow default bitwise copy construction
+    SprayCloud(const SprayCloud&) = delete;
 
-        //- Construct and return clone based on (this) with new name
-        virtual autoPtr<lagrangian::Cloud<parcelType>> clone(const word& name)
-        {
-            return autoPtr<lagrangian::Cloud<parcelType>>
-            (
-                new SprayCloud(*this, name)
-            );
-        }
+    //- Construct and return clone based on (this) with new name
+    virtual autoPtr<lagrangian::Cloud<parcelType>> clone(const word& name)
+    {
+        return autoPtr<lagrangian::Cloud<parcelType>>(
+            new SprayCloud(*this, name));
+    }
 
-        //- Construct and return bare clone based on (this) with new name
-        virtual autoPtr<lagrangian::Cloud<parcelType>> cloneBare
-        (
-            const word& name
-        ) const
-        {
-            return autoPtr<lagrangian::Cloud<parcelType>>
-            (
-                new SprayCloud(this->mesh(), name, *this)
-            );
-        }
+    //- Construct and return bare clone based on (this) with new name
+    virtual autoPtr<lagrangian::Cloud<parcelType>>
+    cloneBare(const word& name) const
+    {
+        return autoPtr<lagrangian::Cloud<parcelType>>(
+            new SprayCloud(this->mesh(), name, *this));
+    }
 
 
     //- Destructor
@@ -181,67 +161,61 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return a reference to the cloud copy
-            inline const SprayCloud& cloudCopy() const;
-
-
-        // Check
-
-            //- Penetration for fraction [0-1] of the current total mass
-            inline scalar penetration(const scalar fraction) const;
+    //- Return a reference to the cloud copy
+    inline const SprayCloud& cloudCopy() const;
 
 
-            // Sub-models
+    // Check
 
-                //- Return const-access to the atomisation model
-                inline const AtomisationModel<SprayCloud<CloudType>>&
-                    atomisation() const;
-
-                //- Return reference to the atomisation model
-                inline AtomisationModel<SprayCloud<CloudType>>& atomisation();
-
-                //- Return const-access to the breakup model
-                inline const BreakupModel<SprayCloud<CloudType>>&
-                    breakup() const;
-
-                //- Return reference to the breakup model
-                inline BreakupModel<SprayCloud<CloudType>>& breakup();
+    //- Penetration for fraction [0-1] of the current total mass
+    inline scalar penetration(const scalar fraction) const;
 
 
-        // Cloud evolution functions
+    // Sub-models
 
-            //- Set parcel thermo properties
-            void setParcelThermoProperties(parcelType& parcel);
+    //- Return const-access to the atomisation model
+    inline const AtomisationModel<SprayCloud<CloudType>>& atomisation() const;
 
-            //- Check parcel properties
-            void checkParcelProperties
-            (
-                parcelType& parcel,
-                const label injectori
-            );
+    //- Return reference to the atomisation model
+    inline AtomisationModel<SprayCloud<CloudType>>& atomisation();
 
-            //- Store the current cloud state
-            void storeState();
+    //- Return const-access to the breakup model
+    inline const BreakupModel<SprayCloud<CloudType>>& breakup() const;
 
-            //- Reset the current cloud to the previously stored state
-            void restoreState();
-
-            //- Evolve the spray (inject, move)
-            void evolve();
+    //- Return reference to the breakup model
+    inline BreakupModel<SprayCloud<CloudType>>& breakup();
 
 
-        // I-O
+    // Cloud evolution functions
 
-            //- Print cloud information
-            void info();
+    //- Set parcel thermo properties
+    void setParcelThermoProperties(parcelType& parcel);
+
+    //- Check parcel properties
+    void checkParcelProperties(parcelType& parcel, const label injectori);
+
+    //- Store the current cloud state
+    void storeState();
+
+    //- Reset the current cloud to the previously stored state
+    void restoreState();
+
+    //- Evolve the spray (inject, move)
+    void evolve();
+
+
+    // I-O
+
+    //- Print cloud information
+    void info();
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const SprayCloud&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const SprayCloud&) = delete;
 };
 
 
@@ -256,7 +230,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "SprayCloud.C"
+#include "SprayCloud.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

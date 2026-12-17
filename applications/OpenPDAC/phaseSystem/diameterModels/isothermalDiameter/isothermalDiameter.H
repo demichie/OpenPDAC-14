@@ -48,36 +48,29 @@ namespace diameterModels
                          Class isothermal Declaration
 \*---------------------------------------------------------------------------*/
 
-class isothermal
-:
-    public spherical
+class isothermal : public spherical
 {
     // Private Data
 
-        //- Reference diameter for the isothermal expansion
-        dimensionedScalar d0_;
+    //- Reference diameter for the isothermal expansion
+    dimensionedScalar d0_;
 
-        //- Reference pressure for the isothermal expansion
-        dimensionedScalar p0_;
+    //- Reference pressure for the isothermal expansion
+    dimensionedScalar p0_;
 
-        //- Diameter field
-        volScalarField d_;
+    //- Diameter field
+    volScalarField d_;
 
 
 public:
-
     //- Runtime type information
     TypeName("isothermal");
 
 
     // Constructors
 
-        //- Construct from dictionary and phase
-        isothermal
-        (
-            const dictionary& diameterProperties,
-            const phaseModel& phase
-        );
+    //- Construct from dictionary and phase
+    isothermal(const dictionary& diameterProperties, const phaseModel& phase);
 
 
     //- Destructor
@@ -86,14 +79,14 @@ public:
 
     // Member Functions
 
-        //- Get the diameter field
-        virtual tmp<volScalarField> d() const;
+    //- Get the diameter field
+    virtual tmp<volScalarField> d() const;
 
-        //- Correct the model
-        virtual void correct();
+    //- Correct the model
+    virtual void correct();
 
-        //- Read diameter properties dictionary
-        virtual bool read(const dictionary& diameterProperties);
+    //- Read diameter properties dictionary
+    virtual bool read(const dictionary& diameterProperties);
 };
 
 

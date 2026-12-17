@@ -33,14 +33,13 @@ using namespace Foam::constant::mathematical;
 // * * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::ORourkeCollision<CloudType>::collide
-(
-    typename CloudType::parcelType::trackingData& td
-)
+void Foam::ORourkeCollision<CloudType>::collide(
+    typename CloudType::parcelType::trackingData& td)
 {
     const liquidMixtureProperties& liquids =
-        static_cast<const ThermoCloud<CloudType>&>(this->owner()).thermo()
-       .liquids();
+        static_cast<const ThermoCloud<CloudType>&>(this->owner())
+            .thermo()
+            .liquids();
 
     // Create the occupancy list for the cells
     labelList occupancy(this->owner().mesh().nCells(), 0);
@@ -61,7 +60,7 @@ void Foam::ORourkeCollision<CloudType>::collide
         pInCell(iter().cell(), occupancy[iter().cell()]++) = &iter();
     }
 
-    for (label celli=0; celli<this->owner().mesh().nCells(); celli++)
+    for (label celli = 0; celli < this->owner().mesh().nCells(); celli++)
     {
         UList<parcelType*> pInCelli(pInCell[celli]);
 
@@ -69,13 +68,13 @@ void Foam::ORourkeCollision<CloudType>::collide
         {
             forAll(pInCelli, i)
             {
-                for (label j=i+1; j<pInCelli.size(); j++)
+                for (label j = i + 1; j < pInCelli.size(); j++)
                 {
                     parcelType& p1 = *pInCelli[i];
                     parcelType& p2 = *pInCelli[j];
 
-                    scalar m1 = p1.nParticle()*p1.mass();
-                    scalar m2 = p2.nParticle()*p2.mass();
+                    scalar m1 = p1.nParticle() * p1.mass();
+                    scalar m2 = p2.nParticle() * p2.mass();
 
                     bool massChanged =
                         collideParcels(td.trackTime(), p1, p2, m1, m2);
@@ -90,7 +89,8 @@ void Foam::ORourkeCollision<CloudType>::collide
                             p1.Cp() = liquids.Cp(td.pc(), p1.T(), X);
                             p1.sigma() = liquids.sigma(td.pc(), p1.T(), X);
                             p1.mu() = liquids.mu(td.pc(), p1.T(), X);
-                            p1.d() = cbrt(6.0*m1/(p1.nParticle()*p1.rho()*pi));
+                            p1.d() = cbrt(6.0 * m1
+                                          / (p1.nParticle() * p1.rho() * pi));
                         }
 
                         if (m2 > rootVSmall)
@@ -101,7 +101,8 @@ void Foam::ORourkeCollision<CloudType>::collide
                             p2.Cp() = liquids.Cp(td.pc(), p2.T(), X);
                             p2.sigma() = liquids.sigma(td.pc(), p2.T(), X);
                             p2.mu() = liquids.mu(td.pc(), p2.T(), X);
-                            p2.d() = cbrt(6.0*m2/(p2.nParticle()*p2.rho()*pi));
+                            p2.d() = cbrt(6.0 * m2
+                                          / (p2.nParticle() * p2.rho() * pi));
                         }
                     }
                 }
@@ -113,7 +114,7 @@ void Foam::ORourkeCollision<CloudType>::collide
     forAllIter(typename CloudType, this->owner(), iter)
     {
         parcelType& p = iter();
-        scalar mass = p.nParticle()*p.mass();
+        scalar mass = p.nParticle() * p.mass();
 
         if (mass < this->owner().constProps().minParcelMass())
         {
@@ -124,14 +125,8 @@ void Foam::ORourkeCollision<CloudType>::collide
 
 
 template<class CloudType>
-bool Foam::ORourkeCollision<CloudType>::collideParcels
-(
-    const scalar dt,
-    parcelType& p1,
-    parcelType& p2,
-    scalar& m1,
-    scalar& m2
-)
+bool Foam::ORourkeCollision<CloudType>::collideParcels(
+    const scalar dt, parcelType& p1, parcelType& p2, scalar& m1, scalar& m2)
 {
     // Return if parcel masses are ~0
     if ((m1 < rootVSmall) || (m2 < rootVSmall))
@@ -145,9 +140,10 @@ bool Foam::ORourkeCollision<CloudType>::collideParcels
 
     scalar magUrel = mag(p1.U() - p2.U());
     scalar sumD = d1 + d2;
-    scalar nu0 = 0.25*constant::mathematical::pi*sqr(sumD)*magUrel*dt/Vc;
+    scalar nu0 =
+        0.25 * constant::mathematical::pi * sqr(sumD) * magUrel * dt / Vc;
     scalar nMin = min(p1.nParticle(), p2.nParticle());
-    scalar nu = nMin*nu0;
+    scalar nu = nMin * nu0;
     scalar collProb = exp(-nu);
     scalar xx = this->owner().rndGen().template sample01<scalar>();
 
@@ -171,14 +167,8 @@ bool Foam::ORourkeCollision<CloudType>::collideParcels
 
 
 template<class CloudType>
-bool Foam::ORourkeCollision<CloudType>::collideSorted
-(
-    const scalar dt,
-    parcelType& p1,
-    parcelType& p2,
-    scalar& m1,
-    scalar& m2
-)
+bool Foam::ORourkeCollision<CloudType>::collideSorted(
+    const scalar dt, parcelType& p1, parcelType& p2, scalar& m1, scalar& m2)
 {
     const scalar nP1 = p1.nParticle();
     const scalar nP2 = p2.nParticle();
@@ -204,26 +194,27 @@ bool Foam::ORourkeCollision<CloudType>::collideSorted
 
     scalar mTot = m1 + m2;
 
-    scalar gamma = d1/max(rootVSmall, d2);
-    scalar f = pow3(gamma) + 2.7*gamma - 2.4*sqr(gamma);
+    scalar gamma = d1 / max(rootVSmall, d2);
+    scalar f = pow3(gamma) + 2.7 * gamma - 2.4 * sqr(gamma);
 
     // Mass-averaged temperature
-    scalar Tave = (T1*m1 + T2*m2)/mTot;
+    scalar Tave = (T1 * m1 + T2 * m2) / mTot;
 
     // Interpolate to find average surface tension
     scalar sigmaAve = sigma1;
     if (mag(T2 - T1) > small)
     {
-        sigmaAve += (sigma2 - sigma1)*(Tave - T1)/(T2 - T1);
+        sigmaAve += (sigma2 - sigma1) * (Tave - T1) / (T2 - T1);
     }
 
-    scalar Vtot = m1/rho1 + m2/rho2;
-    scalar rhoAve = mTot/Vtot;
+    scalar Vtot = m1 / rho1 + m2 / rho2;
+    scalar rhoAve = mTot / Vtot;
 
-    scalar dAve = sqrt(d1*d2);
-    scalar WeColl = 0.5*rhoAve*sqr(magURel)*dAve/max(rootVSmall, sigmaAve);
+    scalar dAve = sqrt(d1 * d2);
+    scalar WeColl =
+        0.5 * rhoAve * sqr(magURel) * dAve / max(rootVSmall, sigmaAve);
 
-    scalar coalesceProb = min(1.0, 2.4*f/max(rootVSmall, WeColl));
+    scalar coalesceProb = min(1.0, 2.4 * f / max(rootVSmall, WeColl));
 
     scalar prob = this->owner().rndGen().template sample01<scalar>();
 
@@ -231,24 +222,24 @@ bool Foam::ORourkeCollision<CloudType>::collideSorted
     if (coalescence_ && prob < coalesceProb)
     {
         // Number of the droplets that coalesce
-        scalar nProb = prob*nP2/nP1;
+        scalar nProb = prob * nP2 / nP1;
 
         // Conservation of mass, momentum and energy
         scalar m1Org = m1;
         scalar m2Org = m2;
 
-        scalar dm = nP1*nProb*m2/scalar(nP2);
+        scalar dm = nP1 * nProb * m2 / scalar(nP2);
 
         m1 += dm;
         m2 -= dm;
 
-        p1.T() = (Tave*mTot - m2*T2)/m1;
+        p1.T() = (Tave * mTot - m2 * T2) / m1;
 
-        p1.U() = (m1*U1 + (1.0 - m2/m2Org)*m2*U2)/m1;
+        p1.U() = (m1 * U1 + (1.0 - m2 / m2Org) * m2 * U2) / m1;
 
-        p1.Y() = (m1Org*p1.Y() + dm*p2.Y())/m1;
+        p1.Y() = (m1Org * p1.Y() + dm * p2.Y()) / m1;
 
-        p2.nParticle() = m2/(rho2*p2.volume());
+        p2.nParticle() = m2 / (rho2 * p2.volume());
 
         return true;
     }
@@ -270,18 +261,18 @@ bool Foam::ORourkeCollision<CloudType>::collideSorted
         // gf -> 1 => v1p -> U1 ...
         // gf -> 0 => v1p -> momentum/mTot
 
-        vector mr = m1*U1 + m2*U2;
-        vector v1p = (mr + m2*gf*URel)/mTot;
-        vector v2p = (mr - m1*gf*URel)/mTot;
+        vector mr = m1 * U1 + m2 * U2;
+        vector v1p = (mr + m2 * gf * URel) / mTot;
+        vector v2p = (mr - m1 * gf * URel) / mTot;
 
         if (nP1 < nP2)
         {
             p1.U() = v1p;
-            p2.U() = (nP1*v2p + (nP2 - nP1)*U2)/nP2;
+            p2.U() = (nP1 * v2p + (nP2 - nP1) * U2) / nP2;
         }
         else
         {
-            p1.U() = (nP2*v1p + (nP1 - nP2)*U1)/nP1;
+            p1.U() = (nP2 * v1p + (nP1 - nP2) * U1) / nP1;
             p2.U() = v2p;
         }
 
@@ -293,34 +284,29 @@ bool Foam::ORourkeCollision<CloudType>::collideSorted
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ORourkeCollision<CloudType>::ORourkeCollision
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    StochasticCollisionModel<CloudType>(dict, owner, modelName),
-    coalescence_(this->typeDict().lookup("coalescence"))
-{}
+Foam::ORourkeCollision<CloudType>::ORourkeCollision(const dictionary& dict,
+                                                    CloudType& owner,
+                                                    const word& modelName)
+: StochasticCollisionModel<CloudType>(dict, owner, modelName),
+  coalescence_(this->typeDict().lookup("coalescence"))
+{
+}
 
 
 template<class CloudType>
-Foam::ORourkeCollision<CloudType>::ORourkeCollision
-(
-    const ORourkeCollision<CloudType>& cm
-)
-:
-    StochasticCollisionModel<CloudType>(cm),
-    coalescence_(cm.coalescence_)
-{}
+Foam::ORourkeCollision<CloudType>::ORourkeCollision(
+    const ORourkeCollision<CloudType>& cm)
+: StochasticCollisionModel<CloudType>(cm), coalescence_(cm.coalescence_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ORourkeCollision<CloudType>::~ORourkeCollision()
-{}
+{
+}
 
 
 // ************************************************************************* //

@@ -53,40 +53,33 @@ namespace CorrectionLimitingMethods
                           Class relative Declaration
 \*---------------------------------------------------------------------------*/
 
-class relative
-:
-    public CorrectionLimitingMethod
+class relative : public CorrectionLimitingMethod
 {
 protected:
-
     // Protected data
 
-        //- Coefficient of restitution
-        scalar e_;
+    //- Coefficient of restitution
+    scalar e_;
 
 
 public:
-
     //- Runtime type information
     TypeName("relative");
 
 
     // Constructors
 
-        //- Construct from components
-        relative(const dictionary& dict);
+    //- Construct from components
+    relative(const dictionary& dict);
 
-        //- Copy constructor
-        relative(const relative& cl);
+    //- Copy constructor
+    relative(const relative& cl);
 
-        //- Construct and return a clone
-        virtual autoPtr<CorrectionLimitingMethod> clone() const
-        {
-            return autoPtr<CorrectionLimitingMethod>
-            (
-                new relative(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<CorrectionLimitingMethod> clone() const
+    {
+        return autoPtr<CorrectionLimitingMethod>(new relative(*this));
+    }
 
 
     //- Destructor
@@ -95,13 +88,9 @@ public:
 
     // Member Functions
 
-        //- Return the limited velocity
-        virtual vector limitedVelocity
-        (
-            const vector uP,
-            const vector dU,
-            const vector uMean
-        ) const;
+    //- Return the limited velocity
+    virtual vector
+    limitedVelocity(const vector uP, const vector dU, const vector uMean) const;
 };
 
 

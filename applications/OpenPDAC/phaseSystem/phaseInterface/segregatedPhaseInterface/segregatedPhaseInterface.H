@@ -48,39 +48,28 @@ namespace Foam
                    Class segregatedPhaseInterface Declaration
 \*---------------------------------------------------------------------------*/
 
-class segregatedPhaseInterface
-:
-    virtual public phaseInterface
+class segregatedPhaseInterface : virtual public phaseInterface
 {
 protected:
-
     // Protected Member Functions
 
-        //- Return true if the phase interfaces are the same
-        virtual bool same(const phaseInterface& interface, bool strict) const;
+    //- Return true if the phase interfaces are the same
+    virtual bool same(const phaseInterface& interface, bool strict) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("segregatedPhaseInterface");
 
 
     // Constructors
 
-        //- Construct from phases
-        segregatedPhaseInterface
-        (
-            const phaseModel& phase1,
-            const phaseModel& phase2
-        );
+    //- Construct from phases
+    segregatedPhaseInterface(const phaseModel& phase1,
+                             const phaseModel& phase2);
 
-        //- Construct from fluid and name
-        segregatedPhaseInterface
-        (
-            const phaseSystem& fluid,
-            const word& name
-        );
+    //- Construct from fluid and name
+    segregatedPhaseInterface(const phaseSystem& fluid, const word& name);
 
 
     //- Destructor
@@ -89,17 +78,14 @@ public:
 
     // Static Member Functions
 
-        //- Return the separator that delimits this interface's name
-        static word separator()
-        {
-            return "segregatedWith";
-        }
+    //- Return the separator that delimits this interface's name
+    static word separator() { return "segregatedWith"; }
 
 
     // Member Functions
 
-        //- Name
-        virtual word name() const;
+    //- Name
+    virtual word name() const;
 };
 
 

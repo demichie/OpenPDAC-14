@@ -66,26 +66,21 @@ class WallSiteData
 {
     // Private Data
 
-        //- Index of originating patch
-        label patchi_;
+    //- Index of originating patch
+    label patchi_;
 
-        //- Wall data
-        Type wallData_;
+    //- Wall data
+    Type wallData_;
 
 
 public:
-
     // Constructors
 
-        //- Construct null
-        WallSiteData();
+    //- Construct null
+    WallSiteData();
 
-        //- Construct from components
-        WallSiteData
-        (
-            label patchi,
-            const Type& wallData
-        );
+    //- Construct from components
+    WallSiteData(label patchi, const Type& wallData);
 
 
     //- Destructor
@@ -94,32 +89,30 @@ public:
 
     // Member Functions
 
-            //- Return access to the patch index
-            inline label patchIndex() const;
+    //- Return access to the patch index
+    inline label patchIndex() const;
 
-            //- Return non-const access to the patch index
-            inline label& patchIndex();
+    //- Return non-const access to the patch index
+    inline label& patchIndex();
 
-            //- Return access to wall data
-            inline const Type& wallData() const;
+    //- Return access to wall data
+    inline const Type& wallData() const;
 
-            //- Return non-const access to wall data
-            inline Type& wallData();
+    //- Return non-const access to wall data
+    inline Type& wallData();
 
 
     // Member Operators
 
-        bool operator==(const WallSiteData<Type>&) const;
-        bool operator!=(const WallSiteData<Type>&) const;
+    bool operator==(const WallSiteData<Type>&) const;
+    bool operator!=(const WallSiteData<Type>&) const;
 
 
     // IOstream Operators
 
-        friend Istream& operator>> <Type>
-        (Istream&, WallSiteData<Type>&);
+    friend Istream& operator>> <Type>(Istream&, WallSiteData<Type>&);
 
-        friend Ostream& operator<< <Type>
-        (Ostream&, const WallSiteData<Type>&);
+    friend Ostream& operator<< <Type>(Ostream&, const WallSiteData<Type>&);
 };
 
 
@@ -134,7 +127,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "WallSiteData.C"
+#include "WallSiteData.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -62,24 +62,17 @@ namespace aspectRatioModels
                            Class Wellek Declaration
 \*---------------------------------------------------------------------------*/
 
-class Wellek
-:
-    public aspectRatioModel
+class Wellek : public aspectRatioModel
 {
 public:
-
     //- Runtime type information
     TypeName("Wellek");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        Wellek
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    Wellek(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -88,8 +81,8 @@ public:
 
     // Member Functions
 
-        //- Aspect ratio
-        virtual tmp<volScalarField> E() const;
+    //- Aspect ratio
+    virtual tmp<volScalarField> E() const;
 };
 
 

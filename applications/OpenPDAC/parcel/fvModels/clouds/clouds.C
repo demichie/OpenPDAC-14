@@ -32,125 +32,67 @@ License
 
 namespace Foam
 {
-    namespace fv
-    {
-        defineTypeNameAndDebug(clouds, 0);
+namespace fv
+{
+defineTypeNameAndDebug(clouds, 0);
 
-        addToRunTimeSelectionTable
-        (
-            fvModel,
-            clouds,
-            dictionary
-        );
-    }
+addToRunTimeSelectionTable(fvModel, clouds, dictionary);
+}
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::fv::clouds::clouds
-(
-    const word& sourceName,
-    const word& modelType,
-    const fvMesh& mesh,
-    const dictionary& dict
-)
-:
-    fvModel(sourceName, modelType, mesh, dict),
-    g_
-    (
-        IOobject
-        (
-            "g",
-            mesh.time().constant(),
-            mesh,
-            IOobject::READ_IF_PRESENT,
-            IOobject::NO_WRITE
-        ),
-        dimensionedVector(dimAcceleration, Zero)
-    ),
-    carrierHasThermo_
-    (
-        mesh.foundObject<fluidThermo>(physicalProperties::typeName)
-    ),
-    tCarrierThermo_
-    (
-        carrierHasThermo_
-      ? tmpNrc<fluidThermo>
-        (
-            mesh.lookupObject<fluidThermo>(physicalProperties::typeName)
-        )
-      : tmpNrc<fluidThermo>(nullptr)
-    ),
-    tCarrierViscosity_
-    (
-        carrierHasThermo_
-      ? tmpNrc<viscosityModel>(nullptr)
-      : tmpNrc<viscosityModel>
-        (
-            mesh.lookupObject<viscosityModel>(physicalProperties::typeName)
-        )
-    ),
-    tRho_
-    (
-        carrierHasThermo_
-      ? tmp<volScalarField>(nullptr)
-      : tmp<volScalarField>
-        (
-            new volScalarField
-            (
-                IOobject
-                (
-                    "rho",
-                    mesh.time().name(),
-                    mesh
-                ),
-                mesh,
-                dimensionedScalar("rho", dimDensity, tCarrierViscosity_())
-            )
-        )
-    ),
-    tMu_
-    (
-        carrierHasThermo_
-      ? tmp<volScalarField>(nullptr)
-      : tmp<volScalarField>
-        (
-            new volScalarField("mu", tRho_()*tCarrierViscosity_().nu())
-        )
-    ),
-    cloudNames_
-    (
-        dict.lookupOrDefault<wordList>
-        (
-            "clouds",
-            parcelCloudList::defaultCloudNames
-        )
-    ),
-    rhoName_(dict.lookupOrDefault<word>("rho", "rho")),
-    UName_(dict.lookupOrDefault<word>("U", "U")),
-    cloudsPtr_
-    (
-        carrierHasThermo_
-      ? new parcelCloudList
-        (
-            cloudNames_,
-            mesh.lookupObject<volScalarField>(rhoName_),
-            mesh.lookupObject<volVectorField>(UName_),
-            g_,
-            tCarrierThermo_()
-        )
-      : new parcelCloudList
-        (
-            cloudNames_,
-            tRho_(),
-            mesh.lookupObject<volVectorField>(UName_),
-            tMu_(),
-            g_
-        )
-    ),
-    curTimeIndex_(-1)
-{}
+Foam::fv::clouds::clouds(const word& sourceName,
+                         const word& modelType,
+                         const fvMesh& mesh,
+                         const dictionary& dict)
+: fvModel(sourceName, modelType, mesh, dict),
+  g_(IOobject("g",
+              mesh.time().constant(),
+              mesh,
+              IOobject::READ_IF_PRESENT,
+              IOobject::NO_WRITE),
+     dimensionedVector(dimAcceleration, Zero)),
+  carrierHasThermo_(
+      mesh.foundObject<fluidThermo>(physicalProperties::typeName)),
+  tCarrierThermo_(carrierHasThermo_
+                      ? tmpNrc<fluidThermo>(mesh.lookupObject<fluidThermo>(
+                            physicalProperties::typeName))
+                      : tmpNrc<fluidThermo>(nullptr)),
+  tCarrierViscosity_(
+      carrierHasThermo_
+          ? tmpNrc<viscosityModel>(nullptr)
+          : tmpNrc<viscosityModel>(mesh.lookupObject<viscosityModel>(
+                physicalProperties::typeName))),
+  tRho_(carrierHasThermo_
+            ? tmp<volScalarField>(nullptr)
+            : tmp<volScalarField>(new volScalarField(
+                  IOobject("rho", mesh.time().name(), mesh),
+                  mesh,
+                  dimensionedScalar("rho", dimDensity, tCarrierViscosity_())))),
+  tMu_(carrierHasThermo_ ? tmp<volScalarField>(nullptr)
+                         : tmp<volScalarField>(new volScalarField(
+                               "mu", tRho_() * tCarrierViscosity_().nu()))),
+  cloudNames_(dict.lookupOrDefault<wordList>(
+      "clouds", parcelCloudList::defaultCloudNames)),
+  rhoName_(dict.lookupOrDefault<word>("rho", "rho")),
+  UName_(dict.lookupOrDefault<word>("U", "U")),
+  cloudsPtr_(
+      carrierHasThermo_
+          ? new parcelCloudList(cloudNames_,
+                                mesh.lookupObject<volScalarField>(rhoName_),
+                                mesh.lookupObject<volVectorField>(UName_),
+                                g_,
+                                tCarrierThermo_())
+          : new parcelCloudList(cloudNames_,
+                                tRho_(),
+                                mesh.lookupObject<volVectorField>(UName_),
+                                tMu_(),
+                                g_)),
+  curTimeIndex_(-1)
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -200,7 +142,7 @@ void Foam::fv::clouds::correct()
 
     if (!carrierHasThermo_)
     {
-        tMu_.ref() = tRho_()*tCarrierViscosity_().nu();
+        tMu_.ref() = tRho_() * tCarrierViscosity_().nu();
     }
 
     cloudsPtr_().evolve();
@@ -209,23 +151,19 @@ void Foam::fv::clouds::correct()
 }
 
 
-void Foam::fv::clouds::addSup
-(
-    const volScalarField& rho,
-    fvMatrix<scalar>& eqn
-) const
+void Foam::fv::clouds::addSup(const volScalarField& rho,
+                              fvMatrix<scalar>& eqn) const
 {
     if (debug)
     {
-        Info<< type() << ": applying source to " << eqn.psi().name() << endl;
+        Info << type() << ": applying source to " << eqn.psi().name() << endl;
     }
 
     if (!carrierHasThermo_)
     {
         FatalErrorInFunction
             << "Applying source to compressible equation when carrier thermo "
-            << "is not available"
-            << exit(FatalError);
+            << "is not available" << exit(FatalError);
     }
 
     if (rho.name() == rhoName_)
@@ -234,31 +172,26 @@ void Foam::fv::clouds::addSup
     }
     else
     {
-        FatalErrorInFunction
-            << "Support for field " << rho.name() << " is not implemented"
-            << exit(FatalError);
+        FatalErrorInFunction << "Support for field " << rho.name()
+                             << " is not implemented" << exit(FatalError);
     }
 }
 
 
-void Foam::fv::clouds::addSup
-(
-    const volScalarField& rho,
-    const volScalarField& field,
-    fvMatrix<scalar>& eqn
-) const
+void Foam::fv::clouds::addSup(const volScalarField& rho,
+                              const volScalarField& field,
+                              fvMatrix<scalar>& eqn) const
 {
     if (debug)
     {
-        Info<< type() << ": applying source to " << eqn.psi().name() << endl;
+        Info << type() << ": applying source to " << eqn.psi().name() << endl;
     }
 
     if (!carrierHasThermo_)
     {
         FatalErrorInFunction
             << "Applying source to compressible equation when carrier thermo "
-            << "is not available"
-            << exit(FatalError);
+            << "is not available" << exit(FatalError);
     }
 
     const fluidThermo& carrierThermo = tCarrierThermo_();
@@ -276,74 +209,59 @@ void Foam::fv::clouds::addSup
 
         if (carrierMcThermo.containsSpecie(field.name()))
         {
-            eqn +=
-                cloudsPtr_().SYi
-                (
-                    carrierMcThermo.specieIndex(field),
-                    field
-                );
+            eqn += cloudsPtr_().SYi(carrierMcThermo.specieIndex(field), field);
             return;
         }
     }
 
     {
-        FatalErrorInFunction
-            << "Support for field " << field.name() << " is not implemented"
-            << exit(FatalError);
+        FatalErrorInFunction << "Support for field " << field.name()
+                             << " is not implemented" << exit(FatalError);
     }
 }
 
 
-void Foam::fv::clouds::addSup
-(
-    const volVectorField& U,
-    fvMatrix<vector>& eqn
-) const
+void Foam::fv::clouds::addSup(const volVectorField& U,
+                              fvMatrix<vector>& eqn) const
 {
     if (debug)
     {
-        Info<< type() << ": applying source to " << eqn.psi().name() << endl;
+        Info << type() << ": applying source to " << eqn.psi().name() << endl;
     }
 
     if (carrierHasThermo_)
     {
         FatalErrorInFunction
             << "Applying source to incompressible equation when carrier thermo "
-            << "is available"
-            << exit(FatalError);
+            << "is available" << exit(FatalError);
     }
 
     if (U.name() == UName_)
     {
-        eqn += cloudsPtr_().SU(eqn.psi())/tRho_();
+        eqn += cloudsPtr_().SU(eqn.psi()) / tRho_();
     }
     else
     {
-        FatalErrorInFunction
-            << "Support for field " << U.name() << " is not implemented"
-            << exit(FatalError);
+        FatalErrorInFunction << "Support for field " << U.name()
+                             << " is not implemented" << exit(FatalError);
     }
 }
 
 
-void Foam::fv::clouds::addSup
-(
-    const volScalarField& rho,
-    const volVectorField& U,
-    fvMatrix<vector>& eqn
-) const
+void Foam::fv::clouds::addSup(const volScalarField& rho,
+                              const volVectorField& U,
+                              fvMatrix<vector>& eqn) const
 {
     if (debug)
     {
-        Info<< type() << ": applying source to " << eqn.psi().name() << endl;
+        Info << type() << ": applying source to " << eqn.psi().name() << endl;
     }
 
     if (!carrierHasThermo_)
     {
         FatalErrorInFunction
             << "Applying source to compressible equation when carrier thermo "
-            << "is not available"
-            << exit(FatalError);
+            << "is not available" << exit(FatalError);
     }
 
     if (U.name() == UName_)
@@ -352,9 +270,8 @@ void Foam::fv::clouds::addSup
     }
     else
     {
-        FatalErrorInFunction
-            << "Support for field " << U.name() << " is not implemented"
-            << exit(FatalError);
+        FatalErrorInFunction << "Support for field " << U.name()
+                             << " is not implemented" << exit(FatalError);
     }
 }
 
@@ -384,10 +301,7 @@ void Foam::fv::clouds::distribute(const polyDistributionMap& map)
 }
 
 
-bool Foam::fv::clouds::movePoints()
-{
-    return true;
-}
+bool Foam::fv::clouds::movePoints() { return true; }
 
 
 // ************************************************************************* //

@@ -48,30 +48,23 @@ namespace diameterModels
                           Class constant Declaration
 \*---------------------------------------------------------------------------*/
 
-class constant
-:
-    public spherical
+class constant : public spherical
 {
     // Private Data
 
-        //- The constant diameter of the phase
-        dimensionedScalar d_;
+    //- The constant diameter of the phase
+    dimensionedScalar d_;
 
 
 public:
-
     //- Runtime type information
     TypeName("constant");
 
 
     // Constructors
 
-        //- Construct from dictionary and phase
-        constant
-        (
-            const dictionary& diameterProperties,
-            const phaseModel& phase
-        );
+    //- Construct from dictionary and phase
+    constant(const dictionary& diameterProperties, const phaseModel& phase);
 
 
     //- Destructor
@@ -80,11 +73,11 @@ public:
 
     // Member Functions
 
-        //- Get the diameter field
-        virtual tmp<volScalarField> d() const;
+    //- Get the diameter field
+    virtual tmp<volScalarField> d() const;
 
-        //- Read diameter properties dictionary
-        virtual bool read(const dictionary& diameterProperties);
+    //- Read diameter properties dictionary
+    virtual bool read(const dictionary& diameterProperties);
 };
 
 

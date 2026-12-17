@@ -55,25 +55,19 @@ namespace dragModels
                         Class SyamlalOBrien Declaration
 \*---------------------------------------------------------------------------*/
 
-class SyamlalOBrien
-:
-    public dispersedDragModel
+class SyamlalOBrien : public dispersedDragModel
 {
 public:
-
     //- Runtime type information
     TypeName("SyamlalOBrien");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        SyamlalOBrien
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    //- Construct from a dictionary and an interface
+    SyamlalOBrien(const dictionary& dict,
+                  const phaseInterface& interface,
+                  const bool registerObject);
 
 
     //- Destructor
@@ -82,8 +76,8 @@ public:
 
     // Member Functions
 
-        //- Drag coefficient
-        virtual tmp<volScalarField> CdRe() const;
+    //- Drag coefficient
+    virtual tmp<volScalarField> CdRe() const;
 };
 
 

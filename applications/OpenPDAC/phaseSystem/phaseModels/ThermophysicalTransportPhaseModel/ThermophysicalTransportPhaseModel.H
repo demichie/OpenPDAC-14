@@ -75,39 +75,28 @@ struct MovingPhaseModelTransportThermoModel<rhoFluidMulticomponentThermo>
 \*---------------------------------------------------------------------------*/
 
 template<class BasePhaseModel>
-class ThermophysicalTransportPhaseModel
-:
-    public BasePhaseModel
+class ThermophysicalTransportPhaseModel : public BasePhaseModel
 {
     // Private Data
 
-        //- Thermophysical transport model type
-        typedef
-            PhaseThermophysicalTransportModel
-            <
-                phaseCompressible::momentumTransportModel,
-                typename MovingPhaseModelTransportThermoModel
-                <
-                    typename BasePhaseModel::thermoModel
-                >::type
-            >
-            thermophysicalTransportModel;
+    //- Thermophysical transport model type
+    typedef PhaseThermophysicalTransportModel<
+        phaseCompressible::momentumTransportModel,
+        typename MovingPhaseModelTransportThermoModel<
+            typename BasePhaseModel::thermoModel>::type>
+        thermophysicalTransportModel;
 
-        //- Thermophysical transport model
-        autoPtr<thermophysicalTransportModel> thermophysicalTransport_;
+    //- Thermophysical transport model
+    autoPtr<thermophysicalTransportModel> thermophysicalTransport_;
 
 
 public:
-
     // Constructors
 
-        ThermophysicalTransportPhaseModel
-        (
-            const phaseSystem& fluid,
-            const word& phaseName,
-            const bool referencePhase,
-            const label index
-        );
+    ThermophysicalTransportPhaseModel(const phaseSystem& fluid,
+                                      const word& phaseName,
+                                      const bool referencePhase,
+                                      const label index);
 
 
     //- Destructor
@@ -116,20 +105,20 @@ public:
 
     // Member Functions
 
-        //- Predict the energy transport e.g. alphat
-        virtual void predictThermophysicalTransport();
+    //- Predict the energy transport e.g. alphat
+    virtual void predictThermophysicalTransport();
 
-        //- Correct the energy transport e.g. alphat
-        virtual void correctThermophysicalTransport();
+    //- Correct the energy transport e.g. alphat
+    virtual void correctThermophysicalTransport();
 
-        //- Return the effective thermal conductivity on a patch
-        virtual tmp<scalarField> kappaEff(const label patchi) const;
+    //- Return the effective thermal conductivity on a patch
+    virtual tmp<scalarField> kappaEff(const label patchi) const;
 
-        //- Return the source term for the energy equation
-        virtual tmp<fvScalarMatrix> divq(volScalarField& he) const;
+    //- Return the source term for the energy equation
+    virtual tmp<fvScalarMatrix> divq(volScalarField& he) const;
 
-        //- Return the source term for a specie mass-fraction equation
-        virtual tmp<fvScalarMatrix> divj(volScalarField& Yi) const;
+    //- Return the source term for a specie mass-fraction equation
+    virtual tmp<fvScalarMatrix> divj(volScalarField& Yi) const;
 };
 
 
@@ -140,7 +129,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ThermophysicalTransportPhaseModel.C"
+#include "ThermophysicalTransportPhaseModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -49,44 +49,38 @@ namespace ParticleStressModels
                          Class exponential Declaration
 \*---------------------------------------------------------------------------*/
 
-class exponential
-:
-    public ParticleStressModel
+class exponential : public ParticleStressModel
 {
     // Private Data
 
-        //- Pre-exponential factor
-        scalar preExp_;
+    //- Pre-exponential factor
+    scalar preExp_;
 
-        //- Maximum limit of the exponential
-        scalar expMax_;
+    //- Maximum limit of the exponential
+    scalar expMax_;
 
-        //- Front coefficient
-        scalar g0_;
+    //- Front coefficient
+    scalar g0_;
 
 
 public:
-
     //- Runtime type information
     TypeName("exponential");
 
 
     //- Constructors
 
-        //- Construct from components
-        exponential(const dictionary& dict);
+    //- Construct from components
+    exponential(const dictionary& dict);
 
-        //- Construct copy
-        exponential(const exponential& hc);
+    //- Construct copy
+    exponential(const exponential& hc);
 
-        //- Clone
-        virtual autoPtr<ParticleStressModel> clone() const
-        {
-            return autoPtr<ParticleStressModel>
-            (
-                new exponential(*this)
-            );
-        }
+    //- Clone
+    virtual autoPtr<ParticleStressModel> clone() const
+    {
+        return autoPtr<ParticleStressModel>(new exponential(*this));
+    }
 
 
     //- Destructor
@@ -95,21 +89,15 @@ public:
 
     //- Member Functions
 
-        //- Collision stress
-        tmp<Field<scalar>> tau
-        (
-            const Field<scalar>& alpha,
-            const Field<scalar>& rho,
-            const Field<scalar>& uRms
-        ) const;
+    //- Collision stress
+    tmp<Field<scalar>> tau(const Field<scalar>& alpha,
+                           const Field<scalar>& rho,
+                           const Field<scalar>& uRms) const;
 
-        //- Collision stress derivative w.r.t. the volume fraction
-        tmp<Field<scalar>> dTaudTheta
-        (
-            const Field<scalar>& alpha,
-            const Field<scalar>& rho,
-            const Field<scalar>& uRms
-        ) const;
+    //- Collision stress derivative w.r.t. the volume fraction
+    tmp<Field<scalar>> dTaudTheta(const Field<scalar>& alpha,
+                                  const Field<scalar>& rho,
+                                  const Field<scalar>& uRms) const;
 };
 
 

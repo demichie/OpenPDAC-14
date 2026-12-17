@@ -31,74 +31,56 @@ License
 
 namespace Foam
 {
-    bool dispersedPhaseInterfaceAddedHeadSeparator =
-        phaseInterface::addHeadSeparator(dispersedPhaseInterface::separator());
+bool dispersedPhaseInterfaceAddedHeadSeparator =
+    phaseInterface::addHeadSeparator(dispersedPhaseInterface::separator());
 
-    bool dispersedPhaseInterfaceAddedOldSeparatorToSeparator =
-        phaseInterface::addOldSeparatorToSeparator
-        (
-            "in",
-            dispersedPhaseInterface::separator()
-        );
+bool dispersedPhaseInterfaceAddedOldSeparatorToSeparator =
+    phaseInterface::addOldSeparatorToSeparator(
+        "in", dispersedPhaseInterface::separator());
 }
 
 namespace Foam
 {
-    defineTypeNameAndDebugWithName
-    (
-        dispersedPhaseInterface,
-        separatorsToTypeName({separator()}).c_str(),
-        0
-    );
-    addToRunTimeSelectionTable(phaseInterface, dispersedPhaseInterface, word);
+defineTypeNameAndDebugWithName(dispersedPhaseInterface,
+                               separatorsToTypeName({separator()}).c_str(),
+                               0);
+addToRunTimeSelectionTable(phaseInterface, dispersedPhaseInterface, word);
 }
 
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
-bool Foam::dispersedPhaseInterface::same
-(
-    const phaseInterface& interface,
-    bool strict
-) const
+bool Foam::dispersedPhaseInterface::same(const phaseInterface& interface,
+                                         bool strict) const
 {
-    return
-        (!strict || isType<dispersedPhaseInterface>(interface))
-     && (strict || isA<dispersedPhaseInterface>(interface))
-     && &dispersed_
-     == &refCast<const dispersedPhaseInterface>(interface).dispersed_
-     && phaseInterface::same(interface, false);
+    return (!strict || isType<dispersedPhaseInterface>(interface))
+        && (strict || isA<dispersedPhaseInterface>(interface))
+        && &dispersed_
+               == &refCast<const dispersedPhaseInterface>(interface).dispersed_
+        && phaseInterface::same(interface, false);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::dispersedPhaseInterface::dispersedPhaseInterface
-(
-    const phaseModel& dispersed,
-    const phaseModel& continuous
-)
-:
-    phaseInterface(dispersed, continuous),
-    dispersed_(dispersed)
-{}
+Foam::dispersedPhaseInterface::dispersedPhaseInterface(
+    const phaseModel& dispersed, const phaseModel& continuous)
+: phaseInterface(dispersed, continuous), dispersed_(dispersed)
+{
+}
 
 
-Foam::dispersedPhaseInterface::dispersedPhaseInterface
-(
-    const phaseSystem& fluid,
-    const word& name
-)
-:
-    phaseInterface(fluid, name),
-    dispersed_(identifyPhases(fluid, name, {separator()}).first())
-{}
+Foam::dispersedPhaseInterface::dispersedPhaseInterface(const phaseSystem& fluid,
+                                                       const word& name)
+: phaseInterface(fluid, name),
+  dispersed_(identifyPhases(fluid, name, {separator()}).first())
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::dispersedPhaseInterface::~dispersedPhaseInterface()
-{}
+Foam::dispersedPhaseInterface::~dispersedPhaseInterface() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
@@ -135,17 +117,14 @@ Foam::tmp<Foam::volVectorField> Foam::dispersedPhaseInterface::Ur() const
 
 Foam::tmp<Foam::volScalarField> Foam::dispersedPhaseInterface::Re() const
 {
-    return magUr()*dispersed().d()/continuous().fluidThermo().nu();
+    return magUr() * dispersed().d() / continuous().fluidThermo().nu();
 }
 
 
 Foam::tmp<Foam::volScalarField> Foam::dispersedPhaseInterface::Pr() const
 {
-    return
-         continuous().fluidThermo().nu()
-        *continuous().thermo().Cp()
-        *continuous().rho()
-        /continuous().thermo().kappa();
+    return continuous().fluidThermo().nu() * continuous().thermo().Cp()
+         * continuous().rho() / continuous().thermo().kappa();
 }
 
 
@@ -155,19 +134,14 @@ Foam::tmp<Foam::volScalarField> Foam::dispersedPhaseInterface::Eo() const
 }
 
 
-Foam::tmp<Foam::volScalarField> Foam::dispersedPhaseInterface::Eo
-(
-    const volScalarField& d
-) const
+Foam::tmp<Foam::volScalarField>
+Foam::dispersedPhaseInterface::Eo(const volScalarField& d) const
 {
     const uniformDimensionedVectorField& g =
         mesh().lookupObject<uniformDimensionedVectorField>("g");
 
-    return
-        mag(dispersed().rho() - continuous().rho())
-       *mag(g)
-       *sqr(d)
-       /sigma();
+    return mag(dispersed().rho() - continuous().rho()) * mag(g) * sqr(d)
+         / sigma();
 }
 
 
@@ -176,21 +150,14 @@ Foam::tmp<Foam::volScalarField> Foam::dispersedPhaseInterface::Mo() const
     const uniformDimensionedVectorField& g =
         mesh().lookupObject<uniformDimensionedVectorField>("g");
 
-    return
-        mag(g)
-       *continuous().fluidThermo().nu()
-       *pow3
-        (
-            continuous().fluidThermo().nu()
-           *continuous().rho()
-           /sigma()
-        );
+    return mag(g) * continuous().fluidThermo().nu()
+         * pow3(continuous().fluidThermo().nu() * continuous().rho() / sigma());
 }
 
 
 Foam::tmp<Foam::volScalarField> Foam::dispersedPhaseInterface::Ta() const
 {
-    return Re()*pow(Mo(), 0.23);
+    return Re() * pow(Mo(), 0.23);
 }
 
 

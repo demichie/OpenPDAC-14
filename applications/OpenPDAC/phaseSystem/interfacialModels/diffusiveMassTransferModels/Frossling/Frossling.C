@@ -32,42 +32,27 @@ namespace Foam
 {
 namespace diffusiveMassTransferModels
 {
-    defineTypeNameAndDebug(Frossling, 0);
-    addToRunTimeSelectionTable
-    (
-        diffusiveMassTransferModel,
-        Frossling,
-        dictionary
-    );
+defineTypeNameAndDebug(Frossling, 0);
+addToRunTimeSelectionTable(diffusiveMassTransferModel, Frossling, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::diffusiveMassTransferModels::Frossling::Frossling
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    diffusiveMassTransferModel(dict, interface),
-    interface_
-    (
-        interface.modelCast
-        <
-            diffusiveMassTransferModel,
-            dispersedPhaseInterface
-        >()
-    ),
-    Le_("Le", dimless, dict)
-{}
+Foam::diffusiveMassTransferModels::Frossling::Frossling(
+    const dictionary& dict, const phaseInterface& interface)
+: diffusiveMassTransferModel(dict, interface),
+  interface_(interface.modelCast<diffusiveMassTransferModel,
+                                 dispersedPhaseInterface>()),
+  Le_("Le", dimless, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::diffusiveMassTransferModels::Frossling::~Frossling()
-{}
+Foam::diffusiveMassTransferModels::Frossling::~Frossling() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -75,12 +60,10 @@ Foam::diffusiveMassTransferModels::Frossling::~Frossling()
 Foam::tmp<Foam::volScalarField>
 Foam::diffusiveMassTransferModels::Frossling::K() const
 {
-    const volScalarField Sh
-    (
-        2 + 0.552*sqrt(interface_.Re())*cbrt(Le_*interface_.Pr())
-    );
+    const volScalarField Sh(
+        2 + 0.552 * sqrt(interface_.Re()) * cbrt(Le_ * interface_.Pr()));
 
-    return 6*interface_.dispersed()*Sh/sqr(interface_.dispersed().d());
+    return 6 * interface_.dispersed() * Sh / sqr(interface_.dispersed().d());
 }
 
 

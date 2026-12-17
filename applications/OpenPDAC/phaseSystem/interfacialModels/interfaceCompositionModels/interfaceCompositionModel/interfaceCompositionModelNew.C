@@ -28,19 +28,16 @@ License
 // * * * * * * * * * * * * * * * * Selector  * * * * * * * * * * * * * * * * //
 
 Foam::autoPtr<Foam::interfaceCompositionModel>
-Foam::interfaceCompositionModel::New
-(
-    const dictionary& modelDict,
-    const phaseInterface& interface,
-    const bool outer
-)
+Foam::interfaceCompositionModel::New(const dictionary& modelDict,
+                                     const phaseInterface& interface,
+                                     const bool outer)
 {
     const word interfaceCompositionModelType(modelDict.lookup("type"));
 
-    Info<< indentOrNl << "Selecting " << typeName << ' '
-        << interfaceCompositionModelType;
-    if (outer) Info<< " for " << interface.name();
-    Info<< endl;
+    Info << indentOrNl << "Selecting " << typeName << ' '
+         << interfaceCompositionModelType;
+    if (outer) Info << " for " << interface.name();
+    Info << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(interfaceCompositionModelType);
@@ -49,7 +46,8 @@ Foam::interfaceCompositionModel::New
     {
         FatalIOErrorInFunction(modelDict)
             << "Unknown interfaceCompositionModel type "
-            << interfaceCompositionModelType << endl << endl
+            << interfaceCompositionModelType << endl
+            << endl
             << "Valid interfaceCompositionModel types are : " << endl
             << dictionaryConstructorTablePtr_->sortedToc()
             << exit(FatalIOError);
@@ -62,19 +60,11 @@ Foam::interfaceCompositionModel::New
 
 
 Foam::autoPtr<Foam::interfaceCompositionModel>
-Foam::interfaceCompositionModel::New
-(
-    const UPtrList<const dictionary>& subDicts,
-    const phaseInterface& interface
-)
+Foam::interfaceCompositionModel::New(const UPtrList<const dictionary>& subDicts,
+                                     const phaseInterface& interface)
 {
-    return
-        New
-        (
-            modelSubDict<interfaceCompositionModel>(subDicts),
-            interface,
-            true
-        );
+    return New(
+        modelSubDict<interfaceCompositionModel>(subDicts), interface, true);
 }
 
 

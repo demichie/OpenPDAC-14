@@ -33,50 +33,40 @@ namespace Foam
 {
 namespace blendingMethods
 {
-    defineTypeNameAndDebug(continuous, 0);
-    addToRunTimeSelectionTable(blendingMethod, continuous, dictionary);
+defineTypeNameAndDebug(continuous, 0);
+addToRunTimeSelectionTable(blendingMethod, continuous, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField> Foam::blendingMethods::continuous::fContinuous
-(
+Foam::tmp<Foam::volScalarField> Foam::blendingMethods::continuous::fContinuous(
     const UPtrList<const volScalarField>& alphas,
     const label phaseSet,
-    const label systemSet
-) const
+    const label systemSet) const
 {
-    return
-        constant
-        (
-            alphas,
-            interface_.contains(phase_)
-         && (0b01 << interface_.index(phase_) & phaseSet)
-          ? 1
-          : 0
-        );
+    return constant(alphas,
+                    interface_.contains(phase_)
+                            && (0b01 << interface_.index(phase_) & phaseSet)
+                        ? 1
+                        : 0);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::blendingMethods::continuous::continuous
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    blendingMethod(dict, interface),
-    phase_(interface_.fluid().phases()[dict.lookup<word>("phase")])
-{}
+Foam::blendingMethods::continuous::continuous(const dictionary& dict,
+                                              const phaseInterface& interface)
+: blendingMethod(dict, interface),
+  phase_(interface_.fluid().phases()[dict.lookup<word>("phase")])
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::blendingMethods::continuous::~continuous()
-{}
+Foam::blendingMethods::continuous::~continuous() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
@@ -87,10 +77,7 @@ bool Foam::blendingMethods::continuous::canBeContinuous(const label index) const
 }
 
 
-bool Foam::blendingMethods::continuous::canSegregate() const
-{
-    return false;
-}
+bool Foam::blendingMethods::continuous::canSegregate() const { return false; }
 
 
 // ************************************************************************* //

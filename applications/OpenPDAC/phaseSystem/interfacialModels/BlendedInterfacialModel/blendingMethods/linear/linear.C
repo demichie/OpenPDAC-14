@@ -33,71 +33,44 @@ namespace Foam
 {
 namespace blendingMethods
 {
-    defineTypeNameAndDebug(linear, 0);
-    addToRunTimeSelectionTable(blendingMethod, linear, dictionary);
+defineTypeNameAndDebug(linear, 0);
+addToRunTimeSelectionTable(blendingMethod, linear, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField> Foam::blendingMethods::linear::fContinuous
-(
+Foam::tmp<Foam::volScalarField> Foam::blendingMethods::linear::fContinuous(
     const UPtrList<const volScalarField>& alphas,
     const label phaseSet,
-    const label systemSet
-) const
+    const label systemSet) const
 {
     tmp<volScalarField> x = this->x(alphas, phaseSet, systemSet);
     tmp<volScalarField> f =
         parameter(alphas, phaseSet, minFullyContinuousAlpha_);
     tmp<volScalarField> p =
         parameter(alphas, phaseSet, minPartlyContinuousAlpha_);
-    return min(max((x - p())/max(f - p(), rootVSmall), zero()), one());
+    return min(max((x - p()) / max(f - p(), rootVSmall), zero()), one());
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::blendingMethods::linear::linear
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    blendingMethod(dict, interface),
-    minFullyContinuousAlpha_
-    (
-        readParameters
-        (
-            "minFullyContinuousAlpha",
-            dict,
-            interface,
-            {0, 1},
-            true
-        )
-    ),
-    minPartlyContinuousAlpha_
-    (
-        readParameters
-        (
-            "minPartlyContinuousAlpha",
-            dict,
-            interface,
-            {0, 1},
-            true
-        )
-    )
+Foam::blendingMethods::linear::linear(const dictionary& dict,
+                                      const phaseInterface& interface)
+: blendingMethod(dict, interface),
+  minFullyContinuousAlpha_(
+      readParameters("minFullyContinuousAlpha", dict, interface, {0, 1}, true)),
+  minPartlyContinuousAlpha_(
+      readParameters("minPartlyContinuousAlpha", dict, interface, {0, 1}, true))
 {
     forAllConstIter(phaseInterface, interface, iter)
     {
         const label i = iter.index();
 
-        if
-        (
-            minFullyContinuousAlpha_[i].valid
-         != minPartlyContinuousAlpha_[i].valid
-        )
+        if (minFullyContinuousAlpha_[i].valid
+            != minPartlyContinuousAlpha_[i].valid)
         {
             FatalErrorInFunction
                 << "Both minimum fully and partly continuous alpha must be "
@@ -105,14 +78,9 @@ Foam::blendingMethods::linear::linear
                 << "is supplied for " << iter().name() << exit(FatalError);
         }
 
-        if
-        (
-            (
-                canBeContinuous(i)
+        if ((canBeContinuous(i)
              && minFullyContinuousAlpha_[i].value
-             <= minPartlyContinuousAlpha_[i].value
-            )
-        )
+                    <= minPartlyContinuousAlpha_[i].value))
         {
             FatalErrorInFunction
                 << "The fully continuous alpha specified for " << iter().name()
@@ -121,23 +89,13 @@ Foam::blendingMethods::linear::linear
         }
     }
 
-    if
-    (
-        canBeContinuous(0)
-     && canBeContinuous(1)
-     && (
-            (
-                minFullyContinuousAlpha_[0].value
-              + minPartlyContinuousAlpha_[1].value
-              < 1 - rootSmall
-            )
-         || (
-                minFullyContinuousAlpha_[1].value
-              + minPartlyContinuousAlpha_[0].value
-              < 1 - rootSmall
-            )
-        )
-    )
+    if (canBeContinuous(0) && canBeContinuous(1)
+        && ((minFullyContinuousAlpha_[0].value
+                 + minPartlyContinuousAlpha_[1].value
+             < 1 - rootSmall)
+            || (minFullyContinuousAlpha_[1].value
+                    + minPartlyContinuousAlpha_[0].value
+                < 1 - rootSmall)))
     {
         FatalErrorInFunction
             << typeName.capitalise() << " blending function for interface "
@@ -152,8 +110,7 @@ Foam::blendingMethods::linear::linear
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::blendingMethods::linear::~linear()
-{}
+Foam::blendingMethods::linear::~linear() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
@@ -166,21 +123,13 @@ bool Foam::blendingMethods::linear::canBeContinuous(const label index) const
 
 bool Foam::blendingMethods::linear::canSegregate() const
 {
-    return
-        canBeContinuous(0)
-     && canBeContinuous(1)
-     && (
-            (
-                minFullyContinuousAlpha_[0].value
-              + minPartlyContinuousAlpha_[1].value
-              > 1 + rootSmall
-            )
-         || (
-                minFullyContinuousAlpha_[1].value
-              + minPartlyContinuousAlpha_[0].value
-              > 1 + rootSmall
-            )
-        );
+    return canBeContinuous(0) && canBeContinuous(1)
+        && ((minFullyContinuousAlpha_[0].value
+                 + minPartlyContinuousAlpha_[1].value
+             > 1 + rootSmall)
+            || (minFullyContinuousAlpha_[1].value
+                    + minPartlyContinuousAlpha_[0].value
+                > 1 + rootSmall));
 }
 
 

@@ -32,55 +32,41 @@ namespace Foam
 {
 namespace heatTransferModels
 {
-    defineTypeNameAndDebug(constantNuHeatTransfer, 0);
-    addToRunTimeSelectionTable
-    (
-        heatTransferModel,
-        constantNuHeatTransfer,
-        dictionary
-    );
+defineTypeNameAndDebug(constantNuHeatTransfer, 0);
+addToRunTimeSelectionTable(heatTransferModel,
+                           constantNuHeatTransfer,
+                           dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::heatTransferModels::constantNuHeatTransfer::constantNuHeatTransfer
-(
+Foam::heatTransferModels::constantNuHeatTransfer::constantNuHeatTransfer(
     const dictionary& dict,
     const phaseInterface& interface,
-    const bool registerObject
-)
-:
-    heatTransferModel(dict, interface, registerObject),
-    interface_
-    (
-        interface.modelCast<heatTransferModel, dispersedPhaseInterface>()
-    ),
-    Nu_("Nu", dimless, dict)
-{}
+    const bool registerObject)
+: heatTransferModel(dict, interface, registerObject),
+  interface_(interface.modelCast<heatTransferModel, dispersedPhaseInterface>()),
+  Nu_("Nu", dimless, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::heatTransferModels::constantNuHeatTransfer::~constantNuHeatTransfer()
-{}
+Foam::heatTransferModels::constantNuHeatTransfer::~constantNuHeatTransfer() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::volScalarField>
-Foam::heatTransferModels::constantNuHeatTransfer::K
-(
-    const scalar residualAlpha
-) const
+Foam::heatTransferModels::constantNuHeatTransfer::K(
+    const scalar residualAlpha) const
 {
-    return
-        6.0
-       *max(interface_.dispersed(), residualAlpha)
-       *interface_.continuous().thermo().kappa()
-       *Nu_
-       /sqr(interface_.dispersed().d());
+    return 6.0 * max(interface_.dispersed(), residualAlpha)
+         * interface_.continuous().thermo().kappa() * Nu_
+         / sqr(interface_.dispersed().d());
 }
 
 

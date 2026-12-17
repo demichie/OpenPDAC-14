@@ -28,31 +28,27 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::NoComposition<CloudType>::NoComposition
-(
-    const dictionary&,
-    CloudType& owner
-)
-:
-    CompositionModel<CloudType>(owner)
-{}
+Foam::NoComposition<CloudType>::NoComposition(const dictionary&,
+                                              CloudType& owner)
+: CompositionModel<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::NoComposition<CloudType>::NoComposition
-(
-    const NoComposition<CloudType>& cm
-)
-:
-    CompositionModel<CloudType>(cm)
-{}
+Foam::NoComposition<CloudType>::NoComposition(
+    const NoComposition<CloudType>& cm)
+: CompositionModel<CloudType>(cm)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::NoComposition<CloudType>::~NoComposition()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //

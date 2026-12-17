@@ -50,35 +50,29 @@ namespace diameterModels
                     Class fixedInterfacialArea Declaration
 \*---------------------------------------------------------------------------*/
 
-class fixedInterfacialArea
-:
-    public diameterModel
+class fixedInterfacialArea : public diameterModel
 {
     // Private Data
 
-        //- Uniform fixed area by volume of the stationary phase for calculation
-        //  of the interfacial area
-        dimensionedScalar AvbyAlpha_;
+    //- Uniform fixed area by volume of the stationary phase for calculation
+    //  of the interfacial area
+    dimensionedScalar AvbyAlpha_;
 
-        //- Optional area by volume field of the stationary phase for
-        //  calculation of interfacial area
-        autoPtr<volScalarField> AvbyAlphaFieldPtr_;
+    //- Optional area by volume field of the stationary phase for
+    //  calculation of interfacial area
+    autoPtr<volScalarField> AvbyAlphaFieldPtr_;
 
 
 public:
-
     //- Runtime type information
     TypeName("fixedInterfacialArea");
 
 
     // Constructors
 
-        //- Construct from dictionary and phase
-        fixedInterfacialArea
-        (
-            const dictionary& diameterProperties,
-            const phaseModel& phase
-        );
+    //- Construct from dictionary and phase
+    fixedInterfacialArea(const dictionary& diameterProperties,
+                         const phaseModel& phase);
 
 
     //- Destructor
@@ -87,14 +81,14 @@ public:
 
     // Member Functions
 
-        //- Get the diameter field
-        virtual tmp<volScalarField> d() const;
+    //- Get the diameter field
+    virtual tmp<volScalarField> d() const;
 
-        //- Get the surface area per unit volume field
-        virtual tmp<volScalarField> Av() const;
+    //- Get the surface area per unit volume field
+    virtual tmp<volScalarField> Av() const;
 
-        //- Read diameter properties dictionary
-        virtual bool read(const dictionary& diameterProperties);
+    //- Read diameter properties dictionary
+    virtual bool read(const dictionary& diameterProperties);
 };
 
 

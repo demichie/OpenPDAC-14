@@ -31,37 +31,32 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::PressureGradientPForce<CloudType>::PressureGradientPForce
-(
+Foam::PressureGradientPForce<CloudType>::PressureGradientPForce(
     CloudType& owner,
     const fvMesh& mesh,
     const dictionary& dict,
-    const word& forceType
-)
-:
-    ParticleForce<CloudType>(owner, mesh, dict, forceType, true),
-    PName_(this->coeffs().template lookupOrDefault<word>("P", "P")),
-    gradPInterpPtr_(nullptr)
-{}
+    const word& forceType)
+: ParticleForce<CloudType>(owner, mesh, dict, forceType, true),
+  PName_(this->coeffs().template lookupOrDefault<word>("P", "P")),
+  gradPInterpPtr_(nullptr)
+{
+}
 
 
 template<class CloudType>
-Foam::PressureGradientPForce<CloudType>::PressureGradientPForce
-(
-    const PressureGradientPForce& pgf
-)
-:
-    ParticleForce<CloudType>(pgf),
-    PName_(pgf.PName_),
-    gradPInterpPtr_(nullptr)
-{}
+Foam::PressureGradientPForce<CloudType>::PressureGradientPForce(
+    const PressureGradientPForce& pgf)
+: ParticleForce<CloudType>(pgf), PName_(pgf.PName_), gradPInterpPtr_(nullptr)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::PressureGradientPForce<CloudType>::~PressureGradientPForce()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -77,29 +72,21 @@ void Foam::PressureGradientPForce<CloudType>::cacheFields(const bool store)
     {
         if (!fieldExists)
         {
-            const volScalarField& Pc = this->mesh().template
-                lookupObject<volScalarField>(PName_);
+            const volScalarField& Pc =
+                this->mesh().template lookupObject<volScalarField>(PName_);
 
-            volVectorField* gradPPtr = new volVectorField
-            (
-                fName,
-                fvc::grad(Pc)
-            );
+            volVectorField* gradPPtr = new volVectorField(fName, fvc::grad(Pc));
 
             gradPPtr->store();
         }
 
-        const volVectorField& gradP = this->mesh().template
-            lookupObject<volVectorField>(fName);
+        const volVectorField& gradP =
+            this->mesh().template lookupObject<volVectorField>(fName);
 
-        gradPInterpPtr_.reset
-        (
-            interpolation<vector>::New
-            (
-                this->owner().solution().interpolationSchemes(),
-                gradP
-            ).ptr()
-        );
+        gradPInterpPtr_.reset(
+            interpolation<vector>::New(
+                this->owner().solution().interpolationSchemes(), gradP)
+                .ptr());
     }
     else
     {
@@ -107,8 +94,8 @@ void Foam::PressureGradientPForce<CloudType>::cacheFields(const bool store)
 
         if (fieldExists)
         {
-            const volVectorField& gradP = this->mesh().template
-                lookupObject<volVectorField>(fName);
+            const volVectorField& gradP =
+                this->mesh().template lookupObject<volVectorField>(fName);
 
             const_cast<volVectorField&>(gradP).checkOut();
         }
@@ -117,38 +104,30 @@ void Foam::PressureGradientPForce<CloudType>::cacheFields(const bool store)
 
 
 template<class CloudType>
-Foam::forceSuSp Foam::PressureGradientPForce<CloudType>::calcCoupled
-(
+Foam::forceSuSp Foam::PressureGradientPForce<CloudType>::calcCoupled(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
     const scalar mass,
     const scalar Re,
-    const scalar muc
-) const
+    const scalar muc) const
 {
     forceSuSp value(Zero, 0.0);
 
-    const vector gradP =
-        gradPInterp().interpolate
-        (
-            p.coordinates(),
-            p.currentTetIndices(td.mesh)
-        );
+    const vector gradP = gradPInterp().interpolate(
+        p.coordinates(), p.currentTetIndices(td.mesh));
 
-    value.Su() = - pow3(p.d())*mathematical::pi/6.0*gradP;
+    value.Su() = -pow3(p.d()) * mathematical::pi / 6.0 * gradP;
 
     return value;
 }
 
 
 template<class CloudType>
-Foam::scalar Foam::PressureGradientPForce<CloudType>::massAdd
-(
+Foam::scalar Foam::PressureGradientPForce<CloudType>::massAdd(
     const typename CloudType::parcelType&,
     const typename CloudType::parcelType::trackingData& td,
-    const scalar
-) const
+    const scalar) const
 {
     return 0.0;
 }

@@ -88,133 +88,110 @@ namespace fv
                       Class interfaceTurbulenceDamping Declaration
 \*---------------------------------------------------------------------------*/
 
-class interfaceTurbulenceDamping
-:
-    public fvModel
+class interfaceTurbulenceDamping : public fvModel
 {
     // Private Data
 
-        //- The name of the phase
-        word phaseName_;
+    //- The name of the phase
+    word phaseName_;
 
-        //- Field name
-        word fieldName_;
+    //- Field name
+    word fieldName_;
 
-        //- Interface turbulence damping length scale
-        //  This is a required input as described in section 3.3 of the paper
-        dimensionedScalar delta_;
+    //- Interface turbulence damping length scale
+    //  This is a required input as described in section 3.3 of the paper
+    dimensionedScalar delta_;
 
-        //- Reference to the phase
-        const phaseModel& phase_;
+    //- Reference to the phase
+    const phaseModel& phase_;
 
-        //- Reference to the mixture turbulence model
-        const phaseCompressible::momentumTransportModel& turbulence_;
+    //- Reference to the mixture turbulence model
+    const phaseCompressible::momentumTransportModel& turbulence_;
 
-        // Turbulence model coefficients
+    // Turbulence model coefficients
 
-            dimensionedScalar C2_;
-            dimensionedScalar betaStar_;
-            dimensionedScalar beta_;
+    dimensionedScalar C2_;
+    dimensionedScalar betaStar_;
+    dimensionedScalar beta_;
 
 
     // Private Member Functions
 
-        //- Interface fraction in a cell
-        tmp<volScalarField::Internal> interfaceFraction
-        (
-            const volScalarField& alpha
-        ) const;
+    //- Interface fraction in a cell
+    tmp<volScalarField::Internal>
+    interfaceFraction(const volScalarField& alpha) const;
 
-        //- Add explicit contribution to incompressible or compressible
-        //  mixture epsilon or omega equation
-        template<class RhoType>
-        void addRhoSup
-        (
-            const RhoType& rho,
-            const volScalarField& field,
-            fvMatrix<scalar>& eqn
-        ) const;
+    //- Add explicit contribution to incompressible or compressible
+    //  mixture epsilon or omega equation
+    template<class RhoType>
+    void addRhoSup(const RhoType& rho,
+                   const volScalarField& field,
+                   fvMatrix<scalar>& eqn) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("interfaceTurbulenceDamping");
 
 
     // Constructors
 
-        //- Construct from explicit source name and mesh
-        interfaceTurbulenceDamping
-        (
-            const word& sourceName,
-            const word& modelType,
-            const fvMesh& mesh,
-            const dictionary& dict
-        );
+    //- Construct from explicit source name and mesh
+    interfaceTurbulenceDamping(const word& sourceName,
+                               const word& modelType,
+                               const fvMesh& mesh,
+                               const dictionary& dict);
 
-        //- Disallow default bitwise copy construction
-        interfaceTurbulenceDamping
-        (
-            const interfaceTurbulenceDamping&
-        ) = delete;
+    //- Disallow default bitwise copy construction
+    interfaceTurbulenceDamping(const interfaceTurbulenceDamping&) = delete;
 
 
     // Member Functions
 
-        // Checks
+    // Checks
 
-            //- Return the list of fields for which the option adds source term
-            //  to the transport equation
-            virtual wordList addSupFields() const;
-
-
-        // Sources
-
-            //- Add source to mixture epsilon or omega equation
-            virtual void addSup
-            (
-                const volScalarField& field,
-                fvMatrix<scalar>& eqn
-            ) const;
-
-            //- Add source to compressible mixture epsilon or omega equation
-            virtual void addSup
-            (
-                const volScalarField& rho,
-                const volScalarField& field,
-                fvMatrix<scalar>& eqn
-            ) const;
-
-            //- Add source to phase epsilon or omega equation
-            virtual void addSup
-            (
-                const volScalarField& alpha,
-                const volScalarField& rho,
-                const volScalarField& field,
-                fvMatrix<scalar>& eqn
-            ) const;
+    //- Return the list of fields for which the option adds source term
+    //  to the transport equation
+    virtual wordList addSupFields() const;
 
 
-        // Mesh changes
+    // Sources
 
-            //- Update topology using the given map
-            virtual void topoChange(const polyTopoChangeMap&);
+    //- Add source to mixture epsilon or omega equation
+    virtual void addSup(const volScalarField& field,
+                        fvMatrix<scalar>& eqn) const;
 
-            //- Update from another mesh using the given map
-            virtual void mapMesh(const polyMeshMap&);
+    //- Add source to compressible mixture epsilon or omega equation
+    virtual void addSup(const volScalarField& rho,
+                        const volScalarField& field,
+                        fvMatrix<scalar>& eqn) const;
 
-            //- Redistribute or update using the given distribution map
-            virtual void distribute(const polyDistributionMap&);
+    //- Add source to phase epsilon or omega equation
+    virtual void addSup(const volScalarField& alpha,
+                        const volScalarField& rho,
+                        const volScalarField& field,
+                        fvMatrix<scalar>& eqn) const;
 
-            //- Update for mesh motion
-            virtual bool movePoints();
+
+    // Mesh changes
+
+    //- Update topology using the given map
+    virtual void topoChange(const polyTopoChangeMap&);
+
+    //- Update from another mesh using the given map
+    virtual void mapMesh(const polyMeshMap&);
+
+    //- Redistribute or update using the given distribution map
+    virtual void distribute(const polyDistributionMap&);
+
+    //- Update for mesh motion
+    virtual bool movePoints();
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const interfaceTurbulenceDamping&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const interfaceTurbulenceDamping&) = delete;
 };
 
 

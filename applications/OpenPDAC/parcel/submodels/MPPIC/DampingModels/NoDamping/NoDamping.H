@@ -48,31 +48,26 @@ namespace DampingModels
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class NoDamping
-:
-    public DampingModel<CloudType>
+class NoDamping : public DampingModel<CloudType>
 {
 public:
-
     //- Runtime type information
     TypeName("none");
 
     // Constructors
 
-        //- Construct from components
-        NoDamping(const dictionary& dict, CloudType& owner);
+    //- Construct from components
+    NoDamping(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        NoDamping(const NoDamping<CloudType>& cm);
+    //- Construct copy
+    NoDamping(const NoDamping<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<DampingModel<CloudType>> clone() const
-        {
-            return autoPtr<DampingModel<CloudType>>
-            (
-                new NoDamping<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<DampingModel<CloudType>> clone() const
+    {
+        return autoPtr<DampingModel<CloudType>>(
+            new NoDamping<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -81,12 +76,9 @@ public:
 
     //- Member Functions
 
-        //- Calculate the velocity correction
-        virtual vector velocityCorrection
-        (
-            typename CloudType::parcelType& p,
-            const scalar deltaT
-        ) const;
+    //- Calculate the velocity correction
+    virtual vector velocityCorrection(typename CloudType::parcelType& p,
+                                      const scalar deltaT) const;
 };
 
 
@@ -98,7 +90,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "NoDamping.C"
+#include "NoDamping.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

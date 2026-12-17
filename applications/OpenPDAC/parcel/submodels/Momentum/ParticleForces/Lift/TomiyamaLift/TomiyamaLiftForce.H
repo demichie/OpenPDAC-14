@@ -47,59 +47,47 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class TomiyamaLiftForce
-:
-    public LiftForce<CloudType>
+class TomiyamaLiftForce : public LiftForce<CloudType>
 {
 protected:
-
     // Protected data
 
-        //- Surface tension
-        scalar sigma_;
+    //- Surface tension
+    scalar sigma_;
 
 
     // Protected Member Functions
 
-        //- Calculate the lift coefficient
-        virtual scalar Cl
-        (
-            const typename CloudType::parcelType& p,
-            const typename CloudType::parcelType::trackingData& td,
-            const vector& curlUc,
-            const scalar Re,
-            const scalar muc
-        ) const;
+    //- Calculate the lift coefficient
+    virtual scalar Cl(const typename CloudType::parcelType& p,
+                      const typename CloudType::parcelType::trackingData& td,
+                      const vector& curlUc,
+                      const scalar Re,
+                      const scalar muc) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("TomiyamaLift");
 
 
     // Constructors
 
-        //- Construct from mesh
-        TomiyamaLiftForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict,
-            const word& forceType = typeName
-        );
+    //- Construct from mesh
+    TomiyamaLiftForce(CloudType& owner,
+                      const fvMesh& mesh,
+                      const dictionary& dict,
+                      const word& forceType = typeName);
 
-        //- Construct copy
-        TomiyamaLiftForce(const TomiyamaLiftForce& lf);
+    //- Construct copy
+    TomiyamaLiftForce(const TomiyamaLiftForce& lf);
 
-        //- Construct and return a clone
-        virtual autoPtr<ParticleForce<CloudType>> clone() const
-        {
-            return autoPtr<ParticleForce<CloudType>>
-            (
-                new TomiyamaLiftForce<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<ParticleForce<CloudType>> clone() const
+    {
+        return autoPtr<ParticleForce<CloudType>>(
+            new TomiyamaLiftForce<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -114,7 +102,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "TomiyamaLiftForce.C"
+#include "TomiyamaLiftForce.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

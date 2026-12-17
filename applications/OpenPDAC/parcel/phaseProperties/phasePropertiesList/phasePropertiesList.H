@@ -53,31 +53,27 @@ class phasePropertiesList
 {
     // Private Data
 
-        //- List of phase properties
-        List<phaseProperties> props_;
+    //- List of phase properties
+    List<phaseProperties> props_;
 
-        //- List of word representation of phase types
-        wordList phaseTypeNames_;
+    //- List of word representation of phase types
+    wordList phaseTypeNames_;
 
-        //- List of state labels
-        wordList stateLabels_;
+    //- List of state labels
+    wordList stateLabels_;
 
 
 public:
+    // Constructors
 
-     // Constructors
+    //- Construct null
+    phasePropertiesList();
 
-        //- Construct null
-        phasePropertiesList();
-
-        //- Construct from components
-        phasePropertiesList
-        (
-            Istream& is,
-            const wordList& gasNames,
-            const wordList& liquidNames,
-            const wordList& solidNames
-        );
+    //- Construct from components
+    phasePropertiesList(Istream& is,
+                        const wordList& gasNames,
+                        const wordList& liquidNames,
+                        const wordList& solidNames);
 
 
     //- Destructor
@@ -86,22 +82,22 @@ public:
 
     // Public Member Functions
 
-        //- Return the list of phase properties
-        const List<phaseProperties>& props() const;
+    //- Return the list of phase properties
+    const List<phaseProperties>& props() const;
 
-        //- Return the list of word representation of phase types
-        const wordList& phaseTypes() const;
+    //- Return the list of word representation of phase types
+    const wordList& phaseTypes() const;
 
-        //- Return the list of state labels
-        const wordList& stateLabels() const;
+    //- Return the list of state labels
+    const wordList& stateLabels() const;
 
-        //- Return the size (number of phases)
-        label size() const;
+    //- Return the size (number of phases)
+    label size() const;
 
 
     // Member Operators
 
-        const phaseProperties& operator[](const label) const;
+    const phaseProperties& operator[](const label) const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

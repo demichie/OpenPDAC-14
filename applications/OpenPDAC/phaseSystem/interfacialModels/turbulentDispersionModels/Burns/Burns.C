@@ -33,34 +33,25 @@ namespace Foam
 {
 namespace turbulentDispersionModels
 {
-    defineTypeNameAndDebug(Burns, 0);
-    addToRunTimeSelectionTable
-    (
-        turbulentDispersionModel,
-        Burns,
-        dictionary
-    );
+defineTypeNameAndDebug(Burns, 0);
+addToRunTimeSelectionTable(turbulentDispersionModel, Burns, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::turbulentDispersionModels::Burns::Burns
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    dispersedTurbulentDispersionModel(dict, interface),
-    sigma_("sigma", dimless, dict)
-{}
+Foam::turbulentDispersionModels::Burns::Burns(const dictionary& dict,
+                                              const phaseInterface& interface)
+: dispersedTurbulentDispersionModel(dict, interface),
+  sigma_("sigma", dimless, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::turbulentDispersionModels::Burns::~Burns()
-{}
+Foam::turbulentDispersionModels::Burns::~Burns() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -69,33 +60,15 @@ Foam::tmp<Foam::volScalarField>
 Foam::turbulentDispersionModels::Burns::D() const
 {
     const dragModels::dispersedDragModel& drag =
-        interface_.mesh().lookupObject<dragModels::dispersedDragModel>
-        (
-            IOobject::groupName
-            (
-                dragModel::typeName,
-                interface_.name()
-            )
-        );
+        interface_.mesh().lookupObject<dragModels::dispersedDragModel>(
+            IOobject::groupName(dragModel::typeName, interface_.name()));
 
-    return
-        drag.Ki()
-       *continuousTurbulence().nut()
-       /sigma_
-       *interface_.dispersed()
-       *sqr(interface_.dispersed() + interface_.continuous())
-       /(
-            max
-            (
-                interface_.dispersed(),
-                interface_.dispersed().residualAlpha()
-            )
-           *max
-            (
-                interface_.continuous(),
-                interface_.continuous().residualAlpha()
-            )
-        );
+    return drag.Ki() * continuousTurbulence().nut() / sigma_
+         * interface_.dispersed()
+         * sqr(interface_.dispersed() + interface_.continuous())
+         / (max(interface_.dispersed(), interface_.dispersed().residualAlpha())
+            * max(interface_.continuous(),
+                  interface_.continuous().residualAlpha()));
 }
 
 

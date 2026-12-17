@@ -67,37 +67,31 @@ namespace heatTransferModels
                             Class Prandtl Declaration
 \*---------------------------------------------------------------------------*/
 
-class Prandtl
-:
-    public heatTransferModel
+class Prandtl : public heatTransferModel
 {
     // Private Data
 
-        //- Interface pointer
-        const autoPtr<phaseInterface> interfacePtr_;
+    //- Interface pointer
+    const autoPtr<phaseInterface> interfacePtr_;
 
-        //- Interface
-        const phaseInterface& interface_;
+    //- Interface
+    const phaseInterface& interface_;
 
-        //- Prandtl number
-        const dimensionedScalar Pr_;
+    //- Prandtl number
+    const dimensionedScalar Pr_;
 
 
 public:
-
     //- Runtime type information
     TypeName("Prandtl");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        Prandtl
-        (
-            const dictionary& dict,
+    //- Construct from a dictionary and an interface
+    Prandtl(const dictionary& dict,
             const phaseInterface& interface,
-            const bool registerObject
-        );
+            const bool registerObject);
 
 
     //- Destructor
@@ -106,8 +100,8 @@ public:
 
     // Member Functions
 
-        //- The heat transfer function K used in the enthalpy equation
-        tmp<volScalarField> K(const scalar residualAlpha) const;
+    //- The heat transfer function K used in the enthalpy equation
+    tmp<volScalarField> K(const scalar residualAlpha) const;
 };
 
 

@@ -27,19 +27,17 @@ License
 
 // * * * * * * * * * * * * * * * * Selector  * * * * * * * * * * * * * * * * //
 
-Foam::autoPtr<Foam::virtualMassModel> Foam::virtualMassModel::New
-(
-    const dictionary& modelDict,
-    const phaseInterface& interface,
-    const bool registerObject
-)
+Foam::autoPtr<Foam::virtualMassModel>
+Foam::virtualMassModel::New(const dictionary& modelDict,
+                            const phaseInterface& interface,
+                            const bool registerObject)
 {
     const word virtualMassModelType(modelDict.lookup("type"));
 
-    Info<< indentOrNl << "Selecting " << typeName << ' '
-        << virtualMassModelType;
-    if (registerObject) Info<< " for " << interface.name();
-    Info<< endl;
+    Info << indentOrNl << "Selecting " << typeName << ' '
+         << virtualMassModelType;
+    if (registerObject) Info << " for " << interface.name();
+    Info << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(virtualMassModelType);
@@ -47,8 +45,8 @@ Foam::autoPtr<Foam::virtualMassModel> Foam::virtualMassModel::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalIOErrorInFunction(modelDict)
-            << "Unknown virtualMassModel type "
-            << virtualMassModelType << endl << endl
+            << "Unknown virtualMassModel type " << virtualMassModelType << endl
+            << endl
             << "Valid virtualMassModel types are : " << endl
             << dictionaryConstructorTablePtr_->sortedToc()
             << exit(FatalIOError);
@@ -60,11 +58,9 @@ Foam::autoPtr<Foam::virtualMassModel> Foam::virtualMassModel::New
 }
 
 
-Foam::autoPtr<Foam::virtualMassModel> Foam::virtualMassModel::New
-(
-    const UPtrList<const dictionary>& subDicts,
-    const phaseInterface& interface
-)
+Foam::autoPtr<Foam::virtualMassModel>
+Foam::virtualMassModel::New(const UPtrList<const dictionary>& subDicts,
+                            const phaseInterface& interface)
 {
     return New(modelSubDict<virtualMassModel>(subDicts), interface, true);
 }

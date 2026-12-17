@@ -52,16 +52,13 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class SphereDragForce
-:
-    public ParticleForce<CloudType>
+class SphereDragForce : public ParticleForce<CloudType>
 {
 public:
-
     // Static Member Functions
 
-        //- Drag coefficient multiplied by Reynolds number
-        static scalar CdRe(const scalar Re);
+    //- Drag coefficient multiplied by Reynolds number
+    static scalar CdRe(const scalar Re);
 
 
     //- Runtime type information
@@ -70,25 +67,20 @@ public:
 
     // Constructors
 
-        //- Construct from mesh
-        SphereDragForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict
-        );
+    //- Construct from mesh
+    SphereDragForce(CloudType& owner,
+                    const fvMesh& mesh,
+                    const dictionary& dict);
 
-        //- Construct copy
-        SphereDragForce(const SphereDragForce<CloudType>& df);
+    //- Construct copy
+    SphereDragForce(const SphereDragForce<CloudType>& df);
 
-        //- Construct and return a clone
-        virtual autoPtr<ParticleForce<CloudType>> clone() const
-        {
-            return autoPtr<ParticleForce<CloudType>>
-            (
-                new SphereDragForce<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<ParticleForce<CloudType>> clone() const
+    {
+        return autoPtr<ParticleForce<CloudType>>(
+            new SphereDragForce<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -97,18 +89,16 @@ public:
 
     // Member Functions
 
-        // Evaluation
+    // Evaluation
 
-            //- Calculate the coupled force
-            virtual forceSuSp calcCoupled
-            (
-                const typename CloudType::parcelType& p,
+    //- Calculate the coupled force
+    virtual forceSuSp
+    calcCoupled(const typename CloudType::parcelType& p,
                 const typename CloudType::parcelType::trackingData& td,
                 const scalar dt,
                 const scalar mass,
                 const scalar Re,
-                const scalar muc
-            ) const;
+                const scalar muc) const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -118,7 +108,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "SphereDragForce.C"
+#include "SphereDragForce.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

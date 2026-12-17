@@ -44,32 +44,27 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class NoHeatTransfer
-:
-    public HeatTransferModel<CloudType>
+class NoHeatTransfer : public HeatTransferModel<CloudType>
 {
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        NoHeatTransfer(const dictionary&, CloudType& owner);
+    //- Construct from dictionary
+    NoHeatTransfer(const dictionary&, CloudType& owner);
 
-        //- Construct copy
-        NoHeatTransfer(const NoHeatTransfer<CloudType>& im);
+    //- Construct copy
+    NoHeatTransfer(const NoHeatTransfer<CloudType>& im);
 
-        //- Construct and return a clone
-        virtual autoPtr<HeatTransferModel<CloudType>> clone() const
-        {
-            return autoPtr<HeatTransferModel<CloudType>>
-            (
-                new NoHeatTransfer<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<HeatTransferModel<CloudType>> clone() const
+    {
+        return autoPtr<HeatTransferModel<CloudType>>(
+            new NoHeatTransfer<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -78,11 +73,11 @@ public:
 
     // Member Functions
 
-        //- Nusselt number
-        virtual scalar Nu(const scalar, const scalar) const;
+    //- Nusselt number
+    virtual scalar Nu(const scalar, const scalar) const;
 
-        //- Prandtl number
-        virtual scalar Pr() const;
+    //- Prandtl number
+    virtual scalar Pr() const;
 };
 
 
@@ -93,7 +88,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "NoHeatTransfer.C"
+#include "NoHeatTransfer.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

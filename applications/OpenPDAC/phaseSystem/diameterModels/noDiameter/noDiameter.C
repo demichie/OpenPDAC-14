@@ -32,60 +32,50 @@ namespace Foam
 {
 namespace diameterModels
 {
-    defineTypeNameAndDebug(noDiameter, 0);
-    addToRunTimeSelectionTable(diameterModel, noDiameter, dictionary);
+defineTypeNameAndDebug(noDiameter, 0);
+addToRunTimeSelectionTable(diameterModel, noDiameter, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::diameterModels::noDiameter::noDiameter
-(
-    const dictionary& diameterProperties,
-    const phaseModel& phase
-)
-:
-    diameterModel(diameterProperties, phase)
-{}
+Foam::diameterModels::noDiameter::noDiameter(
+    const dictionary& diameterProperties, const phaseModel& phase)
+: diameterModel(diameterProperties, phase)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::diameterModels::noDiameter::~noDiameter()
-{}
+Foam::diameterModels::noDiameter::~noDiameter() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField>
-Foam::diameterModels::noDiameter::d() const
+Foam::tmp<Foam::volScalarField> Foam::diameterModels::noDiameter::d() const
 {
-    FatalErrorInFunction
-        << "Requested diameter of phase " << phase().name()
-        << " from diameter model \"" << typeName << "\"."
-        << exit(FatalError);
+    FatalErrorInFunction << "Requested diameter of phase " << phase().name()
+                         << " from diameter model \"" << typeName << "\"."
+                         << exit(FatalError);
 
     return tmp<volScalarField>(nullptr);
 }
 
 
-Foam::tmp<Foam::volScalarField>
-Foam::diameterModels::noDiameter::Av() const
+Foam::tmp<Foam::volScalarField> Foam::diameterModels::noDiameter::Av() const
 {
-    FatalErrorInFunction
-        << "Requested surface area per unit volume of phase " << phase().name()
-        << " from diameter model \"" << typeName << "\"."
-        << exit(FatalError);
+    FatalErrorInFunction << "Requested surface area per unit volume of phase "
+                         << phase().name() << " from diameter model \""
+                         << typeName << "\"." << exit(FatalError);
 
     return tmp<volScalarField>(nullptr);
 }
 
 
-bool Foam::diameterModels::noDiameter::read
-(
-    const dictionary& diameterProperties
-)
+bool Foam::diameterModels::noDiameter::read(
+    const dictionary& diameterProperties)
 {
     return true;
 }

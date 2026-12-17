@@ -32,11 +32,11 @@ Foam::scalar Foam::SchillerNaumannDragForce<CloudType>::CdRe(const scalar Re)
 {
     if (Re > 1000.0)
     {
-        return 0.44*Re;
+        return 0.44 * Re;
     }
     else
     {
-        return 24.0*(1.0 + 0.15*pow(Re, 0.687));
+        return 24.0 * (1.0 + 0.15 * pow(Re, 0.687));
     }
 }
 
@@ -44,48 +44,42 @@ Foam::scalar Foam::SchillerNaumannDragForce<CloudType>::CdRe(const scalar Re)
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::SchillerNaumannDragForce<CloudType>::SchillerNaumannDragForce
-(
-    CloudType& owner,
-    const fvMesh& mesh,
-    const dictionary& dict
-)
-:
-    ParticleForce<CloudType>(owner, mesh, dict, typeName, false)
-{}
+Foam::SchillerNaumannDragForce<CloudType>::SchillerNaumannDragForce(
+    CloudType& owner, const fvMesh& mesh, const dictionary& dict)
+: ParticleForce<CloudType>(owner, mesh, dict, typeName, false)
+{
+}
 
 
 template<class CloudType>
-Foam::SchillerNaumannDragForce<CloudType>::SchillerNaumannDragForce
-(
-    const SchillerNaumannDragForce<CloudType>& df
-)
-:
-    ParticleForce<CloudType>(df)
-{}
+Foam::SchillerNaumannDragForce<CloudType>::SchillerNaumannDragForce(
+    const SchillerNaumannDragForce<CloudType>& df)
+: ParticleForce<CloudType>(df)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::SchillerNaumannDragForce<CloudType>::~SchillerNaumannDragForce()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::forceSuSp Foam::SchillerNaumannDragForce<CloudType>::calcCoupled
-(
+Foam::forceSuSp Foam::SchillerNaumannDragForce<CloudType>::calcCoupled(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
     const scalar mass,
     const scalar Re,
-    const scalar muc
-) const
+    const scalar muc) const
 {
-    return forceSuSp(Zero, mass*0.75*muc*CdRe(Re)/(p.rho()*sqr(p.d())));
+    return forceSuSp(Zero,
+                     mass * 0.75 * muc * CdRe(Re) / (p.rho() * sqr(p.d())));
 }
 
 

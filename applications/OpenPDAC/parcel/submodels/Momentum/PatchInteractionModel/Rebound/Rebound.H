@@ -43,39 +43,34 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class Rebound
-:
-    public PatchInteractionModel<CloudType>
+class Rebound : public PatchInteractionModel<CloudType>
 {
     // Private Data
 
-       //- Factor applied to velocity on rebound
-       //  Normal rebound = 1
-       scalar UFactor_;
+    //- Factor applied to velocity on rebound
+    //  Normal rebound = 1
+    scalar UFactor_;
 
 
 public:
-
     //- Runtime type information
     TypeName("rebound");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        Rebound(const dictionary& dict, CloudType& cloud);
+    //- Construct from dictionary
+    Rebound(const dictionary& dict, CloudType& cloud);
 
-        //- Construct copy
-        Rebound(const Rebound<CloudType>& pim);
+    //- Construct copy
+    Rebound(const Rebound<CloudType>& pim);
 
-        //- Construct and return a clone
-        virtual autoPtr<PatchInteractionModel<CloudType>> clone() const
-        {
-            return autoPtr<PatchInteractionModel<CloudType>>
-            (
-                new Rebound<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<PatchInteractionModel<CloudType>> clone() const
+    {
+        return autoPtr<PatchInteractionModel<CloudType>>(
+            new Rebound<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -83,14 +78,11 @@ public:
 
 
     // Member Functions
-        //- Apply velocity correction
-        //  Returns true if particle remains in same cell
-        virtual bool correct
-        (
-            typename CloudType::parcelType& p,
-            const polyPatch& pp,
-            bool& keepParticle
-        );
+    //- Apply velocity correction
+    //  Returns true if particle remains in same cell
+    virtual bool correct(typename CloudType::parcelType& p,
+                         const polyPatch& pp,
+                         bool& keepParticle);
 };
 
 
@@ -101,7 +93,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "Rebound.C"
+#include "Rebound.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

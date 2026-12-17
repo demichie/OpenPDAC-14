@@ -30,20 +30,18 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(blendingMethod, 0);
-    defineRunTimeSelectionTable(blendingMethod, dictionary);
+defineTypeNameAndDebug(blendingMethod, 0);
+defineRunTimeSelectionTable(blendingMethod, dictionary);
 }
 
 
 // * * * * * * * * * * * * * Static Member Functions * * * * * * * * * * * * //
 
-Foam::blendingParameter Foam::blendingMethod::readParameter
-(
-    const word& name,
-    const dictionary& dict,
-    const Pair<scalar>& bounds,
-    const bool allowNone
-)
+Foam::blendingParameter
+Foam::blendingMethod::readParameter(const word& name,
+                                    const dictionary& dict,
+                                    const Pair<scalar>& bounds,
+                                    const bool allowNone)
 {
     if (dict.found(name) || allowNone)
     {
@@ -60,7 +58,7 @@ Foam::blendingParameter Foam::blendingMethod::readParameter
             {
                 const label s = i == 0 ? -1 : +1;
 
-                if (s*t.number() > s*bounds[i])
+                if (s * t.number() > s * bounds[i])
                 {
                     FatalErrorInFunction
                         << "Blending parameter " << name << " is "
@@ -81,50 +79,36 @@ Foam::blendingParameter Foam::blendingMethod::readParameter
 }
 
 
-Foam::Pair<Foam::blendingParameter> Foam::blendingMethod::readParameters
-(
-    const word& name,
-    const dictionary& dict,
-    const phaseInterface& interface,
-    const Pair<scalar>& bounds,
-    const bool allowNone
-)
+Foam::Pair<Foam::blendingParameter>
+Foam::blendingMethod::readParameters(const word& name,
+                                     const dictionary& dict,
+                                     const phaseInterface& interface,
+                                     const Pair<scalar>& bounds,
+                                     const bool allowNone)
 {
     const word name1 = IOobject::groupName(name, interface.phase1().name());
     const word name2 = IOobject::groupName(name, interface.phase2().name());
-    return
-        Pair<blendingParameter>
-        (
-            readParameter(name1, dict, bounds, allowNone),
-            readParameter(name2, dict, bounds, allowNone)
-        );
+    return Pair<blendingParameter>(
+        readParameter(name1, dict, bounds, allowNone),
+        readParameter(name2, dict, bounds, allowNone));
 }
 
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField> Foam::blendingMethod::constant
-(
-    const UPtrList<const volScalarField>& alphas,
-    const scalar k
-) const
+Foam::tmp<Foam::volScalarField>
+Foam::blendingMethod::constant(const UPtrList<const volScalarField>& alphas,
+                               const scalar k) const
 {
-    return
-        volScalarField::New
-        (
-            name(k),
-            alphas.first().mesh(),
-            dimensionedScalar(dimless, k)
-        );
+    return volScalarField::New(
+        name(k), alphas.first().mesh(), dimensionedScalar(dimless, k));
 }
 
 
-Foam::tmp<Foam::volScalarField> Foam::blendingMethod::alpha
-(
-    const UPtrList<const volScalarField>& alphas,
-    const label set,
-    const bool protect
-) const
+Foam::tmp<Foam::volScalarField>
+Foam::blendingMethod::alpha(const UPtrList<const volScalarField>& alphas,
+                            const label set,
+                            const bool protect) const
 {
     tmp<volScalarField> talpha = constant(alphas, 0);
 
@@ -133,9 +117,8 @@ Foam::tmp<Foam::volScalarField> Foam::blendingMethod::alpha
         if (0b01 << iter.index() & set)
         {
             talpha.ref() +=
-                protect
-              ? max(iter().residualAlpha(), alphas[iter().index()])()
-              : alphas[iter().index()];
+                protect ? max(iter().residualAlpha(), alphas[iter().index()])()
+                        : alphas[iter().index()];
         }
     }
 
@@ -143,12 +126,10 @@ Foam::tmp<Foam::volScalarField> Foam::blendingMethod::alpha
 }
 
 
-Foam::tmp<Foam::volScalarField> Foam::blendingMethod::parameter
-(
-    const UPtrList<const volScalarField>& alphas,
-    const label set,
-    const Pair<blendingParameter>& parameters
-) const
+Foam::tmp<Foam::volScalarField>
+Foam::blendingMethod::parameter(const UPtrList<const volScalarField>& alphas,
+                                const label set,
+                                const Pair<blendingParameter>& parameters) const
 {
     tmp<volScalarField> talphaParameter = constant(alphas, 0);
 
@@ -158,34 +139,29 @@ Foam::tmp<Foam::volScalarField> Foam::blendingMethod::parameter
         {
             talphaParameter.ref() +=
                 max(iter().residualAlpha(), alphas[iter().index()])
-               *parameters[iter.index()].value;
+                * parameters[iter.index()].value;
         }
     }
 
-    return talphaParameter/alpha(alphas, set, true);
+    return talphaParameter / alpha(alphas, set, true);
 }
 
 
-Foam::tmp<Foam::volScalarField> Foam::blendingMethod::x
-(
-    const UPtrList<const volScalarField>& alphas,
-    const label phaseSet,
-    const label systemSet
-) const
+Foam::tmp<Foam::volScalarField>
+Foam::blendingMethod::x(const UPtrList<const volScalarField>& alphas,
+                        const label phaseSet,
+                        const label systemSet) const
 {
-    return
-        systemSet == 0b00
-      ? alpha(alphas, phaseSet, false)
-      : alpha(alphas, phaseSet, true)/alpha(alphas, systemSet, true);
+    return systemSet == 0b00
+             ? alpha(alphas, phaseSet, false)
+             : alpha(alphas, phaseSet, true) / alpha(alphas, systemSet, true);
 }
 
 
-Foam::tmp<Foam::volScalarField> Foam::blendingMethod::f
-(
-    const UPtrList<const volScalarField>& alphas,
-    const label phaseSet,
-    const label systemSet
-) const
+Foam::tmp<Foam::volScalarField>
+Foam::blendingMethod::f(const UPtrList<const volScalarField>& alphas,
+                        const label phaseSet,
+                        const label systemSet) const
 {
     label canBeContinuousPhaseSet = 0b00;
     label canBeContinuousSystemSet = 0b00;
@@ -208,58 +184,43 @@ Foam::tmp<Foam::volScalarField> Foam::blendingMethod::f
         return constant(alphas, 1);
     }
 
-    return
-        fContinuous
-        (
-            alphas,
-            canBeContinuousPhaseSet,
-            canBeContinuousSystemSet
-        );
+    return fContinuous(
+        alphas, canBeContinuousPhaseSet, canBeContinuousSystemSet);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::blendingMethod::blendingMethod
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    interface_(interface)
-{}
+Foam::blendingMethod::blendingMethod(const dictionary& dict,
+                                     const phaseInterface& interface)
+: interface_(interface)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::blendingMethod::~blendingMethod()
-{}
+Foam::blendingMethod::~blendingMethod() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField> Foam::blendingMethod::f1DispersedIn2
-(
-    const UPtrList<const volScalarField>& alphas
-) const
+Foam::tmp<Foam::volScalarField> Foam::blendingMethod::f1DispersedIn2(
+    const UPtrList<const volScalarField>& alphas) const
 {
     return f(alphas, 0b10, 0b11);
 }
 
 
-Foam::tmp<Foam::volScalarField> Foam::blendingMethod::f2DispersedIn1
-(
-    const UPtrList<const volScalarField>& alphas
-) const
+Foam::tmp<Foam::volScalarField> Foam::blendingMethod::f2DispersedIn1(
+    const UPtrList<const volScalarField>& alphas) const
 {
     return f(alphas, 0b01, 0b11);
 }
 
 
-Foam::tmp<Foam::volScalarField> Foam::blendingMethod::fDisplaced
-(
-    const UPtrList<const volScalarField>& alphas
-) const
+Foam::tmp<Foam::volScalarField> Foam::blendingMethod::fDisplaced(
+    const UPtrList<const volScalarField>& alphas) const
 {
     return 1 - f(alphas, 0b11, 0b00);
 }

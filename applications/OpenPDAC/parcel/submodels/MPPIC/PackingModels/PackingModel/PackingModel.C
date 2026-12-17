@@ -32,71 +32,58 @@ License
 
 template<class CloudType>
 Foam::PackingModel<CloudType>::PackingModel(CloudType& owner)
-:
-    CloudSubModelBase<CloudType>(owner),
-    particleStressModel_(nullptr)
-{}
+: CloudSubModelBase<CloudType>(owner), particleStressModel_(nullptr)
+{
+}
 
 
 template<class CloudType>
-Foam::PackingModel<CloudType>::PackingModel
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& type
-)
-:
-    CloudSubModelBase<CloudType>(owner, dict, typeName, type),
-    particleStressModel_
-    (
-        ParticleStressModel::New
-        (
-            this->typeDict().subDict(ParticleStressModel::typeName)
-        )
-    )
-{}
+Foam::PackingModel<CloudType>::PackingModel(const dictionary& dict,
+                                            CloudType& owner,
+                                            const word& type)
+: CloudSubModelBase<CloudType>(owner, dict, typeName, type),
+  particleStressModel_(ParticleStressModel::New(
+      this->typeDict().subDict(ParticleStressModel::typeName)))
+{
+}
 
 
 template<class CloudType>
 Foam::PackingModel<CloudType>::PackingModel(const PackingModel<CloudType>& cm)
-:
-    CloudSubModelBase<CloudType>(cm),
-    particleStressModel_(cm.particleStressModel_, false)
-{}
+: CloudSubModelBase<CloudType>(cm),
+  particleStressModel_(cm.particleStressModel_, false)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::PackingModel<CloudType>::~PackingModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Selector  * * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::autoPtr<Foam::PackingModel<CloudType>>
-Foam::PackingModel<CloudType>::New
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::PackingModel<CloudType>::New(const dictionary& dict, CloudType& owner)
 {
     word modelType(dict.lookup(typeName));
 
-    Info<< indentOrNl << "Selecting packing model " << modelType << endl;
+    Info << indentOrNl << "Selecting packing model " << modelType << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(modelType);
 
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
-        FatalErrorInFunction
-            << "Unknown packing model type " << modelType
-            << ", constructor not in hash table" << nl << nl
-            << "    Valid packing model types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+        FatalErrorInFunction << "Unknown packing model type " << modelType
+                             << ", constructor not in hash table" << nl << nl
+                             << "    Valid packing model types are:" << nl
+                             << dictionaryConstructorTablePtr_->sortedToc()
+                             << exit(FatalError);
     }
 
     return autoPtr<PackingModel<CloudType>>(cstrIter()(dict, owner));

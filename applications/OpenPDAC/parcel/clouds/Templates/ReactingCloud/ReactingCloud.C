@@ -32,33 +32,23 @@ License
 template<class CloudType>
 void Foam::ReactingCloud<CloudType>::setModels()
 {
-    phaseChangeModel_.reset
-    (
-        PhaseChangeModel<ReactingCloud<CloudType>>::New
-        (
-            this->subModelProperties(),
-            *this
-        ).ptr()
-    );
+    phaseChangeModel_.reset(PhaseChangeModel<ReactingCloud<CloudType>>::New(
+                                this->subModelProperties(), *this)
+                                .ptr());
 }
 
 
 template<class CloudType>
-void Foam::ReactingCloud<CloudType>::checkSuppliedComposition
-(
-    const scalarField& YSupplied,
-    const scalarField& Y,
-    const word& YName
-)
+void Foam::ReactingCloud<CloudType>::checkSuppliedComposition(
+    const scalarField& YSupplied, const scalarField& Y, const word& YName)
 {
     if (YSupplied.size() != Y.size())
     {
         FatalErrorInFunction
             << YName << " supplied, but size is not compatible with "
-            << "parcel composition: " << nl << "    "
-            << YName << "(" << YSupplied.size() << ") vs required composition "
-            << YName << "(" << Y.size() << ")" << nl
-            << abort(FatalError);
+            << "parcel composition: " << nl << "    " << YName << "("
+            << YSupplied.size() << ") vs required composition " << YName << "("
+            << Y.size() << ")" << nl << abort(FatalError);
     }
 }
 
@@ -75,20 +65,14 @@ void Foam::ReactingCloud<CloudType>::cloudReset(ReactingCloud<CloudType>& c)
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ReactingCloud<CloudType>::ReactingCloud
-(
-    const word& cloudName,
-    const volScalarField& rho,
-    const volVectorField& U,
-    const dimensionedVector& g,
-    const fluidThermo& carrierThermo,
-    const bool readFields
-)
-:
-    CloudType(cloudName, rho, U, g, carrierThermo, false),
-    cloudCopyPtr_(nullptr),
-    constProps_(this->particleProperties()),
-    phaseChangeModel_(nullptr)
+Foam::ReactingCloud<CloudType>::ReactingCloud(const word& cloudName,
+                                              const volScalarField& rho,
+                                              const volVectorField& U,
+                                              const dimensionedVector& g,
+                                              const fluidThermo& carrierThermo,
+                                              const bool readFields)
+: CloudType(cloudName, rho, U, g, carrierThermo, false), cloudCopyPtr_(nullptr),
+  constProps_(this->particleProperties()), phaseChangeModel_(nullptr)
 {
     setModels();
 
@@ -104,23 +88,15 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
     forAll(rhoTrans_, i)
     {
         const word& specieName = this->composition().carrier().species()[i];
-        rhoTrans_.set
-        (
-            i,
-            new volScalarField::Internal
-            (
-                IOobject
-                (
-                    this->name() + ":rhoTrans_" + specieName,
-                    this->time().name(),
-                    this->parent(),
-                    IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
-                ),
-                this->mesh(),
-                dimensionedScalar(dimMass, 0)
-            )
-        );
+        rhoTrans_.set(i,
+                      new volScalarField::Internal(
+                          IOobject(this->name() + ":rhoTrans_" + specieName,
+                                   this->time().name(),
+                                   this->parent(),
+                                   IOobject::READ_IF_PRESENT,
+                                   IOobject::AUTO_WRITE),
+                          this->mesh(),
+                          dimensionedScalar(dimMass, 0)));
     }
 
     if (this->solution().resetSourcesOnStartup())
@@ -131,72 +107,50 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
 
 
 template<class CloudType>
-Foam::ReactingCloud<CloudType>::ReactingCloud
-(
-    ReactingCloud<CloudType>& c,
-    const word& name
-)
-:
-    CloudType(c, name),
-    cloudCopyPtr_(nullptr),
-    constProps_(c.constProps_),
-    phaseChangeModel_(c.phaseChangeModel_->clone()),
-    rhoTrans_(c.rhoTrans_.size())
+Foam::ReactingCloud<CloudType>::ReactingCloud(ReactingCloud<CloudType>& c,
+                                              const word& name)
+: CloudType(c, name), cloudCopyPtr_(nullptr), constProps_(c.constProps_),
+  phaseChangeModel_(c.phaseChangeModel_->clone()), rhoTrans_(c.rhoTrans_.size())
 {
     forAll(c.rhoTrans_, i)
     {
         const word& specieName = this->composition().carrier().species()[i];
-        rhoTrans_.set
-        (
-            i,
-            new volScalarField::Internal
-            (
-                IOobject
-                (
-                    this->name() + ":rhoTrans_" + specieName,
-                    this->time().name(),
-                    this->parent(),
-                    IOobject::NO_READ,
-                    IOobject::NO_WRITE,
-                    false
-                ),
-                c.rhoTrans_[i]
-            )
-        );
+        rhoTrans_.set(i,
+                      new volScalarField::Internal(
+                          IOobject(this->name() + ":rhoTrans_" + specieName,
+                                   this->time().name(),
+                                   this->parent(),
+                                   IOobject::NO_READ,
+                                   IOobject::NO_WRITE,
+                                   false),
+                          c.rhoTrans_[i]));
     }
 }
 
 
 template<class CloudType>
-Foam::ReactingCloud<CloudType>::ReactingCloud
-(
-    const fvMesh& mesh,
-    const word& name,
-    const ReactingCloud<CloudType>& c
-)
-:
-    CloudType(mesh, name, c),
-    cloudCopyPtr_(nullptr),
-    constProps_(),
-    phaseChangeModel_(nullptr),
-    rhoTrans_(0)
-{}
+Foam::ReactingCloud<CloudType>::ReactingCloud(const fvMesh& mesh,
+                                              const word& name,
+                                              const ReactingCloud<CloudType>& c)
+: CloudType(mesh, name, c), cloudCopyPtr_(nullptr), constProps_(),
+  phaseChangeModel_(nullptr), rhoTrans_(0)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ReactingCloud<CloudType>::~ReactingCloud()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::ReactingCloud<CloudType>::setParcelThermoProperties
-(
-    parcelType& parcel
-)
+void Foam::ReactingCloud<CloudType>::setParcelThermoProperties(
+    parcelType& parcel)
 {
     CloudType::setParcelThermoProperties(parcel);
 
@@ -205,22 +159,15 @@ void Foam::ReactingCloud<CloudType>::setParcelThermoProperties
 
 
 template<class CloudType>
-void Foam::ReactingCloud<CloudType>::checkParcelProperties
-(
-    parcelType& parcel,
-    const label injectori
-)
+void Foam::ReactingCloud<CloudType>::checkParcelProperties(
+    parcelType& parcel, const label injectori)
 {
     CloudType::checkParcelProperties(parcel, injectori);
 
     if (injectori != -1 && this->injectors()[injectori].fullyDescribed())
     {
-        checkSuppliedComposition
-        (
-            parcel.Y(),
-            this->composition().YMixture0(),
-            "YMixture"
-        );
+        checkSuppliedComposition(
+            parcel.Y(), this->composition().YMixture0(), "YMixture");
     }
 }
 
@@ -228,13 +175,8 @@ void Foam::ReactingCloud<CloudType>::checkParcelProperties
 template<class CloudType>
 void Foam::ReactingCloud<CloudType>::storeState()
 {
-    cloudCopyPtr_.reset
-    (
-        static_cast<ReactingCloud<CloudType>*>
-        (
-            clone(this->name() + "Copy").ptr()
-        )
-    );
+    cloudCopyPtr_.reset(static_cast<ReactingCloud<CloudType>*>(
+        clone(this->name() + "Copy").ptr()));
 }
 
 
@@ -258,10 +200,8 @@ void Foam::ReactingCloud<CloudType>::resetSourceTerms()
 
 
 template<class CloudType>
-void Foam::ReactingCloud<CloudType>::relaxSources
-(
-    const ReactingCloud<CloudType>& cloudOldTime
-)
+void Foam::ReactingCloud<CloudType>::relaxSources(
+    const ReactingCloud<CloudType>& cloudOldTime)
 {
     CloudType::relaxSources(cloudOldTime);
 

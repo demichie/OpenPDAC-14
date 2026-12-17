@@ -32,30 +32,26 @@ namespace Foam
 {
 namespace virtualMassModels
 {
-    defineTypeNameAndDebug(noVirtualMass, 0);
-    addToRunTimeSelectionTable(virtualMassModel, noVirtualMass, dictionary);
+defineTypeNameAndDebug(noVirtualMass, 0);
+addToRunTimeSelectionTable(virtualMassModel, noVirtualMass, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::virtualMassModels::noVirtualMass::noVirtualMass
-(
+Foam::virtualMassModels::noVirtualMass::noVirtualMass(
     const dictionary& dict,
     const phaseInterface& interface,
-    const bool registerObject
-)
-:
-    virtualMassModel(dict, interface, registerObject),
-    interface_(interface)
-{}
+    const bool registerObject)
+: virtualMassModel(dict, interface, registerObject), interface_(interface)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::virtualMassModels::noVirtualMass::~noVirtualMass()
-{}
+Foam::virtualMassModels::noVirtualMass::~noVirtualMass() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -63,12 +59,8 @@ Foam::virtualMassModels::noVirtualMass::~noVirtualMass()
 Foam::tmp<Foam::volScalarField>
 Foam::virtualMassModels::noVirtualMass::K() const
 {
-    return volScalarField::New
-    (
-        "K",
-        interface_.mesh(),
-        dimensionedScalar(dimK, 0)
-    );
+    return volScalarField::New(
+        "K", interface_.mesh(), dimensionedScalar(dimK, 0));
 }
 
 

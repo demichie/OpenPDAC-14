@@ -58,51 +58,42 @@ class interfaceCompositionModel
 {
     // Private data
 
-        //- Interface
-        const sidedPhaseInterface interface_;
+    //- Interface
+    const sidedPhaseInterface interface_;
 
-        //- Names of the transferring species
-        const hashedWordList species_;
+    //- Names of the transferring species
+    const hashedWordList species_;
 
-        //- Lewis number
-        const dimensionedScalar Le_;
+    //- Lewis number
+    const dimensionedScalar Le_;
 
-        //- Multi-component thermo model for this side of the interface
-        const rhoFluidMulticomponentThermo& thermo_;
+    //- Multi-component thermo model for this side of the interface
+    const rhoFluidMulticomponentThermo& thermo_;
 
-        //- General thermo model for the other side of the interface
-        const rhoThermo& otherThermo_;
+    //- General thermo model for the other side of the interface
+    const rhoThermo& otherThermo_;
 
 
 public:
-
     //- Runtime type information
     TypeName("interfaceCompositionModel");
 
 
     // Declare runtime construction
 
-        declareRunTimeSelectionTable
-        (
-            autoPtr,
-            interfaceCompositionModel,
-            dictionary,
-            (
-                const dictionary& dict,
-                const phaseInterface& interface
-            ),
-            (dict, interface)
-        );
+    declareRunTimeSelectionTable(autoPtr,
+                                 interfaceCompositionModel,
+                                 dictionary,
+                                 (const dictionary& dict,
+                                  const phaseInterface& interface),
+                                 (dict, interface));
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        interfaceCompositionModel
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    interfaceCompositionModel(const dictionary& dict,
+                              const phaseInterface& interface);
 
 
     //- Destructor
@@ -111,81 +102,62 @@ public:
 
     // Selectors
 
-        static autoPtr<interfaceCompositionModel> New
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool outer = false
-        );
+    static autoPtr<interfaceCompositionModel>
+    New(const dictionary& dict,
+        const phaseInterface& interface,
+        const bool outer = false);
 
-        static autoPtr<interfaceCompositionModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface
-        );
+    static autoPtr<interfaceCompositionModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface);
 
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return the interface
-            inline const sidedPhaseInterface& interface() const;
+    //- Return the interface
+    inline const sidedPhaseInterface& interface() const;
 
-            //- Return the transferring species names
-            inline const hashedWordList& species() const;
+    //- Return the transferring species names
+    inline const hashedWordList& species() const;
 
-            //- Return the thermo
-            inline const rhoFluidMulticomponentThermo& thermo() const;
+    //- Return the thermo
+    inline const rhoFluidMulticomponentThermo& thermo() const;
 
-            //- Return the other thermo
-            inline const rhoThermo& otherThermo() const;
+    //- Return the other thermo
+    inline const rhoThermo& otherThermo() const;
 
-            //- Return the other multicomponent thermo
-            inline const rhoFluidMulticomponentThermo&
-                otherMulticomponentThermo() const;
-
-
-        // Evaluation
-
-            //- Interface mass fraction
-            virtual tmp<volScalarField> Yf
-            (
-                const word& speciesName,
-                const volScalarField& Tf
-            ) const = 0;
-
-            //- The interface mass fraction derivative w.r.t. temperature
-            virtual tmp<volScalarField> YfPrime
-            (
-                const word& speciesName,
-                const volScalarField& Tf
-            ) const = 0;
-
-            //- Mass fraction difference between the interface and the field
-            tmp<volScalarField> dY
-            (
-                const word& speciesName,
-                const volScalarField& Tf
-            ) const;
-
-            //- Mass fraction difference between the interface and the field
-            //  derivative w.r.t. temperature
-            tmp<volScalarField> dYfPrime
-            (
-                const word& speciesName,
-                const volScalarField& Tf
-            ) const;
-
-            //- Mass diffusivity
-            tmp<volScalarField> D
-            (
-                const word& speciesName
-            ) const;
+    //- Return the other multicomponent thermo
+    inline const rhoFluidMulticomponentThermo&
+    otherMulticomponentThermo() const;
 
 
-        //- Update the composition
-        virtual void update(const volScalarField& Tf) = 0;
+    // Evaluation
+
+    //- Interface mass fraction
+    virtual tmp<volScalarField> Yf(const word& speciesName,
+                                   const volScalarField& Tf) const = 0;
+
+    //- The interface mass fraction derivative w.r.t. temperature
+    virtual tmp<volScalarField> YfPrime(const word& speciesName,
+                                        const volScalarField& Tf) const = 0;
+
+    //- Mass fraction difference between the interface and the field
+    tmp<volScalarField> dY(const word& speciesName,
+                           const volScalarField& Tf) const;
+
+    //- Mass fraction difference between the interface and the field
+    //  derivative w.r.t. temperature
+    tmp<volScalarField> dYfPrime(const word& speciesName,
+                                 const volScalarField& Tf) const;
+
+    //- Mass diffusivity
+    tmp<volScalarField> D(const word& speciesName) const;
+
+
+    //- Update the composition
+    virtual void update(const volScalarField& Tf) = 0;
 };
 
 
@@ -194,32 +166,25 @@ public:
 \*---------------------------------------------------------------------------*/
 
 class sidedInterfaceCompositionModel
-:
-    public SidedInterfacialModel<interfaceCompositionModel>
+: public SidedInterfacialModel<interfaceCompositionModel>
 {
 public:
-
     // Constructors
 
-        //- Inherit base class constructors
-        using
-            SidedInterfacialModel<interfaceCompositionModel>::
-            SidedInterfacialModel;
+    //- Inherit base class constructors
+    using SidedInterfacialModel<
+        interfaceCompositionModel>::SidedInterfacialModel;
 
 
     // Selectors
 
-        inline static autoPtr<sidedInterfaceCompositionModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface
-        )
-        {
-            return autoPtr<sidedInterfaceCompositionModel>
-            (
-                new sidedInterfaceCompositionModel(subDicts, interface)
-            );
-        }
+    inline static autoPtr<sidedInterfaceCompositionModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface)
+    {
+        return autoPtr<sidedInterfaceCompositionModel>(
+            new sidedInterfaceCompositionModel(subDicts, interface));
+    }
 };
 
 

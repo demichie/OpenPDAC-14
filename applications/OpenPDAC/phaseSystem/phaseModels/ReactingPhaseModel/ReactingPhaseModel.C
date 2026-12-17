@@ -32,24 +32,23 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
-Foam::ReactingPhaseModel<BasePhaseModel>::ReactingPhaseModel
-(
+Foam::ReactingPhaseModel<BasePhaseModel>::ReactingPhaseModel(
     const phaseSystem& fluid,
     const word& phaseName,
     const bool referencePhase,
-    const label index
-)
-:
-    BasePhaseModel(fluid, phaseName, referencePhase, index),
-    reaction_(reactionModel::New(this->thermo_(), this->momentumTransport_()))
-{}
+    const label index)
+: BasePhaseModel(fluid, phaseName, referencePhase, index),
+  reaction_(reactionModel::New(this->thermo_(), this->momentumTransport_()))
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
 Foam::ReactingPhaseModel<BasePhaseModel>::~ReactingPhaseModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //

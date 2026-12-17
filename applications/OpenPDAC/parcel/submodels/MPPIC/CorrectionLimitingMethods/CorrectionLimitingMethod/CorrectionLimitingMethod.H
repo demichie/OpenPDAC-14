@@ -51,38 +51,31 @@ namespace Foam
 class CorrectionLimitingMethod
 {
 public:
-
     //- Runtime type information
     TypeName("correctionLimitingMethod");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        CorrectionLimitingMethod,
-        dictionary,
-        (const dictionary& dict),
-        (dict)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 CorrectionLimitingMethod,
+                                 dictionary,
+                                 (const dictionary& dict),
+                                 (dict));
 
 
     // Constructors
 
-        //- Construct from components
-        CorrectionLimitingMethod(const dictionary& dict);
+    //- Construct from components
+    CorrectionLimitingMethod(const dictionary& dict);
 
-        //- Copy constructor
-        CorrectionLimitingMethod(const CorrectionLimitingMethod& cl);
+    //- Copy constructor
+    CorrectionLimitingMethod(const CorrectionLimitingMethod& cl);
 
-        //- Construct and return a clone
-        virtual autoPtr<CorrectionLimitingMethod> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<CorrectionLimitingMethod> clone() const = 0;
 
 
     //- Selector
-    static autoPtr<CorrectionLimitingMethod> New
-    (
-        const dictionary& dict
-    );
+    static autoPtr<CorrectionLimitingMethod> New(const dictionary& dict);
 
 
     //- Destructor
@@ -91,19 +84,16 @@ public:
 
     // Member Functions
 
-        //- Return the limited velocity
-        virtual vector limitedVelocity
-        (
-            const vector uP,
-            const vector dU,
-            const vector uMean
-        ) const = 0;
+    //- Return the limited velocity
+    virtual vector limitedVelocity(const vector uP,
+                                   const vector dU,
+                                   const vector uMean) const = 0;
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const CorrectionLimitingMethod&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const CorrectionLimitingMethod&) = delete;
 };
 
 

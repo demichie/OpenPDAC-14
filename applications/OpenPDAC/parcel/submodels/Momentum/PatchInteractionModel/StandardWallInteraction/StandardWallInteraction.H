@@ -58,62 +58,55 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class StandardWallInteraction
-:
-    public PatchInteractionModel<CloudType>
+class StandardWallInteraction : public PatchInteractionModel<CloudType>
 {
 protected:
-
     // Protected data
 
-        //- Interaction type
-        typename PatchInteractionModel<CloudType>::interactionType
-            interactionType_;
+    //- Interaction type
+    typename PatchInteractionModel<CloudType>::interactionType interactionType_;
 
-        //- Elasticity coefficient
-        scalar e_;
+    //- Elasticity coefficient
+    scalar e_;
 
-        //- Restitution coefficient
-        scalar mu_;
+    //- Restitution coefficient
+    scalar mu_;
 
 
-        // Counters for particle fates
+    // Counters for particle fates
 
-            //- Number of parcels escaped
-            label nEscape_;
+    //- Number of parcels escaped
+    label nEscape_;
 
-            //- Mass of parcels escaped
-            scalar massEscape_;
+    //- Mass of parcels escaped
+    scalar massEscape_;
 
-            //- Number of parcels stuck to patches
-            label nStick_;
+    //- Number of parcels stuck to patches
+    label nStick_;
 
-            //- Mass of parcels stuck to patches
-            scalar massStick_;
+    //- Mass of parcels stuck to patches
+    scalar massStick_;
 
 
 public:
-
     //- Runtime type information
     TypeName("standardWallInteraction");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        StandardWallInteraction(const dictionary& dict, CloudType& cloud);
+    //- Construct from dictionary
+    StandardWallInteraction(const dictionary& dict, CloudType& cloud);
 
-        //- Construct copy from owner cloud and patch interaction model
-        StandardWallInteraction(const StandardWallInteraction<CloudType>& pim);
+    //- Construct copy from owner cloud and patch interaction model
+    StandardWallInteraction(const StandardWallInteraction<CloudType>& pim);
 
-        //- Construct and return a clone using supplied owner cloud
-        virtual autoPtr<PatchInteractionModel<CloudType>> clone() const
-        {
-            return autoPtr<PatchInteractionModel<CloudType>>
-            (
-                new StandardWallInteraction<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone using supplied owner cloud
+    virtual autoPtr<PatchInteractionModel<CloudType>> clone() const
+    {
+        return autoPtr<PatchInteractionModel<CloudType>>(
+            new StandardWallInteraction<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -122,20 +115,17 @@ public:
 
     // Member Functions
 
-        //- Apply velocity correction
-        //  Returns true if particle remains in same cell
-        virtual bool correct
-        (
-            typename CloudType::parcelType& p,
-            const polyPatch& pp,
-            bool& keepParticle
-        );
+    //- Apply velocity correction
+    //  Returns true if particle remains in same cell
+    virtual bool correct(typename CloudType::parcelType& p,
+                         const polyPatch& pp,
+                         bool& keepParticle);
 
 
-        // I-O
+    // I-O
 
-            //- Write patch interaction info to stream
-            virtual void info(Ostream& os);
+    //- Write patch interaction info to stream
+    virtual void info(Ostream& os);
 };
 
 
@@ -146,7 +136,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "StandardWallInteraction.C"
+#include "StandardWallInteraction.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

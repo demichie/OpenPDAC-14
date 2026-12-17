@@ -48,31 +48,25 @@ namespace virtualMassModels
                Class constantVirtualMassCoefficient Declaration
 \*---------------------------------------------------------------------------*/
 
-class constantVirtualMassCoefficient
-:
-    public dispersedVirtualMassModel
+class constantVirtualMassCoefficient : public dispersedVirtualMassModel
 {
     // Private Data
 
-        //- Constant virtual mass coefficient
-        const dimensionedScalar Cvm_;
+    //- Constant virtual mass coefficient
+    const dimensionedScalar Cvm_;
 
 
 public:
-
     //- Runtime type information
     TypeName("constantCoefficient");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        constantVirtualMassCoefficient
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    //- Construct from a dictionary and an interface
+    constantVirtualMassCoefficient(const dictionary& dict,
+                                   const phaseInterface& interface,
+                                   const bool registerObject);
 
 
     //- Destructor
@@ -81,8 +75,8 @@ public:
 
     // Member Functions
 
-        //- Virtual mass coefficient
-        virtual tmp<volScalarField> Cvm() const;
+    //- Virtual mass coefficient
+    virtual tmp<volScalarField> Cvm() const;
 };
 
 

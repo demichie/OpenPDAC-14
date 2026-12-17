@@ -29,46 +29,35 @@ License
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::phaseInterfaceKey::hash::hash()
-{}
+Foam::phaseInterfaceKey::hash::hash() {}
 
 
-Foam::phaseInterfaceKey::phaseInterfaceKey()
-{}
+Foam::phaseInterfaceKey::phaseInterfaceKey() {}
 
 
-Foam::phaseInterfaceKey::phaseInterfaceKey
-(
-    const phaseModel& phase1,
-    const phaseModel& phase2
-)
-:
-    Pair<word>
-    (
-        phaseInterface::getPhase1(phase1, phase2).name(),
-        phaseInterface::getPhase2(phase1, phase2).name()
-    )
-{}
+Foam::phaseInterfaceKey::phaseInterfaceKey(const phaseModel& phase1,
+                                           const phaseModel& phase2)
+: Pair<word>(phaseInterface::getPhase1(phase1, phase2).name(),
+             phaseInterface::getPhase2(phase1, phase2).name())
+{
+}
 
 
 Foam::phaseInterfaceKey::phaseInterfaceKey(const phaseInterface& interface)
-:
-    phaseInterfaceKey(interface.phase1(), interface.phase2())
-{}
+: phaseInterfaceKey(interface.phase1(), interface.phase2())
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::phaseInterfaceKey::~phaseInterfaceKey()
-{}
+Foam::phaseInterfaceKey::~phaseInterfaceKey() {}
 
 
 // * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * * //
 
-Foam::label Foam::phaseInterfaceKey::hash::operator()
-(
-    const phaseInterfaceKey& key
-) const
+Foam::label
+Foam::phaseInterfaceKey::hash::operator()(const phaseInterfaceKey& key) const
 {
     return word::hash()(key.first()) + word::hash()(key.second());
 }
@@ -76,21 +65,13 @@ Foam::label Foam::phaseInterfaceKey::hash::operator()
 
 // * * * * * * * * * * * * * * Friend Operators  * * * * * * * * * * * * * * //
 
-bool Foam::operator==
-(
-    const phaseInterfaceKey& a,
-    const phaseInterfaceKey& b
-)
+bool Foam::operator==(const phaseInterfaceKey& a, const phaseInterfaceKey& b)
 {
     return Pair<word>::compare(a, b) == 1;
 }
 
 
-bool Foam::operator!=
-(
-    const phaseInterfaceKey& a,
-    const phaseInterfaceKey& b
-)
+bool Foam::operator!=(const phaseInterfaceKey& a, const phaseInterfaceKey& b)
 {
     return !(a == b);
 }

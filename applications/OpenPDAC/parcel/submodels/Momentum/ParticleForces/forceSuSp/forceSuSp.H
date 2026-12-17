@@ -59,72 +59,62 @@ inline forceSuSp operator*(const scalar s, const forceSuSp& susp);
                           Class forceSuSp Declaration
 \*---------------------------------------------------------------------------*/
 
-class forceSuSp
-:
-    public Tuple2<vector, scalar>
+class forceSuSp : public Tuple2<vector, scalar>
 {
 
 public:
-
     // Constructors
 
-        //- Construct null
-        inline forceSuSp();
+    //- Construct null
+    inline forceSuSp();
 
-        //- Construct given Tuple2
-        inline forceSuSp(const Tuple2<vector, scalar>& susp);
+    //- Construct given Tuple2
+    inline forceSuSp(const Tuple2<vector, scalar>& susp);
 
-        //- Construct given two components
-        inline forceSuSp(const vector& Su, const scalar Sp);
+    //- Construct given two components
+    inline forceSuSp(const vector& Su, const scalar Sp);
 
-        //- Construct from Istream
-        inline forceSuSp(Istream&);
+    //- Construct from Istream
+    inline forceSuSp(Istream&);
 
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return const access to the explicit contribution [kg m/s^2]
-            inline const vector& Su() const;
+    //- Return const access to the explicit contribution [kg m/s^2]
+    inline const vector& Su() const;
 
-            //- Return const access to the implicit coefficient [kg/s]
-            inline scalar Sp() const;
-
-
-        // Edit
-
-            //- Return reference to the explicit contribution
-            inline vector& Su();
-
-            //- Return reference to the implicit coefficient
-            inline scalar& Sp();
+    //- Return const access to the implicit coefficient [kg/s]
+    inline scalar Sp() const;
 
 
-        // Operators
+    // Edit
 
-            //- Addition
-            inline void operator+=(const forceSuSp& susp);
+    //- Return reference to the explicit contribution
+    inline vector& Su();
 
-            //- Subtraction
-            inline void operator-=(const forceSuSp& susp);
+    //- Return reference to the implicit coefficient
+    inline scalar& Sp();
 
 
-        // Friend operators
+    // Operators
 
-            //- Addition
-            friend inline forceSuSp operator*
-            (
-                const forceSuSp& susp1,
-                const forceSuSp& susp2
-            );
+    //- Addition
+    inline void operator+=(const forceSuSp& susp);
 
-            //- Multiplication
-            friend inline forceSuSp operator*
-            (
-                const scalar s,
-                const forceSuSp& susp
-            );
+    //- Subtraction
+    inline void operator-=(const forceSuSp& susp);
+
+
+    // Friend operators
+
+    //- Addition
+    friend inline forceSuSp operator*(const forceSuSp& susp1,
+                                      const forceSuSp& susp2);
+
+    //- Multiplication
+    friend inline forceSuSp operator*(const scalar s, const forceSuSp& susp);
 };
 
 

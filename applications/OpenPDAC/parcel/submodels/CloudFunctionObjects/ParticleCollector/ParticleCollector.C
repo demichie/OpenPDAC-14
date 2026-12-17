@@ -34,19 +34,16 @@ License
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::ParticleCollector<CloudType>::makeLogFile
-(
-    const faceList& faces,
-    const Field<point>& points,
-    const Field<scalar>& area
-)
+void Foam::ParticleCollector<CloudType>::makeLogFile(const faceList& faces,
+                                                     const Field<point>& points,
+                                                     const Field<scalar>& area)
 {
     // Create the output file if not already created
     if (log_)
     {
         if (debug)
         {
-            Info<< "Creating output file" << endl;
+            Info << "Creating output file" << endl;
         }
 
         if (Pstream::master())
@@ -55,37 +52,25 @@ void Foam::ParticleCollector<CloudType>::makeLogFile
             mkDir(this->writeTimeDir());
 
             // Open new file at start up
-            outputFilePtr_.reset
-            (
-                new OFstream(this->writeTimeDir()/(type() + ".dat"))
-            );
+            outputFilePtr_.reset(
+                new OFstream(this->writeTimeDir() / (type() + ".dat")));
+
+            outputFilePtr_() << "# Source     : " << type() << nl
+                             << "# Bins       : " << faces.size() << nl
+                             << "# Total area : " << sum(area) << nl;
 
             outputFilePtr_()
-                << "# Source     : " << type() << nl
-                << "# Bins       : " << faces.size() << nl
-                << "# Total area : " << sum(area) << nl;
-
-            outputFilePtr_()
-                << "# Geometry   :" << nl
-                << '#'
-                << tab << "Bin"
-                << tab << "(Centre_x Centre_y Centre_z)"
-                << tab << "Area"
-                << nl;
+                << "# Geometry   :" << nl << '#' << tab << "Bin" << tab
+                << "(Centre_x Centre_y Centre_z)" << tab << "Area" << nl;
 
             forAll(faces, i)
             {
                 outputFilePtr_()
-                    << '#'
-                    << tab << i
-                    << tab << faces[i].centre(points)
-                    << tab << area[i]
-                    << nl;
+                    << '#' << tab << i << tab << faces[i].centre(points) << tab
+                    << area[i] << nl;
             }
 
-            outputFilePtr_()
-                << '#' << nl
-                << "# Output format:" << nl;
+            outputFilePtr_() << '#' << nl << "# Output format:" << nl;
 
             forAll(faces, i)
             {
@@ -93,12 +78,8 @@ void Foam::ParticleCollector<CloudType>::makeLogFile
                 word binId = "bin_" + id;
 
                 outputFilePtr_()
-                    << '#'
-                    << tab << "Time"
-                    << tab << binId
-                    << tab << "mass[" << id << "]"
-                    << tab << "massFlowRate[" << id << "]"
-                    << endl;
+                    << '#' << tab << "Time" << tab << binId << tab << "mass["
+                    << id << "]" << tab << "massFlowRate[" << id << "]" << endl;
             }
         }
     }
@@ -106,10 +87,8 @@ void Foam::ParticleCollector<CloudType>::makeLogFile
 
 
 template<class CloudType>
-void Foam::ParticleCollector<CloudType>::initPolygons
-(
-    const List<Field<point>>& polygons
-)
+void Foam::ParticleCollector<CloudType>::initPolygons(
+    const List<Field<point>>& polygons)
 {
     mode_ = mtPolygon;
 
@@ -160,7 +139,7 @@ void Foam::ParticleCollector<CloudType>::initConcentricCircles()
     if (nSector_ > 1)
     {
         refDir = this->typeDict().lookup("refDir");
-        refDir -= normal_[0]*(normal_[0] & refDir);
+        refDir -= normal_[0] * (normal_[0] & refDir);
         refDir /= mag(refDir);
     }
     else
@@ -171,15 +150,15 @@ void Foam::ParticleCollector<CloudType>::initConcentricCircles()
     }
 
     scalar dTheta = degToRad(5.0);
-    scalar dThetaSector = degToRad(360.0)/scalar(nS);
-    label intervalPerSector = max(1, ceil(dThetaSector/dTheta));
-    dTheta = dThetaSector/scalar(intervalPerSector);
+    scalar dThetaSector = degToRad(360.0) / scalar(nS);
+    label intervalPerSector = max(1, ceil(dThetaSector / dTheta));
+    dTheta = dThetaSector / scalar(intervalPerSector);
 
     label nPointPerSector = intervalPerSector + 1;
 
-    label nPointPerRadius = nS*(nPointPerSector - 1);
-    label nPoint = radius_.size()*nPointPerRadius;
-    label nFace = radius_.size()*nS;
+    label nPointPerRadius = nS * (nPointPerSector - 1);
+    label nPoint = radius_.size() * nPointPerRadius;
+    label nFace = radius_.size() * nS;
 
     // Add origin
     nPoint++;
@@ -198,18 +177,18 @@ void Foam::ParticleCollector<CloudType>::initConcentricCircles()
     // Points
     forAll(radius_, radI)
     {
-        label pointOffset = radI*nPointPerRadius + 1;
+        label pointOffset = radI * nPointPerRadius + 1;
 
         for (label i = 0; i < nPointPerRadius; i++)
         {
             label pI = i + pointOffset;
-            point pCyl(radius_[radI], i*dTheta, 0.0);
+            point pCyl(radius_[radI], i * dTheta, 0.0);
             points_[pI] = coordSys_.globalPosition(pCyl);
         }
     }
 
     // Faces
-    DynamicList<label> facePts(2*nPointPerSector);
+    DynamicList<label> facePts(2 * nPointPerSector);
     forAll(radius_, radI)
     {
         if (radI == 0)
@@ -223,12 +202,12 @@ void Foam::ParticleCollector<CloudType>::initConcentricCircles()
 
                 for (label ptI = 0; ptI < nPointPerSector; ptI++)
                 {
-                    label i = ptI + secI*(nPointPerSector - 1);
+                    label i = ptI + secI * (nPointPerSector - 1);
                     label id = ptIDs.fcIndex(i - 1) + 1;
                     facePts.append(id);
                 }
 
-                label facei = secI + radI*nS;
+                label facei = secI + radI * nS;
 
                 faces_[facei] = face(facePts);
                 area_[facei] = faces_[facei].mag(points_);
@@ -240,22 +219,22 @@ void Foam::ParticleCollector<CloudType>::initConcentricCircles()
             {
                 facePts.clear();
 
-                label offset = (radI - 1)*nPointPerRadius + 1;
+                label offset = (radI - 1) * nPointPerRadius + 1;
 
                 for (label ptI = 0; ptI < nPointPerSector; ptI++)
                 {
-                    label i = ptI + secI*(nPointPerSector - 1);
+                    label i = ptI + secI * (nPointPerSector - 1);
                     label id = offset + ptIDs.fcIndex(i - 1);
                     facePts.append(id);
                 }
-                for (label ptI = nPointPerSector-1; ptI >= 0; ptI--)
+                for (label ptI = nPointPerSector - 1; ptI >= 0; ptI--)
                 {
-                    label i = ptI + secI*(nPointPerSector - 1);
+                    label i = ptI + secI * (nPointPerSector - 1);
                     label id = offset + nPointPerRadius + ptIDs.fcIndex(i - 1);
                     facePts.append(id);
                 }
 
-                label facei = secI + radI*nS;
+                label facei = secI + radI * nS;
 
                 faces_[facei] = face(facePts);
                 area_[facei] = faces_[facei].mag(points_);
@@ -266,11 +245,8 @@ void Foam::ParticleCollector<CloudType>::initConcentricCircles()
 
 
 template<class CloudType>
-void Foam::ParticleCollector<CloudType>::collectParcelPolygon
-(
-    const point& p1,
-    const point& p2
-) const
+void Foam::ParticleCollector<CloudType>::collectParcelPolygon(
+    const point& p1, const point& p2) const
 {
     forAll(faces_, facei)
     {
@@ -288,7 +264,7 @@ void Foam::ParticleCollector<CloudType>::collectParcelPolygon
         }
 
         // Intersection point
-        const point pIntersect = p1 + (d1/(d1 - d2))*(p2 - p1);
+        const point pIntersect = p1 + (d1 / (d1 - d2)) * (p2 - p1);
 
         // Identify if point is within the bounds of the face. Create triangles
         // between the intersection point and each edge of the face. If all the
@@ -299,7 +275,7 @@ void Foam::ParticleCollector<CloudType>::collectParcelPolygon
         const face& f = faces_[facei];
         const vector a = f.area(points_);
         bool inside = true;
-        for (label i = 0; i < f.size(); ++ i)
+        for (label i = 0; i < f.size(); ++i)
         {
             const label j = f.fcIndex(i);
             const triPointRef t(pIntersect, points_[f[i]], points_[f[j]]);
@@ -320,11 +296,8 @@ void Foam::ParticleCollector<CloudType>::collectParcelPolygon
 
 
 template<class CloudType>
-void Foam::ParticleCollector<CloudType>::collectParcelConcentricCircles
-(
-    const point& p1,
-    const point& p2
-) const
+void Foam::ParticleCollector<CloudType>::collectParcelConcentricCircles(
+    const point& p1, const point& p2) const
 {
     label secI = -1;
 
@@ -338,7 +311,8 @@ void Foam::ParticleCollector<CloudType>::collectParcelConcentricCircles
     }
 
     // Intersection point in cylindrical co-ordinate system
-    const point pCyl = coordSys_.localPosition(p1 + (d1/(d1 - d2))*(p2 - p1));
+    const point pCyl =
+        coordSys_.localPosition(p1 + (d1 / (d1 - d2)) * (p2 - p1));
 
     scalar r = pCyl[0];
 
@@ -352,18 +326,15 @@ void Foam::ParticleCollector<CloudType>::collectParcelConcentricCircles
 
         if (nSector_ == 1)
         {
-            secI = 4*radI;
+            secI = 4 * radI;
         }
         else
         {
             scalar theta = pCyl[1] + constant::mathematical::pi;
 
-            secI =
-                nSector_*radI
-              + floor
-                (
-                    scalar(nSector_)*theta/constant::mathematical::twoPi
-                );
+            secI = nSector_ * radI
+                 + floor(scalar(nSector_) * theta
+                         / constant::mathematical::twoPi);
         }
     }
 
@@ -386,19 +357,19 @@ void Foam::ParticleCollector<CloudType>::write()
 
     totalTime_ += timeElapsed;
 
-    const scalar alpha = (totalTime_ - timeElapsed)/totalTime_;
-    const scalar beta = timeElapsed/totalTime_;
+    const scalar alpha = (totalTime_ - timeElapsed) / totalTime_;
+    const scalar beta = timeElapsed / totalTime_;
 
     forAll(faces_, facei)
     {
         massFlowRate_[facei] =
-            alpha*massFlowRate_[facei] + beta*mass_[facei]/timeElapsed;
+            alpha * massFlowRate_[facei] + beta * mass_[facei] / timeElapsed;
         massTotal_[facei] += mass_[facei];
     }
 
     const label proci = Pstream::myProcNo();
 
-    Info<< type() << " output:" << nl;
+    Info << type() << " output:" << nl;
 
     Field<scalar> faceMassTotal(mass_.size(), 0.0);
     this->getModelProperty("massTotal", faceMassTotal);
@@ -427,40 +398,31 @@ void Foam::ParticleCollector<CloudType>::write()
         if (outputFilePtr_.valid())
         {
             outputFilePtr_()
-                << time.name()
-                << tab << facei
-                << tab << faceMassTotal[facei]
-                << tab << faceMassFlowRate[facei]
-                << endl;
+                << time.name() << tab << facei << tab << faceMassTotal[facei]
+                << tab << faceMassFlowRate[facei] << endl;
         }
     }
 
-    Info<< "    sum(total mass) = " << sumTotalMass << nl
-        << "    sum(average mass flow rate) = " << sumAverageMFR << nl
-        << endl;
+    Info << "    sum(total mass) = " << sumTotalMass << nl
+         << "    sum(average mass flow rate) = " << sumAverageMFR << nl << endl;
 
 
     if (surfaceFormat_ != "none")
     {
         if (Pstream::master())
         {
-            autoPtr<surfaceWriter> writer
-            (
-                surfaceWriter::New(surfaceFormat_, this->typeDict())
-            );
+            autoPtr<surfaceWriter> writer(
+                surfaceWriter::New(surfaceFormat_, this->typeDict()));
 
-            writer->write
-            (
-                this->writeTimeDir(),
-                "collector",
-                points_,
-                faces_,
-                false,
-                "massTotal",
-                faceMassTotal,
-                "massFlowRate",
-                faceMassFlowRate
-            );
+            writer->write(this->writeTimeDir(),
+                          "collector",
+                          points_,
+                          faces_,
+                          false,
+                          "massTotal",
+                          faceMassTotal,
+                          "massFlowRate",
+                          faceMassFlowRate);
         }
     }
 
@@ -492,37 +454,21 @@ void Foam::ParticleCollector<CloudType>::write()
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ParticleCollector<CloudType>::ParticleCollector
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
-    mode_(mtUnknown),
-    parcelType_(this->typeDict().lookupOrDefault("parcelType", -1)),
-    removeCollected_(this->typeDict().lookup("removeCollected")),
-    points_(),
-    faces_(),
-    nSector_(0),
-    radius_(),
-    coordSys_("coordSys", vector::zero, axesRotation(sphericalTensor::I)),
-    normal_(),
-    negateParcelsOppositeNormal_
-    (
-        readBool(this->typeDict().lookup("negateParcelsOppositeNormal"))
-    ),
-    surfaceFormat_(this->typeDict().lookup("surfaceFormat")),
-    resetOnWrite_(this->typeDict().lookup("resetOnWrite")),
-    totalTime_(0.0),
-    mass_(),
-    massTotal_(),
-    massFlowRate_(),
-    log_(this->typeDict().lookup("log")),
-    outputFilePtr_(),
-    timeOld_(owner.mesh().time().value()),
-    hitFaceIndices_()
+Foam::ParticleCollector<CloudType>::ParticleCollector(const dictionary& dict,
+                                                      CloudType& owner,
+                                                      const word& modelName)
+: CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
+  mode_(mtUnknown),
+  parcelType_(this->typeDict().lookupOrDefault("parcelType", -1)),
+  removeCollected_(this->typeDict().lookup("removeCollected")), points_(),
+  faces_(), nSector_(0), radius_(),
+  coordSys_("coordSys", vector::zero, axesRotation(sphericalTensor::I)),
+  normal_(), negateParcelsOppositeNormal_(readBool(
+                 this->typeDict().lookup("negateParcelsOppositeNormal"))),
+  surfaceFormat_(this->typeDict().lookup("surfaceFormat")),
+  resetOnWrite_(this->typeDict().lookup("resetOnWrite")), totalTime_(0.0),
+  mass_(), massTotal_(), massFlowRate_(), log_(this->typeDict().lookup("log")),
+  outputFilePtr_(), timeOld_(owner.mesh().time().value()), hitFaceIndices_()
 {
     normal_ /= mag(normal_);
 
@@ -538,10 +484,8 @@ Foam::ParticleCollector<CloudType>::ParticleCollector
     }
     else if (mode == "polygonWithNormal")
     {
-        List<Tuple2<Field<point>, vector>> polygonAndNormal
-        (
-            this->typeDict().lookup("polygons")
-        );
+        List<Tuple2<Field<point>, vector>> polygonAndNormal(
+            this->typeDict().lookup("polygons"));
 
         List<Field<point>> polygons(polygonAndNormal.size());
         normal_.setSize(polygonAndNormal.size());
@@ -579,52 +523,36 @@ Foam::ParticleCollector<CloudType>::ParticleCollector
 
 
 template<class CloudType>
-Foam::ParticleCollector<CloudType>::ParticleCollector
-(
-    const ParticleCollector<CloudType>& pc
-)
-:
-    CloudFunctionObject<CloudType>(pc),
-    mode_(pc.mode_),
-    parcelType_(pc.parcelType_),
-    removeCollected_(pc.removeCollected_),
-    points_(pc.points_),
-    faces_(pc.faces_),
-    nSector_(pc.nSector_),
-    radius_(pc.radius_),
-    coordSys_(pc.coordSys_),
-    normal_(pc.normal_),
-    negateParcelsOppositeNormal_(pc.negateParcelsOppositeNormal_),
-    surfaceFormat_(pc.surfaceFormat_),
-    resetOnWrite_(pc.resetOnWrite_),
-    totalTime_(pc.totalTime_),
-    mass_(pc.mass_),
-    massTotal_(pc.massTotal_),
-    massFlowRate_(pc.massFlowRate_),
-    log_(pc.log_),
-    outputFilePtr_(),
-    timeOld_(0.0),
-    hitFaceIndices_()
-{}
+Foam::ParticleCollector<CloudType>::ParticleCollector(
+    const ParticleCollector<CloudType>& pc)
+: CloudFunctionObject<CloudType>(pc), mode_(pc.mode_),
+  parcelType_(pc.parcelType_), removeCollected_(pc.removeCollected_),
+  points_(pc.points_), faces_(pc.faces_), nSector_(pc.nSector_),
+  radius_(pc.radius_), coordSys_(pc.coordSys_), normal_(pc.normal_),
+  negateParcelsOppositeNormal_(pc.negateParcelsOppositeNormal_),
+  surfaceFormat_(pc.surfaceFormat_), resetOnWrite_(pc.resetOnWrite_),
+  totalTime_(pc.totalTime_), mass_(pc.mass_), massTotal_(pc.massTotal_),
+  massFlowRate_(pc.massFlowRate_), log_(pc.log_), outputFilePtr_(),
+  timeOld_(0.0), hitFaceIndices_()
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ParticleCollector<CloudType>::~ParticleCollector()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::ParticleCollector<CloudType>::postMove
-(
-    parcelType& p,
-    const scalar dt,
-    const point& position0,
-    bool& keepParticle
-)
+void Foam::ParticleCollector<CloudType>::postMove(parcelType& p,
+                                                  const scalar dt,
+                                                  const point& position0,
+                                                  bool& keepParticle)
 {
     if ((parcelType_ != -1) && (parcelType_ != p.typeId()))
     {
@@ -635,32 +563,26 @@ void Foam::ParticleCollector<CloudType>::postMove
 
     switch (mode_)
     {
-        case mtPolygon:
-        {
-            collectParcelPolygon
-            (
-                position0,
-                p.position(this->owner().mesh())
-            );
-            break;
-        }
-        case mtConcentricCircle:
-        {
-            collectParcelConcentricCircles
-            (
-                position0,
-                p.position(this->owner().mesh())
-            );
-            break;
-        }
-        default:
-        {}
+    case mtPolygon:
+    {
+        collectParcelPolygon(position0, p.position(this->owner().mesh()));
+        break;
+    }
+    case mtConcentricCircle:
+    {
+        collectParcelConcentricCircles(position0,
+                                       p.position(this->owner().mesh()));
+        break;
+    }
+    default:
+    {
+    }
     }
 
     forAll(hitFaceIndices_, i)
     {
         label facei = hitFaceIndices_[i];
-        scalar m = p.nParticle()*p.mass();
+        scalar m = p.nParticle() * p.mass();
 
         if (negateParcelsOppositeNormal_)
         {
@@ -668,18 +590,19 @@ void Foam::ParticleCollector<CloudType>::postMove
             vector Uhat = p.U();
             switch (mode_)
             {
-                case mtPolygon:
-                {
-                    Unormal = Uhat & normal_[facei];
-                    break;
-                }
-                case mtConcentricCircle:
-                {
-                    Unormal = Uhat & normal_[0];
-                    break;
-                }
-                default:
-                {}
+            case mtPolygon:
+            {
+                Unormal = Uhat & normal_[facei];
+                break;
+            }
+            case mtConcentricCircle:
+            {
+                Unormal = Uhat & normal_[0];
+                break;
+            }
+            default:
+            {
+            }
             }
 
             Uhat /= mag(Uhat) + rootVSmall;

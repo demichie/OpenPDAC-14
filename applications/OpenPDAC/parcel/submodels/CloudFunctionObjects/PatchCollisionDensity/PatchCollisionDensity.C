@@ -39,67 +39,44 @@ void Foam::PatchCollisionDensity<CloudType>::write()
 {
     const scalarField z(this->owner().mesh().nCells(), 0);
 
-    volScalarField
-    (
-        IOobject
-        (
-            this->owner().name() + ":numberCollisionDensity",
-            this->owner().mesh().time().name(),
-            this->owner().mesh()
-        ),
-        this->owner().mesh(),
-        dimless/dimArea,
-        z,
-        numberCollisionDensity_
-    )
-   .write();
+    volScalarField(IOobject(this->owner().name() + ":numberCollisionDensity",
+                            this->owner().mesh().time().name(),
+                            this->owner().mesh()),
+                   this->owner().mesh(),
+                   dimless / dimArea,
+                   z,
+                   numberCollisionDensity_)
+        .write();
 
-    volScalarField
-    (
-        IOobject
-        (
-            this->owner().name() + ":numberCollisionDensityRate",
-            this->owner().mesh().time().name(),
-            this->owner().mesh()
-        ),
+    volScalarField(
+        IOobject(this->owner().name() + ":numberCollisionDensityRate",
+                 this->owner().mesh().time().name(),
+                 this->owner().mesh()),
         this->owner().mesh(),
-        dimless/dimArea/dimTime,
+        dimless / dimArea / dimTime,
         z,
         (numberCollisionDensity_ - numberCollisionDensity0_)
-       /(this->owner().mesh().time().value() - time0_)
-    )
-   .write();
+            / (this->owner().mesh().time().value() - time0_))
+        .write();
 
-    volScalarField
-    (
-        IOobject
-        (
-            this->owner().name() + ":massCollisionDensity",
-            this->owner().mesh().time().name(),
-            this->owner().mesh()
-        ),
-        this->owner().mesh(),
-        dimMass/dimArea,
-        z,
-        massCollisionDensity_
-    )
-   .write();
+    volScalarField(IOobject(this->owner().name() + ":massCollisionDensity",
+                            this->owner().mesh().time().name(),
+                            this->owner().mesh()),
+                   this->owner().mesh(),
+                   dimMass / dimArea,
+                   z,
+                   massCollisionDensity_)
+        .write();
 
-    volScalarField
-    (
-        IOobject
-        (
-            this->owner().name() + ":massCollisionDensityRate",
-            this->owner().mesh().time().name(),
-            this->owner().mesh()
-        ),
-        this->owner().mesh(),
-        dimMass/dimArea/dimTime,
-        z,
-        (massCollisionDensity_ - massCollisionDensity0_)
-       /(this->owner().mesh().time().value() - time0_)
-    )
-   .write();
+    volScalarField(IOobject(this->owner().name() + ":massCollisionDensityRate",
+                            this->owner().mesh().time().name(),
+                            this->owner().mesh()),
+                   this->owner().mesh(),
+                   dimMass / dimArea / dimTime,
+                   z,
+                   (massCollisionDensity_ - massCollisionDensity0_)
+                       / (this->owner().mesh().time().value() - time0_))
+        .write();
 
     numberCollisionDensity0_ == numberCollisionDensity_;
     massCollisionDensity0_ == massCollisionDensity_;
@@ -110,82 +87,54 @@ void Foam::PatchCollisionDensity<CloudType>::write()
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::PatchCollisionDensity<CloudType>::PatchCollisionDensity
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
-    minSpeed_(dict.lookupOrDefault<scalar>("minSpeed", -1)),
-    numberCollisionDensity_
-    (
-        this->owner().mesh().boundary(),
-        volScalarField::Internal::null(),
-        calculatedFvPatchField<scalar>::typeName
-    ),
-    numberCollisionDensity0_
-    (
-        this->owner().mesh().boundary(),
-        volScalarField::Internal::null(),
-        calculatedFvPatchField<scalar>::typeName
-    ),
-    massCollisionDensity_
-    (
-        this->owner().mesh().boundary(),
-        volScalarField::Internal::null(),
-        calculatedFvPatchField<scalar>::typeName
-    ),
-    massCollisionDensity0_
-    (
-        this->owner().mesh().boundary(),
-        volScalarField::Internal::null(),
-        calculatedFvPatchField<scalar>::typeName
-    ),
-    time0_(this->owner().mesh().time().value())
+Foam::PatchCollisionDensity<CloudType>::PatchCollisionDensity(
+    const dictionary& dict, CloudType& owner, const word& modelName)
+: CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
+  minSpeed_(dict.lookupOrDefault<scalar>("minSpeed", -1)),
+  numberCollisionDensity_(this->owner().mesh().boundary(),
+                          volScalarField::Internal::null(),
+                          calculatedFvPatchField<scalar>::typeName),
+  numberCollisionDensity0_(this->owner().mesh().boundary(),
+                           volScalarField::Internal::null(),
+                           calculatedFvPatchField<scalar>::typeName),
+  massCollisionDensity_(this->owner().mesh().boundary(),
+                        volScalarField::Internal::null(),
+                        calculatedFvPatchField<scalar>::typeName),
+  massCollisionDensity0_(this->owner().mesh().boundary(),
+                         volScalarField::Internal::null(),
+                         calculatedFvPatchField<scalar>::typeName),
+  time0_(this->owner().mesh().time().value())
 {
     numberCollisionDensity_ == 0;
     numberCollisionDensity0_ == 0;
     massCollisionDensity_ == 0;
     massCollisionDensity0_ == 0;
 
-    typeIOobject<volScalarField> numberIo
-    (
-        this->owner().name() + ":numberCollisionDensity",
-        this->owner().mesh().time().name(),
-        this->owner().mesh(),
-        IOobject::MUST_READ,
-        IOobject::NO_WRITE
-    );
+    typeIOobject<volScalarField> numberIo(this->owner().name()
+                                              + ":numberCollisionDensity",
+                                          this->owner().mesh().time().name(),
+                                          this->owner().mesh(),
+                                          IOobject::MUST_READ,
+                                          IOobject::NO_WRITE);
 
     if (numberIo.headerOk())
     {
-        const volScalarField numberCollisionDensity
-        (
-            numberIo,
-            this->owner().mesh()
-        );
+        const volScalarField numberCollisionDensity(numberIo,
+                                                    this->owner().mesh());
         numberCollisionDensity_ == numberCollisionDensity.boundaryField();
         numberCollisionDensity0_ == numberCollisionDensity.boundaryField();
     }
 
-    typeIOobject<volScalarField> massIo
-    (
-        this->owner().name() + ":massCollisionDensity",
-        this->owner().mesh().time().name(),
-        this->owner().mesh(),
-        IOobject::MUST_READ,
-        IOobject::NO_WRITE
-    );
+    typeIOobject<volScalarField> massIo(this->owner().name()
+                                            + ":massCollisionDensity",
+                                        this->owner().mesh().time().name(),
+                                        this->owner().mesh(),
+                                        IOobject::MUST_READ,
+                                        IOobject::NO_WRITE);
 
     if (massIo.headerOk())
     {
-        const volScalarField massCollisionDensity
-        (
-            massIo,
-            this->owner().mesh()
-        );
+        const volScalarField massCollisionDensity(massIo, this->owner().mesh());
         massCollisionDensity_ == massCollisionDensity.boundaryField();
         massCollisionDensity0_ == massCollisionDensity.boundaryField();
     }
@@ -193,42 +142,28 @@ Foam::PatchCollisionDensity<CloudType>::PatchCollisionDensity
 
 
 template<class CloudType>
-Foam::PatchCollisionDensity<CloudType>::PatchCollisionDensity
-(
-    const PatchCollisionDensity<CloudType>& ppm
-)
-:
-    CloudFunctionObject<CloudType>(ppm),
-    minSpeed_(ppm.minSpeed_),
-    numberCollisionDensity_
-    (
-        volScalarField::Internal::null(),
-        ppm.numberCollisionDensity_
-    ),
-    numberCollisionDensity0_
-    (
-        volScalarField::Internal::null(),
-        ppm.numberCollisionDensity0_
-    ),
-    massCollisionDensity_
-    (
-        volScalarField::Internal::null(),
-        ppm.massCollisionDensity_
-    ),
-    massCollisionDensity0_
-    (
-        volScalarField::Internal::null(),
-        ppm.massCollisionDensity0_
-    ),
-    time0_(ppm.time0_)
-{}
+Foam::PatchCollisionDensity<CloudType>::PatchCollisionDensity(
+    const PatchCollisionDensity<CloudType>& ppm)
+: CloudFunctionObject<CloudType>(ppm), minSpeed_(ppm.minSpeed_),
+  numberCollisionDensity_(volScalarField::Internal::null(),
+                          ppm.numberCollisionDensity_),
+  numberCollisionDensity0_(volScalarField::Internal::null(),
+                           ppm.numberCollisionDensity0_),
+  massCollisionDensity_(volScalarField::Internal::null(),
+                        ppm.massCollisionDensity_),
+  massCollisionDensity0_(volScalarField::Internal::null(),
+                         ppm.massCollisionDensity0_),
+  time0_(ppm.time0_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::PatchCollisionDensity<CloudType>::~PatchCollisionDensity()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -248,26 +183,14 @@ void Foam::PatchCollisionDensity<CloudType>::preEvolve()
             {
                 const setSizeFieldMapper mapper(fvp.size());
 
-                numberCollisionDensity_[patchi].map
-                (
-                    numberCollisionDensity_[patchi],
-                    mapper
-                );
-                numberCollisionDensity0_[patchi].map
-                (
-                    numberCollisionDensity0_[patchi],
-                    mapper
-                );
-                massCollisionDensity_[patchi].map
-                (
-                    massCollisionDensity_[patchi],
-                    mapper
-                );
-                massCollisionDensity0_[patchi].map
-                (
-                    massCollisionDensity0_[patchi],
-                    mapper
-                );
+                numberCollisionDensity_[patchi].map(
+                    numberCollisionDensity_[patchi], mapper);
+                numberCollisionDensity0_[patchi].map(
+                    numberCollisionDensity0_[patchi], mapper);
+                massCollisionDensity_[patchi].map(massCollisionDensity_[patchi],
+                                                  mapper);
+                massCollisionDensity0_[patchi].map(
+                    massCollisionDensity0_[patchi], mapper);
 
                 numberCollisionDensity_[patchi] == 0;
                 numberCollisionDensity0_[patchi] == 0;
@@ -301,10 +224,9 @@ void Foam::PatchCollisionDensity<CloudType>::preFace(const parcelType& p)
         const scalar magSf =
             this->owner().mesh().magSf().boundaryField()[patchi][patchFacei];
 
-        numberCollisionDensity_[patchi][patchFacei] +=
-            p.nParticle()/magSf;
+        numberCollisionDensity_[patchi][patchFacei] += p.nParticle() / magSf;
         massCollisionDensity_[patchi][patchFacei] +=
-            p.nParticle()*p.mass()/magSf;
+            p.nParticle() * p.mass() / magSf;
     }
 }
 

@@ -27,44 +27,31 @@ License
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::parcelClouds::parcelClouds
-(
-    const fvMesh& mesh,
-    const volScalarField& rho,
-    const volVectorField& U,
-    const volScalarField& mu,
-    const dimensionedVector& g
-)
-:
-    DemandDrivenMeshObject<fvMesh, TopoChangeableMeshObject, parcelClouds>
-    (
-        mesh
-    ),
-    parcelCloudList(rho, U, mu, g)
-{}
+Foam::parcelClouds::parcelClouds(const fvMesh& mesh,
+                                 const volScalarField& rho,
+                                 const volVectorField& U,
+                                 const volScalarField& mu,
+                                 const dimensionedVector& g)
+: DemandDrivenMeshObject<fvMesh, TopoChangeableMeshObject, parcelClouds>(mesh),
+  parcelCloudList(rho, U, mu, g)
+{
+}
 
 
-Foam::parcelClouds::parcelClouds
-(
-    const fvMesh& mesh,
-    const volScalarField& rho,
-    const volVectorField& U,
-    const dimensionedVector& g,
-    const fluidThermo& carrierThermo
-)
-:
-    DemandDrivenMeshObject<fvMesh, TopoChangeableMeshObject, parcelClouds>
-    (
-        mesh
-    ),
-    parcelCloudList(rho, U, g, carrierThermo)
-{}
+Foam::parcelClouds::parcelClouds(const fvMesh& mesh,
+                                 const volScalarField& rho,
+                                 const volVectorField& U,
+                                 const dimensionedVector& g,
+                                 const fluidThermo& carrierThermo)
+: DemandDrivenMeshObject<fvMesh, TopoChangeableMeshObject, parcelClouds>(mesh),
+  parcelCloudList(rho, U, g, carrierThermo)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::parcelClouds::~parcelClouds()
-{}
+Foam::parcelClouds::~parcelClouds() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
@@ -75,10 +62,7 @@ void Foam::parcelClouds::preUpdateMesh()
 }
 
 
-bool Foam::parcelClouds::movePoints()
-{
-    return true;
-}
+bool Foam::parcelClouds::movePoints() { return true; }
 
 
 void Foam::parcelClouds::topoChange(const polyTopoChangeMap& map)

@@ -32,35 +32,31 @@ namespace Foam
 {
 namespace diameterModels
 {
-    defineTypeNameAndDebug(spherical, 0);
+defineTypeNameAndDebug(spherical, 0);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::diameterModels::spherical::spherical
-(
-    const dictionary& diameterProperties,
-    const phaseModel& phase
-)
-:
-    diameterModel(diameterProperties, phase)
-{}
+Foam::diameterModels::spherical::spherical(const dictionary& diameterProperties,
+                                           const phaseModel& phase)
+: diameterModel(diameterProperties, phase)
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::volScalarField> Foam::diameterModels::spherical::Av() const
 {
-    return 6*phase()/d();
+    return 6 * phase() / d();
 }
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::diameterModels::spherical::~spherical()
-{}
+Foam::diameterModels::spherical::~spherical() {}
 
 
 // ************************************************************************* //

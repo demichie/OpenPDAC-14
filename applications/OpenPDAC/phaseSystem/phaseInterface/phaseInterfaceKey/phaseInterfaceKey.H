@@ -59,46 +59,39 @@ Ostream& operator<<(Ostream&, const phaseInterfaceKey&);
                        Class phaseInterfaceKey Declaration
 \*---------------------------------------------------------------------------*/
 
-class phaseInterfaceKey
-:
-    public Pair<word>
+class phaseInterfaceKey : public Pair<word>
 {
 public:
-
     // Public Classes
 
-        //- Hashing class
-        class hash
-        :
-            public Hash<phaseInterfaceKey>
-        {
-        public:
+    //- Hashing class
+    class hash : public Hash<phaseInterfaceKey>
+    {
+    public:
+        // Constructors
 
-            // Constructors
-
-                // Construct null
-                hash();
+        // Construct null
+        hash();
 
 
-            // Member Operators
+        // Member Operators
 
-                // Generate a hash from a phase interface key
-                label operator()(const phaseInterfaceKey& key) const;
-        };
+        // Generate a hash from a phase interface key
+        label operator()(const phaseInterfaceKey& key) const;
+    };
 
 
 public:
-
     // Constructors
 
-        //- Construct null
-        phaseInterfaceKey();
+    //- Construct null
+    phaseInterfaceKey();
 
-        //- Construct from phases
-        phaseInterfaceKey(const phaseModel& phase1, const phaseModel& phase2);
+    //- Construct from phases
+    phaseInterfaceKey(const phaseModel& phase1, const phaseModel& phase2);
 
-        //- Construct from phase interface
-        phaseInterfaceKey(const phaseInterface& interface);
+    //- Construct from phase interface
+    phaseInterfaceKey(const phaseInterface& interface);
 
 
     // Destructor
@@ -107,25 +100,19 @@ public:
 
     // Friend Operators
 
-        //- Test if keys are equal
-        friend bool operator==
-        (
-            const phaseInterfaceKey& a,
-            const phaseInterfaceKey& b
-        );
+    //- Test if keys are equal
+    friend bool operator==(const phaseInterfaceKey& a,
+                           const phaseInterfaceKey& b);
 
-        //- Test if keys are unequal
-        friend bool operator!=
-        (
-            const phaseInterfaceKey& a,
-            const phaseInterfaceKey& b
-        );
+    //- Test if keys are unequal
+    friend bool operator!=(const phaseInterfaceKey& a,
+                           const phaseInterfaceKey& b);
 
-        //- Read from stream
-        friend Istream& operator>>(Istream& is, phaseInterfaceKey& key);
+    //- Read from stream
+    friend Istream& operator>>(Istream& is, phaseInterfaceKey& key);
 
-        //- Write to stream
-        friend Ostream& operator<<(Ostream& os, const phaseInterfaceKey& key);
+    //- Write to stream
+    friend Ostream& operator<<(Ostream& os, const phaseInterfaceKey& key);
 };
 
 

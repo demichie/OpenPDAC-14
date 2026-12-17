@@ -31,27 +31,20 @@ using namespace Foam::constant;
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::COxidationIntrinsicRate<CloudType>::COxidationIntrinsicRate
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    SurfaceReactionModel<CloudType>(dict, owner, typeName),
-    Sb_(this->typeDict().template lookup<scalar>("Sb")),
-    C1_(this->typeDict().template lookup<scalar>("C1")),
-    rMean_(this->typeDict().template lookup<scalar>("rMean")),
-    theta_(this->typeDict().template lookup<scalar>("theta")),
-    Ai_(this->typeDict().template lookup<scalar>("Ai")),
-    Ei_(this->typeDict().template lookup<scalar>("Ei")),
-    Ag_(this->typeDict().template lookup<scalar>("Ag")),
-    tau_(this->typeDict().lookupOrDefault("tau", sqrt(2.0))),
-    CsLocalId_(-1),
-    O2GlobalId_(owner.composition().carrierId("O2")),
-    CO2GlobalId_(owner.composition().carrierId("CO2")),
-    WC_(0.0),
-    WO2_(0.0),
-    HcCO2_(0.0)
+Foam::COxidationIntrinsicRate<CloudType>::COxidationIntrinsicRate(
+    const dictionary& dict, CloudType& owner)
+: SurfaceReactionModel<CloudType>(dict, owner, typeName),
+  Sb_(this->typeDict().template lookup<scalar>("Sb")),
+  C1_(this->typeDict().template lookup<scalar>("C1")),
+  rMean_(this->typeDict().template lookup<scalar>("rMean")),
+  theta_(this->typeDict().template lookup<scalar>("theta")),
+  Ai_(this->typeDict().template lookup<scalar>("Ai")),
+  Ei_(this->typeDict().template lookup<scalar>("Ei")),
+  Ag_(this->typeDict().template lookup<scalar>("Ag")),
+  tau_(this->typeDict().lookupOrDefault("tau", sqrt(2.0))), CsLocalId_(-1),
+  O2GlobalId_(owner.composition().carrierId("O2")),
+  CO2GlobalId_(owner.composition().carrierId("CO2")), WC_(0.0), WO2_(0.0),
+  HcCO2_(0.0)
 {
     // Determine Cs ids
     label idSolid = owner.composition().idSolid();
@@ -73,47 +66,34 @@ Foam::COxidationIntrinsicRate<CloudType>::COxidationIntrinsicRate
 
     const scalar YCloc = owner.composition().Y0(idSolid)[CsLocalId_];
     const scalar YSolidTot = owner.composition().YMixture0()[idSolid];
-    Info<< "    C(s): particle mass fraction = " << YCloc*YSolidTot << endl;
+    Info << "    C(s): particle mass fraction = " << YCloc * YSolidTot << endl;
 }
 
 
 template<class CloudType>
-Foam::COxidationIntrinsicRate<CloudType>::COxidationIntrinsicRate
-(
-    const COxidationIntrinsicRate<CloudType>& srm
-)
-:
-    SurfaceReactionModel<CloudType>(srm),
-    Sb_(srm.Sb_),
-    C1_(srm.C1_),
-    rMean_(srm.rMean_),
-    theta_(srm.theta_),
-    Ai_(srm.Ai_),
-    Ei_(srm.Ei_),
-    Ag_(srm.Ag_),
-    tau_(srm.tau_),
-    CsLocalId_(srm.CsLocalId_),
-    O2GlobalId_(srm.O2GlobalId_),
-    CO2GlobalId_(srm.CO2GlobalId_),
-    WC_(srm.WC_),
-    WO2_(srm.WO2_),
-    HcCO2_(srm.HcCO2_)
-{}
+Foam::COxidationIntrinsicRate<CloudType>::COxidationIntrinsicRate(
+    const COxidationIntrinsicRate<CloudType>& srm)
+: SurfaceReactionModel<CloudType>(srm), Sb_(srm.Sb_), C1_(srm.C1_),
+  rMean_(srm.rMean_), theta_(srm.theta_), Ai_(srm.Ai_), Ei_(srm.Ei_),
+  Ag_(srm.Ag_), tau_(srm.tau_), CsLocalId_(srm.CsLocalId_),
+  O2GlobalId_(srm.O2GlobalId_), CO2GlobalId_(srm.CO2GlobalId_), WC_(srm.WC_),
+  WO2_(srm.WO2_), HcCO2_(srm.HcCO2_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::COxidationIntrinsicRate<CloudType>::
-~COxidationIntrinsicRate()
-{}
+Foam::COxidationIntrinsicRate<CloudType>::~COxidationIntrinsicRate()
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::scalar Foam::COxidationIntrinsicRate<CloudType>::calculate
-(
+Foam::scalar Foam::COxidationIntrinsicRate<CloudType>::calculate(
     const scalar dt,
     const label celli,
     const scalar d,
@@ -130,12 +110,11 @@ Foam::scalar Foam::COxidationIntrinsicRate<CloudType>::calculate
     scalarField& dMassGas,
     scalarField& dMassLiquid,
     scalarField& dMassSolid,
-    scalarField& dMassSRCarrier
-) const
+    scalarField& dMassSRCarrier) const
 {
     // Fraction of remaining combustible material
     const label idSolid = this->owner().composition().idSolid();
-    const scalar Ychar = YMixture[idSolid]*YSolid[CsLocalId_];
+    const scalar Ychar = YMixture[idSolid] * YSolid[CsLocalId_];
 
     // Surface reaction until combustible fraction is consumed
     if (Ychar < small)
@@ -157,56 +136,57 @@ Foam::scalar Foam::COxidationIntrinsicRate<CloudType>::calculate
     }
 
     // Diffusion rate coefficient [m^2/s]
-    const scalar D0 = C1_/d*pow(0.5*(T + Tc), 0.75);
+    const scalar D0 = C1_ / d * pow(0.5 * (T + Tc), 0.75);
 
     // Apparent density of pyrolysis char [kg/m^3]
-    const scalar rhop = 6.0*mass/(constant::mathematical::pi*pow3(d));
+    const scalar rhop = 6.0 * mass / (constant::mathematical::pi * pow3(d));
 
     // Knusden diffusion coefficient [m^2/s]
-    const scalar Dkn = 97.0*rMean_*sqrt(T/WO2_);
+    const scalar Dkn = 97.0 * rMean_ * sqrt(T / WO2_);
 
     // Effective diffusion [m^2/s]
-    const scalar De = theta_/sqr(tau_)/(1.0/Dkn + 1/D0);
+    const scalar De = theta_ / sqr(tau_) / (1.0 / Dkn + 1 / D0);
 
     // Cell carrier phase O2 species density [kg/m^3]
-    const scalar rhoO2 = rhoc*YO2;
+    const scalar rhoO2 = rhoc * YO2;
 
     // Partial pressure O2 [Pa]
-    const scalar ppO2 = rhoO2/WO2_*RR*Tc;
+    const scalar ppO2 = rhoO2 / WO2_ * RR * Tc;
 
     // Intrinsic reactivity [1/s]
-    const scalar ki = Ai_*exp(-Ei_/RR/T);
+    const scalar ki = Ai_ * exp(-Ei_ / RR / T);
 
     // Thiele modulus []
     const scalar phi =
-        max(0.5*d*sqrt(Sb_*rhop*Ag_*ki*ppO2/(De*rhoO2)), rootVSmall);
+        max(0.5 * d * sqrt(Sb_ * rhop * Ag_ * ki * ppO2 / (De * rhoO2)),
+            rootVSmall);
 
     // Effectiveness factor []
-    const scalar eta = max(3.0/sqr(phi)*(phi/tanh(phi) - 1.0), 0.0);
+    const scalar eta = max(3.0 / sqr(phi) * (phi / tanh(phi) - 1.0), 0.0);
 
     // Chemical rate [kmol/m2/s]
-    const scalar R = eta*d/6.0*rhop*Ag_*ki;
+    const scalar R = eta * d / 6.0 * rhop * Ag_ * ki;
 
     // Particle surface area [m^2]
-    const scalar Ap = constant::mathematical::pi*sqr(d);
+    const scalar Ap = constant::mathematical::pi * sqr(d);
 
     // Change in C mass [kg]
-    scalar dmC = Ap*rhoc*RR*Tc*YO2/WO2_*D0*R/(D0 + R)*dt;
+    scalar dmC = Ap * rhoc * RR * Tc * YO2 / WO2_ * D0 * R / (D0 + R) * dt;
 
     // Limit mass transfer by availability of C
-    dmC = min(mass*Ychar, dmC);
+    dmC = min(mass * Ychar, dmC);
 
     // Molar consumption [kmol]
-    const scalar dOmega = dmC/WC_;
+    const scalar dOmega = dmC / WC_;
 
     // Change in O2 mass [kg]
-    const scalar dmO2 = dOmega*Sb_*WO2_;
+    const scalar dmO2 = dOmega * Sb_ * WO2_;
 
     // Mass of newly created CO2 [kg]
-    const scalar dmCO2 = dOmega*(WC_ + Sb_*WO2_);
+    const scalar dmCO2 = dOmega * (WC_ + Sb_ * WO2_);
 
     // Update local particle C mass
-    dMassSolid[CsLocalId_] += dOmega*WC_;
+    dMassSolid[CsLocalId_] += dOmega * WC_;
 
     // Update carrier O2 and CO2 mass
     dMassSRCarrier[O2GlobalId_] -= dmO2;
@@ -217,7 +197,7 @@ Foam::scalar Foam::COxidationIntrinsicRate<CloudType>::calculate
     // carrier sensible enthalpy exchange handled via change in mass
 
     // Heat of reaction [J]
-    return dmC*hsC - dmCO2*HcCO2_;
+    return dmC * hsC - dmCO2 * HcCO2_;
 }
 
 

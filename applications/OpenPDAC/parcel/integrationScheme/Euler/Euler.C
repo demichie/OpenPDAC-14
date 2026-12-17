@@ -32,42 +32,34 @@ namespace Foam
 {
 namespace integrationSchemes
 {
-    defineTypeNameAndDebug(Euler, 0);
-    addToRunTimeSelectionTable(integrationScheme, Euler, word);
+defineTypeNameAndDebug(Euler, 0);
+addToRunTimeSelectionTable(integrationScheme, Euler, word);
 }
 }
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::integrationSchemes::Euler::Euler()
-{}
+Foam::integrationSchemes::Euler::Euler() {}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::integrationSchemes::Euler::~Euler()
-{}
+Foam::integrationSchemes::Euler::~Euler() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-Foam::scalar Foam::integrationSchemes::Euler::dtEff
-(
-    const scalar dt,
-    const scalar Beta
-) const
+Foam::scalar Foam::integrationSchemes::Euler::dtEff(const scalar dt,
+                                                    const scalar Beta) const
 {
-    return dt/(1 + Beta*dt);
+    return dt / (1 + Beta * dt);
 }
 
 
-Foam::scalar Foam::integrationSchemes::Euler::sumDtEff
-(
-    const scalar dt,
-    const scalar Beta
-) const
+Foam::scalar Foam::integrationSchemes::Euler::sumDtEff(const scalar dt,
+                                                       const scalar Beta) const
 {
-    return sqr(dt)/(1 + Beta*dt);
+    return sqr(dt) / (1 + Beta * dt);
 }
 
 

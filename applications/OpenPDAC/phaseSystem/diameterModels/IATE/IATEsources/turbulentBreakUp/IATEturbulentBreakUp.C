@@ -35,8 +35,8 @@ namespace diameterModels
 {
 namespace IATEsources
 {
-    defineTypeNameAndDebug(turbulentBreakUp, 0);
-    addToRunTimeSelectionTable(IATEsource, turbulentBreakUp, dictionary);
+defineTypeNameAndDebug(turbulentBreakUp, 0);
+addToRunTimeSelectionTable(IATEsource, turbulentBreakUp, dictionary);
 }
 }
 }
@@ -44,38 +44,24 @@ namespace IATEsources
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::diameterModels::IATEsources::turbulentBreakUp::
-turbulentBreakUp
-(
-    const IATE& iate,
-    const dictionary& dict
-)
-:
-    IATEsource(iate),
-    Cti_("Cti", dimless, dict),
-    WeCr_("WeCr", dimless, dict)
-{}
+Foam::diameterModels::IATEsources::turbulentBreakUp::turbulentBreakUp(
+    const IATE& iate, const dictionary& dict)
+: IATEsource(iate), Cti_("Cti", dimless, dict), WeCr_("WeCr", dimless, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::fvScalarMatrix>
-Foam::diameterModels::IATEsources::turbulentBreakUp::R
-(
-    volScalarField& kappai
-) const
+Foam::diameterModels::IATEsources::turbulentBreakUp::R(
+    volScalarField& kappai) const
 {
-    volScalarField::Internal R
-    (
-        IOobject
-        (
-            typedName("R"),
-            iate_.phase().time().name(),
-            iate_.phase().mesh()
-        ),
+    volScalarField::Internal R(
+        IOobject(
+            typedName("R"), iate_.phase().time().name(), iate_.phase().mesh()),
         iate_.phase().mesh(),
-        dimensionedScalar(kappai.dimensions()/dimTime, 0)
-    );
+        dimensionedScalar(kappai.dimensions() / dimTime, 0));
 
     const scalar Cti = Cti_.value();
     const scalar WeCr = WeCr_.value();
@@ -86,9 +72,8 @@ Foam::diameterModels::IATEsources::turbulentBreakUp::R
     {
         if (We[celli] > WeCr)
         {
-            R[celli] =
-                (Cti/18)*Ut[celli]*sqr(kappai[celli])
-               *sqrt(1 - WeCr/We[celli])*exp(-WeCr/We[celli]);
+            R[celli] = (Cti / 18) * Ut[celli] * sqr(kappai[celli])
+                     * sqrt(1 - WeCr / We[celli]) * exp(-WeCr / We[celli]);
         }
     }
 

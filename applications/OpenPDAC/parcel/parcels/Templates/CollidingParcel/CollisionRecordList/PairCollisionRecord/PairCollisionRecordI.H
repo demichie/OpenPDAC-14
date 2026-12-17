@@ -26,17 +26,12 @@ License
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class Type>
-inline bool Foam::PairCollisionRecord<Type>::match
-(
-    label queryOrigProcOfOther,
-    label queryOrigIdOfOther
-) const
+inline bool
+Foam::PairCollisionRecord<Type>::match(label queryOrigProcOfOther,
+                                       label queryOrigIdOfOther) const
 {
-    return
-    (
-        queryOrigProcOfOther == origProcOfOther()
-     && queryOrigIdOfOther == origIdOfOther()
-    );
+    return (queryOrigProcOfOther == origProcOfOther()
+            && queryOrigIdOfOther == origIdOfOther());
 }
 
 
@@ -55,8 +50,7 @@ inline Foam::label Foam::PairCollisionRecord<Type>::origIdOfOther() const
 
 
 template<class Type>
-inline const Type&
-Foam::PairCollisionRecord<Type>::collisionData() const
+inline const Type& Foam::PairCollisionRecord<Type>::collisionData() const
 {
     return data_;
 }
@@ -93,27 +87,17 @@ inline void Foam::PairCollisionRecord<Type>::setUnaccessed()
 // * * * * * * * * * * * * * * Friend Operators * * * * * * * * * * * * * * //
 
 template<class Type>
-inline bool Foam::operator==
-(
-    const PairCollisionRecord<Type>& a,
-    const PairCollisionRecord<Type>& b
-)
+inline bool Foam::operator==(const PairCollisionRecord<Type>& a,
+                             const PairCollisionRecord<Type>& b)
 {
-    return
-    (
-        a.origProcOfOther_ == b.origProcOfOther_
-     && a.origIdOfOther_ == b.origIdOfOther_
-     && a.data_ == b.data_
-    );
+    return (a.origProcOfOther_ == b.origProcOfOther_
+            && a.origIdOfOther_ == b.origIdOfOther_ && a.data_ == b.data_);
 }
 
 
 template<class Type>
-inline bool Foam::operator!=
-(
-    const PairCollisionRecord<Type>& a,
-    const PairCollisionRecord<Type>& b
-)
+inline bool Foam::operator!=(const PairCollisionRecord<Type>& a,
+                             const PairCollisionRecord<Type>& b)
 {
     return !(a == b);
 }

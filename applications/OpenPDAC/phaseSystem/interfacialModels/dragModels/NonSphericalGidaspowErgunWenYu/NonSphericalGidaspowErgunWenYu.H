@@ -58,37 +58,31 @@ namespace dragModels
                      Class NonSphericalGidaspowErgunWenYu Declaration
 \*---------------------------------------------------------------------------*/
 
-class NonSphericalGidaspowErgunWenYu
-:
-    public dispersedDragModel
+class NonSphericalGidaspowErgunWenYu : public dispersedDragModel
 {
     // Private Data
 
-        //- Particle sphericity
-        const dimensionedScalar sphericity_;
+    //- Particle sphericity
+    const dimensionedScalar sphericity_;
 
-        //- Ergun drag model
-        NonSphericalErgun NonSphericalErgun_;
+    //- Ergun drag model
+    NonSphericalErgun NonSphericalErgun_;
 
-        //- Wen Yu drag model
-        NonSphericalWenYu NonSphericalWenYu_;
+    //- Wen Yu drag model
+    NonSphericalWenYu NonSphericalWenYu_;
 
 
 public:
-
     //- Runtime type information
     TypeName("NonSphericalGidaspowErgunWenYu");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        NonSphericalGidaspowErgunWenYu
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    //- Construct from a dictionary and an interface
+    NonSphericalGidaspowErgunWenYu(const dictionary& dict,
+                                   const phaseInterface& interface,
+                                   const bool registerObject);
 
 
     //- Destructor
@@ -97,8 +91,8 @@ public:
 
     // Member Functions
 
-        //- Drag coefficient
-        virtual tmp<volScalarField> CdRe() const;
+    //- Drag coefficient
+    virtual tmp<volScalarField> CdRe() const;
 };
 
 

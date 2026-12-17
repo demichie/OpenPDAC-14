@@ -29,9 +29,8 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(MPPICParcelName, 0);
+defineTypeNameAndDebug(MPPICParcelName, 0);
 }
 
 
 // ************************************************************************* //
-

@@ -65,34 +65,32 @@ class randomGenerator;
 class patchInjectionBase
 {
 protected:
-
     // Protected data
 
-        //- Patch name
-        const word patchName_;
+    //- Patch name
+    const word patchName_;
 
-        //- Patch ID
-        const label patchId_;
+    //- Patch ID
+    const label patchId_;
 
-        //- Cumulative sum of the total patch areas in each process
-        scalarList sumProcArea_;
+    //- Cumulative sum of the total patch areas in each process
+    scalarList sumProcArea_;
 
-        //- Cumulative sum of the face areas in the patch
-        scalarList sumFaceArea_;
+    //- Cumulative sum of the face areas in the patch
+    scalarList sumFaceArea_;
 
-        //- Cumulative sum of the triangle areas in each patch face
-        scalarListList sumFaceTriArea_;
+    //- Cumulative sum of the triangle areas in each patch face
+    scalarListList sumFaceTriArea_;
 
 
 public:
-
     // Constructors
 
-        //- Construct from mesh and patch name
-        patchInjectionBase(const polyMesh& mesh, const word& patchName);
+    //- Construct from mesh and patch name
+    patchInjectionBase(const polyMesh& mesh, const word& patchName);
 
-        //- Copy constructor
-        patchInjectionBase(const patchInjectionBase& pib);
+    //- Copy constructor
+    patchInjectionBase(const patchInjectionBase& pib);
 
 
     //- Destructor
@@ -101,20 +99,17 @@ public:
 
     // Member Functions
 
-        //- Update patch geometry and derived info for injection locations
-        virtual void topoChange(const polyMesh& mesh);
+    //- Update patch geometry and derived info for injection locations
+    virtual void topoChange(const polyMesh& mesh);
 
-        //- Set the injection position and owner cell, tetFace and tetPt
-        virtual void setPositionAndCell
-        (
-            const fvMesh& mesh,
-            randomGenerator& rndGen,
-            barycentric& coordinates,
-            label& celli,
-            label& tetFacei,
-            label& tetPti,
-            label& facei
-        );
+    //- Set the injection position and owner cell, tetFace and tetPt
+    virtual void setPositionAndCell(const fvMesh& mesh,
+                                    randomGenerator& rndGen,
+                                    barycentric& coordinates,
+                                    label& celli,
+                                    label& tetFacei,
+                                    label& tetPti,
+                                    label& facei);
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

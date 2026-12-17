@@ -50,45 +50,37 @@ namespace interfaceCompositionModels
                           Class saturated Declaration
 \*---------------------------------------------------------------------------*/
 
-class saturated
-:
-    public interfaceCompositionModel
+class saturated : public interfaceCompositionModel
 {
 protected:
-
     // Private Data
 
-        //- saturated species name
-        word saturatedName_;
+    //- saturated species name
+    word saturatedName_;
 
-        //- saturated species index
-        label saturatedIndex_;
+    //- saturated species index
+    label saturatedIndex_;
 
-        //- Saturation pressure model
-        autoPtr<saturationPressureModel> saturationModel_;
+    //- Saturation pressure model
+    autoPtr<saturationPressureModel> saturationModel_;
 
 
     // Private Member Functions
 
-        //- Constant of proportionality between partial pressure and mass
-        //  fraction
-        tmp<volScalarField> wRatioByP() const;
+    //- Constant of proportionality between partial pressure and mass
+    //  fraction
+    tmp<volScalarField> wRatioByP() const;
 
 
 public:
-
     //- Runtime type information
     TypeName("saturated");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        saturated
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    saturated(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -97,22 +89,16 @@ public:
 
     // Member Functions
 
-        //- Update the composition
-        virtual void update(const volScalarField& Tf);
+    //- Update the composition
+    virtual void update(const volScalarField& Tf);
 
-        //- The interface species fraction
-        virtual tmp<volScalarField> Yf
-        (
-            const word& speciesName,
-            const volScalarField& Tf
-        ) const;
+    //- The interface species fraction
+    virtual tmp<volScalarField> Yf(const word& speciesName,
+                                   const volScalarField& Tf) const;
 
-        //- The interface species fraction derivative w.r.t. temperature
-        virtual tmp<volScalarField> YfPrime
-        (
-            const word& speciesName,
-            const volScalarField& Tf
-        ) const;
+    //- The interface species fraction derivative w.r.t. temperature
+    virtual tmp<volScalarField> YfPrime(const word& speciesName,
+                                        const volScalarField& Tf) const;
 };
 
 

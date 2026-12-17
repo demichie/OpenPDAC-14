@@ -41,14 +41,13 @@ Description
 
 namespace Foam
 {
-    typedef CollidingParcel<MomentumParcel<particle>>
-        collidingParcel;
+typedef CollidingParcel<MomentumParcel<particle>> collidingParcel;
 
-    template<>
-    inline bool contiguous<collidingParcel>()
-    {
-        return true;
-    }
+template<>
+inline bool contiguous<collidingParcel>()
+{
+    return true;
+}
 }
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

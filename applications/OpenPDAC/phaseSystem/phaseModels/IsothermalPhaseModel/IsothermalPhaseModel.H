@@ -49,21 +49,15 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class BasePhaseModel>
-class IsothermalPhaseModel
-:
-    public BasePhaseModel
+class IsothermalPhaseModel : public BasePhaseModel
 {
 public:
-
     // Constructors
 
-        IsothermalPhaseModel
-        (
-            const phaseSystem& fluid,
-            const word& phaseName,
-            const bool referencePhase,
-            const label index
-        );
+    IsothermalPhaseModel(const phaseSystem& fluid,
+                         const word& phaseName,
+                         const bool referencePhase,
+                         const label index);
 
 
     //- Destructor
@@ -72,17 +66,17 @@ public:
 
     // Member Functions
 
-        //- Correct the thermodynamics
-        virtual void correctThermo();
+    //- Correct the thermodynamics
+    virtual void correctThermo();
 
-        //- Return whether the phase is isothermal
-        virtual bool isothermal() const;
+    //- Return whether the phase is isothermal
+    virtual bool isothermal() const;
 
-        //- Return the effective thermal conductivity on a patch
-        virtual tmp<scalarField> kappaEff(const label patchi) const;
+    //- Return the effective thermal conductivity on a patch
+    virtual tmp<scalarField> kappaEff(const label patchi) const;
 
-        //- Return the enthalpy equation
-        virtual tmp<fvScalarMatrix> heEqn();
+    //- Return the enthalpy equation
+    virtual tmp<fvScalarMatrix> heEqn();
 };
 
 
@@ -102,7 +96,7 @@ using IsothermalThermophysicalTransportPhaseModel =
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "IsothermalPhaseModel.C"
+#include "IsothermalPhaseModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

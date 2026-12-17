@@ -31,43 +31,32 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(wallDampingModel, 0);
-    defineRunTimeSelectionTable(wallDampingModel, dictionary);
+defineTypeNameAndDebug(wallDampingModel, 0);
+defineRunTimeSelectionTable(wallDampingModel, dictionary);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::wallDampingModel::wallDampingModel
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    wallDependentModel(interface.mesh()),
-    interface_
-    (
-        interface.modelCast<wallDampingModel, dispersedPhaseInterface>()
-    ),
-    Cd_("Cd", dimless, dict),
-    zeroWallDist_("zeroWallDist", dimLength, dict, 0),
-    zeroInNearWallCells_
-    (
-        dict.lookupOrDefault<Switch>("zeroInNearWallCells", false)
-    )
-{}
+Foam::wallDampingModel::wallDampingModel(const dictionary& dict,
+                                         const phaseInterface& interface)
+: wallDependentModel(interface.mesh()),
+  interface_(interface.modelCast<wallDampingModel, dispersedPhaseInterface>()),
+  Cd_("Cd", dimless, dict), zeroWallDist_("zeroWallDist", dimLength, dict, 0),
+  zeroInNearWallCells_(
+      dict.lookupOrDefault<Switch>("zeroInNearWallCells", false))
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::wallDampingModel::~wallDampingModel()
-{}
+Foam::wallDampingModel::~wallDampingModel() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField>
-Foam::wallDampingModel::damping() const
+Foam::tmp<Foam::volScalarField> Foam::wallDampingModel::damping() const
 {
     tmp<volScalarField> tlimiter(limiter().ptr());
 
@@ -99,8 +88,7 @@ Foam::wallDampingModel::damping() const
 }
 
 
-Foam::tmp<Foam::surfaceScalarField>
-Foam::wallDampingModel::dampingf() const
+Foam::tmp<Foam::surfaceScalarField> Foam::wallDampingModel::dampingf() const
 {
     return fvc::interpolate(damping());
 }

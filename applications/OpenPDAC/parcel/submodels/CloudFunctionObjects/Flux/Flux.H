@@ -59,59 +59,48 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType, class Derived>
-class Flux
-:
-    public CloudFunctionObject<CloudType>
+class Flux : public CloudFunctionObject<CloudType>
 {
     // Private Typedefs
 
-        //- The parcel type
-        typedef typename CloudType::particleType parcelType;
+    //- The parcel type
+    typedef typename CloudType::particleType parcelType;
 
 
     // Private Data
 
-        //- Whether or not to write the flux field
-        const bool write_;
+    //- Whether or not to write the flux field
+    const bool write_;
 
-        //- The flux field
-        surfaceScalarField phi_;
+    //- The flux field
+    surfaceScalarField phi_;
 
 
 protected:
-
     // Protected Member Functions
 
-        //- Write post-processing info
-        void write();
+    //- Write post-processing info
+    void write();
 
-        //- Accumulate the particle into the flux
-        void accumulate(const parcelType& p, const bool isPre);
+    //- Accumulate the particle into the flux
+    void accumulate(const parcelType& p, const bool isPre);
 
 
 public:
-
     // Constructors
 
-        //- Construct from dictionary
-        Flux
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& modelName
-        );
+    //- Construct from dictionary
+    Flux(const dictionary& dict, CloudType& owner, const word& modelName);
 
-        //- Construct copy
-        Flux(const Flux<CloudType, Derived>& ppm);
+    //- Construct copy
+    Flux(const Flux<CloudType, Derived>& ppm);
 
-        //- Construct and return a clone
-        virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
-        {
-            return autoPtr<CloudFunctionObject<CloudType>>
-            (
-                new Derived(static_cast<const Derived&>(*this))
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
+    {
+        return autoPtr<CloudFunctionObject<CloudType>>(
+            new Derived(static_cast<const Derived&>(*this)));
+    }
 
 
     //- Destructor
@@ -120,16 +109,16 @@ public:
 
     // Member Functions
 
-        // Evaluation
+    // Evaluation
 
-            //- Pre-evolve hook
-            virtual void preEvolve();
+    //- Pre-evolve hook
+    virtual void preEvolve();
 
-            //- Pre-face hook
-            virtual void preFace(const parcelType& p);
+    //- Pre-face hook
+    virtual void preFace(const parcelType& p);
 
-            //- Post-face hook
-            virtual void postFace(const parcelType& p);
+    //- Post-face hook
+    virtual void postFace(const parcelType& p);
 };
 
 
@@ -138,35 +127,32 @@ public:
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class NumberFlux
-:
-    public Flux<CloudType, NumberFlux<CloudType>>
+class NumberFlux : public Flux<CloudType, NumberFlux<CloudType>>
 {
 public:
-
     //- Runtime type information
     TypeName("numberFlux");
 
 
     // Constructors
 
-        //- Inherit constructors
-        using Flux<CloudType, NumberFlux<CloudType>>::Flux;
+    //- Inherit constructors
+    using Flux<CloudType, NumberFlux<CloudType>>::Flux;
 
 
     // Static Member Data
 
-        //- Dimensions of the flux field
-        static const dimensionSet dimensions;
+    //- Dimensions of the flux field
+    static const dimensionSet dimensions;
 
 
     // Member Functions
 
-        //- Return the flux contribution for a single particle
-        static scalar dPhiDeltaT(const typename CloudType::particleType& p)
-        {
-            return p.nParticle();
-        }
+    //- Return the flux contribution for a single particle
+    static scalar dPhiDeltaT(const typename CloudType::particleType& p)
+    {
+        return p.nParticle();
+    }
 };
 
 
@@ -175,35 +161,32 @@ public:
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class VolumeFlux
-:
-    public Flux<CloudType, VolumeFlux<CloudType>>
+class VolumeFlux : public Flux<CloudType, VolumeFlux<CloudType>>
 {
 public:
-
     //- Runtime type information
     TypeName("volumeFlux");
 
 
     // Constructors
 
-        //- Inherit constructors
-        using Flux<CloudType, VolumeFlux<CloudType>>::Flux;
+    //- Inherit constructors
+    using Flux<CloudType, VolumeFlux<CloudType>>::Flux;
 
 
     // Static Member Data
 
-        //- Dimensions of the flux field
-        static const dimensionSet dimensions;
+    //- Dimensions of the flux field
+    static const dimensionSet dimensions;
 
 
     // Member Functions
 
-        //- Return the flux contribution for a single particle
-        static scalar dPhiDeltaT(const typename CloudType::particleType& p)
-        {
-            return p.nParticle()*p.volume();
-        }
+    //- Return the flux contribution for a single particle
+    static scalar dPhiDeltaT(const typename CloudType::particleType& p)
+    {
+        return p.nParticle() * p.volume();
+    }
 };
 
 
@@ -212,35 +195,32 @@ public:
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class MassFlux
-:
-    public Flux<CloudType, MassFlux<CloudType>>
+class MassFlux : public Flux<CloudType, MassFlux<CloudType>>
 {
 public:
-
     //- Runtime type information
     TypeName("massFlux");
 
 
     // Constructors
 
-        //- Inherit constructors
-        using Flux<CloudType, MassFlux<CloudType>>::Flux;
+    //- Inherit constructors
+    using Flux<CloudType, MassFlux<CloudType>>::Flux;
 
 
     // Static Member Data
 
-        //- Dimensions of the flux field
-        static const dimensionSet dimensions;
+    //- Dimensions of the flux field
+    static const dimensionSet dimensions;
 
 
     // Member Functions
 
-        //- Return the flux contribution for a single particle
-        static scalar dPhiDeltaT(const typename CloudType::particleType& p)
-        {
-            return p.nParticle()*p.mass();
-        }
+    //- Return the flux contribution for a single particle
+    static scalar dPhiDeltaT(const typename CloudType::particleType& p)
+    {
+        return p.nParticle() * p.mass();
+    }
 };
 
 
@@ -251,7 +231,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "Flux.C"
+#include "Flux.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

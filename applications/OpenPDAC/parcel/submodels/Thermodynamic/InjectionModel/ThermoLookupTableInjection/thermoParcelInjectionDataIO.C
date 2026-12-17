@@ -28,8 +28,7 @@ License
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 Foam::thermoParcelInjectionData::thermoParcelInjectionData(Istream& is)
-:
-    momentumParcelInjectionData(is)
+: momentumParcelInjectionData(is)
 {
     is.check("reading T");
     is >> T_;
@@ -43,11 +42,8 @@ Foam::thermoParcelInjectionData::thermoParcelInjectionData(Istream& is)
 
 // * * * * * * * * * * * * * * * IOstream Operators  * * * * * * * * * * * * //
 
-Foam::Ostream& Foam::operator<<
-(
-    Ostream& os,
-    const thermoParcelInjectionData& data
-)
+Foam::Ostream& Foam::operator<<(Ostream& os,
+                                const thermoParcelInjectionData& data)
 {
     os << static_cast<const momentumParcelInjectionData&>(data);
 

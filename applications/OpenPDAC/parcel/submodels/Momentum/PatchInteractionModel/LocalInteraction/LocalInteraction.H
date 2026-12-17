@@ -44,79 +44,73 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class LocalInteraction
-:
-    public PatchInteractionModel<CloudType>
+class LocalInteraction : public PatchInteractionModel<CloudType>
 {
     // Private Typedefs
 
-        //- Interaction type enumeration
-        typedef
-            typename PatchInteractionModel<CloudType>::interactionType
-            interactionType;
+    //- Interaction type enumeration
+    typedef typename PatchInteractionModel<CloudType>::interactionType
+        interactionType;
 
 
     // Private Data
 
-        // Interactions
+    // Interactions
 
-            //- Patch interaction types
-            List<interactionType> patchInteractionTypes_;
+    //- Patch interaction types
+    List<interactionType> patchInteractionTypes_;
 
-            //- Patch elasticity coefficients (for rebound)
-            List<scalar> patchEs_;
+    //- Patch elasticity coefficients (for rebound)
+    List<scalar> patchEs_;
 
-            //- Patch restitution coefficients (for rebound)
-            List<scalar> patchMus_;
-
-
-        // Counters for particle fates
-
-            //- Number of parcels escaped
-            List<label> nEscape_;
-
-            //- Mass of parcels escaped
-            List<scalar> massEscape_;
-
-            //- Number of parcels stuck to patches
-            List<label> nStick_;
-
-            //- Mass of parcels stuck to patches
-            List<scalar> massStick_;
+    //- Patch restitution coefficients (for rebound)
+    List<scalar> patchMus_;
 
 
-        //- Flag to output data as fields
-        Switch writeFields_;
+    // Counters for particle fates
 
-        //- Mass escape field
-        autoPtr<volScalarField> massEscapePtr_;
+    //- Number of parcels escaped
+    List<label> nEscape_;
 
-        //- Mass stick field
-        autoPtr<volScalarField> massStickPtr_;
+    //- Mass of parcels escaped
+    List<scalar> massEscape_;
+
+    //- Number of parcels stuck to patches
+    List<label> nStick_;
+
+    //- Mass of parcels stuck to patches
+    List<scalar> massStick_;
+
+
+    //- Flag to output data as fields
+    Switch writeFields_;
+
+    //- Mass escape field
+    autoPtr<volScalarField> massEscapePtr_;
+
+    //- Mass stick field
+    autoPtr<volScalarField> massStickPtr_;
 
 
 public:
-
     //- Runtime type information
     TypeName("localInteraction");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        LocalInteraction(const dictionary& dict, CloudType& owner);
+    //- Construct from dictionary
+    LocalInteraction(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy from owner cloud and patch interaction model
-        LocalInteraction(const LocalInteraction<CloudType>& pim);
+    //- Construct copy from owner cloud and patch interaction model
+    LocalInteraction(const LocalInteraction<CloudType>& pim);
 
-        //- Construct and return a clone using supplied owner cloud
-        virtual autoPtr<PatchInteractionModel<CloudType>> clone() const
-        {
-            return autoPtr<PatchInteractionModel<CloudType>>
-            (
-                new LocalInteraction<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone using supplied owner cloud
+    virtual autoPtr<PatchInteractionModel<CloudType>> clone() const
+    {
+        return autoPtr<PatchInteractionModel<CloudType>>(
+            new LocalInteraction<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -125,26 +119,23 @@ public:
 
     // Member Functions
 
-        //- Return access to the massEscape field
-        volScalarField& massEscape();
+    //- Return access to the massEscape field
+    volScalarField& massEscape();
 
-        //- Return access to the massStick field
-        volScalarField& massStick();
+    //- Return access to the massStick field
+    volScalarField& massStick();
 
-        //- Apply velocity correction
-        //  Returns true if particle remains in same cell
-        virtual bool correct
-        (
-            typename CloudType::parcelType& p,
-            const polyPatch& pp,
-            bool& keepParticle
-        );
+    //- Apply velocity correction
+    //  Returns true if particle remains in same cell
+    virtual bool correct(typename CloudType::parcelType& p,
+                         const polyPatch& pp,
+                         bool& keepParticle);
 
 
-        // I-O
+    // I-O
 
-            //- Write patch interaction info to stream
-            virtual void info(Ostream& os);
+    //- Write patch interaction info to stream
+    virtual void info(Ostream& os);
 };
 
 
@@ -155,7 +146,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "LocalInteraction.C"
+#include "LocalInteraction.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

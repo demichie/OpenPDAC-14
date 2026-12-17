@@ -28,38 +28,33 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::NoPhaseChange<CloudType>::NoPhaseChange
-(
-    const dictionary&,
-    CloudType& owner
-)
-:
-    PhaseChangeModel<CloudType>(owner)
-{}
+Foam::NoPhaseChange<CloudType>::NoPhaseChange(const dictionary&,
+                                              CloudType& owner)
+: PhaseChangeModel<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::NoPhaseChange<CloudType>::NoPhaseChange
-(
-    const NoPhaseChange<CloudType>& pcm
-)
-:
-    PhaseChangeModel<CloudType>(pcm.owner_)
-{}
+Foam::NoPhaseChange<CloudType>::NoPhaseChange(
+    const NoPhaseChange<CloudType>& pcm)
+: PhaseChangeModel<CloudType>(pcm.owner_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::NoPhaseChange<CloudType>::~NoPhaseChange()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::NoPhaseChange<CloudType>::calculate
-(
+void Foam::NoPhaseChange<CloudType>::calculate(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
@@ -72,8 +67,7 @@ void Foam::NoPhaseChange<CloudType>::calculate
     const scalar pc,
     const scalar Tc,
     const scalarField& X,
-    scalarField& dMassPC
-) const
+    scalarField& dMassPC) const
 {
     // Nothing to do...
 }
@@ -81,7 +75,8 @@ void Foam::NoPhaseChange<CloudType>::calculate
 
 template<class CloudType>
 void Foam::NoPhaseChange<CloudType>::info(Ostream& os)
-{}
+{
+}
 
 
 // ************************************************************************* //

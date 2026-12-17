@@ -55,32 +55,24 @@ class IATEsource
 {
 
 protected:
-
     // Protected data
 
-        //- Reference to the IATE this source applies to
-        const IATE& iate_;
+    //- Reference to the IATE this source applies to
+    const IATE& iate_;
 
 
 public:
-
     //- Runtime type information
     TypeName("IATEsource");
 
 
     // Declare run-time constructor selection table
 
-        declareRunTimeSelectionTable
-        (
-            autoPtr,
-            IATEsource,
-            dictionary,
-            (
-                const IATE& iate,
-                const dictionary& dict
-            ),
-            (iate, dict)
-        );
+    declareRunTimeSelectionTable(autoPtr,
+                                 IATEsource,
+                                 dictionary,
+                                 (const IATE& iate, const dictionary& dict),
+                                 (iate, dict));
 
 
     //- Class used for the read-construction of
@@ -90,11 +82,7 @@ public:
         const IATE& iate_;
 
     public:
-
-        iNew(const IATE& iate)
-        :
-            iate_(iate)
-        {}
+        iNew(const IATE& iate) : iate_(iate) {}
 
         autoPtr<IATEsource> operator()(Istream& is) const
         {
@@ -107,83 +95,63 @@ public:
 
     // Constructors
 
-        IATEsource(const IATE& iate)
-        :
-            iate_(iate)
-        {}
+    IATEsource(const IATE& iate) : iate_(iate) {}
 
-        autoPtr<IATEsource> clone() const
-        {
-            NotImplemented;
-            return autoPtr<IATEsource>(nullptr);
-        }
+    autoPtr<IATEsource> clone() const
+    {
+        NotImplemented;
+        return autoPtr<IATEsource>(nullptr);
+    }
 
 
     // Selectors
 
-        static autoPtr<IATEsource> New
-        (
-            const word& type,
-            const IATE& iate,
-            const dictionary& dict
-        );
+    static autoPtr<IATEsource>
+    New(const word& type, const IATE& iate, const dictionary& dict);
 
 
     //- Destructor
-    virtual ~IATEsource()
-    {}
+    virtual ~IATEsource() {}
 
 
     // Member Functions
 
-        const phaseModel& phase() const
-        {
-            return iate_.phase();
-        }
+    const phaseModel& phase() const { return iate_.phase(); }
 
-        const phaseSystem& fluid() const
-        {
-            return iate_.phase().fluid();
-        }
+    const phaseSystem& fluid() const { return iate_.phase().fluid(); }
 
-        const phaseModel& otherPhase() const
-        {
-            return fluid().otherPhase(phase());
-        }
+    const phaseModel& otherPhase() const { return fluid().otherPhase(phase()); }
 
-        scalar phi() const
-        {
-            return 1.0/(36*constant::mathematical::pi);
-        }
+    scalar phi() const { return 1.0 / (36 * constant::mathematical::pi); }
 
-        //- Return the bubble surface tension coefficient
-        tmp<volScalarField> sigma() const
-        {
-            return fluid().sigma(phaseInterface(phase(), otherPhase()));
-        }
+    //- Return the bubble surface tension coefficient
+    tmp<volScalarField> sigma() const
+    {
+        return fluid().sigma(phaseInterface(phase(), otherPhase()));
+    }
 
-        //- Return the bubble relative velocity
-        tmp<volScalarField> Ur() const;
+    //- Return the bubble relative velocity
+    tmp<volScalarField> Ur() const;
 
-        //- Return the bubble turbulent velocity
-        tmp<volScalarField> Ut() const;
+    //- Return the bubble turbulent velocity
+    tmp<volScalarField> Ut() const;
 
-        //- Return the bubble Reynolds number
-        tmp<volScalarField> Re() const;
+    //- Return the bubble Reynolds number
+    tmp<volScalarField> Re() const;
 
-        //- Return the bubble drag coefficient
-        tmp<volScalarField> CD() const;
+    //- Return the bubble drag coefficient
+    tmp<volScalarField> CD() const;
 
-        //- Return the bubble Morton number
-        tmp<volScalarField> Mo() const;
+    //- Return the bubble Morton number
+    tmp<volScalarField> Mo() const;
 
-        //- Return the bubble Eotvos number
-        tmp<volScalarField> Eo() const;
+    //- Return the bubble Eotvos number
+    tmp<volScalarField> Eo() const;
 
-        //- Return the bubble turbulent Weber number
-        tmp<volScalarField> We() const;
+    //- Return the bubble turbulent Weber number
+    tmp<volScalarField> We() const;
 
-        virtual tmp<fvScalarMatrix> R(volScalarField& kappai) const = 0;
+    virtual tmp<fvScalarMatrix> R(volScalarField& kappai) const = 0;
 };
 
 

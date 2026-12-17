@@ -36,70 +36,47 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::PackingModels::Implicit<CloudType>::Implicit
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    PackingModel<CloudType>(dict, owner, typeName),
-    alpha_
-    (
-        IOobject
-        (
-            this->owner().name() + ":alpha",
-            this->owner().time().name(),
-            this->owner().mesh(),
-            IOobject::NO_READ,
-            IOobject::NO_WRITE
-        ),
-        this->owner().mesh(),
-        dimensionedScalar(dimless, 0),
-        zeroGradientFvPatchScalarField::typeName
-    ),
-    phiCorrect_(nullptr),
-    uCorrect_(nullptr),
-    applyLimiting_(this->typeDict().lookup("applyLimiting")),
-    applyGravity_(this->typeDict().lookup("applyGravity")),
-    alphaMin_(this->typeDict().template lookup<scalar>("alphaMin")),
-    rhoMin_(this->typeDict().template lookup<scalar>("rhoMin"))
+Foam::PackingModels::Implicit<CloudType>::Implicit(const dictionary& dict,
+                                                   CloudType& owner)
+: PackingModel<CloudType>(dict, owner, typeName),
+  alpha_(IOobject(this->owner().name() + ":alpha",
+                  this->owner().time().name(),
+                  this->owner().mesh(),
+                  IOobject::NO_READ,
+                  IOobject::NO_WRITE),
+         this->owner().mesh(),
+         dimensionedScalar(dimless, 0),
+         zeroGradientFvPatchScalarField::typeName),
+  phiCorrect_(nullptr), uCorrect_(nullptr),
+  applyLimiting_(this->typeDict().lookup("applyLimiting")),
+  applyGravity_(this->typeDict().lookup("applyGravity")),
+  alphaMin_(this->typeDict().template lookup<scalar>("alphaMin")),
+  rhoMin_(this->typeDict().template lookup<scalar>("rhoMin"))
 {
     alpha_ = this->owner().alpha();
 }
 
 
 template<class CloudType>
-Foam::PackingModels::Implicit<CloudType>::Implicit
-(
-    const Implicit<CloudType>& cm
-)
-:
-    PackingModel<CloudType>(cm),
-    alpha_(cm.alpha_),
-    phiCorrect_
-    (
-        cm.phiCorrect_.valid()
-      ? cm.phiCorrect_().clone()
-      : tmp<surfaceScalarField>(nullptr)
-    ),
-    uCorrect_
-    (
-        cm.uCorrect_.valid()
-      ? cm.uCorrect_().clone()
-      : tmp<volVectorField>(nullptr)
-    ),
-    applyLimiting_(cm.applyLimiting_),
-    applyGravity_(cm.applyGravity_),
-    alphaMin_(cm.alphaMin_),
-    rhoMin_(cm.rhoMin_)
-{}
+Foam::PackingModels::Implicit<CloudType>::Implicit(
+    const Implicit<CloudType>& cm)
+: PackingModel<CloudType>(cm), alpha_(cm.alpha_),
+  phiCorrect_(cm.phiCorrect_.valid() ? cm.phiCorrect_().clone()
+                                     : tmp<surfaceScalarField>(nullptr)),
+  uCorrect_(cm.uCorrect_.valid() ? cm.uCorrect_().clone()
+                                 : tmp<volVectorField>(nullptr)),
+  applyLimiting_(cm.applyLimiting_), applyGravity_(cm.applyGravity_),
+  alphaMin_(cm.alphaMin_), rhoMin_(cm.rhoMin_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::PackingModels::Implicit<CloudType>::~Implicit()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -119,20 +96,13 @@ void Foam::PackingModels::Implicit<CloudType>::cacheFields(const bool store)
         const volScalarField& rhoc = this->owner().rho();
 
         const AveragingMethod<scalar>& rhoAverage =
-            mesh.lookupObject<AveragingMethod<scalar>>
-            (
-                cloudName + ":rhoAverage"
-            );
+            mesh.lookupObject<AveragingMethod<scalar>>(cloudName
+                                                       + ":rhoAverage");
         const AveragingMethod<vector>& uAverage =
-            mesh.lookupObject<AveragingMethod<vector>>
-            (
-                cloudName + ":uAverage"
-            );
+            mesh.lookupObject<AveragingMethod<vector>>(cloudName + ":uAverage");
         const AveragingMethod<scalar>& uSqrAverage =
-            mesh.lookupObject<AveragingMethod<scalar>>
-            (
-                cloudName + ":uSqrAverage"
-            );
+            mesh.lookupObject<AveragingMethod<scalar>>(cloudName
+                                                       + ":uSqrAverage");
 
         mesh.schemes().setFluxRequired(alpha_.name());
 
@@ -145,20 +115,14 @@ void Foam::PackingModels::Implicit<CloudType>::cacheFields(const bool store)
         alpha_.correctBoundaryConditions();
 
         // average density
-        volScalarField rho
-        (
-            IOobject
-            (
-                cloudName + ":rho",
-                this->owner().time().name(),
-                mesh,
-                IOobject::NO_READ,
-                IOobject::NO_WRITE
-            ),
-            mesh,
-            dimensionedScalar(dimDensity, 0),
-            zeroGradientFvPatchField<scalar>::typeName
-        );
+        volScalarField rho(IOobject(cloudName + ":rho",
+                                    this->owner().time().name(),
+                                    mesh,
+                                    IOobject::NO_READ,
+                                    IOobject::NO_WRITE),
+                           mesh,
+                           dimensionedScalar(dimDensity, 0),
+                           zeroGradientFvPatchField<scalar>::typeName);
         rho.primitiveFieldRef() = max(rhoAverage.primitiveField(), rhoMin_);
         rho.correctBoundaryConditions();
 
@@ -167,28 +131,19 @@ void Foam::PackingModels::Implicit<CloudType>::cacheFields(const bool store)
         // ~~~~~~~~~~~~
 
         // stress derivative wrt volume fraction
-        volScalarField tauPrime
-        (
-            IOobject
-            (
-                cloudName + ":tauPrime",
-                this->owner().time().name(),
-                mesh,
-                IOobject::NO_READ,
-                IOobject::NO_WRITE
-            ),
-            mesh,
-            dimensionedScalar(dimPressure, 0),
-            zeroGradientFvPatchField<scalar>::typeName
-        );
+        volScalarField tauPrime(IOobject(cloudName + ":tauPrime",
+                                         this->owner().time().name(),
+                                         mesh,
+                                         IOobject::NO_READ,
+                                         IOobject::NO_WRITE),
+                                mesh,
+                                dimensionedScalar(dimPressure, 0),
+                                zeroGradientFvPatchField<scalar>::typeName);
 
-        tauPrime.primitiveFieldRef() =
-            this->particleStressModel_->dTaudTheta
-            (
-                alpha_.primitiveField(),
-                rho.primitiveField(),
-                uSqrAverage.primitiveField()
-            )();
+        tauPrime.primitiveFieldRef() = this->particleStressModel_->dTaudTheta(
+            alpha_.primitiveField(),
+            rho.primitiveField(),
+            uSqrAverage.primitiveField())();
 
         tauPrime.correctBoundaryConditions();
 
@@ -199,30 +154,19 @@ void Foam::PackingModels::Implicit<CloudType>::cacheFields(const bool store)
         tmp<surfaceScalarField> phiGByA;
 
         if (applyGravity_)
-        (
-            phiGByA = surfaceScalarField::New
-            (
-                "phiGByA",
-                (g & mesh.Sf())*fvc::interpolate(1.0 - rhoc/rho)
-            )
-        );
+            (phiGByA = surfaceScalarField::New(
+                 "phiGByA",
+                 (g & mesh.Sf()) * fvc::interpolate(1.0 - rhoc / rho)));
 
 
         // Implicit solution for the volume fraction
         // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-        surfaceScalarField
-            tauPrimeByRhoAf
-            (
-                "tauPrimeByRhoAf",
-                fvc::interpolate(tauPrime/rho)
-            );
+        surfaceScalarField tauPrimeByRhoAf("tauPrimeByRhoAf",
+                                           fvc::interpolate(tauPrime / rho));
 
-        fvScalarMatrix alphaEqn
-        (
-            fvm::d2dt2(alpha_)
-          - fvm::laplacian(tauPrimeByRhoAf, alpha_)
-        );
+        fvScalarMatrix alphaEqn(fvm::d2dt2(alpha_)
+                                - fvm::laplacian(tauPrimeByRhoAf, alpha_));
 
         if (applyGravity_)
         {
@@ -236,41 +180,30 @@ void Foam::PackingModels::Implicit<CloudType>::cacheFields(const bool store)
         // ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
         // correction volumetric flux
-        phiCorrect_ = surfaceScalarField::New
-        (
-            cloudName + ":phiCorrect",
-            deltaT*alphaEqn.flux()/fvc::interpolate(alpha_)
-        );
+        phiCorrect_ = surfaceScalarField::New(cloudName + ":phiCorrect",
+                                              deltaT * alphaEqn.flux()
+                                                  / fvc::interpolate(alpha_));
 
         // limit the correction flux
         if (applyLimiting_)
         {
-            volVectorField U
-            (
-                IOobject
-                (
-                    cloudName + ":U",
-                    this->owner().time().name(),
-                    mesh,
-                    IOobject::NO_READ,
-                    IOobject::NO_WRITE
-                ),
-                mesh,
-                dimensionedVector(dimVelocity, Zero),
-                fixedValueFvPatchField<vector>::typeName
-            );
+            volVectorField U(IOobject(cloudName + ":U",
+                                      this->owner().time().name(),
+                                      mesh,
+                                      IOobject::NO_READ,
+                                      IOobject::NO_WRITE),
+                             mesh,
+                             dimensionedVector(dimVelocity, Zero),
+                             fixedValueFvPatchField<vector>::typeName);
             U.primitiveFieldRef() = uAverage.primitiveField();
             U.correctBoundaryConditions();
 
-            surfaceScalarField phi
-            (
-                cloudName + ":phi",
-                linearInterpolate(U) & mesh.Sf()
-            );
+            surfaceScalarField phi(cloudName + ":phi",
+                                   linearInterpolate(U) & mesh.Sf());
 
             if (applyGravity_)
             {
-                phiCorrect_.ref() -= deltaT*phiGByA();
+                phiCorrect_.ref() -= deltaT * phiGByA();
             }
 
             forAll(phiCorrect_(), facei)
@@ -281,8 +214,9 @@ void Foam::PackingModels::Implicit<CloudType>::cacheFields(const bool store)
 
                 // Don't limit if the correction is in the opposite direction to
                 // the flux. We need all the help we can get in this state.
-                if (phiCurr*phiCorr < 0)
-                {}
+                if (phiCurr * phiCorr < 0)
+                {
+                }
 
                 // If the correction and the flux are in the same direction then
                 // don't apply any more correction than is already present in
@@ -299,16 +233,13 @@ void Foam::PackingModels::Implicit<CloudType>::cacheFields(const bool store)
 
             if (applyGravity_)
             {
-                phiCorrect_.ref() += deltaT*phiGByA();
+                phiCorrect_.ref() += deltaT * phiGByA();
             }
         }
 
         // correction velocity
-        uCorrect_ = volVectorField::New
-        (
-            cloudName + ":uCorrect",
-            fvc::reconstruct(phiCorrect_())
-        );
+        uCorrect_ = volVectorField::New(cloudName + ":uCorrect",
+                                        fvc::reconstruct(phiCorrect_()));
         uCorrect_->correctBoundaryConditions();
 
         // Info<< endl;
@@ -326,11 +257,8 @@ void Foam::PackingModels::Implicit<CloudType>::cacheFields(const bool store)
 
 
 template<class CloudType>
-Foam::vector Foam::PackingModels::Implicit<CloudType>::velocityCorrection
-(
-    typename CloudType::parcelType& p,
-    const scalar deltaT
-) const
+Foam::vector Foam::PackingModels::Implicit<CloudType>::velocityCorrection(
+    typename CloudType::parcelType& p, const scalar deltaT) const
 {
     const fvMesh& mesh = this->owner().mesh();
 
@@ -355,11 +283,8 @@ Foam::vector Foam::PackingModels::Implicit<CloudType>::velocityCorrection
     }
     else
     {
-        phi =
-            phiCorrect_().boundaryField()[patchi]
-            [
-                mesh.poly().boundary()[patchi].whichFace(facei)
-            ];
+        phi = phiCorrect_().boundaryField()
+                  [patchi][mesh.poly().boundary()[patchi].whichFace(facei)];
     }
 
     // interpolant equal to 1 at the cell centre and 0 at the face
@@ -367,7 +292,7 @@ Foam::vector Foam::PackingModels::Implicit<CloudType>::velocityCorrection
 
     // the normal component of the velocity correction is interpolated linearly
     // the tangential component is equal to that at the cell centre
-    return U + (1.0 - t)*nHat*(phi/nMag - (U & nHat));
+    return U + (1.0 - t) * nHat * (phi / nMag - (U & nHat));
 }
 
 

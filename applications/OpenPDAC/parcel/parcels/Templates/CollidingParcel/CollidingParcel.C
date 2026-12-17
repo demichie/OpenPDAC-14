@@ -28,64 +28,56 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
-Foam::CollidingParcel<ParcelType>::CollidingParcel
-(
-    const CollidingParcel<ParcelType>& p
-)
-:
-    ParcelType(p),
-    f_(p.f_),
-    angularMomentum_(p.angularMomentum_),
-    torque_(p.torque_),
-    collisionRecords_(p.collisionRecords_)
-{}
+Foam::CollidingParcel<ParcelType>::CollidingParcel(
+    const CollidingParcel<ParcelType>& p)
+: ParcelType(p), f_(p.f_), angularMomentum_(p.angularMomentum_),
+  torque_(p.torque_), collisionRecords_(p.collisionRecords_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class ParcelType>
 template<class TrackCloudType>
-bool Foam::CollidingParcel<ParcelType>::move
-(
-    TrackCloudType& cloud,
-    trackingData& td
-)
+bool Foam::CollidingParcel<ParcelType>::move(TrackCloudType& cloud,
+                                             trackingData& td)
 {
     typename TrackCloudType::parcelType& p =
         static_cast<typename TrackCloudType::parcelType&>(*this);
 
     switch (td.part())
     {
-        case trackingData::tpVelocityHalfStep:
-        {
-            // First and last leapfrog velocity adjust part, required
-            // before and after tracking and force calculation
+    case trackingData::tpVelocityHalfStep:
+    {
+        // First and last leapfrog velocity adjust part, required
+        // before and after tracking and force calculation
 
-            const Pair<scalar>& sfr = td.stepFractionRange();
-            const scalar dt = (sfr.second() - sfr.first())*td.trackTime()/2;
+        const Pair<scalar>& sfr = td.stepFractionRange();
+        const scalar dt = (sfr.second() - sfr.first()) * td.trackTime() / 2;
 
-            p.U() += dt*p.f()/p.mass();
-            p.angularMomentum() += dt*p.torque();
+        p.U() += dt * p.f() / p.mass();
+        p.angularMomentum() += dt * p.torque();
 
-            td.keepParticle = true;
-            td.sendToProc = -1;
+        td.keepParticle = true;
+        td.sendToProc = -1;
 
-            break;
-        }
+        break;
+    }
 
-        case trackingData::tpLinearTrack:
-        {
-            ParcelType::move(cloud, td);
+    case trackingData::tpLinearTrack:
+    {
+        ParcelType::move(cloud, td);
 
-            break;
-        }
+        break;
+    }
 
-        case trackingData::tpRotationalTrack:
-        {
-            NotImplemented;
+    case trackingData::tpRotationalTrack:
+    {
+        NotImplemented;
 
-            break;
-        }
+        break;
+    }
     }
 
     return td.keepParticle;
@@ -93,10 +85,8 @@ bool Foam::CollidingParcel<ParcelType>::move
 
 
 template<class ParcelType>
-void Foam::CollidingParcel<ParcelType>::transformProperties
-(
-    const transformer& transform
-)
+void Foam::CollidingParcel<ParcelType>::transformProperties(
+    const transformer& transform)
 {
     ParcelType::transformProperties(transform);
     f_ = transform.transform(f_);

@@ -28,19 +28,15 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::NonSphereDragForce<CloudType>::NonSphereDragForce
-(
-    CloudType& owner,
-    const fvMesh& mesh,
-    const dictionary& dict
-)
-:
-    ParticleForce<CloudType>(owner, mesh, dict, typeName, true),
-    phi_(this->coeffs().template lookup<scalar>("phi")),
-    a_(exp(2.3288 - 6.4581*phi_ + 2.4486*sqr(phi_))),
-    b_(0.0964 + 0.5565*phi_),
-    c_(exp(4.9050 - 13.8944*phi_ + 18.4222*sqr(phi_) - 10.2599*pow3(phi_))),
-    d_(exp(1.4681 + 12.2584*phi_ - 20.7322*sqr(phi_) + 15.8855*pow3(phi_)))
+Foam::NonSphereDragForce<CloudType>::NonSphereDragForce(CloudType& owner,
+                                                        const fvMesh& mesh,
+                                                        const dictionary& dict)
+: ParticleForce<CloudType>(owner, mesh, dict, typeName, true),
+  phi_(this->coeffs().template lookup<scalar>("phi")),
+  a_(exp(2.3288 - 6.4581 * phi_ + 2.4486 * sqr(phi_))),
+  b_(0.0964 + 0.5565 * phi_),
+  c_(exp(4.9050 - 13.8944 * phi_ + 18.4222 * sqr(phi_) - 10.2599 * pow3(phi_))),
+  d_(exp(1.4681 + 12.2584 * phi_ - 20.7322 * sqr(phi_) + 15.8855 * pow3(phi_)))
 {
     if (phi_ <= 0 || phi_ > 1)
     {
@@ -53,44 +49,37 @@ Foam::NonSphereDragForce<CloudType>::NonSphereDragForce
 
 
 template<class CloudType>
-Foam::NonSphereDragForce<CloudType>::NonSphereDragForce
-(
-    const NonSphereDragForce<CloudType>& df
-)
-:
-    ParticleForce<CloudType>(df),
-    phi_(df.phi_),
-    a_(df.a_),
-    b_(df.b_),
-    c_(df.c_),
-    d_(df.d_)
-{}
+Foam::NonSphereDragForce<CloudType>::NonSphereDragForce(
+    const NonSphereDragForce<CloudType>& df)
+: ParticleForce<CloudType>(df), phi_(df.phi_), a_(df.a_), b_(df.b_), c_(df.c_),
+  d_(df.d_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::NonSphereDragForce<CloudType>::~NonSphereDragForce()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::forceSuSp Foam::NonSphereDragForce<CloudType>::calcCoupled
-(
+Foam::forceSuSp Foam::NonSphereDragForce<CloudType>::calcCoupled(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
     const scalar mass,
     const scalar Re,
-    const scalar muc
-) const
+    const scalar muc) const
 {
     const scalar CdRe =
-        24*(1 + a_*pow(Re, b_)) + Re*c_/(1 + d_/(Re + rootVSmall));
+        24 * (1 + a_ * pow(Re, b_)) + Re * c_ / (1 + d_ / (Re + rootVSmall));
 
-    return forceSuSp(Zero, mass*0.75*muc*CdRe/(p.rho()*sqr(p.d())));
+    return forceSuSp(Zero, mass * 0.75 * muc * CdRe / (p.rho() * sqr(p.d())));
 }
 
 

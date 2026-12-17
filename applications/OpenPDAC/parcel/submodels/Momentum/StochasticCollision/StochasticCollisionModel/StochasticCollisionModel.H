@@ -51,53 +51,40 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class StochasticCollisionModel
-:
-    public CloudSubModelBase<CloudType>
+class StochasticCollisionModel : public CloudSubModelBase<CloudType>
 {
 protected:
-
     //- Main collision routine
     virtual void collide(typename CloudType::parcelType::trackingData& td) = 0;
 
 
 public:
-
     //- Runtime type information
     TypeName("collisionModel");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        StochasticCollisionModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            CloudType& owner
-        ),
-        (dict, owner)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 StochasticCollisionModel,
+                                 dictionary,
+                                 (const dictionary& dict, CloudType& owner),
+                                 (dict, owner));
 
 
     // Constructors
 
-        //- Construct null from owner
-        StochasticCollisionModel(CloudType& owner);
+    //- Construct null from owner
+    StochasticCollisionModel(CloudType& owner);
 
-        //- Construct from dictionary
-        StochasticCollisionModel
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& type
-        );
+    //- Construct from dictionary
+    StochasticCollisionModel(const dictionary& dict,
+                             CloudType& owner,
+                             const word& type);
 
-        //- Construct copy
-        StochasticCollisionModel(const StochasticCollisionModel<CloudType>& cm);
+    //- Construct copy
+    StochasticCollisionModel(const StochasticCollisionModel<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<StochasticCollisionModel<CloudType>> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<StochasticCollisionModel<CloudType>> clone() const = 0;
 
 
     //- Destructor
@@ -105,17 +92,14 @@ public:
 
 
     //- Selector
-    static autoPtr<StochasticCollisionModel<CloudType>> New
-    (
-        const dictionary& dict,
-        CloudType& owner
-    );
+    static autoPtr<StochasticCollisionModel<CloudType>>
+    New(const dictionary& dict, CloudType& owner);
 
 
     // Member Functions
 
-        //- Update the model
-        void update(typename CloudType::parcelType::trackingData& td);
+    //- Update the model
+    void update(typename CloudType::parcelType::trackingData& td);
 };
 
 
@@ -129,18 +113,12 @@ public:
                                                                                \
     typedef Foam::CloudType::momentumCloudType CloudType##momentumCloudType;   \
                                                                                \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::StochasticCollisionModel<CloudType##momentumCloudType>,          \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::StochasticCollisionModel<CloudType##momentumCloudType>, 0);      \
     namespace Foam                                                             \
     {                                                                          \
-        defineTemplateRunTimeSelectionTable                                    \
-        (                                                                      \
-            StochasticCollisionModel<CloudType##momentumCloudType>,            \
-            dictionary                                                         \
-        );                                                                     \
+    defineTemplateRunTimeSelectionTable(                                       \
+        StochasticCollisionModel<CloudType##momentumCloudType>, dictionary);   \
     }
 
 
@@ -148,21 +126,19 @@ public:
                                                                                \
     typedef Foam::CloudType::momentumCloudType CloudType##momentumCloudType;   \
                                                                                \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::SS<CloudType##momentumCloudType>,                                \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::SS<CloudType##momentumCloudType>, 0);                            \
                                                                                \
     Foam::StochasticCollisionModel<CloudType##momentumCloudType>::             \
-        adddictionaryConstructorToTable<Foam::SS<CloudType##momentumCloudType>>\
+        adddictionaryConstructorToTable<                                       \
+            Foam::SS<CloudType##momentumCloudType>>                            \
             add##SS##CloudType##momentumCloudType##ConstructorToTable_;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "StochasticCollisionModel.C"
+#include "StochasticCollisionModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

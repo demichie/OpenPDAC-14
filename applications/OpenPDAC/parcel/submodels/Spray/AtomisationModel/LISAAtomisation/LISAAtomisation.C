@@ -28,18 +28,14 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::LISAAtomisation<CloudType>::LISAAtomisation
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    AtomisationModel<CloudType>(dict, owner, typeName),
-    Cl_(this->typeDict().template lookup<scalar>("Cl")),
-    cTau_(this->typeDict().template lookup<scalar>("cTau")),
-    lisaExp_(this->typeDict().template lookup<scalar>("lisaExp")),
-    injectorDirection_(this->typeDict().lookup("injectorDirection")),
-    SMDCalcMethod_(this->typeDict().lookup("SMDCalculationMethod"))
+Foam::LISAAtomisation<CloudType>::LISAAtomisation(const dictionary& dict,
+                                                  CloudType& owner)
+: AtomisationModel<CloudType>(dict, owner, typeName),
+  Cl_(this->typeDict().template lookup<scalar>("Cl")),
+  cTau_(this->typeDict().template lookup<scalar>("cTau")),
+  lisaExp_(this->typeDict().template lookup<scalar>("lisaExp")),
+  injectorDirection_(this->typeDict().lookup("injectorDirection")),
+  SMDCalcMethod_(this->typeDict().lookup("SMDCalculationMethod"))
 {
     // Note: Would be good if this could be picked up from the injector
     injectorDirection_ /= mag(injectorDirection_);
@@ -55,32 +51,28 @@ Foam::LISAAtomisation<CloudType>::LISAAtomisation
     else
     {
         SMDMethod_ = method2;
-        Info<< "Warning: SMDCalculationMethod " << SMDCalcMethod_
-            << " unknown. Options are (method1 | method2). Using method2"
-            << endl;
+        Info << "Warning: SMDCalculationMethod " << SMDCalcMethod_
+             << " unknown. Options are (method1 | method2). Using method2"
+             << endl;
     }
 }
 
 template<class CloudType>
-Foam::LISAAtomisation<CloudType>::LISAAtomisation
-(
-    const LISAAtomisation<CloudType>& am
-)
-:
-    AtomisationModel<CloudType>(am),
-    Cl_(am.Cl_),
-    cTau_(am.cTau_),
-    lisaExp_(am.lisaExp_),
-    injectorDirection_(am.injectorDirection_),
-    SMDCalcMethod_(am.SMDCalcMethod_)
-{}
+Foam::LISAAtomisation<CloudType>::LISAAtomisation(
+    const LISAAtomisation<CloudType>& am)
+: AtomisationModel<CloudType>(am), Cl_(am.Cl_), cTau_(am.cTau_),
+  lisaExp_(am.lisaExp_), injectorDirection_(am.injectorDirection_),
+  SMDCalcMethod_(am.SMDCalcMethod_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::LISAAtomisation<CloudType>::~LISAAtomisation()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -100,24 +92,21 @@ bool Foam::LISAAtomisation<CloudType>::calcChi() const
 
 
 template<class CloudType>
-void Foam::LISAAtomisation<CloudType>::update
-(
-    const scalar dt,
-    scalar& d,
-    scalar& liquidCore,
-    scalar& tc,
-    const scalar rho,
-    const scalar mu,
-    const scalar sigma,
-    const scalar volFlowRate,
-    const scalar rhoAv,
-    const scalar Urel,
-    const vector& pos,
-    const vector& injectionPos,
-    const scalar pAmbient,
-    const scalar chi,
-    randomGenerator& rndGen
-) const
+void Foam::LISAAtomisation<CloudType>::update(const scalar dt,
+                                              scalar& d,
+                                              scalar& liquidCore,
+                                              scalar& tc,
+                                              const scalar rho,
+                                              const scalar mu,
+                                              const scalar sigma,
+                                              const scalar volFlowRate,
+                                              const scalar rhoAv,
+                                              const scalar Urel,
+                                              const vector& pos,
+                                              const vector& injectionPos,
+                                              const scalar pAmbient,
+                                              const scalar chi,
+                                              randomGenerator& rndGen) const
 {
     if (volFlowRate < small)
     {
@@ -131,63 +120,49 @@ void Foam::LISAAtomisation<CloudType>::update
     // update atomisation characteristic time
     tc += dt;
 
-    scalar We = 0.5*rhoAv*sqr(Urel)*d/sigma;
-    scalar nu = mu/rho;
+    scalar We = 0.5 * rhoAv * sqr(Urel) * d / sigma;
+    scalar nu = mu / rho;
 
-    scalar Q = rhoAv/rho;
+    scalar Q = rhoAv / rho;
 
     vector diff = pos - injectionPos;
     scalar pWalk = mag(diff);
-    scalar traveledTime = pWalk/Urel;
+    scalar traveledTime = pWalk / Urel;
 
     scalar h = diff & injectorDirection_;
     scalar delta = sqrt(sqr(pWalk) - sqr(h));
 
-    scalar hSheet = volFlowRate/(constant::mathematical::pi*delta*Urel);
+    scalar hSheet = volFlowRate / (constant::mathematical::pi * delta * Urel);
 
     // update drop diameter
     d = min(d, hSheet);
 
-    if (We > 27.0/16.0)
+    if (We > 27.0 / 16.0)
     {
         scalar kPos = 0.0;
-        scalar kNeg = Q*sqr(Urel)*rho/sigma;
+        scalar kNeg = Q * sqr(Urel) * rho / sigma;
 
-        scalar derivPos = sqrt(Q*sqr(Urel));
+        scalar derivPos = sqrt(Q * sqr(Urel));
 
         scalar derivNeg =
-            (
-                8.0*sqr(nu)*pow3(kNeg)
-              + Q*sqr(Urel)*kNeg
-              - 3.0*sigma/2.0/rho*sqr(kNeg)
-            )
-          / sqrt
-            (
-                4.0*sqr(nu)*pow4(kNeg)
-              + Q*sqr(Urel)*sqr(kNeg)
-              - sigma*pow3(kNeg)/rho
-            )
-          - 4.0*nu*kNeg;
+            (8.0 * sqr(nu) * pow3(kNeg) + Q * sqr(Urel) * kNeg
+             - 3.0 * sigma / 2.0 / rho * sqr(kNeg))
+                / sqrt(4.0 * sqr(nu) * pow4(kNeg) + Q * sqr(Urel) * sqr(kNeg)
+                       - sigma * pow3(kNeg) / rho)
+            - 4.0 * nu * kNeg;
 
         scalar kOld = 0.0;
 
-        for (label i=0; i<40; i++)
+        for (label i = 0; i < 40; i++)
         {
-            k = kPos - (derivPos/((derivNeg - derivPos)/(kNeg - kPos)));
+            k = kPos - (derivPos / ((derivNeg - derivPos) / (kNeg - kPos)));
 
             scalar derivk =
-                (
-                    8.0*sqr(nu)*pow3(k)
-                  + Q*sqr(Urel)*k
-                  - 3.0*sigma/2.0/rho*sqr(k)
-                )
-              / sqrt
-                (
-                    4.0*sqr(nu)*pow4(k)
-                  + Q*sqr(Urel)*sqr(k)
-                  - sigma*pow3(k)/rho
-                )
-              - 4.0*nu*k;
+                (8.0 * sqr(nu) * pow3(k) + Q * sqr(Urel) * k
+                 - 3.0 * sigma / 2.0 / rho * sqr(k))
+                    / sqrt(4.0 * sqr(nu) * pow4(k) + Q * sqr(Urel) * sqr(k)
+                           - sigma * pow3(k) / rho)
+                - 4.0 * nu * k;
 
             if (derivk > 0)
             {
@@ -200,7 +175,7 @@ void Foam::LISAAtomisation<CloudType>::update
                 kNeg = k;
             }
 
-            if (mag(k - kOld)/k < 1e-4)
+            if (mag(k - kOld) / k < 1e-4)
             {
                 break;
             }
@@ -208,45 +183,41 @@ void Foam::LISAAtomisation<CloudType>::update
             kOld = k;
         }
 
-        scalar omegaS =
-          - 2.0*nu*sqr(k)
-          + sqrt
-            (
-                4.0*sqr(nu)*pow4(k)
-              + Q*sqr(Urel)*sqr(k)
-              - sigma*pow3(k)/rho
-            );
+        scalar omegaS = -2.0 * nu * sqr(k)
+                      + sqrt(4.0 * sqr(nu) * pow4(k) + Q * sqr(Urel) * sqr(k)
+                             - sigma * pow3(k) / rho);
 
-        tau = cTau_/omegaS;
+        tau = cTau_ / omegaS;
 
-        dL = sqrt(8.0*d/k);
+        dL = sqrt(8.0 * d / k);
     }
     else
     {
-        k = rhoAv*sqr(Urel)/(2.0*sigma);
+        k = rhoAv * sqr(Urel) / (2.0 * sigma);
 
-        scalar J = 0.5*traveledTime*hSheet;
+        scalar J = 0.5 * traveledTime * hSheet;
 
-        tau = pow(3.0*cTau_, 2.0/3.0)*cbrt(J*sigma/(sqr(Q)*pow4(Urel)*rho));
+        tau = pow(3.0 * cTau_, 2.0 / 3.0)
+            * cbrt(J * sigma / (sqr(Q) * pow4(Urel) * rho));
 
-        dL = sqrt(4.0*d/k);
+        dL = sqrt(4.0 * d / k);
     }
 
-    scalar kL = 1.0/(dL*sqrt(0.5 + 1.5 * mu/sqrt(rho*sigma*dL)));
+    scalar kL = 1.0 / (dL * sqrt(0.5 + 1.5 * mu / sqrt(rho * sigma * dL)));
 
-    scalar dD = cbrt(3.0*constant::mathematical::pi*sqr(dL)/kL);
+    scalar dD = cbrt(3.0 * constant::mathematical::pi * sqr(dL) / kL);
 
     scalar atmPressure = 1.0e+5;
 
-    scalar pRatio = pAmbient/atmPressure;
+    scalar pRatio = pAmbient / atmPressure;
 
-    dD = dD*pow(pRatio, lisaExp_);
+    dD = dD * pow(pRatio, lisaExp_);
 
     scalar pExp = 0.135;
 
     //  modifying dD to take account of flash boiling
-    dD = dD*(1.0 - chi*pow(pRatio, -pExp));
-    scalar lBU = Cl_ * mag(Urel)*tau;
+    dD = dD * (1.0 - chi * pow(pRatio, -pExp));
+    scalar lBU = Cl_ * mag(Urel) * tau;
 
     if (pWalk > lBU)
     {
@@ -254,16 +225,16 @@ void Foam::LISAAtomisation<CloudType>::update
 
         switch (SMDMethod_)
         {
-            case method1:
-            {
-                #include "LISASMDCalcMethod1.H"
-                break;
-            }
-            case method2:
-            {
-                #include "LISASMDCalcMethod2.H"
-                break;
-            }
+        case method1:
+        {
+#include "LISASMDCalcMethod1.H"
+            break;
+        }
+        case method2:
+        {
+#include "LISASMDCalcMethod2.H"
+            break;
+        }
         }
 
         //  New droplet properties

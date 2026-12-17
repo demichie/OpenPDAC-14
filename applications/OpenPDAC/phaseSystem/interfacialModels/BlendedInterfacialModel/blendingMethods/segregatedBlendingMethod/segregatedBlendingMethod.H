@@ -49,37 +49,27 @@ namespace blendingMethods
                          Class segregated Declaration
 \*---------------------------------------------------------------------------*/
 
-class segregated
-:
-    public blendingMethod
+class segregated : public blendingMethod
 {
 protected:
-
     // Protected Member Functions
 
-        //- Evaluate the blending function
-        virtual tmp<volScalarField> fContinuous
-        (
-            const UPtrList<const volScalarField>& alphas,
-            const label phaseSet,
-            const label systemSet
-        ) const;
+    //- Evaluate the blending function
+    virtual tmp<volScalarField>
+    fContinuous(const UPtrList<const volScalarField>& alphas,
+                const label phaseSet,
+                const label systemSet) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("segregated");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        segregated
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    segregated(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -88,11 +78,11 @@ public:
 
     // Member Functions
 
-        //- Return whether or not a phase can be considered segregated
-        virtual bool canBeContinuous(const label index) const;
+    //- Return whether or not a phase can be considered segregated
+    virtual bool canBeContinuous(const label index) const;
 
-        //- Return whether or not this interface can segregate
-        virtual bool canSegregate() const;
+    //- Return whether or not this interface can segregate
+    virtual bool canSegregate() const;
 };
 
 

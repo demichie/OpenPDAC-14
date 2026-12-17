@@ -50,58 +50,46 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class LiftForce
-:
-    public ParticleForce<CloudType>
+class LiftForce : public ParticleForce<CloudType>
 {
 protected:
-
     // Protected data
 
-        //- Name of velocity field
-        const word UName_;
+    //- Name of velocity field
+    const word UName_;
 
-        //- Curk of carrier phase velocity interpolator
-        autoPtr<interpolation<vector>> curlUcInterpPtr_;
+    //- Curk of carrier phase velocity interpolator
+    autoPtr<interpolation<vector>> curlUcInterpPtr_;
 
 
     // Protected Member Functions
 
-        //- Calculate the lift coefficient
-        virtual scalar Cl
-        (
-            const typename CloudType::parcelType& p,
-            const typename CloudType::parcelType::trackingData& td,
-            const vector& curlUc,
-            const scalar Re,
-            const scalar muc
-        ) const;
+    //- Calculate the lift coefficient
+    virtual scalar Cl(const typename CloudType::parcelType& p,
+                      const typename CloudType::parcelType::trackingData& td,
+                      const vector& curlUc,
+                      const scalar Re,
+                      const scalar muc) const;
 
 
 public:
-
     // Constructors
 
-        //- Construct from mesh
-        LiftForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict,
-            const word& forceType
-        );
+    //- Construct from mesh
+    LiftForce(CloudType& owner,
+              const fvMesh& mesh,
+              const dictionary& dict,
+              const word& forceType);
 
-        //- Construct copy
-        LiftForce(const LiftForce& lf);
+    //- Construct copy
+    LiftForce(const LiftForce& lf);
 
-        //- Construct and return a clone
-        virtual autoPtr<ParticleForce<CloudType>> clone() const
-        {
-            return autoPtr<ParticleForce<CloudType>>
-            (
-                new LiftForce<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<ParticleForce<CloudType>> clone() const
+    {
+        return autoPtr<ParticleForce<CloudType>>(
+            new LiftForce<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -110,27 +98,25 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return the curl of the carrier phase velocity interpolator
-            inline const interpolation<vector>& curlUcInterp() const;
+    //- Return the curl of the carrier phase velocity interpolator
+    inline const interpolation<vector>& curlUcInterp() const;
 
 
-        // Evaluation
+    // Evaluation
 
-            //- Cache fields
-            virtual void cacheFields(const bool store);
+    //- Cache fields
+    virtual void cacheFields(const bool store);
 
-            //- Calculate the non-coupled force
-            virtual forceSuSp calcCoupled
-            (
-                const typename CloudType::parcelType& p,
+    //- Calculate the non-coupled force
+    virtual forceSuSp
+    calcCoupled(const typename CloudType::parcelType& p,
                 const typename CloudType::parcelType::trackingData& td,
                 const scalar dt,
                 const scalar mass,
                 const scalar Re,
-                const scalar muc
-            ) const;
+                const scalar muc) const;
 };
 
 
@@ -143,7 +129,7 @@ public:
 #include "LiftForceI.H"
 
 #ifdef NoRepository
-    #include "LiftForce.C"
+#include "LiftForce.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

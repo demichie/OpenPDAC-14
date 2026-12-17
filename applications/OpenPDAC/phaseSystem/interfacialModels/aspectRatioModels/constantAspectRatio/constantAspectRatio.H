@@ -48,30 +48,24 @@ namespace aspectRatioModels
                      Class constantAspectRatio Declaration
 \*---------------------------------------------------------------------------*/
 
-class constantAspectRatio
-:
-    public aspectRatioModel
+class constantAspectRatio : public aspectRatioModel
 {
     // Private Data
 
-        //- Constant aspect ratio value
-        const dimensionedScalar E0_;
+    //- Constant aspect ratio value
+    const dimensionedScalar E0_;
 
 
 public:
-
     //- Runtime type information
     TypeName("constant");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        constantAspectRatio
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    constantAspectRatio(const dictionary& dict,
+                        const phaseInterface& interface);
 
 
     //- Destructor
@@ -80,8 +74,8 @@ public:
 
     // Member Functions
 
-        //- Aspect ratio
-        virtual tmp<volScalarField> E() const;
+    //- Aspect ratio
+    virtual tmp<volScalarField> E() const;
 };
 
 

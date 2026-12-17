@@ -29,75 +29,55 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::PlessisMasliyahDragForce<CloudType>::PlessisMasliyahDragForce
-(
-    CloudType& owner,
-    const fvMesh& mesh,
-    const dictionary& dict
-)
-:
-    DenseDragForce<CloudType>(owner, mesh, dict, typeName)
-{}
+Foam::PlessisMasliyahDragForce<CloudType>::PlessisMasliyahDragForce(
+    CloudType& owner, const fvMesh& mesh, const dictionary& dict)
+: DenseDragForce<CloudType>(owner, mesh, dict, typeName)
+{
+}
 
 
 template<class CloudType>
-Foam::PlessisMasliyahDragForce<CloudType>::PlessisMasliyahDragForce
-(
-    const PlessisMasliyahDragForce<CloudType>& df
-)
-:
-    DenseDragForce<CloudType>(df)
-{}
+Foam::PlessisMasliyahDragForce<CloudType>::PlessisMasliyahDragForce(
+    const PlessisMasliyahDragForce<CloudType>& df)
+: DenseDragForce<CloudType>(df)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::PlessisMasliyahDragForce<CloudType>::~PlessisMasliyahDragForce()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::forceSuSp Foam::PlessisMasliyahDragForce<CloudType>::calcCoupled
-(
+Foam::forceSuSp Foam::PlessisMasliyahDragForce<CloudType>::calcCoupled(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
     const scalar mass,
     const scalar Re,
-    const scalar muc
-) const
+    const scalar muc) const
 {
-    const scalar alphac =
-        this->alphacInterp().interpolate
-        (
-            p.coordinates(),
-            p.currentTetIndices(td.mesh)
-        );
+    const scalar alphac = this->alphacInterp().interpolate(
+        p.coordinates(), p.currentTetIndices(td.mesh));
 
-    const scalar cbrtAlphap = pow(1 - alphac, 1.0/3.0);
+    const scalar cbrtAlphap = pow(1 - alphac, 1.0 / 3.0);
 
     const scalar A =
-        26.8*pow3(alphac)
-       /(
-            sqr(cbrtAlphap)
-           *(1 - cbrtAlphap)
-           *sqr(1 - sqr(cbrtAlphap))
-          + small
-        );
+        26.8 * pow3(alphac)
+        / (sqr(cbrtAlphap) * (1 - cbrtAlphap) * sqr(1 - sqr(cbrtAlphap))
+           + small);
 
-    const scalar B =
-        sqr(alphac)
-       /sqr(1 - sqr(cbrtAlphap));
+    const scalar B = sqr(alphac) / sqr(1 - sqr(cbrtAlphap));
 
-    return forceSuSp
-    (
-        Zero,
-        (mass/p.rho())
-       *(A*(1 - alphac)/alphac + B*Re)*muc/(alphac*sqr(p.d()))
-    );
+    return forceSuSp(Zero,
+                     (mass / p.rho()) * (A * (1 - alphac) / alphac + B * Re)
+                         * muc / (alphac * sqr(p.d())));
 }
 
 

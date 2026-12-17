@@ -53,39 +53,30 @@ namespace Foam
 class turbulentDispersionModel
 {
 public:
-
     //- Runtime type information
     TypeName("turbulentDispersionModel");
 
 
     // Declare runtime construction
 
-        declareRunTimeSelectionTable
-        (
-            autoPtr,
-            turbulentDispersionModel,
-            dictionary,
-            (
-                const dictionary& dict,
-                const phaseInterface& interface
-            ),
-            (dict, interface)
-        );
+    declareRunTimeSelectionTable(autoPtr,
+                                 turbulentDispersionModel,
+                                 dictionary,
+                                 (const dictionary& dict,
+                                  const phaseInterface& interface),
+                                 (dict, interface));
 
     // Static Data Members
 
-        //- Diffusivity dimensions
-        static const dimensionSet dimD;
+    //- Diffusivity dimensions
+    static const dimensionSet dimD;
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        turbulentDispersionModel
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    turbulentDispersionModel(const dictionary& dict,
+                             const phaseInterface& interface);
 
 
     //- Destructor
@@ -94,25 +85,21 @@ public:
 
     // Selectors
 
-        static autoPtr<turbulentDispersionModel> New
-        (
-            const dictionary& subDicts,
-            const phaseInterface& interface,
-            const bool outer = false
-        );
+    static autoPtr<turbulentDispersionModel>
+    New(const dictionary& subDicts,
+        const phaseInterface& interface,
+        const bool outer = false);
 
-        static autoPtr<turbulentDispersionModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface
-        );
+    static autoPtr<turbulentDispersionModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface);
 
 
     // Member Functions
 
-        //- Return the turbulent diffusivity multiplying the gradient of the
-        //  phase-fraction
-        virtual tmp<volScalarField> D() const = 0;
+    //- Return the turbulent diffusivity multiplying the gradient of the
+    //  phase-fraction
+    virtual tmp<volScalarField> D() const = 0;
 };
 
 
@@ -121,46 +108,34 @@ public:
 \*---------------------------------------------------------------------------*/
 
 class blendedTurbulentDispersionModel
-:
-    public BlendedInterfacialModel<turbulentDispersionModel>
+: public BlendedInterfacialModel<turbulentDispersionModel>
 {
 public:
-
     // Constructors
 
-        //- Inherit base class constructors
-        using
-            BlendedInterfacialModel<turbulentDispersionModel>::
-            BlendedInterfacialModel;
+    //- Inherit base class constructors
+    using BlendedInterfacialModel<
+        turbulentDispersionModel>::BlendedInterfacialModel;
 
 
     // Selectors
 
-        inline static autoPtr<blendedTurbulentDispersionModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface,
-            const dictionary& blendingDict
-        )
-        {
-            return
-                autoPtr<blendedTurbulentDispersionModel>
-                (
-                    new blendedTurbulentDispersionModel
-                    (
-                        subDicts,
-                        interface,
-                        blendingDict
-                    )
-                );
-        }
+    inline static autoPtr<blendedTurbulentDispersionModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface,
+        const dictionary& blendingDict)
+    {
+        return autoPtr<blendedTurbulentDispersionModel>(
+            new blendedTurbulentDispersionModel(
+                subDicts, interface, blendingDict));
+    }
 
 
     // Member Functions
 
-        //- Return the turbulent diffusivity multiplying the gradient of the
-        //  phase-fraction
-        tmp<volScalarField> D() const;
+    //- Return the turbulent diffusivity multiplying the gradient of the
+    //  phase-fraction
+    tmp<volScalarField> D() const;
 };
 
 

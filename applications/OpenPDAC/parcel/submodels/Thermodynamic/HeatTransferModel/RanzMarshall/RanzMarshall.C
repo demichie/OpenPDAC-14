@@ -28,40 +28,35 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::RanzMarshall<CloudType>::RanzMarshall
-(
-    const dictionary& dict,
-    CloudType& cloud
-)
-:
-    HeatTransferModel<CloudType>(dict, cloud, typeName)
-{}
+Foam::RanzMarshall<CloudType>::RanzMarshall(const dictionary& dict,
+                                            CloudType& cloud)
+: HeatTransferModel<CloudType>(dict, cloud, typeName)
+{
+}
 
 
 template<class CloudType>
 Foam::RanzMarshall<CloudType>::RanzMarshall(const RanzMarshall<CloudType>& htm)
-:
-    HeatTransferModel<CloudType>(htm)
-{}
+: HeatTransferModel<CloudType>(htm)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::RanzMarshall<CloudType>::~RanzMarshall()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::scalar Foam::RanzMarshall<CloudType>::Nu
-(
-    const scalar Re,
-    const scalar Pr
-) const
+Foam::scalar Foam::RanzMarshall<CloudType>::Nu(const scalar Re,
+                                               const scalar Pr) const
 {
-    return 2.0 + 0.6*sqrt(Re)*cbrt(Pr);
+    return 2.0 + 0.6 * sqrt(Re) * cbrt(Pr);
 }
 
 

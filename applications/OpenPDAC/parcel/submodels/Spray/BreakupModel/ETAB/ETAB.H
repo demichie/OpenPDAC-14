@@ -61,42 +61,36 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class ETAB
-:
-    public BreakupModel<CloudType>
+class ETAB : public BreakupModel<CloudType>
 {
     // Private Data
 
-        // Model constants
+    // Model constants
 
-            scalar k1_;
-            scalar k2_;
-            scalar WeTransition_;
-            scalar AWe_;
+    scalar k1_;
+    scalar k2_;
+    scalar WeTransition_;
+    scalar AWe_;
 
 
 public:
-
     //- Runtime type information
     TypeName("ETAB");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        ETAB(const dictionary&, CloudType&);
+    //- Construct from dictionary
+    ETAB(const dictionary&, CloudType&);
 
-        //- Construct copy
-        ETAB(const ETAB<CloudType>& bum);
+    //- Construct copy
+    ETAB(const ETAB<CloudType>& bum);
 
-        //- Construct and return a clone
-        virtual autoPtr<BreakupModel<CloudType>> clone() const
-        {
-            return autoPtr<BreakupModel<CloudType>>
-            (
-                new ETAB<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<BreakupModel<CloudType>> clone() const
+    {
+        return autoPtr<BreakupModel<CloudType>>(new ETAB<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -105,32 +99,29 @@ public:
 
     // Member Functions
 
-        //- Update the parcel properties
-        virtual bool update
-        (
-            const scalar dt,
-            const vector& g,
-            scalar& d,
-            scalar& tc,
-            scalar& ms,
-            scalar& nParticle,
-            scalar& KHindex,
-            scalar& y,
-            scalar& yDot,
-            const scalar d0,
-            const scalar rho,
-            const scalar mu,
-            const scalar sigma,
-            const vector& U,
-            const scalar rhoc,
-            const scalar muc,
-            const vector& Urel,
-            const scalar Urmag,
-            const scalar tMom,
-            const label injectori,
-            scalar& dChild,
-            scalar& massChild
-        );
+    //- Update the parcel properties
+    virtual bool update(const scalar dt,
+                        const vector& g,
+                        scalar& d,
+                        scalar& tc,
+                        scalar& ms,
+                        scalar& nParticle,
+                        scalar& KHindex,
+                        scalar& y,
+                        scalar& yDot,
+                        const scalar d0,
+                        const scalar rho,
+                        const scalar mu,
+                        const scalar sigma,
+                        const vector& U,
+                        const scalar rhoc,
+                        const scalar muc,
+                        const vector& Urel,
+                        const scalar Urmag,
+                        const scalar tMom,
+                        const label injectori,
+                        scalar& dChild,
+                        scalar& massChild);
 };
 
 
@@ -141,7 +132,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ETAB.C"
+#include "ETAB.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

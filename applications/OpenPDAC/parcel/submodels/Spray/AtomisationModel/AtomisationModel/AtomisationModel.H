@@ -51,47 +51,35 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class AtomisationModel
-:
-    public CloudSubModelBase<CloudType>
+class AtomisationModel : public CloudSubModelBase<CloudType>
 {
 public:
-
     //- Runtime type information
     TypeName("atomisationModel");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        AtomisationModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            CloudType& owner
-        ),
-        (dict, owner)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 AtomisationModel,
+                                 dictionary,
+                                 (const dictionary& dict, CloudType& owner),
+                                 (dict, owner));
 
 
     // Constructors
 
-        //- Construct null from owner
-        AtomisationModel(CloudType& owner);
+    //- Construct null from owner
+    AtomisationModel(CloudType& owner);
 
-        //- Construct from dictionary
-        AtomisationModel
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& type
-        );
+    //- Construct from dictionary
+    AtomisationModel(const dictionary& dict,
+                     CloudType& owner,
+                     const word& type);
 
-        //- Construct copy
-        AtomisationModel(const AtomisationModel<CloudType>& am);
+    //- Construct copy
+    AtomisationModel(const AtomisationModel<CloudType>& am);
 
-        //- Construct and return a clone
-        virtual autoPtr<AtomisationModel<CloudType>> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<AtomisationModel<CloudType>> clone() const = 0;
 
 
     //- Destructor
@@ -99,42 +87,36 @@ public:
 
 
     //- Selector
-    static autoPtr<AtomisationModel<CloudType>> New
-    (
-        const dictionary& dict,
-        CloudType& owner
-    );
+    static autoPtr<AtomisationModel<CloudType>> New(const dictionary& dict,
+                                                    CloudType& owner);
 
 
     // Member Functions
 
-        //- Average temperature calculation
-        scalar Taverage(const scalar& Tliq, const scalar& Tc) const;
+    //- Average temperature calculation
+    scalar Taverage(const scalar& Tliq, const scalar& Tc) const;
 
-        //- Initial value of liquidCore
-        virtual scalar initLiquidCore() const = 0;
+    //- Initial value of liquidCore
+    virtual scalar initLiquidCore() const = 0;
 
-        //- Flag to indicate if chi needs to be calculated
-        virtual bool calcChi() const = 0;
+    //- Flag to indicate if chi needs to be calculated
+    virtual bool calcChi() const = 0;
 
-        virtual void update
-        (
-            const scalar dt,
-            scalar& d,
-            scalar& liquidCore,
-            scalar& tc,
-            const scalar rho,
-            const scalar mu,
-            const scalar sigma,
-            const scalar volFlowRate,
-            const scalar rhoAv,
-            const scalar Urel,
-            const vector& pos,
-            const vector& injectionPos,
-            const scalar pAmbient,
-            const scalar chi,
-            randomGenerator& rndGen
-        ) const = 0;
+    virtual void update(const scalar dt,
+                        scalar& d,
+                        scalar& liquidCore,
+                        scalar& tc,
+                        const scalar rho,
+                        const scalar mu,
+                        const scalar sigma,
+                        const scalar volFlowRate,
+                        const scalar rhoAv,
+                        const scalar Urel,
+                        const vector& pos,
+                        const vector& injectionPos,
+                        const scalar pAmbient,
+                        const scalar chi,
+                        randomGenerator& rndGen) const = 0;
 };
 
 
@@ -147,19 +129,13 @@ public:
 #define makeAtomisationModel(CloudType)                                        \
                                                                                \
     typedef Foam::CloudType::sprayCloudType sprayCloudType;                    \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::AtomisationModel<sprayCloudType>,                                \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::AtomisationModel<sprayCloudType>, 0);                            \
                                                                                \
     namespace Foam                                                             \
     {                                                                          \
-        defineTemplateRunTimeSelectionTable                                    \
-        (                                                                      \
-            AtomisationModel<sprayCloudType>,                                  \
-            dictionary                                                         \
-        );                                                                     \
+    defineTemplateRunTimeSelectionTable(AtomisationModel<sprayCloudType>,      \
+                                        dictionary);                           \
     }
 
 
@@ -168,15 +144,15 @@ public:
     typedef Foam::CloudType::sprayCloudType sprayCloudType;                    \
     defineNamedTemplateTypeNameAndDebug(Foam::SS<sprayCloudType>, 0);          \
                                                                                \
-    Foam::AtomisationModel<sprayCloudType>::                                   \
-        adddictionaryConstructorToTable<Foam::SS<sprayCloudType>>              \
-            add##SS##CloudType##sprayCloudType##ConstructorToTable_;
+    Foam::AtomisationModel<sprayCloudType>::adddictionaryConstructorToTable<   \
+        Foam::SS<sprayCloudType>>                                              \
+        add##SS##CloudType##sprayCloudType##ConstructorToTable_;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "AtomisationModel.C"
+#include "AtomisationModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

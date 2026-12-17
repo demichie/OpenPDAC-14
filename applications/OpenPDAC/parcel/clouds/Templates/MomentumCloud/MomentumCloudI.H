@@ -140,7 +140,7 @@ inline Foam::scalar& Foam::MomentumCloud<CloudType>::pAmbient()
 
 
 template<class CloudType>
-//inline const typename CloudType::parcelType::forceType&
+// inline const typename CloudType::parcelType::forceType&
 inline const typename Foam::MomentumCloud<CloudType>::forceType&
 Foam::MomentumCloud<CloudType>::forces() const
 {
@@ -265,8 +265,8 @@ inline Foam::scalar Foam::MomentumCloud<CloudType>::massInSystem() const
     scalar sysMass = 0.0;
     forAllConstIter(typename MomentumCloud<CloudType>, *this, iter)
     {
-         const parcelType& p = iter();
-         sysMass += p.nParticle()*p.mass();
+        const parcelType& p = iter();
+        sysMass += p.nParticle() * p.mass();
     }
 
     return sysMass;
@@ -283,7 +283,7 @@ Foam::MomentumCloud<CloudType>::linearMomentumOfSystem() const
     {
         const parcelType& p = iter();
 
-        linearMomentum += p.nParticle()*p.mass()*p.U();
+        linearMomentum += p.nParticle() * p.mass() * p.U();
     }
 
     return linearMomentum;
@@ -300,7 +300,7 @@ Foam::MomentumCloud<CloudType>::linearKineticEnergyOfSystem() const
     {
         const parcelType& p = iter();
 
-        linearKineticEnergy += p.nParticle()*0.5*p.mass()*(p.U() & p.U());
+        linearKineticEnergy += p.nParticle() * 0.5 * p.mass() * (p.U() & p.U());
     }
 
     return linearKineticEnergy;
@@ -308,26 +308,23 @@ Foam::MomentumCloud<CloudType>::linearKineticEnergyOfSystem() const
 
 
 template<class CloudType>
-inline Foam::scalar Foam::MomentumCloud<CloudType>::Dij
-(
-    const label i,
-    const label j
-) const
+inline Foam::scalar Foam::MomentumCloud<CloudType>::Dij(const label i,
+                                                        const label j) const
 {
     scalar si = 0.0;
     scalar sj = 0.0;
     forAllConstIter(typename MomentumCloud<CloudType>, *this, iter)
     {
         const parcelType& p = iter();
-        si += p.nParticle()*pow(p.d(), i);
-        sj += p.nParticle()*pow(p.d(), j);
+        si += p.nParticle() * pow(p.d(), i);
+        sj += p.nParticle() * pow(p.d(), j);
     }
 
     reduce(si, sumOp<scalar>());
     reduce(sj, sumOp<scalar>());
     sj = max(sj, vSmall);
 
-    return si/sj;
+    return si / sj;
 }
 
 
@@ -433,27 +430,28 @@ Foam::MomentumCloud<CloudType>::SU(const volVectorField& U) const
 {
     if (debug)
     {
-        Info<< "UTrans min/max = " << min(UTrans()).value() << ", "
-            << max(UTrans()).value() << nl
-            << "UCoeff min/max = " << min(UCoeff()).value() << ", "
-            << max(UCoeff()).value() << endl;
+        Info << "UTrans min/max = " << min(UTrans()).value() << ", "
+             << max(UTrans()).value() << nl
+             << "UCoeff min/max = " << min(UCoeff()).value() << ", "
+             << max(UCoeff()).value() << endl;
     }
 
     if (solution_.coupled())
     {
         if (solution_.semiImplicit("U"))
         {
-            const volScalarField::Internal
-                Vdt(this->mesh().V()*this->time().deltaT());
+            const volScalarField::Internal Vdt(this->mesh().V()
+                                               * this->time().deltaT());
 
-            return UTrans()/Vdt - fvm::Sp(UCoeff()/Vdt, U) + UCoeff()/Vdt*U;
+            return UTrans() / Vdt - fvm::Sp(UCoeff() / Vdt, U)
+                 + UCoeff() / Vdt * U;
         }
         else
         {
             tmp<fvVectorMatrix> tfvm(new fvVectorMatrix(U, dimForce));
             fvVectorMatrix& fvm = tfvm.ref();
 
-            fvm.source() = -UTrans()/(this->time().deltaT());
+            fvm.source() = -UTrans() / (this->time().deltaT());
 
             return tfvm;
         }
@@ -467,16 +465,11 @@ template<class CloudType>
 inline const Foam::tmp<Foam::volScalarField>
 Foam::MomentumCloud<CloudType>::vDotSweep() const
 {
-    tmp<volScalarField> tvDotSweep
-    (
-        volScalarField::New
-        (
-            this->name() + ":vDotSweep",
-            this->mesh(),
-            dimensionedScalar(dimless/dimTime, 0),
-            extrapolatedCalculatedFvPatchScalarField::typeName
-        )
-    );
+    tmp<volScalarField> tvDotSweep(volScalarField::New(
+        this->name() + ":vDotSweep",
+        this->mesh(),
+        dimensionedScalar(dimless / dimTime, 0),
+        extrapolatedCalculatedFvPatchScalarField::typeName));
 
     volScalarField& vDotSweep = tvDotSweep.ref();
     forAllConstIter(typename MomentumCloud<CloudType>, *this, iter)
@@ -484,7 +477,7 @@ Foam::MomentumCloud<CloudType>::vDotSweep() const
         const parcelType& p = iter();
         const label celli = p.cell();
 
-        vDotSweep[celli] += p.nParticle()*p.areaP()*mag(p.U() - U_[celli]);
+        vDotSweep[celli] += p.nParticle() * p.areaP() * mag(p.U() - U_[celli]);
     }
 
     vDotSweep.primitiveFieldRef() /= this->mesh().V();
@@ -498,16 +491,11 @@ template<class CloudType>
 inline const Foam::tmp<Foam::volScalarField>
 Foam::MomentumCloud<CloudType>::alpha() const
 {
-    tmp<volScalarField> ttheta
-    (
-        volScalarField::New
-        (
-            this->name() + ":alpha",
-            this->mesh(),
-            dimensionedScalar(dimless, 0),
-            extrapolatedCalculatedFvPatchScalarField::typeName
-        )
-    );
+    tmp<volScalarField> ttheta(volScalarField::New(
+        this->name() + ":alpha",
+        this->mesh(),
+        dimensionedScalar(dimless, 0),
+        extrapolatedCalculatedFvPatchScalarField::typeName));
 
     volScalarField& alpha = ttheta.ref();
     forAllConstIter(typename MomentumCloud<CloudType>, *this, iter)
@@ -515,7 +503,7 @@ Foam::MomentumCloud<CloudType>::alpha() const
         const parcelType& p = iter();
         const label celli = p.cell();
 
-        alpha[celli] += p.nParticle()*p.volume();
+        alpha[celli] += p.nParticle() * p.volume();
     }
 
     alpha.primitiveFieldRef() /= this->mesh().V();
@@ -529,15 +517,8 @@ template<class CloudType>
 inline const Foam::tmp<Foam::volScalarField>
 Foam::MomentumCloud<CloudType>::Y() const
 {
-    tmp<volScalarField> tY
-    (
-        volScalarField::New
-        (
-            this->name() + ":Y",
-            this->mesh(),
-            dimensionedScalar(dimless, 0)
-        )
-    );
+    tmp<volScalarField> tY(volScalarField::New(
+        this->name() + ":Y", this->mesh(), dimensionedScalar(dimless, 0)));
 
     scalarField& Y = tY.ref().primitiveFieldRef();
     forAllConstIter(typename MomentumCloud<CloudType>, *this, iter)
@@ -545,10 +526,10 @@ Foam::MomentumCloud<CloudType>::Y() const
         const parcelType& p = iter();
         const label celli = p.cell();
 
-        Y[celli] += p.nParticle()*p.mass();
+        Y[celli] += p.nParticle() * p.mass();
     }
 
-    Y /= (this->mesh().V()*rho_);
+    Y /= (this->mesh().V() * rho_);
 
     return tY;
 }
@@ -558,15 +539,10 @@ template<class CloudType>
 inline const Foam::tmp<Foam::volScalarField>
 Foam::MomentumCloud<CloudType>::rhoEff() const
 {
-    tmp<volScalarField> trhoEff
-    (
-        volScalarField::New
-        (
-            this->name() + ":rhoEff",
-            this->mesh(),
-            dimensionedScalar(dimDensity, 0)
-        )
-    );
+    tmp<volScalarField> trhoEff(
+        volScalarField::New(this->name() + ":rhoEff",
+                            this->mesh(),
+                            dimensionedScalar(dimDensity, 0)));
 
     scalarField& rhoEff = trhoEff.ref().primitiveFieldRef();
     forAllConstIter(typename MomentumCloud<CloudType>, *this, iter)
@@ -574,7 +550,7 @@ Foam::MomentumCloud<CloudType>::rhoEff() const
         const parcelType& p = iter();
         const label celli = p.cell();
 
-        rhoEff[celli] += p.nParticle()*p.mass();
+        rhoEff[celli] += p.nParticle() * p.mass();
     }
 
     rhoEff /= this->mesh().V();

@@ -25,14 +25,11 @@ License
 
 template<class ParcelType>
 template<class TrackCloudType>
-inline Foam::CollidingParcel<ParcelType>::trackingData::trackingData
-(
-    const TrackCloudType& cloud
-)
-:
-    ParcelType::trackingData(cloud),
-    part_(tpLinearTrack)
-{}
+inline Foam::CollidingParcel<ParcelType>::trackingData::trackingData(
+    const TrackCloudType& cloud)
+: ParcelType::trackingData(cloud), part_(tpLinearTrack)
+{
+}
 
 
 template<class ParcelType>

@@ -68,10 +68,8 @@ Foam::SprayCloud<CloudType>::breakup()
 
 
 template<class CloudType>
-inline Foam::scalar Foam::SprayCloud<CloudType>::penetration
-(
-    const scalar fraction
-) const
+inline Foam::scalar
+Foam::SprayCloud<CloudType>::penetration(const scalar fraction) const
 {
     if ((fraction < 0) || (fraction > 1))
     {
@@ -108,7 +106,7 @@ inline Foam::scalar Foam::SprayCloud<CloudType>::penetration
     forAllConstIter(typename SprayCloud<CloudType>, *this, iter)
     {
         const parcelType& p = iter();
-        scalar m = p.nParticle()*p.mass();
+        scalar m = p.nParticle() * p.mass();
         scalar d = mag(p.position(mesh) - p.position0());
         mSum += m;
 
@@ -130,20 +128,14 @@ inline Foam::scalar Foam::SprayCloud<CloudType>::penetration
         SortableList<scalar> allDist(nParcelSum, 0.0);
         for (label proci = 0; proci < Pstream::nProcs(); proci++)
         {
-            SubList<scalar>
-            (
-                allMass,
-                globalParcels.localSize(proci),
-                globalParcels.offset(proci)
-            ) = procMass[proci];
+            SubList<scalar>(allMass,
+                            globalParcels.localSize(proci),
+                            globalParcels.offset(proci)) = procMass[proci];
 
             // flatten the distance list
-            SubList<scalar>
-            (
-                allDist,
-                globalParcels.localSize(proci),
-                globalParcels.offset(proci)
-            ) = procDist[proci];
+            SubList<scalar>(allDist,
+                            globalParcels.localSize(proci),
+                            globalParcels.offset(proci)) = procDist[proci];
         }
 
         // sort allDist distances into ascending order
@@ -152,7 +144,7 @@ inline Foam::scalar Foam::SprayCloud<CloudType>::penetration
 
         if (nParcelSum > 1)
         {
-            const scalar mLimit = fraction*mSum;
+            const scalar mLimit = fraction * mSum;
             const labelList& indices = allDist.indices();
 
             if (mLimit > (mSum - allMass[indices.last()]))
@@ -163,7 +155,7 @@ inline Foam::scalar Foam::SprayCloud<CloudType>::penetration
             {
                 // assuming that 'fraction' is generally closer to 1 than 0,
                 // loop through in reverse distance order
-                const scalar mThreshold = (1.0 - fraction)*mSum;
+                const scalar mThreshold = (1.0 - fraction) * mSum;
                 scalar mCurrent = 0.0;
                 label i0 = 0;
 
@@ -187,9 +179,10 @@ inline Foam::scalar Foam::SprayCloud<CloudType>::penetration
                 else
                 {
                     // linearly interpolate to determine distance
-                    scalar alpha = (mCurrent - mThreshold)/allMass[indices[i0]];
+                    scalar alpha =
+                        (mCurrent - mThreshold) / allMass[indices[i0]];
                     distance =
-                        allDist[i0] + alpha*(allDist[i0+1] - allDist[i0]);
+                        allDist[i0] + alpha * (allDist[i0 + 1] - allDist[i0]);
                 }
             }
         }

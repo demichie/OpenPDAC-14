@@ -28,33 +28,20 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ReactingLookupTableInjection<CloudType>::ReactingLookupTableInjection
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    InjectionModel<CloudType>(dict, owner, modelName, typeName),
-    inputFileName_(this->typeDict().lookup("inputFile")),
-    duration_(this->readDuration(dict, owner)),
-    parcelsPerSecond_(this->readParcelsPerSecond(dict, owner)),
-    randomise_(readBool(this->typeDict().lookup("randomise"))),
-    injectors_
-    (
-        IOobject
-        (
-            inputFileName_,
-            owner.time().constant(),
-            owner.parent(),
-            IOobject::MUST_READ,
-            IOobject::NO_WRITE
-        )
-    ),
-    injectorCoordinates_(0),
-    injectorCells_(0),
-    injectorTetFaces_(0),
-    injectorTetPts_(0)
+Foam::ReactingLookupTableInjection<CloudType>::ReactingLookupTableInjection(
+    const dictionary& dict, CloudType& owner, const word& modelName)
+: InjectionModel<CloudType>(dict, owner, modelName, typeName),
+  inputFileName_(this->typeDict().lookup("inputFile")),
+  duration_(this->readDuration(dict, owner)),
+  parcelsPerSecond_(this->readParcelsPerSecond(dict, owner)),
+  randomise_(readBool(this->typeDict().lookup("randomise"))),
+  injectors_(IOobject(inputFileName_,
+                      owner.time().constant(),
+                      owner.parent(),
+                      IOobject::MUST_READ,
+                      IOobject::NO_WRITE)),
+  injectorCoordinates_(0), injectorCells_(0), injectorTetFaces_(0),
+  injectorTetPts_(0)
 {
     // Set/cache the injector cells
     injectorCoordinates_.setSize(injectors_.size());
@@ -67,29 +54,24 @@ Foam::ReactingLookupTableInjection<CloudType>::ReactingLookupTableInjection
 
 
 template<class CloudType>
-Foam::ReactingLookupTableInjection<CloudType>::ReactingLookupTableInjection
-(
-    const ReactingLookupTableInjection<CloudType>& im
-)
-:
-    InjectionModel<CloudType>(im),
-    inputFileName_(im.inputFileName_),
-    duration_(im.duration_),
-    parcelsPerSecond_(im.parcelsPerSecond_, false),
-    randomise_(im.randomise_),
-    injectors_(im.injectors_),
-    injectorCoordinates_(im.injectorCoordinates_),
-    injectorCells_(im.injectorCells_),
-    injectorTetFaces_(im.injectorTetFaces_),
-    injectorTetPts_(im.injectorTetPts_)
-{}
+Foam::ReactingLookupTableInjection<CloudType>::ReactingLookupTableInjection(
+    const ReactingLookupTableInjection<CloudType>& im)
+: InjectionModel<CloudType>(im), inputFileName_(im.inputFileName_),
+  duration_(im.duration_), parcelsPerSecond_(im.parcelsPerSecond_, false),
+  randomise_(im.randomise_), injectors_(im.injectors_),
+  injectorCoordinates_(im.injectorCoordinates_),
+  injectorCells_(im.injectorCells_), injectorTetFaces_(im.injectorTetFaces_),
+  injectorTetPts_(im.injectorTetPts_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ReactingLookupTableInjection<CloudType>::~ReactingLookupTableInjection()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -102,15 +84,12 @@ void Foam::ReactingLookupTableInjection<CloudType>::topoChange()
     // Set/cache the injector cells
     forAll(injectors_, i)
     {
-        this->findCellAtPosition
-        (
-            searchEngine,
-            injectors_[i].x(),
-            injectorCoordinates_[i],
-            injectorCells_[i],
-            injectorTetFaces_[i],
-            injectorTetPts_[i]
-        );
+        this->findCellAtPosition(searchEngine,
+                                 injectors_[i].x(),
+                                 injectorCoordinates_[i],
+                                 injectorCells_[i],
+                                 injectorTetFaces_[i],
+                                 injectorTetPts_[i]);
     }
 }
 
@@ -123,17 +102,14 @@ Foam::scalar Foam::ReactingLookupTableInjection<CloudType>::timeEnd() const
 
 
 template<class CloudType>
-Foam::scalar Foam::ReactingLookupTableInjection<CloudType>::nParcelsToInject
-(
-    const scalar t0,
-    const scalar t1
-)
+Foam::scalar
+Foam::ReactingLookupTableInjection<CloudType>::nParcelsToInject(const scalar t0,
+                                                                const scalar t1)
 {
     if (t1 >= 0 && t0 < duration_)
     {
-        return
-            injectorCells_.size()
-           *parcelsPerSecond_->integral(max(t0, 0), min(t1, duration_));
+        return injectorCells_.size()
+             * parcelsPerSecond_->integral(max(t0, 0), min(t1, duration_));
     }
     else
     {
@@ -143,11 +119,9 @@ Foam::scalar Foam::ReactingLookupTableInjection<CloudType>::nParcelsToInject
 
 
 template<class CloudType>
-Foam::scalar Foam::ReactingLookupTableInjection<CloudType>::massToInject
-(
-    const scalar t0,
-    const scalar t1
-)
+Foam::scalar
+Foam::ReactingLookupTableInjection<CloudType>::massToInject(const scalar t0,
+                                                            const scalar t1)
 {
     scalar mass = 0;
 
@@ -155,7 +129,7 @@ Foam::scalar Foam::ReactingLookupTableInjection<CloudType>::massToInject
     {
         forAll(injectors_, i)
         {
-            mass += injectors_[i].mDot()*(min(t1, duration_) - max(t0, 0));
+            mass += injectors_[i].mDot() * (min(t1, duration_) - max(t0, 0));
         }
     }
 
@@ -164,8 +138,7 @@ Foam::scalar Foam::ReactingLookupTableInjection<CloudType>::massToInject
 
 
 template<class CloudType>
-void Foam::ReactingLookupTableInjection<CloudType>::setPositionAndCell
-(
+void Foam::ReactingLookupTableInjection<CloudType>::setPositionAndCell(
     const meshSearch& searchEngine,
     const label parcelI,
     const label nParcels,
@@ -174,8 +147,7 @@ void Foam::ReactingLookupTableInjection<CloudType>::setPositionAndCell
     label& celli,
     label& tetFacei,
     label& tetPti,
-    label& facei
-)
+    label& facei)
 {
     label injectorI = 0;
     if (randomise_)
@@ -185,7 +157,7 @@ void Foam::ReactingLookupTableInjection<CloudType>::setPositionAndCell
     }
     else
     {
-        injectorI = parcelI*injectorCells_.size()/nParcels;
+        injectorI = parcelI * injectorCells_.size() / nParcels;
     }
 
     coordinates = injectorCoordinates_[injectorI];
@@ -196,16 +168,14 @@ void Foam::ReactingLookupTableInjection<CloudType>::setPositionAndCell
 
 
 template<class CloudType>
-void Foam::ReactingLookupTableInjection<CloudType>::setProperties
-(
+void Foam::ReactingLookupTableInjection<CloudType>::setProperties(
     const label parcelI,
     const label nParcels,
     const scalar,
     typename CloudType::parcelType::trackingData& td,
-    typename CloudType::parcelType& parcel
-)
+    typename CloudType::parcelType& parcel)
 {
-    label injectorI = parcelI*injectorCells_.size()/nParcels;
+    label injectorI = parcelI * injectorCells_.size() / nParcels;
 
     // set particle velocity
     parcel.U() = injectors_[injectorI].U();

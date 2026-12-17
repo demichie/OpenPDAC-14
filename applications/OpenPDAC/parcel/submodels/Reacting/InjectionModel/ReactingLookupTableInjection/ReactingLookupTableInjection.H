@@ -66,70 +66,60 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class ReactingLookupTableInjection
-:
-    public InjectionModel<CloudType>
+class ReactingLookupTableInjection : public InjectionModel<CloudType>
 {
     // Private Data
 
-        //- Name of file containing injector/parcel data
-        const word inputFileName_;
+    //- Name of file containing injector/parcel data
+    const word inputFileName_;
 
-        //- Injection duration - common to all injection sources
-        const scalar duration_;
+    //- Injection duration - common to all injection sources
+    const scalar duration_;
 
-        //- Number of parcels per injector - common to all injection sources
-        autoPtr<Function1<scalar>> parcelsPerSecond_;
+    //- Number of parcels per injector - common to all injection sources
+    autoPtr<Function1<scalar>> parcelsPerSecond_;
 
-        //- Flag to indicate to randomise injection positions
-        bool randomise_;
+    //- Flag to indicate to randomise injection positions
+    bool randomise_;
 
-        //- List of injectors
-        reactingParcelInjectionDataIOList injectors_;
+    //- List of injectors
+    reactingParcelInjectionDataIOList injectors_;
 
-        //- List of coordinates corresponding to injector positions
-        List<barycentric> injectorCoordinates_;
+    //- List of coordinates corresponding to injector positions
+    List<barycentric> injectorCoordinates_;
 
-        //- List of cell labels corresponding to injector positions
-        labelList injectorCells_;
+    //- List of cell labels corresponding to injector positions
+    labelList injectorCells_;
 
-        //- List of tetFace labels corresponding to injector positions
-        labelList injectorTetFaces_;
+    //- List of tetFace labels corresponding to injector positions
+    labelList injectorTetFaces_;
 
-        //- List of tetPt labels corresponding to injector positions
-        labelList injectorTetPts_;
+    //- List of tetPt labels corresponding to injector positions
+    labelList injectorTetPts_;
 
 
 public:
-
     //- Runtime type information
     TypeName("reactingLookupTableInjection");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        ReactingLookupTableInjection
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& modelName
-        );
+    //- Construct from dictionary
+    ReactingLookupTableInjection(const dictionary& dict,
+                                 CloudType& owner,
+                                 const word& modelName);
 
-        //- Construct copy
-        ReactingLookupTableInjection
-        (
-            const ReactingLookupTableInjection<CloudType>& im
-        );
+    //- Construct copy
+    ReactingLookupTableInjection(
+        const ReactingLookupTableInjection<CloudType>& im);
 
-        //- Construct and return a clone
-        virtual autoPtr<InjectionModel<CloudType>> clone() const
-        {
-            return autoPtr<InjectionModel<CloudType>>
-            (
-                new ReactingLookupTableInjection<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<InjectionModel<CloudType>> clone() const
+    {
+        return autoPtr<InjectionModel<CloudType>>(
+            new ReactingLookupTableInjection<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -138,47 +128,41 @@ public:
 
     // Member Functions
 
-        //- Set injector locations when mesh is updated
-        virtual void topoChange();
+    //- Set injector locations when mesh is updated
+    virtual void topoChange();
 
-        //- Return the end-of-injection time
-        scalar timeEnd() const;
+    //- Return the end-of-injection time
+    scalar timeEnd() const;
 
-        //- Number of parcels to introduce relative to SOI
-        virtual scalar nParcelsToInject(const scalar time0, const scalar time1);
+    //- Number of parcels to introduce relative to SOI
+    virtual scalar nParcelsToInject(const scalar time0, const scalar time1);
 
-        //- Parcel mass to introduce relative to SOI
-        virtual scalar massToInject(const scalar time0, const scalar time1);
+    //- Parcel mass to introduce relative to SOI
+    virtual scalar massToInject(const scalar time0, const scalar time1);
 
 
-        // Injection geometry
+    // Injection geometry
 
-            //- Set the injection position and owner cell, tetFace and tetPt
-            virtual void setPositionAndCell
-            (
-                const meshSearch& searchEngine,
-                const label parcelI,
-                const label nParcels,
-                const scalar time,
-                barycentric& coordinates,
-                label& celli,
-                label& tetFacei,
-                label& tetPti,
-                label& facei
-            );
+    //- Set the injection position and owner cell, tetFace and tetPt
+    virtual void setPositionAndCell(const meshSearch& searchEngine,
+                                    const label parcelI,
+                                    const label nParcels,
+                                    const scalar time,
+                                    barycentric& coordinates,
+                                    label& celli,
+                                    label& tetFacei,
+                                    label& tetPti,
+                                    label& facei);
 
-            //- Set the parcel properties
-            virtual void setProperties
-            (
-                const label parcelI,
-                const label nParcels,
-                const scalar time,
-                typename CloudType::parcelType::trackingData& td,
-                typename CloudType::parcelType& parcel
-            );
+    //- Set the parcel properties
+    virtual void setProperties(const label parcelI,
+                               const label nParcels,
+                               const scalar time,
+                               typename CloudType::parcelType::trackingData& td,
+                               typename CloudType::parcelType& parcel);
 
-            //- Flag to identify whether model fully describes the parcel
-            virtual bool fullyDescribed() const;
+    //- Flag to identify whether model fully describes the parcel
+    virtual bool fullyDescribed() const;
 };
 
 
@@ -189,7 +173,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ReactingLookupTableInjection.C"
+#include "ReactingLookupTableInjection.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

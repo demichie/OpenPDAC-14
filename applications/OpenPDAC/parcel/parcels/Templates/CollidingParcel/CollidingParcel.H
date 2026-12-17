@@ -58,11 +58,7 @@ class CollidingParcel;
 // Forward declaration of friend functions
 
 template<class ParcelType>
-Ostream& operator<<
-(
-    Ostream&,
-    const CollidingParcel<ParcelType>&
-);
+Ostream& operator<<(Ostream&, const CollidingParcel<ParcelType>&);
 
 /*---------------------------------------------------------------------------*\
                      Class CollidingParcelName Declaration
@@ -76,65 +72,55 @@ TemplateName(CollidingParcel);
 \*---------------------------------------------------------------------------*/
 
 template<class ParcelType>
-class CollidingParcel
-:
-    public ParcelType,
-    public CollidingParcelName
+class CollidingParcel : public ParcelType, public CollidingParcelName
 {
     // Private Data
 
-        //- Size in bytes of the fields
-        static const std::size_t sizeofFields_;
+    //- Size in bytes of the fields
+    static const std::size_t sizeofFields_;
 
 
 public:
-
     //- Class to hold thermo particle constant properties
-    class constantProperties
-    :
-        public ParcelType::constantProperties
+    class constantProperties : public ParcelType::constantProperties
     {
 
         // Private Data
 
-            //- Young's modulus [N/m^2]
-            demandDrivenEntry<scalar> youngsModulus_;
+        //- Young's modulus [N/m^2]
+        demandDrivenEntry<scalar> youngsModulus_;
 
-            //- Poisson's ratio
-            demandDrivenEntry<scalar> poissonsRatio_;
+        //- Poisson's ratio
+        demandDrivenEntry<scalar> poissonsRatio_;
 
 
     public:
-
         // Constructors
 
-            //- Null constructor
-            constantProperties();
+        //- Null constructor
+        constantProperties();
 
-            //- Copy constructor
-            constantProperties(const constantProperties& cp);
+        //- Copy constructor
+        constantProperties(const constantProperties& cp);
 
-            //- Construct from dictionary
-            constantProperties(const dictionary& parentDict);
+        //- Construct from dictionary
+        constantProperties(const dictionary& parentDict);
 
 
         // Member Functions
 
-            //- Return const access to Young's Modulus
-            inline scalar youngsModulus() const;
+        //- Return const access to Young's Modulus
+        inline scalar youngsModulus() const;
 
-            //- Return const access to Poisson's ratio
-            inline scalar poissonsRatio() const;
+        //- Return const access to Poisson's ratio
+        inline scalar poissonsRatio() const;
     };
 
 
     //- Class to hold temporary data during tracking
-    class trackingData
-    :
-        public ParcelType::trackingData
+    class trackingData : public ParcelType::trackingData
     {
     public:
-
         enum trackPart
         {
             tpVelocityHalfStep,
@@ -144,175 +130,156 @@ public:
 
 
     private:
-
         // Private Data
 
-            //- Which part of the integration algorithm is taking place
-            trackPart part_;
+        //- Which part of the integration algorithm is taking place
+        trackPart part_;
 
 
     public:
-
         // Constructors
 
-            //- Construct from components
-            template <class TrackCloudType>
-            inline trackingData(const TrackCloudType& cloud);
+        //- Construct from components
+        template<class TrackCloudType>
+        inline trackingData(const TrackCloudType& cloud);
 
 
         // Member Functions
 
-            //- Return the part of the tracking operation taking place
-            inline trackPart part() const;
+        //- Return the part of the tracking operation taking place
+        inline trackPart part() const;
 
-            //- Access to the part of the tracking operation taking place
-            inline trackPart& part();
+        //- Access to the part of the tracking operation taking place
+        inline trackPart& part();
     };
 
 
 protected:
-
     // Protected data
 
-        //- Force on particle due to collisions [N]
-        vector f_;
+    //- Force on particle due to collisions [N]
+    vector f_;
 
-        //- Angular momentum of Parcel in global reference frame [kg m2/s]
-        vector angularMomentum_;
+    //- Angular momentum of Parcel in global reference frame [kg m2/s]
+    vector angularMomentum_;
 
-        //- Torque on particle due to collisions in global
-        //  reference frame [Nm]
-        vector torque_;
+    //- Torque on particle due to collisions in global
+    //  reference frame [Nm]
+    vector torque_;
 
-        //- Particle collision records
-        collisionRecordList collisionRecords_;
+    //- Particle collision records
+    collisionRecordList collisionRecords_;
 
 
 public:
-
     // Static Data Members
 
-        //- String representation of properties
-        AddToPropertyList
-        (
-            ParcelType,
-            " (fx fy fz)"
-          + " (angularMomentumx angularMomentumy angularMomentumz)"
-          + " (torquex torquey torquez)"
-          + " collisionRecordsPairAccessed"
-          + " collisionRecordsPairOrigProcOfOther"
-          + " collisionRecordsPairOrigIdOfOther"
-          + " (collisionRecordsPairData)"
-          + " collisionRecordsWallAccessed"
-          + " collisionRecordsWallPRel"
-          + " (collisionRecordsWallData)"
-        );
+    //- String representation of properties
+    AddToPropertyList(
+        ParcelType,
+        " (fx fy fz)" + " (angularMomentumx angularMomentumy angularMomentumz)"
+            + " (torquex torquey torquez)" + " collisionRecordsPairAccessed"
+            + " collisionRecordsPairOrigProcOfOther"
+            + " collisionRecordsPairOrigIdOfOther"
+            + " (collisionRecordsPairData)" + " collisionRecordsWallAccessed"
+            + " collisionRecordsWallPRel" + " (collisionRecordsWallData)");
 
 
     // Constructors
 
-        //- Construct from mesh, coordinates and topology
-        //  Other properties initialised as null
-        inline CollidingParcel
-        (
-            const polyMesh& mesh,
-            const barycentric& coordinates,
-            const label celli,
-            const label tetFacei,
-            const label tetPti,
-            const label facei
-        );
+    //- Construct from mesh, coordinates and topology
+    //  Other properties initialised as null
+    inline CollidingParcel(const polyMesh& mesh,
+                           const barycentric& coordinates,
+                           const label celli,
+                           const label tetFacei,
+                           const label tetPti,
+                           const label facei);
 
-        //- Construct from a position and a cell, searching for the rest of the
-        //  required topology. Other properties are initialised as null.
-        inline CollidingParcel
-        (
-            const meshSearch& searchEngine,
-            const vector& position,
-            const label celli,
-            label& nLocateBoundaryHits
-        );
+    //- Construct from a position and a cell, searching for the rest of the
+    //  required topology. Other properties are initialised as null.
+    inline CollidingParcel(const meshSearch& searchEngine,
+                           const vector& position,
+                           const label celli,
+                           label& nLocateBoundaryHits);
 
-        //- Construct from Istream
-        CollidingParcel(Istream& is, bool readFields = true);
+    //- Construct from Istream
+    CollidingParcel(Istream& is, bool readFields = true);
 
-        //- Construct as a copy
-        CollidingParcel(const CollidingParcel& p);
+    //- Construct as a copy
+    CollidingParcel(const CollidingParcel& p);
 
-        //- Construct and return a clone
-        virtual autoPtr<particle> clone() const
-        {
-            return autoPtr<particle>(new CollidingParcel(*this));
-        }
+    //- Construct and return a clone
+    virtual autoPtr<particle> clone() const
+    {
+        return autoPtr<particle>(new CollidingParcel(*this));
+    }
 
-        //- Construct from Istream and return
-        static autoPtr<CollidingParcel> New(Istream& is)
-        {
-            return autoPtr<CollidingParcel>(new CollidingParcel(is));
-        }
+    //- Construct from Istream and return
+    static autoPtr<CollidingParcel> New(Istream& is)
+    {
+        return autoPtr<CollidingParcel>(new CollidingParcel(is));
+    }
 
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return const access to force
-            inline const vector& f() const;
+    //- Return const access to force
+    inline const vector& f() const;
 
-            //- Return const access to angular momentum
-            inline const vector& angularMomentum() const;
+    //- Return const access to angular momentum
+    inline const vector& angularMomentum() const;
 
-            //- Return const access to torque
-            inline const vector& torque() const;
+    //- Return const access to torque
+    inline const vector& torque() const;
 
-            //- Return const access to the collision records
-            inline const collisionRecordList& collisionRecords() const;
+    //- Return const access to the collision records
+    inline const collisionRecordList& collisionRecords() const;
 
-            //- Return access to force
-            inline vector& f();
+    //- Return access to force
+    inline vector& f();
 
-            //- Return access to angular momentum
-            inline vector& angularMomentum();
+    //- Return access to angular momentum
+    inline vector& angularMomentum();
 
-            //- Return access to torque
-            inline vector& torque();
+    //- Return access to torque
+    inline vector& torque();
 
-            //- Return access to collision records
-            inline collisionRecordList& collisionRecords();
+    //- Return access to collision records
+    inline collisionRecordList& collisionRecords();
 
-            //- Particle angular velocity
-            inline vector omega() const;
-
-
-        // Tracking
-
-            //- Move the parcel
-            template<class TrackCloudType>
-            bool move(TrackCloudType& cloud, trackingData& td);
-
-            //- Transform the physical properties of the particle
-            //  according to the given transformation tensor
-            virtual void transformProperties(const transformer&);
+    //- Particle angular velocity
+    inline vector omega() const;
 
 
-       // I-O
+    // Tracking
 
-            //- Read
-            template<class CloudType>
-            static void readFields(CloudType& c);
+    //- Move the parcel
+    template<class TrackCloudType>
+    bool move(TrackCloudType& cloud, trackingData& td);
 
-            //- Write
-            template<class CloudType>
-            static void writeFields(const CloudType& c);
+    //- Transform the physical properties of the particle
+    //  according to the given transformation tensor
+    virtual void transformProperties(const transformer&);
+
+
+    // I-O
+
+    //- Read
+    template<class CloudType>
+    static void readFields(CloudType& c);
+
+    //- Write
+    template<class CloudType>
+    static void writeFields(const CloudType& c);
 
 
     // Ostream Operator
 
-        friend Ostream& operator<< <ParcelType>
-        (
-            Ostream&,
-            const CollidingParcel<ParcelType>&
-        );
+    friend Ostream& operator<< <ParcelType>(Ostream&,
+                                            const CollidingParcel<ParcelType>&);
 };
 
 
@@ -328,7 +295,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "CollidingParcel.C"
+#include "CollidingParcel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

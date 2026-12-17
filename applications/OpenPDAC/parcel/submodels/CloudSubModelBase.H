@@ -47,46 +47,36 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class CloudSubModelBase
-:
-    public subModelBase
+class CloudSubModelBase : public subModelBase
 {
 protected:
-
     // Protected Data
 
-        //- Reference to the cloud
-        CloudType& owner_;
+    //- Reference to the cloud
+    CloudType& owner_;
 
 
 public:
-
     // Constructors
 
-        //- Construct null from owner cloud
-        CloudSubModelBase(CloudType& owner);
+    //- Construct null from owner cloud
+    CloudSubModelBase(CloudType& owner);
 
-        //- Construct from owner cloud without name
-        CloudSubModelBase
-        (
-            CloudType& owner,
-            const dictionary& dict,
-            const word& baseName,
-            const word& modelType
-        );
+    //- Construct from owner cloud without name
+    CloudSubModelBase(CloudType& owner,
+                      const dictionary& dict,
+                      const word& baseName,
+                      const word& modelType);
 
-        //- Construct from owner cloud with name
-        CloudSubModelBase
-        (
-            const word& modelName,
-            CloudType& owner,
-            const dictionary& dict,
-            const word& baseName,
-            const word& modelType
-        );
+    //- Construct from owner cloud with name
+    CloudSubModelBase(const word& modelName,
+                      CloudType& owner,
+                      const dictionary& dict,
+                      const word& baseName,
+                      const word& modelType);
 
-        //- Copy constructor
-        CloudSubModelBase(const CloudSubModelBase<CloudType>& smb);
+    //- Copy constructor
+    CloudSubModelBase(const CloudSubModelBase<CloudType>& smb);
 
 
     //- Destructor
@@ -98,25 +88,25 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return const access to the owner cloud
-            const CloudType& owner() const;
+    //- Return const access to the owner cloud
+    const CloudType& owner() const;
 
-            //- Flag to indicate when to write a property
-            virtual bool writeTime() const;
-
-
-        // Edit
-
-            //- Return non-const access to the owner cloud for manipulation
-            CloudType& owner();
+    //- Flag to indicate when to write a property
+    virtual bool writeTime() const;
 
 
-        // I-O
+    // Edit
 
-            //- Write
-            virtual void write(Ostream& os) const;
+    //- Return non-const access to the owner cloud for manipulation
+    CloudType& owner();
+
+
+    // I-O
+
+    //- Write
+    virtual void write(Ostream& os) const;
 };
 
 
@@ -127,7 +117,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "CloudSubModelBase.C"
+#include "CloudSubModelBase.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

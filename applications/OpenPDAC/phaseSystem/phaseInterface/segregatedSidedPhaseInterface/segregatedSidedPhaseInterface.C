@@ -30,82 +30,57 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebugWithName
-    (
-        segregatedSidedPhaseInterface,
-        separatorsToTypeName
-        ({
-            segregatedPhaseInterface::separator(),
-            sidedPhaseInterface::separator()
-        }).c_str(),
-        0
-    );
-    addToRunTimeSelectionTable
-    (
-        phaseInterface,
-        segregatedSidedPhaseInterface,
-        word
-    );
+defineTypeNameAndDebugWithName(
+    segregatedSidedPhaseInterface,
+    separatorsToTypeName({segregatedPhaseInterface::separator(),
+                          sidedPhaseInterface::separator()})
+        .c_str(),
+    0);
+addToRunTimeSelectionTable(phaseInterface, segregatedSidedPhaseInterface, word);
 }
 
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
-bool Foam::segregatedSidedPhaseInterface::same
-(
-    const phaseInterface& interface,
-    bool strict
-) const
+bool Foam::segregatedSidedPhaseInterface::same(const phaseInterface& interface,
+                                               bool strict) const
 {
-    return
-        (!strict || isType<segregatedSidedPhaseInterface>(interface))
-     && segregatedPhaseInterface::same(interface, false)
-     && sidedPhaseInterface::same(interface, false);
+    return (!strict || isType<segregatedSidedPhaseInterface>(interface))
+        && segregatedPhaseInterface::same(interface, false)
+        && sidedPhaseInterface::same(interface, false);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::segregatedSidedPhaseInterface::segregatedSidedPhaseInterface
-(
-    const phaseModel& phase,
-    const phaseModel& otherPhase
-)
-:
-    phaseInterface(phase, otherPhase),
-    segregatedPhaseInterface(phase, otherPhase),
-    sidedPhaseInterface(phase, otherPhase)
-{}
+Foam::segregatedSidedPhaseInterface::segregatedSidedPhaseInterface(
+    const phaseModel& phase, const phaseModel& otherPhase)
+: phaseInterface(phase, otherPhase),
+  segregatedPhaseInterface(phase, otherPhase),
+  sidedPhaseInterface(phase, otherPhase)
+{
+}
 
 
-Foam::segregatedSidedPhaseInterface::segregatedSidedPhaseInterface
-(
-    const phaseSystem& fluid,
-    const word& name
-)
-:
-    phaseInterface(fluid, name),
-    segregatedPhaseInterface(fluid, name),
-    sidedPhaseInterface(fluid, name)
-{}
+Foam::segregatedSidedPhaseInterface::segregatedSidedPhaseInterface(
+    const phaseSystem& fluid, const word& name)
+: phaseInterface(fluid, name), segregatedPhaseInterface(fluid, name),
+  sidedPhaseInterface(fluid, name)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::segregatedSidedPhaseInterface::~segregatedSidedPhaseInterface()
-{}
+Foam::segregatedSidedPhaseInterface::~segregatedSidedPhaseInterface() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
 Foam::word Foam::segregatedSidedPhaseInterface::name() const
 {
-    return
-        segregatedPhaseInterface::name()
-      + '_'
-      + sidedPhaseInterface::separator()
-      + '_'
-      + phase().name();
+    return segregatedPhaseInterface::name() + '_'
+         + sidedPhaseInterface::separator() + '_' + phase().name();
 }
 
 

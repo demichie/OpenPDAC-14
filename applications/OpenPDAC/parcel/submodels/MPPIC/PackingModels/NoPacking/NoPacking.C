@@ -28,41 +28,34 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::PackingModels::NoPacking<CloudType>::NoPacking
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    PackingModel<CloudType>(owner)
-{}
+Foam::PackingModels::NoPacking<CloudType>::NoPacking(const dictionary& dict,
+                                                     CloudType& owner)
+: PackingModel<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::PackingModels::NoPacking<CloudType>::NoPacking
-(
-    const NoPacking<CloudType>& cm
-)
-:
-    PackingModel<CloudType>(cm)
-{}
+Foam::PackingModels::NoPacking<CloudType>::NoPacking(
+    const NoPacking<CloudType>& cm)
+: PackingModel<CloudType>(cm)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::PackingModels::NoPacking<CloudType>::~NoPacking()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::vector Foam::PackingModels::NoPacking<CloudType>::velocityCorrection
-(
-    typename CloudType::parcelType& p,
-    const scalar deltaT
-) const
+Foam::vector Foam::PackingModels::NoPacking<CloudType>::velocityCorrection(
+    typename CloudType::parcelType& p, const scalar deltaT) const
 {
     return Zero;
 }

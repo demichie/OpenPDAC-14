@@ -32,83 +32,61 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebugWithName
-    (
-        dispersedDisplacedPhaseInterface,
-        separatorsToTypeName
-        ({
-            dispersedPhaseInterface::separator(),
-            displacedPhaseInterface::separator()
-        }).c_str(),
-        0
-    );
-    addToRunTimeSelectionTable
-    (
-        phaseInterface,
-        dispersedDisplacedPhaseInterface,
-        word
-    );
+defineTypeNameAndDebugWithName(
+    dispersedDisplacedPhaseInterface,
+    separatorsToTypeName({dispersedPhaseInterface::separator(),
+                          displacedPhaseInterface::separator()})
+        .c_str(),
+    0);
+addToRunTimeSelectionTable(phaseInterface,
+                           dispersedDisplacedPhaseInterface,
+                           word);
 }
 
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
-bool Foam::dispersedDisplacedPhaseInterface::same
-(
-    const phaseInterface& interface,
-    bool strict
-) const
+bool Foam::dispersedDisplacedPhaseInterface::same(
+    const phaseInterface& interface, bool strict) const
 {
-    return
-        (!strict || isType<dispersedDisplacedPhaseInterface>(interface))
-     && dispersedPhaseInterface::same(interface, false)
-     && displacedPhaseInterface::same(interface, false);
+    return (!strict || isType<dispersedDisplacedPhaseInterface>(interface))
+        && dispersedPhaseInterface::same(interface, false)
+        && displacedPhaseInterface::same(interface, false);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::dispersedDisplacedPhaseInterface::dispersedDisplacedPhaseInterface
-(
+Foam::dispersedDisplacedPhaseInterface::dispersedDisplacedPhaseInterface(
     const phaseModel& dispersed,
     const phaseModel& continuous,
-    const phaseModel& displacing
-)
-:
-    phaseInterface(dispersed, continuous),
-    dispersedPhaseInterface(dispersed, continuous),
-    displacedPhaseInterface(dispersed, continuous, displacing)
-{}
+    const phaseModel& displacing)
+: phaseInterface(dispersed, continuous),
+  dispersedPhaseInterface(dispersed, continuous),
+  displacedPhaseInterface(dispersed, continuous, displacing)
+{
+}
 
 
-Foam::dispersedDisplacedPhaseInterface::dispersedDisplacedPhaseInterface
-(
-    const phaseSystem& fluid,
-    const word& name
-)
-:
-    phaseInterface(fluid, name),
-    dispersedPhaseInterface(fluid, name),
-    displacedPhaseInterface(fluid, name)
-{}
+Foam::dispersedDisplacedPhaseInterface::dispersedDisplacedPhaseInterface(
+    const phaseSystem& fluid, const word& name)
+: phaseInterface(fluid, name), dispersedPhaseInterface(fluid, name),
+  displacedPhaseInterface(fluid, name)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::dispersedDisplacedPhaseInterface::~dispersedDisplacedPhaseInterface()
-{}
+Foam::dispersedDisplacedPhaseInterface::~dispersedDisplacedPhaseInterface() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
 Foam::word Foam::dispersedDisplacedPhaseInterface::name() const
 {
-    return
-        dispersedPhaseInterface::name()
-      + '_'
-      + displacedPhaseInterface::separator()
-      + '_'
-      + displacing().name();
+    return dispersedPhaseInterface::name() + '_'
+         + displacedPhaseInterface::separator() + '_' + displacing().name();
 }
 
 

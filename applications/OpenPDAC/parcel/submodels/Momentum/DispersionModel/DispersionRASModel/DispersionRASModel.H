@@ -45,54 +45,50 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class DispersionRASModel
-:
-    public DispersionModel<CloudType>
+class DispersionRASModel : public DispersionModel<CloudType>
 {
 protected:
-
     // Protected data
 
-        // Locally cached turbulence fields
+    // Locally cached turbulence fields
 
-            //- Turbulence k
-            const volScalarField* kPtr_;
+    //- Turbulence k
+    const volScalarField* kPtr_;
 
-            //- Take ownership of the k field
-            mutable bool ownK_;
+    //- Take ownership of the k field
+    mutable bool ownK_;
 
-            //- Turbulence epsilon
-            const volScalarField* epsilonPtr_;
+    //- Turbulence epsilon
+    const volScalarField* epsilonPtr_;
 
-            //- Take ownership of the epsilon field
-            mutable bool ownEpsilon_;
+    //- Take ownership of the epsilon field
+    mutable bool ownEpsilon_;
 
 
     // Protected Functions
 
-        //- Return the k field from the turbulence model
-        tmp<volScalarField> kModel() const;
+    //- Return the k field from the turbulence model
+    tmp<volScalarField> kModel() const;
 
-        //- Return the epsilon field from the turbulence model
-        tmp<volScalarField> epsilonModel() const;
+    //- Return the epsilon field from the turbulence model
+    tmp<volScalarField> epsilonModel() const;
 
 
 public:
-
     //- Runtime type information
     TypeName("dispersionRASModel");
 
 
     // Constructors
 
-        //- Construct from components
-        DispersionRASModel(const dictionary& dict, CloudType& owner);
+    //- Construct from components
+    DispersionRASModel(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        DispersionRASModel(const DispersionRASModel<CloudType>& dm);
+    //- Construct copy
+    DispersionRASModel(const DispersionRASModel<CloudType>& dm);
 
-        //- Construct and return a clone
-        virtual autoPtr<DispersionModel<CloudType>> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<DispersionModel<CloudType>> clone() const = 0;
 
 
     //- Destructor
@@ -101,25 +97,22 @@ public:
 
     // Member Functions
 
-        //- Update (disperse particles)
-        virtual vector update
-        (
-            const scalar dt,
-            const label celli,
-            const vector& U,
-            const vector& Uc,
-            vector& UTurb,
-            scalar& tTurb
-        ) = 0;
+    //- Update (disperse particles)
+    virtual vector update(const scalar dt,
+                          const label celli,
+                          const vector& U,
+                          const vector& Uc,
+                          vector& UTurb,
+                          scalar& tTurb) = 0;
 
-        //- Cache carrier fields
-        virtual void cacheFields(const bool store);
+    //- Cache carrier fields
+    virtual void cacheFields(const bool store);
 
 
-        // I-O
+    // I-O
 
-            //- Write
-            virtual void write(Ostream& os) const;
+    //- Write
+    virtual void write(Ostream& os) const;
 };
 
 
@@ -130,7 +123,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "DispersionRASModel.C"
+#include "DispersionRASModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

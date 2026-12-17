@@ -32,47 +32,34 @@ namespace Foam
 {
 namespace wallDampingModels
 {
-    defineTypeNameAndDebug(linear, 0);
-    addToRunTimeSelectionTable
-    (
-        wallDampingModel,
-        linear,
-        dictionary
-    );
+defineTypeNameAndDebug(linear, 0);
+addToRunTimeSelectionTable(wallDampingModel, linear, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField>
-Foam::wallDampingModels::linear::limiter() const
+Foam::tmp<Foam::volScalarField> Foam::wallDampingModels::linear::limiter() const
 {
-    return
-        min
-        (
-            max(yWall() - zeroWallDist_, dimensionedScalar(dimLength, 0))
-           /(Cd_*interface_.dispersed().d()), scalar(1)
-        );
+    return min(max(yWall() - zeroWallDist_, dimensionedScalar(dimLength, 0))
+                   / (Cd_ * interface_.dispersed().d()),
+               scalar(1));
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::wallDampingModels::linear::linear
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    wallDampingModel(dict, interface)
-{}
+Foam::wallDampingModels::linear::linear(const dictionary& dict,
+                                        const phaseInterface& interface)
+: wallDampingModel(dict, interface)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::wallDampingModels::linear::~linear()
-{}
+Foam::wallDampingModels::linear::~linear() {}
 
 
 // ************************************************************************* //

@@ -33,8 +33,8 @@ namespace Foam
 {
 namespace liftModels
 {
-    defineTypeNameAndDebug(SaffmanMei, 0);
-    addToRunTimeSelectionTable(liftModel, SaffmanMei, dictionary);
+defineTypeNameAndDebug(SaffmanMei, 0);
+addToRunTimeSelectionTable(liftModel, SaffmanMei, dictionary);
 }
 }
 
@@ -42,21 +42,16 @@ using Foam::constant::mathematical::twoPi;
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::liftModels::SaffmanMei::SaffmanMei
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    dispersedLiftModel(dict, interface),
-    residualRe_("residualRe", dimless, dict)
-{}
+Foam::liftModels::SaffmanMei::SaffmanMei(const dictionary& dict,
+                                         const phaseInterface& interface)
+: dispersedLiftModel(dict, interface), residualRe_("residualRe", dimless, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::liftModels::SaffmanMei::~SaffmanMei()
-{}
+Foam::liftModels::SaffmanMei::~SaffmanMei() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -64,27 +59,19 @@ Foam::liftModels::SaffmanMei::~SaffmanMei()
 Foam::tmp<Foam::volScalarField> Foam::liftModels::SaffmanMei::Cl() const
 {
     const volScalarField Re(max(interface_.Re(), residualRe_));
-    const volScalarField Rew
-    (
+    const volScalarField Rew(
         mag(fvc::curl(interface_.continuous().U()))
-       *sqr(interface_.dispersed().d())
-       /(
-            interface_.continuous().fluidThermo().nu()
-          + dimensionedScalar(dimKinematicViscosity, small)
-        )
-    );
+        * sqr(interface_.dispersed().d())
+        / (interface_.continuous().fluidThermo().nu()
+           + dimensionedScalar(dimKinematicViscosity, small)));
 
-    const volScalarField Cld
-    (
-        neg0(Re - 40)*6.46
-       *(
-           (1 - 0.3314*sqrt(0.5*(Rew/Re)))*exp(-0.1*Re)
-         + 0.3314*sqrt(0.5*(Rew/Re))
-        )
-      + pos(Re - 40)*6.46*0.0524*sqrt(0.5*(Rew/Re)*Re)
-    );
+    const volScalarField Cld(
+        neg0(Re - 40) * 6.46
+            * ((1 - 0.3314 * sqrt(0.5 * (Rew / Re))) * exp(-0.1 * Re)
+               + 0.3314 * sqrt(0.5 * (Rew / Re)))
+        + pos(Re - 40) * 6.46 * 0.0524 * sqrt(0.5 * (Rew / Re) * Re));
 
-    return 3/(twoPi*sqrt(Rew + small))*Cld;
+    return 3 / (twoPi * sqrt(Rew + small)) * Cld;
 }
 
 

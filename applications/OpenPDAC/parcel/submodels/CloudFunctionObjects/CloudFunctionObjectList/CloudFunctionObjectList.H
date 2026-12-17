@@ -49,33 +49,29 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class CloudFunctionObjectList
-:
-    public PtrList<CloudFunctionObject<CloudType>>
+class CloudFunctionObjectList : public PtrList<CloudFunctionObject<CloudType>>
 {
 protected:
-
     // Protected Data
 
-        //- Reference to the owner cloud
-        const CloudType& owner_;
+    //- Reference to the owner cloud
+    const CloudType& owner_;
 
-        //- Dictionary
-        const dictionary dict_;
+    //- Dictionary
+    const dictionary dict_;
 
 
 public:
-
     // Constructors
 
-        //- Null constructor
-        CloudFunctionObjectList(CloudType& owner);
+    //- Null constructor
+    CloudFunctionObjectList(CloudType& owner);
 
-        //- Construct from owner and dictionary
-        CloudFunctionObjectList(CloudType& owner, const dictionary& dict);
+    //- Construct from owner and dictionary
+    CloudFunctionObjectList(CloudType& owner, const dictionary& dict);
 
-        //- Construct copy
-        CloudFunctionObjectList(const CloudFunctionObjectList& ppml);
+    //- Construct copy
+    CloudFunctionObjectList(const CloudFunctionObjectList& ppml);
 
 
     //- Destructor
@@ -84,47 +80,41 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return const access to the cloud owner
-            inline const CloudType& owner() const;
+    //- Return const access to the cloud owner
+    inline const CloudType& owner() const;
 
-            //- Return references to the cloud owner
-            inline CloudType& owner();
+    //- Return references to the cloud owner
+    inline CloudType& owner();
 
-            //- Return the forces dictionary
-            inline const dictionary& dict() const;
+    //- Return the forces dictionary
+    inline const dictionary& dict() const;
 
 
-        // Evaluation
+    // Evaluation
 
-            //- Pre-evolve hook
-            virtual void preEvolve();
+    //- Pre-evolve hook
+    virtual void preEvolve();
 
-            //- Post-evolve hook
-            virtual void postEvolve();
+    //- Post-evolve hook
+    virtual void postEvolve();
 
-            //- Post-move hook
-            virtual void postMove
-            (
-                typename CloudType::parcelType& p,
-                const scalar dt,
-                const point& position0,
-                bool& keepParticle
-            );
+    //- Post-move hook
+    virtual void postMove(typename CloudType::parcelType& p,
+                          const scalar dt,
+                          const point& position0,
+                          bool& keepParticle);
 
-            //- Post-patch hook
-            virtual void postPatch
-            (
-                const typename CloudType::parcelType& p,
-                const polyPatch& pp
-            );
+    //- Post-patch hook
+    virtual void postPatch(const typename CloudType::parcelType& p,
+                           const polyPatch& pp);
 
-            //- Pre-face hook
-            virtual void preFace(const typename CloudType::parcelType& p);
+    //- Pre-face hook
+    virtual void preFace(const typename CloudType::parcelType& p);
 
-            //- Post-face hook
-            virtual void postFace(const typename CloudType::parcelType& p);
+    //- Post-face hook
+    virtual void postFace(const typename CloudType::parcelType& p);
 };
 
 
@@ -137,7 +127,7 @@ public:
 #include "CloudFunctionObjectListI.H"
 
 #ifdef NoRepository
-    #include "CloudFunctionObjectList.C"
+#include "CloudFunctionObjectList.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

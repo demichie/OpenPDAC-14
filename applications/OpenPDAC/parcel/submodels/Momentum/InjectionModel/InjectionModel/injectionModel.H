@@ -51,30 +51,29 @@ class randomGenerator;
 class injectionModel
 {
 public:
-
     // Public Enumerations
 
-        //- Enumeration for the parcels' uniform size
-        enum class uniformParcelSize
-        {
-            nParticle,
-            surfaceArea,
-            volume
-        };
+    //- Enumeration for the parcels' uniform size
+    enum class uniformParcelSize
+    {
+        nParticle,
+        surfaceArea,
+        volume
+    };
 
-        //- Names of the parcels' uniform size
-        static const NamedEnum<uniformParcelSize, 3> uniformParcelSizeNames_;
+    //- Names of the parcels' uniform size
+    static const NamedEnum<uniformParcelSize, 3> uniformParcelSizeNames_;
 
 
     // Static Member Functions
 
-        //- Return a scalar uniformly distributed between zero and one. Samples
-        //  on the master and then scatters the result to all processors. Use
-        //  of this is discouraged. It is expensive and introduces
-        //  non-randomness in all cores other then the master. It is better
-        //  practice to keep a generator synchronised by calling it the same
-        //  number of times on the different processes.
-        static scalar globalScalar01(randomGenerator& rndGen);
+    //- Return a scalar uniformly distributed between zero and one. Samples
+    //  on the master and then scatters the result to all processors. Use
+    //  of this is discouraged. It is expensive and introduces
+    //  non-randomness in all cores other then the master. It is better
+    //  practice to keep a generator synchronised by calling it the same
+    //  number of times on the different processes.
+    static scalar globalScalar01(randomGenerator& rndGen);
 };
 
 

@@ -30,46 +30,37 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(diameterModel, 0);
-    defineRunTimeSelectionTable(diameterModel, dictionary);
+defineTypeNameAndDebug(diameterModel, 0);
+defineRunTimeSelectionTable(diameterModel, dictionary);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::diameterModel::diameterModel
-(
-    const dictionary& diameterProperties,
-    const phaseModel& phase
-)
-:
-    phase_(phase)
-{}
+Foam::diameterModel::diameterModel(const dictionary& diameterProperties,
+                                   const phaseModel& phase)
+: phase_(phase)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::diameterModel::~diameterModel()
-{}
+Foam::diameterModel::~diameterModel() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-void Foam::diameterModel::correct()
-{}
+void Foam::diameterModel::correct() {}
 
 
 bool Foam::diameterModel::read()
 {
     const dictionary& phaseDict = phase_.fluid().subDict(phase_.name());
 
-    return
-        read
-        (
-            phaseDict.isDict(typeName)
-          ? phaseDict.subDict(typeName)
-          : phaseDict.optionalTypeDict(type())
-        );
+    return read(phaseDict.isDict(typeName)
+                    ? phaseDict.subDict(typeName)
+                    : phaseDict.optionalTypeDict(type()));
 }
 
 

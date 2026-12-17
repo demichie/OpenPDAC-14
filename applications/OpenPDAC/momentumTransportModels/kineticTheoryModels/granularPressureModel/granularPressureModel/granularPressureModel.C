@@ -54,13 +54,10 @@ Foam::kineticTheoryModels::granularPressureModel::~granularPressureModel() {}
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-bool Foam::kineticTheoryModels::granularPressureModel::read
-(
-    const dictionary& dict
-)
+bool Foam::kineticTheoryModels::granularPressureModel::read(
+    const dictionary& dict)
 {
-    const dictionary& coeffDict =
-        dict.optionalTypeDict(type());
+    const dictionary& coeffDict = dict.optionalTypeDict(type());
     return readCoeffs(coeffDict);
 }
 

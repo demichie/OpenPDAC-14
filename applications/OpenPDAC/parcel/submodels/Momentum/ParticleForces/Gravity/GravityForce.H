@@ -50,43 +50,33 @@ class fvMesh;
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class GravityForce
-:
-    public ParticleForce<CloudType>
+class GravityForce : public ParticleForce<CloudType>
 {
     // Private Data
 
-        //- Reference to the acceleration due to gravity
-        const vector& g_;
+    //- Reference to the acceleration due to gravity
+    const vector& g_;
 
 
 public:
-
     //- Runtime type information
     TypeName("gravity");
 
 
     // Constructors
 
-        //- Construct from mesh
-        GravityForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict
-        );
+    //- Construct from mesh
+    GravityForce(CloudType& owner, const fvMesh& mesh, const dictionary& dict);
 
-        //- Construct copy
-        GravityForce(const GravityForce& gf);
+    //- Construct copy
+    GravityForce(const GravityForce& gf);
 
-        //- Construct and return a clone
-        virtual autoPtr<ParticleForce<CloudType>> clone() const
-        {
-            return autoPtr<ParticleForce<CloudType>>
-            (
-                new GravityForce<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<ParticleForce<CloudType>> clone() const
+    {
+        return autoPtr<ParticleForce<CloudType>>(
+            new GravityForce<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -95,24 +85,22 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            //- Return the acceleration due to gravity
-            inline const vector& g() const;
+    //- Return the acceleration due to gravity
+    inline const vector& g() const;
 
 
-        // Evaluation
+    // Evaluation
 
-            //- Calculate the non-coupled force
-            virtual forceSuSp calcNonCoupled
-            (
-                const typename CloudType::parcelType& p,
-                const typename CloudType::parcelType::trackingData& td,
-                const scalar dt,
-                const scalar mass,
-                const scalar Re,
-                const scalar muc
-            ) const;
+    //- Calculate the non-coupled force
+    virtual forceSuSp
+    calcNonCoupled(const typename CloudType::parcelType& p,
+                   const typename CloudType::parcelType::trackingData& td,
+                   const scalar dt,
+                   const scalar mass,
+                   const scalar Re,
+                   const scalar muc) const;
 };
 
 
@@ -125,7 +113,7 @@ public:
 #include "GravityForceI.H"
 
 #ifdef NoRepository
-    #include "GravityForce.C"
+#include "GravityForce.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

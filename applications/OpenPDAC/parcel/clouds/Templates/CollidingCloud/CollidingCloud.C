@@ -34,14 +34,9 @@ License
 template<class CloudType>
 void Foam::CollidingCloud<CloudType>::setModels()
 {
-    collisionModel_.reset
-    (
-        CollisionModel<CollidingCloud<CloudType>>::New
-        (
-            this->subModelProperties(),
-            *this
-        ).ptr()
-    );
+    collisionModel_.reset(CollisionModel<CollidingCloud<CloudType>>::New(
+                              this->subModelProperties(), *this)
+                              .ptr());
 }
 
 
@@ -57,19 +52,14 @@ void Foam::CollidingCloud<CloudType>::cloudReset(CollidingCloud<CloudType>& c)
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::CollidingCloud<CloudType>::CollidingCloud
-(
-    const word& cloudName,
-    const volScalarField& rho,
-    const volVectorField& U,
-    const volScalarField& mu,
-    const dimensionedVector& g,
-    const bool readFields
-)
-:
-    CloudType(cloudName, rho, U, mu, g, false),
-    constProps_(this->particleProperties()),
-    collisionModel_(nullptr)
+Foam::CollidingCloud<CloudType>::CollidingCloud(const word& cloudName,
+                                                const volScalarField& rho,
+                                                const volVectorField& U,
+                                                const volScalarField& mu,
+                                                const dimensionedVector& g,
+                                                const bool readFields)
+: CloudType(cloudName, rho, U, mu, g, false),
+  constProps_(this->particleProperties()), collisionModel_(nullptr)
 {
     setModels();
 
@@ -79,64 +69,51 @@ Foam::CollidingCloud<CloudType>::CollidingCloud
         this->deleteLostParticles();
     }
 
-    if
-    (
-        this->solution().steadyState()
-    && !isType<NoCollision<CollidingCloud<CloudType>>>(collisionModel_())
-    )
+    if (this->solution().steadyState()
+        && !isType<NoCollision<CollidingCloud<CloudType>>>(collisionModel_()))
     {
-        FatalErrorInFunction
-            << "Collision modelling not currently available "
-            << "for steady state calculations" << exit(FatalError);
+        FatalErrorInFunction << "Collision modelling not currently available "
+                             << "for steady state calculations"
+                             << exit(FatalError);
     }
 }
 
 
 template<class CloudType>
-Foam::CollidingCloud<CloudType>::CollidingCloud
-(
+Foam::CollidingCloud<CloudType>::CollidingCloud(
     const word& cloudName,
     const volScalarField& rho,
     const volVectorField& U,
     const dimensionedVector& g,
     const fluidThermo& carrierThermo,
-    const bool readFields
-)
-:
-    CollidingCloud(cloudName, rho, U, carrierThermo.mu(), g, readFields)
-{}
+    const bool readFields)
+: CollidingCloud(cloudName, rho, U, carrierThermo.mu(), g, readFields)
+{
+}
 
 
 template<class CloudType>
-Foam::CollidingCloud<CloudType>::CollidingCloud
-(
-    CollidingCloud<CloudType>& c,
-    const word& name
-)
-:
-    CloudType(c, name),
-    collisionModel_(c.collisionModel_->clone())
-{}
+Foam::CollidingCloud<CloudType>::CollidingCloud(CollidingCloud<CloudType>& c,
+                                                const word& name)
+: CloudType(c, name), collisionModel_(c.collisionModel_->clone())
+{
+}
 
 
 template<class CloudType>
-Foam::CollidingCloud<CloudType>::CollidingCloud
-(
-    const fvMesh& mesh,
-    const word& name,
-    const CollidingCloud<CloudType>& c
-)
-:
-    CloudType(mesh, name, c),
-    collisionModel_(nullptr)
-{}
+Foam::CollidingCloud<CloudType>::CollidingCloud(
+    const fvMesh& mesh, const word& name, const CollidingCloud<CloudType>& c)
+: CloudType(mesh, name, c), collisionModel_(nullptr)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::CollidingCloud<CloudType>::~CollidingCloud()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -144,13 +121,8 @@ Foam::CollidingCloud<CloudType>::~CollidingCloud()
 template<class CloudType>
 void Foam::CollidingCloud<CloudType>::storeState()
 {
-    cloudCopyPtr_.reset
-    (
-        static_cast<CollidingCloud<CloudType>*>
-        (
-            clone(this->name() + "Copy").ptr()
-        )
-    );
+    cloudCopyPtr_.reset(static_cast<CollidingCloud<CloudType>*>(
+        clone(this->name() + "Copy").ptr()));
 }
 
 
@@ -176,11 +148,8 @@ void Foam::CollidingCloud<CloudType>::evolve()
 
 template<class CloudType>
 template<class TrackCloudType>
-void  Foam::CollidingCloud<CloudType>::motion
-(
-    TrackCloudType& cloud,
-    typename parcelType::trackingData& td
-)
+void Foam::CollidingCloud<CloudType>::motion(
+    TrackCloudType& cloud, typename parcelType::trackingData& td)
 {
     // Sympletic leapfrog integration of particle forces:
     // + apply half deltaV with stored force
@@ -192,17 +161,13 @@ void  Foam::CollidingCloud<CloudType>::motion
 
     if (nSubCycles > 1)
     {
-        Info<< "    " << nSubCycles << " move-collide subCycles" << endl;
+        Info << "    " << nSubCycles << " move-collide subCycles" << endl;
     }
 
-    for (label subCyclei = 0; subCyclei < nSubCycles; ++ subCyclei)
+    for (label subCyclei = 0; subCyclei < nSubCycles; ++subCyclei)
     {
-        td.stepFractionRange() =
-            Pair<scalar>
-            (
-                scalar(subCyclei)/nSubCycles,
-                scalar(subCyclei + 1)/nSubCycles
-            );
+        td.stepFractionRange() = Pair<scalar>(
+            scalar(subCyclei) / nSubCycles, scalar(subCyclei + 1) / nSubCycles);
 
         td.part() = parcelType::trackingData::tpVelocityHalfStep;
         CloudType::move(cloud, td);
@@ -233,8 +198,8 @@ void Foam::CollidingCloud<CloudType>::info()
     scalar rotationalKineticEnergy = rotationalKineticEnergyOfSystem();
     reduce(rotationalKineticEnergy, sumOp<scalar>());
 
-    Info<< "    Rotational kinetic energy       = "
-        << rotationalKineticEnergy << nl;
+    Info << "    Rotational kinetic energy       = " << rotationalKineticEnergy
+         << nl;
 }
 
 

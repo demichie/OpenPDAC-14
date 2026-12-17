@@ -29,40 +29,33 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel, class ThermoModel>
-Foam::SolidThermoPhaseModel<BasePhaseModel, ThermoModel>::SolidThermoPhaseModel
-(
+Foam::SolidThermoPhaseModel<BasePhaseModel, ThermoModel>::SolidThermoPhaseModel(
     const phaseSystem& fluid,
     const word& phaseName,
     const bool referencePhase,
-    const label index
-)
-:
-    BasePhaseModel(fluid, phaseName, referencePhase, index),
-    viscosity(),
-    thermo_(ThermoModel::New(fluid.mesh(), this->name()))
+    const label index)
+: BasePhaseModel(fluid, phaseName, referencePhase, index), viscosity(),
+  thermo_(ThermoModel::New(fluid.mesh(), this->name()))
 {
-    thermo_->validate
-    (
-        IOobject::groupName(phaseModel::typeName, this->name()),
-        "h",
-        "e"
-    );
+    thermo_->validate(
+        IOobject::groupName(phaseModel::typeName, this->name()), "h", "e");
 }
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel, class ThermoModel>
-Foam::SolidThermoPhaseModel<BasePhaseModel, ThermoModel>::
-~SolidThermoPhaseModel()
-{}
+Foam::SolidThermoPhaseModel<BasePhaseModel,
+                            ThermoModel>::~SolidThermoPhaseModel()
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class BasePhaseModel, class ThermoModel>
-bool
-Foam::SolidThermoPhaseModel<BasePhaseModel, ThermoModel>::incompressible() const
+bool Foam::SolidThermoPhaseModel<BasePhaseModel, ThermoModel>::incompressible()
+    const
 {
     return thermo_().incompressible();
 }
@@ -136,10 +129,8 @@ Foam::SolidThermoPhaseModel<BasePhaseModel, ThermoModel>::mu() const
 
 template<class BasePhaseModel, class ThermoModel>
 Foam::tmp<Foam::scalarField>
-Foam::SolidThermoPhaseModel<BasePhaseModel, ThermoModel>::mu
-(
-    const label patchi
-) const
+Foam::SolidThermoPhaseModel<BasePhaseModel, ThermoModel>::mu(
+    const label patchi) const
 {
     NotImplemented;
     return tmp<scalarField>(nullptr);
@@ -157,10 +148,8 @@ Foam::SolidThermoPhaseModel<BasePhaseModel, ThermoModel>::nu() const
 
 template<class BasePhaseModel, class ThermoModel>
 Foam::tmp<Foam::scalarField>
-Foam::SolidThermoPhaseModel<BasePhaseModel, ThermoModel>::nu
-(
-    const label patchi
-) const
+Foam::SolidThermoPhaseModel<BasePhaseModel, ThermoModel>::nu(
+    const label patchi) const
 {
     NotImplemented;
     return tmp<scalarField>(nullptr);

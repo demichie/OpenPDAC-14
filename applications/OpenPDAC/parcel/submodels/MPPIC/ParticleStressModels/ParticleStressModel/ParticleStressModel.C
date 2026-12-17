@@ -29,44 +29,34 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(ParticleStressModel, 0);
-    defineRunTimeSelectionTable(ParticleStressModel, dictionary);
+defineTypeNameAndDebug(ParticleStressModel, 0);
+defineRunTimeSelectionTable(ParticleStressModel, dictionary);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::ParticleStressModel::ParticleStressModel
-(
-    const dictionary& dict
-)
-:
-    alphaPacked_(dict.template lookup<scalar>("alphaPacked"))
+Foam::ParticleStressModel::ParticleStressModel(const dictionary& dict)
+: alphaPacked_(dict.template lookup<scalar>("alphaPacked"))
 {
 }
 
 
-Foam::ParticleStressModel::ParticleStressModel
-(
-    const ParticleStressModel& cm
-)
-:
-    alphaPacked_(cm.alphaPacked_)
+Foam::ParticleStressModel::ParticleStressModel(const ParticleStressModel& cm)
+: alphaPacked_(cm.alphaPacked_)
 {
 }
 
 
 // * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * * //
 
-Foam::autoPtr<Foam::ParticleStressModel> Foam::ParticleStressModel::New
-(
-    const dictionary& dict
-)
+Foam::autoPtr<Foam::ParticleStressModel>
+Foam::ParticleStressModel::New(const dictionary& dict)
 {
     word modelType(dict.lookup("type"));
 
-    Info<< indentOrNl
-        << "Selecting particle stress model " << modelType << endl;
+    Info << indentOrNl << "Selecting particle stress model " << modelType
+         << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(modelType);
@@ -77,8 +67,7 @@ Foam::autoPtr<Foam::ParticleStressModel> Foam::ParticleStressModel::New
             << "Unknown particle stress model type " << modelType
             << ", constructor not in hash table" << nl << nl
             << "    Valid particle stress model types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << abort(FatalError);
+            << dictionaryConstructorTablePtr_->sortedToc() << abort(FatalError);
     }
 
     return autoPtr<ParticleStressModel>(cstrIter()(dict));
@@ -87,8 +76,7 @@ Foam::autoPtr<Foam::ParticleStressModel> Foam::ParticleStressModel::New
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::ParticleStressModel::~ParticleStressModel()
-{}
+Foam::ParticleStressModel::~ParticleStressModel() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -100,17 +88,12 @@ Foam::scalar Foam::ParticleStressModel::alphaPacked() const
 
 
 Foam::tmp<Foam::FieldField<Foam::Field, Foam::scalar>>
-Foam::ParticleStressModel::tau
-(
-    const FieldField<Field, scalar>& alpha,
-    const FieldField<Field, scalar>& rho,
-    const FieldField<Field, scalar>& uRms
-) const
+Foam::ParticleStressModel::tau(const FieldField<Field, scalar>& alpha,
+                               const FieldField<Field, scalar>& rho,
+                               const FieldField<Field, scalar>& uRms) const
 {
-    tmp<FieldField<Field, scalar>> value
-    (
-        new FieldField<Field, scalar>(alpha.size())
-    );
+    tmp<FieldField<Field, scalar>> value(
+        new FieldField<Field, scalar>(alpha.size()));
 
     forAll(alpha, i)
     {

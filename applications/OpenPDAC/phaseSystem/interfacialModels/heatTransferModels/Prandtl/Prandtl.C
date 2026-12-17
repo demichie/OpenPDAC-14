@@ -33,57 +33,42 @@ namespace Foam
 {
 namespace heatTransferModels
 {
-    defineTypeNameAndDebug(Prandtl, 0);
-    addToRunTimeSelectionTable
-    (
-        heatTransferModel,
-        Prandtl,
-        dictionary
-    );
+defineTypeNameAndDebug(Prandtl, 0);
+addToRunTimeSelectionTable(heatTransferModel, Prandtl, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::heatTransferModels::Prandtl::Prandtl
-(
-    const dictionary& dict,
-    const phaseInterface& interface,
-    const bool registerObject
-)
-:
-    heatTransferModel(dict, interface, registerObject),
-    interfacePtr_(interface.clone()),
-    interface_(interfacePtr_()),
-    Pr_("Pr", dimless, dict)
-{}
+Foam::heatTransferModels::Prandtl::Prandtl(const dictionary& dict,
+                                           const phaseInterface& interface,
+                                           const bool registerObject)
+: heatTransferModel(dict, interface, registerObject),
+  interfacePtr_(interface.clone()), interface_(interfacePtr_()),
+  Pr_("Pr", dimless, dict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::heatTransferModels::Prandtl::~Prandtl()
-{}
+Foam::heatTransferModels::Prandtl::~Prandtl() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::volScalarField>
-Foam::heatTransferModels::Prandtl::K
-(
-    const scalar residualAlpha
-) const
+Foam::heatTransferModels::Prandtl::K(const scalar residualAlpha) const
 {
     const dragModel& drag =
         interface_.fluid().lookupInterfacialModel<dragModel>(interface_);
 
-    const volScalarField CpAvg
-    (
-        interface_.thermo1().Cp()*interface_.thermo2().Cp()
-       /(interface_.thermo1().Cp() + interface_.thermo2().Cp())
-    );
+    const volScalarField CpAvg(
+        interface_.thermo1().Cp() * interface_.thermo2().Cp()
+        / (interface_.thermo1().Cp() + interface_.thermo2().Cp()));
 
-    return drag.K()*CpAvg/Pr_;
+    return drag.K() * CpAvg / Pr_;
 }
 
 

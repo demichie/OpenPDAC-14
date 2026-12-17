@@ -77,10 +77,8 @@ Foam::kineticTheoryModels::granularPressureModels::SyamlalRogersOBrien::
     volScalarField alpha1 = phase1;
     const phaseSystem& fluid = phase1.fluid();
 
-    tmp<volScalarField> tpCoeff
-    (
-        volScalarField::New("granularPressureCoeff", 0.0 * rho1)
-    );
+    tmp<volScalarField> tpCoeff(
+        volScalarField::New("granularPressureCoeff", 0.0 * rho1));
     volScalarField& pCoeff = tpCoeff.ref();
     dimensionedScalar eta = 0.5 * (1.0 + e);
 

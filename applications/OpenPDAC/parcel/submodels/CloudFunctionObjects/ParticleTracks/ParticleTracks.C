@@ -42,42 +42,34 @@ void Foam::ParticleTracks<CloudType>::write()
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::ParticleTracks<CloudType>::ParticleTracks
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
-    trackInterval_(this->typeDict().template lookup<label>("trackInterval")),
-    maxSamples_(this->typeDict().template lookup<label>("maxSamples")),
-    resetOnWrite_(this->typeDict().lookup("resetOnWrite")),
-    faceHitCounter_(),
-    cloudPtr_(nullptr)
-{}
+Foam::ParticleTracks<CloudType>::ParticleTracks(const dictionary& dict,
+                                                CloudType& owner,
+                                                const word& modelName)
+: CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
+  trackInterval_(this->typeDict().template lookup<label>("trackInterval")),
+  maxSamples_(this->typeDict().template lookup<label>("maxSamples")),
+  resetOnWrite_(this->typeDict().lookup("resetOnWrite")), faceHitCounter_(),
+  cloudPtr_(nullptr)
+{
+}
 
 
 template<class CloudType>
-Foam::ParticleTracks<CloudType>::ParticleTracks
-(
-    const ParticleTracks<CloudType>& ppm
-)
-:
-    CloudFunctionObject<CloudType>(ppm),
-    trackInterval_(ppm.trackInterval_),
-    maxSamples_(ppm.maxSamples_),
-    resetOnWrite_(ppm.resetOnWrite_),
-    faceHitCounter_(ppm.faceHitCounter_),
-    cloudPtr_(ppm.cloudPtr_)
-{}
+Foam::ParticleTracks<CloudType>::ParticleTracks(
+    const ParticleTracks<CloudType>& ppm)
+: CloudFunctionObject<CloudType>(ppm), trackInterval_(ppm.trackInterval_),
+  maxSamples_(ppm.maxSamples_), resetOnWrite_(ppm.resetOnWrite_),
+  faceHitCounter_(ppm.faceHitCounter_), cloudPtr_(ppm.cloudPtr_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::ParticleTracks<CloudType>::~ParticleTracks()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -87,10 +79,8 @@ void Foam::ParticleTracks<CloudType>::preEvolve()
 {
     if (!cloudPtr_.valid())
     {
-        cloudPtr_.reset
-        (
-            this->owner().cloneBare(this->owner().name() + "Tracks").ptr()
-        );
+        cloudPtr_.reset(
+            this->owner().cloneBare(this->owner().name() + "Tracks").ptr());
     }
 }
 
@@ -98,11 +88,8 @@ void Foam::ParticleTracks<CloudType>::preEvolve()
 template<class CloudType>
 void Foam::ParticleTracks<CloudType>::preFace(const parcelType& p)
 {
-    if
-    (
-        !this->owner().solution().output()
-     && !this->owner().solution().transient()
-    )
+    if (!this->owner().solution().output()
+        && !this->owner().solution().transient())
     {
         return;
     }
@@ -114,7 +101,7 @@ void Foam::ParticleTracks<CloudType>::preFace(const parcelType& p)
     label hitCount = -1;
     if (iter != faceHitCounter_.end())
     {
-        iter() ++;
+        iter()++;
         hitCount = iter();
     }
     else
@@ -123,24 +110,18 @@ void Foam::ParticleTracks<CloudType>::preFace(const parcelType& p)
         hitCount = 1;
     }
 
-    const label nSamples = floor(hitCount/trackInterval_);
+    const label nSamples = floor(hitCount / trackInterval_);
 
     if ((hitCount % trackInterval_ == 0) && (nSamples < maxSamples_))
     {
-        cloudPtr_->append
-        (
-            static_cast<parcelType*>(p.clone().ptr())
-        );
+        cloudPtr_->append(static_cast<parcelType*>(p.clone().ptr()));
     }
 }
 
 
 template<class CloudType>
-void Foam::ParticleTracks<CloudType>::postPatch
-(
-    const parcelType& p,
-    const polyPatch& pp
-)
+void Foam::ParticleTracks<CloudType>::postPatch(const parcelType& p,
+                                                const polyPatch& pp)
 {
     if (pp.coupled())
     {

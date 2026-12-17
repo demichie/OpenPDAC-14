@@ -48,32 +48,27 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class NoComposition
-:
-    public CompositionModel<CloudType>
+class NoComposition : public CompositionModel<CloudType>
 {
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        NoComposition(const dictionary& dict, CloudType& owner);
+    //- Construct from dictionary
+    NoComposition(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        NoComposition(const NoComposition<CloudType>& cm);
+    //- Construct copy
+    NoComposition(const NoComposition<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<CompositionModel<CloudType>> clone() const
-        {
-            return autoPtr<CompositionModel<CloudType>>
-            (
-                new NoComposition<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<CompositionModel<CloudType>> clone() const
+    {
+        return autoPtr<CompositionModel<CloudType>>(
+            new NoComposition<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -82,25 +77,25 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            // Mixture properties
+    // Mixture properties
 
-                //- Return the list of mixture mass fractions
-                //  If only 1 phase, return component fractions of that phase
-                virtual const scalarField& YMixture0() const;
+    //- Return the list of mixture mass fractions
+    //  If only 1 phase, return component fractions of that phase
+    virtual const scalarField& YMixture0() const;
 
-                // Indices of gas, liquid and solid phases in phase properties
-                // list
+    // Indices of gas, liquid and solid phases in phase properties
+    // list
 
-                    //- Gas id
-                    virtual label idGas() const;
+    //- Gas id
+    virtual label idGas() const;
 
-                    //- Liquid id
-                    virtual label idLiquid() const;
+    //- Liquid id
+    virtual label idLiquid() const;
 
-                    //- Solid id
-                    virtual label idSolid() const;
+    //- Solid id
+    virtual label idSolid() const;
 };
 
 
@@ -111,7 +106,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "NoComposition.C"
+#include "NoComposition.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

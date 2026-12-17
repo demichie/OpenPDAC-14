@@ -30,27 +30,23 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(swarmCorrection, 0);
-    defineRunTimeSelectionTable(swarmCorrection, dictionary);
+defineTypeNameAndDebug(swarmCorrection, 0);
+defineRunTimeSelectionTable(swarmCorrection, dictionary);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::swarmCorrection::swarmCorrection
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-:
-    interface_(interface.modelCast<swarmCorrection, dispersedPhaseInterface>())
-{}
+Foam::swarmCorrection::swarmCorrection(const dictionary& dict,
+                                       const phaseInterface& interface)
+: interface_(interface.modelCast<swarmCorrection, dispersedPhaseInterface>())
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::swarmCorrection::~swarmCorrection()
-{}
+Foam::swarmCorrection::~swarmCorrection() {}
 
 
 // ************************************************************************* //

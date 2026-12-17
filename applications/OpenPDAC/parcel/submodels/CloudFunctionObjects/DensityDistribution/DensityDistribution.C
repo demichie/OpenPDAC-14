@@ -41,8 +41,8 @@ void Foam::DensityDistribution<CloudType>::write()
     scalarField ds(nPoints_);
     forAll(ds, i)
     {
-        const scalar f = scalar(i)/(nPoints_ - 1);
-        ds[i] = (1 - f)*d0 + f*d1;
+        const scalar f = scalar(i) / (nPoints_ - 1);
+        ds[i] = (1 - f) * d0 + f * d1;
     }
 
     // Calculate the distribution
@@ -52,12 +52,12 @@ void Foam::DensityDistribution<CloudType>::write()
         const scalar nParticle = iter().nParticle();
         const scalar d = iter().d();
 
-        const scalar f = (d - d0)/(d1 - d0);
-        const label i = min(floor(f*(nPoints_ - 1)), nPoints_ - 2);
-        const scalar g = f*(nPoints_ - 1) - scalar(i);
+        const scalar f = (d - d0) / (d1 - d0);
+        const label i = min(floor(f * (nPoints_ - 1)), nPoints_ - 2);
+        const scalar g = f * (nPoints_ - 1) - scalar(i);
 
-        particlePDF[i] += nParticle*(1 - g);
-        particlePDF[i + 1] += nParticle*g;
+        particlePDF[i] += nParticle * (1 - g);
+        particlePDF[i + 1] += nParticle * g;
 
         parcelPDF[i] += 1 - g;
         parcelPDF[i + 1] += g;
@@ -71,27 +71,24 @@ void Foam::DensityDistribution<CloudType>::write()
 
     particlePDF.first() *= 2;
     particlePDF.last() *= 2;
-    particlePDF /= sum(particlePDF)*(d1 - d0)/(nPoints_ - 1);
+    particlePDF /= sum(particlePDF) * (d1 - d0) / (nPoints_ - 1);
 
     parcelPDF.first() *= 2;
     parcelPDF.last() *= 2;
-    parcelPDF /= sum(parcelPDF)*(d1 - d0)/(nPoints_ - 1);
+    parcelPDF /= sum(parcelPDF) * (d1 - d0) / (nPoints_ - 1);
 
     // Write
     if (Pstream::master())
     {
         mkDir(this->writeTimeDir());
 
-        formatter_->write
-        (
-            this->writeTimeDir(),
-            "distribution",
-            coordSet(true, "d", ds),
-            "particle-PDF",
-            particlePDF,
-            "parcel-PDF",
-            parcelPDF
-        );
+        formatter_->write(this->writeTimeDir(),
+                          "distribution",
+                          coordSet(true, "d", ds),
+                          "particle-PDF",
+                          particlePDF,
+                          "parcel-PDF",
+                          parcelPDF);
     }
 }
 
@@ -99,36 +96,30 @@ void Foam::DensityDistribution<CloudType>::write()
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::DensityDistribution<CloudType>::DensityDistribution
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName
-)
-:
-    CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
-    nPoints_(dict.lookup<label>("nPoints")),
-    formatter_(setWriter::New(dict.lookup("setFormat"), dict))
-{}
+Foam::DensityDistribution<CloudType>::DensityDistribution(
+    const dictionary& dict, CloudType& owner, const word& modelName)
+: CloudFunctionObject<CloudType>(dict, owner, modelName, typeName),
+  nPoints_(dict.lookup<label>("nPoints")),
+  formatter_(setWriter::New(dict.lookup("setFormat"), dict))
+{
+}
 
 
 template<class CloudType>
-Foam::DensityDistribution<CloudType>::DensityDistribution
-(
-    const DensityDistribution<CloudType>& vf
-)
-:
-    CloudFunctionObject<CloudType>(vf),
-    nPoints_(vf.nPoints_),
-    formatter_(vf.formatter_, false)
-{}
+Foam::DensityDistribution<CloudType>::DensityDistribution(
+    const DensityDistribution<CloudType>& vf)
+: CloudFunctionObject<CloudType>(vf), nPoints_(vf.nPoints_),
+  formatter_(vf.formatter_, false)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::DensityDistribution<CloudType>::~DensityDistribution()
-{}
+{
+}
 
 
 // ************************************************************************* //

@@ -29,38 +29,34 @@ License
 
 template<class CloudType>
 Foam::DispersionModel<CloudType>::DispersionModel(CloudType& owner)
-:
-    CloudSubModelBase<CloudType>(owner)
-{}
+: CloudSubModelBase<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::DispersionModel<CloudType>::DispersionModel
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& type
-)
-:
-    CloudSubModelBase<CloudType>(owner, dict, typeName, type)
-{}
+Foam::DispersionModel<CloudType>::DispersionModel(const dictionary& dict,
+                                                  CloudType& owner,
+                                                  const word& type)
+: CloudSubModelBase<CloudType>(owner, dict, typeName, type)
+{
+}
 
 
 template<class CloudType>
-Foam::DispersionModel<CloudType>::DispersionModel
-(
-    const DispersionModel<CloudType>& dm
-)
-:
-    CloudSubModelBase<CloudType>(dm)
-{}
+Foam::DispersionModel<CloudType>::DispersionModel(
+    const DispersionModel<CloudType>& dm)
+: CloudSubModelBase<CloudType>(dm)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::DispersionModel<CloudType>::~DispersionModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

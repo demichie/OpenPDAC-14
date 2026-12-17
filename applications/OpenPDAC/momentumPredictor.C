@@ -50,11 +50,13 @@ void Foam::solvers::OpenPDAC::cellMomentumPredictor()
                   new fvVectorMatrix(phase.UEqn()
                                      == fvModels().source(alpha, rho, U)));
 
-        if (massBalance_.valid() && pimple.dict().lookupOrDefault<Switch>("logMassRelaxation",false))
+        if (massBalance_.valid()
+            && pimple.dict().lookupOrDefault<Switch>("logMassRelaxation",
+                                                     false))
         {
-            Info<< "massRelax " << pimpleIter << " " << phase.name()
-                << " factor " << UEqns[phase.index()].relaxationFactor()
-                << " final " << pimple.finalIter() << endl;
+            Info << "massRelax " << pimpleIter << " " << phase.name()
+                 << " factor " << UEqns[phase.index()].relaxationFactor()
+                 << " final " << pimple.finalIter() << endl;
         }
         UEqns[phase.index()].relax();
         fvConstraints().constrain(UEqns[phase.index()]);
@@ -98,31 +100,27 @@ void Foam::solvers::OpenPDAC::faceMomentumPredictor()
             fvVectorMatrix aux(UEqns[phase.index()]);
             const volScalarField ce(phase.continuityError());
             const dimensionedScalar zero(ce.dimensions(), 0);
-            const volScalarField change
-            (
-                max(-ce, zero) - max(fvc::ddt(alpha, rho) - ce, zero)
-            );
+            const volScalarField change(max(-ce, zero)
+                                        - max(fvc::ddt(alpha, rho) - ce, zero));
             aux += fvm::Sp(change, U);
-            aux += fvm::Sp(byDt(alpha*rho), U);
+            aux += fvm::Sp(byDt(alpha * rho), U);
             aux.relax();
             fvConstraints().constrain(aux);
             volScalarField mobilityA(aux.A());
-            mobilityA += byDt(max(phase.residualAlpha() - alpha, scalar(0))*rho);
-            rAs.set
-            (
-                phase.index(),
-                new volScalarField
-                (
-                    IOobject::groupName("rA", phase.name()), 1/mobilityA
-                )
-            );
+            mobilityA +=
+                byDt(max(phase.residualAlpha() - alpha, scalar(0)) * rho);
+            rAs.set(phase.index(),
+                    new volScalarField(IOobject::groupName("rA", phase.name()),
+                                       1 / mobilityA));
         }
 
-        if (massBalance_.valid() && pimple.dict().lookupOrDefault<Switch>("logMassRelaxation",false))
+        if (massBalance_.valid()
+            && pimple.dict().lookupOrDefault<Switch>("logMassRelaxation",
+                                                     false))
         {
-            Info<< "massRelax " << pimpleIter << " " << phase.name()
-                << " factor " << UEqns[phase.index()].relaxationFactor()
-                << " final " << pimple.finalIter() << endl;
+            Info << "massRelax " << pimpleIter << " " << phase.name()
+                 << " factor " << UEqns[phase.index()].relaxationFactor()
+                 << " final " << pimple.finalIter() << endl;
         }
         UEqns[phase.index()].relax();
         fvConstraints().constrain(UEqns[phase.index()]);

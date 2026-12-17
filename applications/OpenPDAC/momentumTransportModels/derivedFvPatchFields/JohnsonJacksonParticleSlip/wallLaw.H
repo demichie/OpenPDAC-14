@@ -9,10 +9,10 @@ namespace pdacWall
 template<class T>
 inline T ratio(T s, T A, T K, T Y)
 {
-    if (A+K == 0) return Y > 0 ? 0 : 1;
-    if (Y == 0) return A/(A+K);
-    if (A*s <= Y) return 0;
-    return (A*s-Y)/((A+K)*s);
+    if (A + K == 0) return Y > 0 ? 0 : 1;
+    if (Y == 0) return A / (A + K);
+    if (A * s <= Y) return 0;
+    return (A * s - Y) / ((A + K) * s);
 }
 }
 #endif

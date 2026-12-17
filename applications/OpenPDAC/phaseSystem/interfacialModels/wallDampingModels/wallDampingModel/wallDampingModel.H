@@ -74,62 +74,49 @@ namespace Foam
                       Class wallDampingModel Declaration
 \*---------------------------------------------------------------------------*/
 
-class wallDampingModel
-:
-    public wallDependentModel
+class wallDampingModel : public wallDependentModel
 {
 protected:
-
     // Protected data
 
-        //- Interface
-        const dispersedPhaseInterface interface_;
+    //- Interface
+    const dispersedPhaseInterface interface_;
 
-        //- Diameter coefficient
-        const dimensionedScalar Cd_;
+    //- Diameter coefficient
+    const dimensionedScalar Cd_;
 
-        //- Distance from wall below which the field is damped to zero
-        const dimensionedScalar zeroWallDist_;
+    //- Distance from wall below which the field is damped to zero
+    const dimensionedScalar zeroWallDist_;
 
-        //- Set the value to zero in wall-adjacent cells
-        const Switch zeroInNearWallCells_;
+    //- Set the value to zero in wall-adjacent cells
+    const Switch zeroInNearWallCells_;
 
 
     // Protected Member Functions
 
-        //- Return the force limiter field
-        virtual tmp<volScalarField> limiter() const = 0;
+    //- Return the force limiter field
+    virtual tmp<volScalarField> limiter() const = 0;
 
 
 public:
-
     //- Runtime type information
     TypeName("wallDampingModel");
 
 
     // Declare runtime construction
 
-        declareRunTimeSelectionTable
-        (
-            autoPtr,
-            wallDampingModel,
-            dictionary,
-            (
-                const dictionary& dict,
-                const phaseInterface& interface
-            ),
-            (dict, interface)
-        );
+    declareRunTimeSelectionTable(autoPtr,
+                                 wallDampingModel,
+                                 dictionary,
+                                 (const dictionary& dict,
+                                  const phaseInterface& interface),
+                                 (dict, interface));
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        wallDampingModel
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    wallDampingModel(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -138,20 +125,17 @@ public:
 
     // Selectors
 
-        static autoPtr<wallDampingModel> New
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    static autoPtr<wallDampingModel> New(const dictionary& dict,
+                                         const phaseInterface& interface);
 
 
     // Member Functions
 
-        //- Return damped coefficient
-        virtual tmp<volScalarField> damping() const;
+    //- Return damped coefficient
+    virtual tmp<volScalarField> damping() const;
 
-        //- Return damped face coefficient
-        virtual tmp<surfaceScalarField> dampingf() const;
+    //- Return damped face coefficient
+    virtual tmp<surfaceScalarField> dampingf() const;
 };
 
 

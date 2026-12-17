@@ -29,64 +29,50 @@ License
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::dragModels::dispersedDragModel::dispersedDragModel
-(
+Foam::dragModels::dispersedDragModel::dispersedDragModel(
     const dictionary& dict,
     const phaseInterface& interface,
-    const bool registerObject
-)
-:
-    dragModel(dict, interface, registerObject),
-    interface_(interface.modelCast<dragModel, dispersedPhaseInterface>()),
-    swarmCorrection_
-    (
-        dict.found("swarmCorrection")
-      ? swarmCorrection::New(dict.subDict("swarmCorrection"), interface).ptr()
-      : new swarmCorrections::noSwarm(dict, interface)
-    )
-{}
+    const bool registerObject)
+: dragModel(dict, interface, registerObject),
+  interface_(interface.modelCast<dragModel, dispersedPhaseInterface>()),
+  swarmCorrection_(
+      dict.found("swarmCorrection")
+          ? swarmCorrection::New(dict.subDict("swarmCorrection"), interface)
+                .ptr()
+          : new swarmCorrections::noSwarm(dict, interface))
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::dragModels::dispersedDragModel::~dispersedDragModel()
-{}
+Foam::dragModels::dispersedDragModel::~dispersedDragModel() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::volScalarField> Foam::dragModels::dispersedDragModel::Ki() const
 {
-    return
-        0.75
-       *CdRe()
-       *swarmCorrection_->Cs()
-       *interface_.continuous().rho()
-       *interface_.continuous().fluidThermo().nu()
-       /sqr(interface_.dispersed().d());
+    return 0.75 * CdRe() * swarmCorrection_->Cs()
+         * interface_.continuous().rho()
+         * interface_.continuous().fluidThermo().nu()
+         / sqr(interface_.dispersed().d());
 }
 
 
 Foam::tmp<Foam::volScalarField> Foam::dragModels::dispersedDragModel::K() const
 {
-    return
-        max
-        (
-            interface_.dispersed(),
-            interface_.dispersed().residualAlpha()
-        )*Ki();
+    return max(interface_.dispersed(), interface_.dispersed().residualAlpha())
+         * Ki();
 }
 
 
 Foam::tmp<Foam::surfaceScalarField>
 Foam::dragModels::dispersedDragModel::Kf() const
 {
-    return
-        max
-        (
-            fvc::interpolate(interface_.dispersed()),
-            interface_.dispersed().residualAlpha()
-        )*fvc::interpolate(Ki());
+    return max(fvc::interpolate(interface_.dispersed()),
+               interface_.dispersed().residualAlpha())
+         * fvc::interpolate(Ki());
 }
 
 

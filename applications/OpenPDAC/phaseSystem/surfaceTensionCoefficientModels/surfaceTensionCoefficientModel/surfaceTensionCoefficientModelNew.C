@@ -29,31 +29,27 @@ License
 // * * * * * * * * * * * * * * * * Selector  * * * * * * * * * * * * * * * * //
 
 Foam::autoPtr<Foam::surfaceTensionCoefficientModel>
-Foam::surfaceTensionCoefficientModel::New
-(
-    const dictionary& modelDict,
-    const phaseInterface& interface,
-    const bool outer
-)
+Foam::surfaceTensionCoefficientModel::New(const dictionary& modelDict,
+                                          const phaseInterface& interface,
+                                          const bool outer)
 {
     const word surfaceTensionCoefficientModelType(modelDict.lookup("type"));
 
-    Info<< indentOrNl << "Selecting " << typeName << ' '
-        << surfaceTensionCoefficientModelType;
-    if (outer) Info<< " for " << interface.name();
-    Info<< endl;
+    Info << indentOrNl << "Selecting " << typeName << ' '
+         << surfaceTensionCoefficientModelType;
+    if (outer) Info << " for " << interface.name();
+    Info << endl;
 
     dictionaryConstructorTable::iterator cstrIter =
-        dictionaryConstructorTablePtr_->find
-        (
-            surfaceTensionCoefficientModelType
-        );
+        dictionaryConstructorTablePtr_->find(
+            surfaceTensionCoefficientModelType);
 
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalIOErrorInFunction(modelDict)
             << "Unknown surfaceTensionCoefficientModel type "
-            << surfaceTensionCoefficientModelType << endl << endl
+            << surfaceTensionCoefficientModelType << endl
+            << endl
             << "Valid surfaceTensionCoefficientModel types are : " << endl
             << dictionaryConstructorTablePtr_->sortedToc()
             << exit(FatalIOError);
@@ -66,19 +62,12 @@ Foam::surfaceTensionCoefficientModel::New
 
 
 Foam::autoPtr<Foam::surfaceTensionCoefficientModel>
-Foam::surfaceTensionCoefficientModel::New
-(
-    const UPtrList<const dictionary>& subDicts,
-    const phaseInterface& interface
-)
+Foam::surfaceTensionCoefficientModel::New(
+    const UPtrList<const dictionary>& subDicts, const phaseInterface& interface)
 {
-    return
-        New
-        (
-            modelSubDict<surfaceTensionCoefficientModel>(subDicts),
-            interface,
-            true
-        );
+    return New(modelSubDict<surfaceTensionCoefficientModel>(subDicts),
+               interface,
+               true);
 }
 
 

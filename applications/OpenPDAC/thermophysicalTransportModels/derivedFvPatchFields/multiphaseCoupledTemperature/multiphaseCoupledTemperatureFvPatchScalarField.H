@@ -53,93 +53,72 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 class multiphaseCoupledTemperatureFvPatchScalarField
-:
-    public coupledTemperatureFvPatchScalarField
+: public coupledTemperatureFvPatchScalarField
 {
 
 protected:
-
     // Protected Member Functions
 
-        //- Get the patch kappa, sum kappa*Tc/delta and kappa/delta for all
-        //  phases except the phase being solved and also the phase heat-flux
-        //  obtained by partitioning the sum heat-flux provided
-        virtual void getThis
-        (
-            tmp<scalarField>& kappa,
-            tmp<scalarField>& sumKappaTByDelta,
-            tmp<scalarField>& sumKappaByDelta,
-            scalarField& sumq,
-            tmp<scalarField>& qByKappa
-        ) const;
+    //- Get the patch kappa, sum kappa*Tc/delta and kappa/delta for all
+    //  phases except the phase being solved and also the phase heat-flux
+    //  obtained by partitioning the sum heat-flux provided
+    virtual void getThis(tmp<scalarField>& kappa,
+                         tmp<scalarField>& sumKappaTByDelta,
+                         tmp<scalarField>& sumKappaByDelta,
+                         scalarField& sumq,
+                         tmp<scalarField>& qByKappa) const;
 
-        //- Get the neighbour patch sum kappa*Tc/delta and kappa/delta
-        //  for all phases and the heat-flux correction
-        virtual void getNbr
-        (
-            tmp<scalarField>& sumKappaTByDeltaNbr,
-            tmp<scalarField>& sumKappaByDeltaNbr,
-            tmp<scalarField>& qNbr
-        ) const;
+    //- Get the neighbour patch sum kappa*Tc/delta and kappa/delta
+    //  for all phases and the heat-flux correction
+    virtual void getNbr(tmp<scalarField>& sumKappaTByDeltaNbr,
+                        tmp<scalarField>& sumKappaByDeltaNbr,
+                        tmp<scalarField>& qNbr) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("multiphaseCoupledTemperature");
 
 
     // Constructors
 
-        //- Construct from patch, internal field and dictionary
-        multiphaseCoupledTemperatureFvPatchScalarField
-        (
-            const fvPatch&,
-            const DimensionedField<scalar, fvMesh>&,
-            const dictionary&
-        );
+    //- Construct from patch, internal field and dictionary
+    multiphaseCoupledTemperatureFvPatchScalarField(
+        const fvPatch&,
+        const DimensionedField<scalar, fvMesh>&,
+        const dictionary&);
 
-        //- Construct by mapping given
-        //  multiphaseCoupledTemperatureFvPatchScalarField
-        //  onto a new patch
-        multiphaseCoupledTemperatureFvPatchScalarField
-        (
-            const multiphaseCoupledTemperatureFvPatchScalarField&,
-            const fvPatch&,
-            const DimensionedField<scalar, fvMesh>&,
-            const fieldMapper&
-        );
+    //- Construct by mapping given
+    //  multiphaseCoupledTemperatureFvPatchScalarField
+    //  onto a new patch
+    multiphaseCoupledTemperatureFvPatchScalarField(
+        const multiphaseCoupledTemperatureFvPatchScalarField&,
+        const fvPatch&,
+        const DimensionedField<scalar, fvMesh>&,
+        const fieldMapper&);
 
-        //- Disallow copy without setting internal field reference
-        multiphaseCoupledTemperatureFvPatchScalarField
-        (
-            const multiphaseCoupledTemperatureFvPatchScalarField&
-        ) = delete;
+    //- Disallow copy without setting internal field reference
+    multiphaseCoupledTemperatureFvPatchScalarField(
+        const multiphaseCoupledTemperatureFvPatchScalarField&) = delete;
 
-        //- Copy constructor setting internal field reference
-        multiphaseCoupledTemperatureFvPatchScalarField
-        (
-            const multiphaseCoupledTemperatureFvPatchScalarField&,
-            const DimensionedField<scalar, fvMesh>&
-        );
+    //- Copy constructor setting internal field reference
+    multiphaseCoupledTemperatureFvPatchScalarField(
+        const multiphaseCoupledTemperatureFvPatchScalarField&,
+        const DimensionedField<scalar, fvMesh>&);
 
-        //- Construct and return a clone setting internal field reference
-        virtual tmp<fvPatchScalarField> clone
-        (
-            const DimensionedField<scalar, fvMesh>& iF
-        ) const
-        {
-            return tmp<fvPatchScalarField>
-            (
-                new multiphaseCoupledTemperatureFvPatchScalarField(*this, iF)
-            );
-        }
+    //- Construct and return a clone setting internal field reference
+    virtual tmp<fvPatchScalarField>
+    clone(const DimensionedField<scalar, fvMesh>& iF) const
+    {
+        return tmp<fvPatchScalarField>(
+            new multiphaseCoupledTemperatureFvPatchScalarField(*this, iF));
+    }
 
 
     // Member Operators
 
-        //- Inherit assignment
-        using coupledTemperatureFvPatchScalarField::operator=;
+    //- Inherit assignment
+    using coupledTemperatureFvPatchScalarField::operator=;
 };
 
 

@@ -33,27 +33,17 @@ Foam::string Foam::ReactingMultiphaseParcel<ParcelType>::propertyList_ =
     Foam::ReactingMultiphaseParcel<ParcelType>::propertyList();
 
 template<class ParcelType>
-const std::size_t Foam::ReactingMultiphaseParcel<ParcelType>::sizeofFields_
-(
-    sizeof(scalar)
-);
+const std::size_t
+    Foam::ReactingMultiphaseParcel<ParcelType>::sizeofFields_(sizeof(scalar));
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
-Foam::ReactingMultiphaseParcel<ParcelType>::ReactingMultiphaseParcel
-(
-    Istream& is,
-    bool readFields
-)
-:
-    ParcelType(is, readFields),
-    mass0_(0.0),
-    YGas_(0),
-    YLiquid_(0),
-    YSolid_(0),
-    canReact_(0)
+Foam::ReactingMultiphaseParcel<ParcelType>::ReactingMultiphaseParcel(
+    Istream& is, bool readFields)
+: ParcelType(is, readFields), mass0_(0.0), YGas_(0), YLiquid_(0), YSolid_(0),
+  canReact_(0)
 {
     if (readFields)
     {
@@ -77,15 +67,12 @@ Foam::ReactingMultiphaseParcel<ParcelType>::ReactingMultiphaseParcel
     }
 
     // Check state of Istream
-    is.check
-    (
-        "ReactingMultiphaseParcel<ParcelType>::ReactingMultiphaseParcel"
-        "("
-            "const polyMesh&, "
-            "Istream&, "
-            "bool"
-        ")"
-    );
+    is.check("ReactingMultiphaseParcel<ParcelType>::ReactingMultiphaseParcel"
+             "("
+             "const polyMesh&, "
+             "Istream&, "
+             "bool"
+             ")");
 }
 
 
@@ -99,21 +86,14 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::readFields(CloudType& c)
 
 template<class ParcelType>
 template<class CloudType, class CompositionType>
-void Foam::ReactingMultiphaseParcel<ParcelType>::readFields
-(
-    CloudType& c,
-    const CompositionType& compModel
-)
+void Foam::ReactingMultiphaseParcel<ParcelType>::readFields(
+    CloudType& c, const CompositionType& compModel)
 {
     bool valid = c.size();
 
     ParcelType::readFields(c, compModel);
 
-    IOField<scalar> mass0
-    (
-        c.fieldIOobject("mass0", IOobject::MUST_READ),
-        valid
-    );
+    IOField<scalar> mass0(c.fieldIOobject("mass0", IOobject::MUST_READ), valid);
     c.checkFieldIOobject(c, mass0);
 
     label i = 0;
@@ -144,61 +124,46 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::readFields
     // Populate YGas for each parcel
     forAll(gasNames, j)
     {
-        IOField<scalar> YGas
-        (
-            c.fieldIOobject
-            (
-                "Y" + gasNames[j] + stateLabels[idGas],
-                IOobject::MUST_READ
-            ),
-            valid
-        );
+        IOField<scalar> YGas(
+            c.fieldIOobject("Y" + gasNames[j] + stateLabels[idGas],
+                            IOobject::MUST_READ),
+            valid);
 
         label i = 0;
         forAllIter(typename CloudType, c, iter)
         {
             ReactingMultiphaseParcel<ParcelType>& p = iter();
-            p.YGas_[j] = YGas[i++]/(p.Y()[idGas] + rootVSmall);
+            p.YGas_[j] = YGas[i++] / (p.Y()[idGas] + rootVSmall);
         }
     }
     // Populate YLiquid for each parcel
     forAll(liquidNames, j)
     {
-        IOField<scalar> YLiquid
-        (
-            c.fieldIOobject
-            (
-                "Y" + liquidNames[j] + stateLabels[idLiquid],
-                 IOobject::MUST_READ
-            ),
-            valid
-        );
+        IOField<scalar> YLiquid(
+            c.fieldIOobject("Y" + liquidNames[j] + stateLabels[idLiquid],
+                            IOobject::MUST_READ),
+            valid);
 
         label i = 0;
         forAllIter(typename CloudType, c, iter)
         {
             ReactingMultiphaseParcel<ParcelType>& p = iter();
-            p.YLiquid_[j] = YLiquid[i++]/(p.Y()[idLiquid] + rootVSmall);
+            p.YLiquid_[j] = YLiquid[i++] / (p.Y()[idLiquid] + rootVSmall);
         }
     }
     // Populate YSolid for each parcel
     forAll(solidNames, j)
     {
-        IOField<scalar> YSolid
-        (
-            c.fieldIOobject
-            (
-                "Y" + solidNames[j] + stateLabels[idSolid],
-                IOobject::MUST_READ
-            ),
-            valid
-        );
+        IOField<scalar> YSolid(
+            c.fieldIOobject("Y" + solidNames[j] + stateLabels[idSolid],
+                            IOobject::MUST_READ),
+            valid);
 
         label i = 0;
         forAllIter(typename CloudType, c, iter)
         {
             ReactingMultiphaseParcel<ParcelType>& p = iter();
-            p.YSolid_[j] = YSolid[i++]/(p.Y()[idSolid] + rootVSmall);
+            p.YSolid_[j] = YSolid[i++] / (p.Y()[idSolid] + rootVSmall);
         }
     }
 }
@@ -214,11 +179,8 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::writeFields(const CloudType& c)
 
 template<class ParcelType>
 template<class CloudType, class CompositionType>
-void Foam::ReactingMultiphaseParcel<ParcelType>::writeFields
-(
-    const CloudType& c,
-    const CompositionType& compModel
-)
+void Foam::ReactingMultiphaseParcel<ParcelType>::writeFields(
+    const CloudType& c, const CompositionType& compModel)
 {
     ParcelType::writeFields(c, compModel);
 
@@ -242,21 +204,16 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::writeFields
         const wordList& gasNames = compModel.componentNames(idGas);
         forAll(gasNames, j)
         {
-            IOField<scalar> YGas
-            (
-                c.fieldIOobject
-                (
-                    "Y" + gasNames[j] + stateLabels[idGas],
-                    IOobject::NO_READ
-                ),
-                np
-            );
+            IOField<scalar> YGas(
+                c.fieldIOobject("Y" + gasNames[j] + stateLabels[idGas],
+                                IOobject::NO_READ),
+                np);
 
             label i = 0;
             forAllConstIter(typename CloudType, c, iter)
             {
                 const ReactingMultiphaseParcel<ParcelType>& p0 = iter();
-                YGas[i++] = p0.YGas()[j]*p0.Y()[idGas];
+                YGas[i++] = p0.YGas()[j] * p0.Y()[idGas];
             }
 
             YGas.write(np > 0);
@@ -266,21 +223,16 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::writeFields
         const wordList& liquidNames = compModel.componentNames(idLiquid);
         forAll(liquidNames, j)
         {
-            IOField<scalar> YLiquid
-            (
-                c.fieldIOobject
-                (
-                    "Y" + liquidNames[j] + stateLabels[idLiquid],
-                    IOobject::NO_READ
-                ),
-                np
-            );
+            IOField<scalar> YLiquid(
+                c.fieldIOobject("Y" + liquidNames[j] + stateLabels[idLiquid],
+                                IOobject::NO_READ),
+                np);
 
             label i = 0;
             forAllConstIter(typename CloudType, c, iter)
             {
                 const ReactingMultiphaseParcel<ParcelType>& p0 = iter();
-                YLiquid[i++] = p0.YLiquid()[j]*p0.Y()[idLiquid];
+                YLiquid[i++] = p0.YLiquid()[j] * p0.Y()[idLiquid];
             }
 
             YLiquid.write(np > 0);
@@ -290,21 +242,16 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::writeFields
         const wordList& solidNames = compModel.componentNames(idSolid);
         forAll(solidNames, j)
         {
-            IOField<scalar> YSolid
-            (
-                c.fieldIOobject
-                (
-                    "Y" + solidNames[j] + stateLabels[idSolid],
-                    IOobject::NO_READ
-                ),
-                np
-            );
+            IOField<scalar> YSolid(
+                c.fieldIOobject("Y" + solidNames[j] + stateLabels[idSolid],
+                                IOobject::NO_READ),
+                np);
 
             label i = 0;
             forAllConstIter(typename CloudType, c, iter)
             {
                 const ReactingMultiphaseParcel<ParcelType>& p0 = iter();
-                YSolid[i++] = p0.YSolid()[j]*p0.Y()[idSolid];
+                YSolid[i++] = p0.YSolid()[j] * p0.Y()[idSolid];
             }
 
             YSolid.write(np > 0);
@@ -316,40 +263,29 @@ void Foam::ReactingMultiphaseParcel<ParcelType>::writeFields
 // * * * * * * * * * * * * * * * IOstream Operators  * * * * * * * * * * * * //
 
 template<class ParcelType>
-Foam::Ostream& Foam::operator<<
-(
-    Ostream& os,
-    const ReactingMultiphaseParcel<ParcelType>& p
-)
+Foam::Ostream& Foam::operator<<(Ostream& os,
+                                const ReactingMultiphaseParcel<ParcelType>& p)
 {
     if (os.format() == IOstream::ASCII)
     {
-        os  << static_cast<const ParcelType&>(p)
-            << token::SPACE << p.mass0()
-            << token::SPACE << p.YGas()
-            << token::SPACE << p.YLiquid()
-            << token::SPACE << p.YSolid();
+        os << static_cast<const ParcelType&>(p) << token::SPACE << p.mass0()
+           << token::SPACE << p.YGas() << token::SPACE << p.YLiquid()
+           << token::SPACE << p.YSolid();
     }
     else
     {
-        os  << static_cast<const ParcelType&>(p);
-        os.write
-        (
-            reinterpret_cast<const char*>(&p.mass0_),
-            ReactingMultiphaseParcel<ParcelType>::sizeofFields_
-        );
-        os  << p.YGas() << p.YLiquid() << p.YSolid();
+        os << static_cast<const ParcelType&>(p);
+        os.write(reinterpret_cast<const char*>(&p.mass0_),
+                 ReactingMultiphaseParcel<ParcelType>::sizeofFields_);
+        os << p.YGas() << p.YLiquid() << p.YSolid();
     }
 
     // Check state of Ostream
-    os.check
-    (
-        "Ostream& operator<<"
-        "("
-            "Ostream&, "
-            "const ReactingMultiphaseParcel<ParcelType>&"
-        ")"
-    );
+    os.check("Ostream& operator<<"
+             "("
+             "Ostream&, "
+             "const ReactingMultiphaseParcel<ParcelType>&"
+             ")");
 
     return os;
 }

@@ -42,11 +42,7 @@ namespace Foam
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<class ModelType>
-const dictionary& blendingDict
-(
-    const phaseSystem& fluid,
-    const dictionary& dict
-)
+const dictionary& blendingDict(const phaseSystem& fluid, const dictionary& dict)
 {
     if (dict.found("blending"))
     {
@@ -79,92 +75,61 @@ const dictionary& blendingDict
 }
 
 
-inline UPtrList<const dictionary> blendedModelSubDicts
-(
-    const dictionary& dict,
-    const wordHashSet& ignoreKeys = wordHashSet()
-)
+inline UPtrList<const dictionary>
+blendedModelSubDicts(const dictionary& dict,
+                     const wordHashSet& ignoreKeys = wordHashSet())
 {
     return modelSubDicts(dict, ignoreKeys | wordHashSet({"blending"}));
 }
 
 
 template<class ModelType>
-void checkBlendedInterfacialModelsDict
-(
+void checkBlendedInterfacialModelsDict(
     const phaseSystem& fluid,
     const dictionary& dict,
-    const wordHashSet& ignoreKeys = wordHashSet()
-)
+    const wordHashSet& ignoreKeys = wordHashSet())
 {
-    checkInterfacialModelsDict<ModelType>
-    (
-        fluid,
-        dict,
-        ignoreKeys | wordHashSet({"blending"})
-    );
+    checkInterfacialModelsDict<ModelType>(
+        fluid, dict, ignoreKeys | wordHashSet({"blending"}));
 }
 
 
-template<class ModelType, class ... Args>
-Foam::HashPtrTable
-<
-    ModelType,
-    Foam::phaseInterfaceKey,
-    Foam::phaseInterfaceKey::hash
-> generateBlendedInterfacialModels
-(
-    const phaseSystem& fluid,
-    const dictionary& dict,
-    const wordHashSet& ignoreKeys,
-    const bool ignoreNonModelPhaseInterfaceTypes,
-    const Args& ... args
-)
+template<class ModelType, class... Args>
+Foam::HashPtrTable<ModelType,
+                   Foam::phaseInterfaceKey,
+                   Foam::phaseInterfaceKey::hash>
+generateBlendedInterfacialModels(const phaseSystem& fluid,
+                                 const dictionary& dict,
+                                 const wordHashSet& ignoreKeys,
+                                 const bool ignoreNonModelPhaseInterfaceTypes,
+                                 const Args&... args)
 {
     if (dict.empty())
     {
-        return
-            HashPtrTable
-            <
-                ModelType,
-                phaseInterfaceKey,
-                phaseInterfaceKey::hash
-            >();
+        return HashPtrTable<ModelType,
+                            phaseInterfaceKey,
+                            phaseInterfaceKey::hash>();
     }
 
-    return
-        generateInterfacialModels<ModelType, dictionary, Args ...>
-        (
-            fluid,
-            dict,
-            ignoreKeys | wordHashSet({"blending"}),
-            ignoreNonModelPhaseInterfaceTypes,
-            blendingDict<ModelType>(fluid, dict),
-            args ...
-        );
+    return generateInterfacialModels<ModelType, dictionary, Args...>(
+        fluid,
+        dict,
+        ignoreKeys | wordHashSet({"blending"}),
+        ignoreNonModelPhaseInterfaceTypes,
+        blendingDict<ModelType>(fluid, dict),
+        args...);
 }
 
 
 template<class ModelType>
-Foam::HashPtrTable
-<
-    ModelType,
-    Foam::phaseInterfaceKey,
-    Foam::phaseInterfaceKey::hash
-> generateBlendedInterfacialModels
-(
-    const phaseSystem& fluid,
-    const dictionary& dict
-)
+Foam::HashPtrTable<ModelType,
+                   Foam::phaseInterfaceKey,
+                   Foam::phaseInterfaceKey::hash>
+generateBlendedInterfacialModels(const phaseSystem& fluid,
+                                 const dictionary& dict)
 {
-    return
-        generateBlendedInterfacialModels<ModelType>
-        (
-            fluid,
-            dict,
-            wordHashSet(),
-            false
-        );
+    return generateBlendedInterfacialModels<ModelType>(
+        fluid, dict, wordHashSet(), false);
 }
 
 

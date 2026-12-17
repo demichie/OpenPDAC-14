@@ -55,55 +55,40 @@ class TimeScaleModel;
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class DampingModel
-:
-    public CloudSubModelBase<CloudType>
+class DampingModel : public CloudSubModelBase<CloudType>
 {
 protected:
-
     // Protected data
 
-        //- Time scale model
-        autoPtr<TimeScaleModel> timeScaleModel_;
+    //- Time scale model
+    autoPtr<TimeScaleModel> timeScaleModel_;
 
 
 public:
-
     //- Runtime type information
     TypeName("dampingModel");
 
     //- Declare runtime constructor selection table
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        DampingModel,
-        dictionary,
-        (
-            const dictionary& dict,
-            CloudType& owner
-        ),
-        (dict, owner)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 DampingModel,
+                                 dictionary,
+                                 (const dictionary& dict, CloudType& owner),
+                                 (dict, owner));
 
 
     // Constructors
 
-        //- Construct null from owner
-        DampingModel(CloudType& owner);
+    //- Construct null from owner
+    DampingModel(CloudType& owner);
 
-        //- Construct from components
-        DampingModel
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& type
-        );
+    //- Construct from components
+    DampingModel(const dictionary& dict, CloudType& owner, const word& type);
 
-        //- Construct copy
-        DampingModel(const DampingModel<CloudType>& cm);
+    //- Construct copy
+    DampingModel(const DampingModel<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<DampingModel<CloudType>> clone() const = 0;
+    //- Construct and return a clone
+    virtual autoPtr<DampingModel<CloudType>> clone() const = 0;
 
 
     //- Destructor
@@ -111,21 +96,15 @@ public:
 
 
     //- Selector
-    static autoPtr<DampingModel<CloudType>> New
-    (
-        const dictionary& dict,
-        CloudType& owner
-    );
+    static autoPtr<DampingModel<CloudType>> New(const dictionary& dict,
+                                                CloudType& owner);
 
 
     // Member Functions
 
-        //- Calculate the velocity correction
-        virtual vector velocityCorrection
-        (
-            typename CloudType::parcelType& p,
-            const scalar deltaT
-        ) const = 0;
+    //- Calculate the velocity correction
+    virtual vector velocityCorrection(typename CloudType::parcelType& p,
+                                      const scalar deltaT) const = 0;
 };
 
 
@@ -138,38 +117,31 @@ public:
 #define makeDampingModel(CloudType)                                            \
                                                                                \
     typedef Foam::CloudType::MPPICCloudType MPPICCloudType;                    \
-    defineNamedTemplateTypeNameAndDebug                                        \
-    (                                                                          \
-        Foam::DampingModel<MPPICCloudType>,                                    \
-        0                                                                      \
-    );                                                                         \
+    defineNamedTemplateTypeNameAndDebug(Foam::DampingModel<MPPICCloudType>,    \
+                                        0);                                    \
                                                                                \
     namespace Foam                                                             \
     {                                                                          \
-        defineTemplateRunTimeSelectionTable                                    \
-        (                                                                      \
-            DampingModel<MPPICCloudType>,                                      \
-            dictionary                                                         \
-        );                                                                     \
+    defineTemplateRunTimeSelectionTable(DampingModel<MPPICCloudType>,          \
+                                        dictionary);                           \
     }
 
 
 #define makeDampingModelType(SS, CloudType)                                    \
                                                                                \
     typedef Foam::CloudType::MPPICCloudType MPPICCloudType;                    \
-    defineNamedTemplateTypeNameAndDebug                                        \
-        (Foam::DampingModels::SS<MPPICCloudType>, 0);                          \
+    defineNamedTemplateTypeNameAndDebug(                                       \
+        Foam::DampingModels::SS<MPPICCloudType>, 0);                           \
                                                                                \
-    Foam::DampingModel<MPPICCloudType>::                                       \
-        adddictionaryConstructorToTable                                        \
-        <Foam::DampingModels::SS<MPPICCloudType>>                              \
-            add##SS##CloudType##MPPICCloudType##ConstructorToTable_;
+    Foam::DampingModel<MPPICCloudType>::adddictionaryConstructorToTable<       \
+        Foam::DampingModels::SS<MPPICCloudType>>                               \
+        add##SS##CloudType##MPPICCloudType##ConstructorToTable_;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "DampingModel.C"
+#include "DampingModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

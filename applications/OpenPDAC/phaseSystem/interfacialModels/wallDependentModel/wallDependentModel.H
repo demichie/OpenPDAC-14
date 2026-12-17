@@ -52,19 +52,18 @@ class wallDependentModel
 {
     // Private Data
 
-        //- Reference to the mesh
-        const fvMesh& mesh_;
+    //- Reference to the mesh
+    const fvMesh& mesh_;
 
 
 public:
-
     // Constructors
 
-        //- Construct from a mesh
-        wallDependentModel(const fvMesh& mesh);
+    //- Construct from a mesh
+    wallDependentModel(const fvMesh& mesh);
 
-        //- Disallow default bitwise copy construction
-        wallDependentModel(const wallDependentModel&) = delete;
+    //- Disallow default bitwise copy construction
+    wallDependentModel(const wallDependentModel&) = delete;
 
 
     //- Destructor
@@ -73,17 +72,17 @@ public:
 
     // Member Functions
 
-        //- Return the wall distance, creating and storing it if necessary
-        const volScalarField& yWall() const;
+    //- Return the wall distance, creating and storing it if necessary
+    const volScalarField& yWall() const;
 
-        //- Return the wall normal, creating and storing it if necessary
-        const volVectorField& nWall() const;
+    //- Return the wall normal, creating and storing it if necessary
+    const volVectorField& nWall() const;
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const wallDependentModel&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const wallDependentModel&) = delete;
 };
 
 

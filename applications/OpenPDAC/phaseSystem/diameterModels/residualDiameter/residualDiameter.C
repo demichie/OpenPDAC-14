@@ -32,53 +32,40 @@ namespace Foam
 {
 namespace diameterModels
 {
-    defineTypeNameAndDebug(residualDiameter, 0);
+defineTypeNameAndDebug(residualDiameter, 0);
 
-    addToRunTimeSelectionTable
-    (
-        diameterModel,
-        residualDiameter,
-        dictionary
-    );
+addToRunTimeSelectionTable(diameterModel, residualDiameter, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::diameterModels::residualDiameter::residualDiameter
-(
-    const dictionary& diameterProperties,
-    const phaseModel& phase
-)
-:
-    spherical(diameterProperties, phase),
-    d_("d", dimLength, diameterProperties),
-    dResidual_("dResidual", dimLength, diameterProperties)
-{}
+Foam::diameterModels::residualDiameter::residualDiameter(
+    const dictionary& diameterProperties, const phaseModel& phase)
+: spherical(diameterProperties, phase), d_("d", dimLength, diameterProperties),
+  dResidual_("dResidual", dimLength, diameterProperties)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::diameterModels::residualDiameter::~residualDiameter()
-{}
+Foam::diameterModels::residualDiameter::~residualDiameter() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField> Foam::diameterModels::residualDiameter::
-d() const
+Foam::tmp<Foam::volScalarField>
+Foam::diameterModels::residualDiameter::d() const
 {
-    return
-        pos0(phase()-phase().residualAlpha())*d_
-      + neg(phase()-phase().residualAlpha())*dResidual_;
+    return pos0(phase() - phase().residualAlpha()) * d_
+         + neg(phase() - phase().residualAlpha()) * dResidual_;
 }
 
 
-bool Foam::diameterModels::residualDiameter::read
-(
-    const dictionary& diameterProperties
-)
+bool Foam::diameterModels::residualDiameter::read(
+    const dictionary& diameterProperties)
 {
     diameterProperties.lookup("d") >> d_;
     diameterProperties.lookup("dResidual") >> dResidual_;

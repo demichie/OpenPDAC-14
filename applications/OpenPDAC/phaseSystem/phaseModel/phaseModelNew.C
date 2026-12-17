@@ -28,18 +28,15 @@ License
 
 // * * * * * * * * * * * * * * * * Selector  * * * * * * * * * * * * * * * * //
 
-Foam::autoPtr<Foam::phaseModel> Foam::phaseModel::New
-(
-    const phaseSystem& fluid,
-    const word& phaseName,
-    const bool referencePhase,
-    const label index
-)
+Foam::autoPtr<Foam::phaseModel> Foam::phaseModel::New(const phaseSystem& fluid,
+                                                      const word& phaseName,
+                                                      const bool referencePhase,
+                                                      const label index)
 {
     const word phaseModelType(fluid.subDict(phaseName).lookup("type"));
 
-    Info<< indentOrNl << "Selecting " << phaseModelType
-        << " for phase " << phaseName << endl;
+    Info << indentOrNl << "Selecting " << phaseModelType << " for phase "
+         << phaseName << endl;
 
     phaseSystemConstructorTable::iterator cstrIter =
         phaseSystemConstructorTablePtr_->find(phaseModelType);
@@ -47,8 +44,8 @@ Foam::autoPtr<Foam::phaseModel> Foam::phaseModel::New
     if (cstrIter == phaseSystemConstructorTablePtr_->end())
     {
         FatalIOErrorInFunction(fluid.subDict(phaseName))
-            << "Unknown phaseModel type "
-            << phaseModelType << endl << endl
+            << "Unknown phaseModel type " << phaseModelType << endl
+            << endl
             << "Valid phaseModel types are : " << endl
             << phaseSystemConstructorTablePtr_->sortedToc()
             << exit(FatalIOError);

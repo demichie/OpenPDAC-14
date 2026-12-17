@@ -30,83 +30,59 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebugWithName
-    (
-        displacedSidedPhaseInterface,
-        separatorsToTypeName
-        ({
-            displacedPhaseInterface::separator(),
-            sidedPhaseInterface::separator()
-        }).c_str(),
-        0
-    );
-    addToRunTimeSelectionTable
-    (
-        phaseInterface,
-        displacedSidedPhaseInterface,
-        word
-    );
+defineTypeNameAndDebugWithName(
+    displacedSidedPhaseInterface,
+    separatorsToTypeName({displacedPhaseInterface::separator(),
+                          sidedPhaseInterface::separator()})
+        .c_str(),
+    0);
+addToRunTimeSelectionTable(phaseInterface, displacedSidedPhaseInterface, word);
 }
 
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
-bool Foam::displacedSidedPhaseInterface::same
-(
-    const phaseInterface& interface,
-    bool strict
-) const
+bool Foam::displacedSidedPhaseInterface::same(const phaseInterface& interface,
+                                              bool strict) const
 {
-    return
-        (!strict || isType<displacedSidedPhaseInterface>(interface))
-     && displacedPhaseInterface::same(interface, false)
-     && sidedPhaseInterface::same(interface, false);
+    return (!strict || isType<displacedSidedPhaseInterface>(interface))
+        && displacedPhaseInterface::same(interface, false)
+        && sidedPhaseInterface::same(interface, false);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::displacedSidedPhaseInterface::displacedSidedPhaseInterface
-(
+Foam::displacedSidedPhaseInterface::displacedSidedPhaseInterface(
     const phaseModel& phase,
     const phaseModel& otherPhase,
-    const phaseModel& displacing
-)
-:
-    phaseInterface(phase, otherPhase),
-    displacedPhaseInterface(phase, otherPhase, displacing),
-    sidedPhaseInterface(phase, otherPhase)
-{}
+    const phaseModel& displacing)
+: phaseInterface(phase, otherPhase),
+  displacedPhaseInterface(phase, otherPhase, displacing),
+  sidedPhaseInterface(phase, otherPhase)
+{
+}
 
 
-Foam::displacedSidedPhaseInterface::displacedSidedPhaseInterface
-(
-    const phaseSystem& fluid,
-    const word& name
-)
-:
-    phaseInterface(fluid, name),
-    displacedPhaseInterface(fluid, name),
-    sidedPhaseInterface(fluid, name)
-{}
+Foam::displacedSidedPhaseInterface::displacedSidedPhaseInterface(
+    const phaseSystem& fluid, const word& name)
+: phaseInterface(fluid, name), displacedPhaseInterface(fluid, name),
+  sidedPhaseInterface(fluid, name)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::displacedSidedPhaseInterface::~displacedSidedPhaseInterface()
-{}
+Foam::displacedSidedPhaseInterface::~displacedSidedPhaseInterface() {}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
 Foam::word Foam::displacedSidedPhaseInterface::name() const
 {
-    return
-        displacedPhaseInterface::name()
-      + '_'
-      + sidedPhaseInterface::separator()
-      + '_'
-      + phase().name();
+    return displacedPhaseInterface::name() + '_'
+         + sidedPhaseInterface::separator() + '_' + phase().name();
 }
 
 

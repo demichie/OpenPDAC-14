@@ -50,43 +50,33 @@ namespace Foam
                     Class dispersedDisplacedSidedPhaseInterface Declaration
 \*---------------------------------------------------------------------------*/
 
-class dispersedDisplacedSidedPhaseInterface
-:
-    public dispersedPhaseInterface,
-    public displacedPhaseInterface,
-    public sidedPhaseInterface
+class dispersedDisplacedSidedPhaseInterface : public dispersedPhaseInterface,
+                                              public displacedPhaseInterface,
+                                              public sidedPhaseInterface
 {
 protected:
-
     // Protected Member Functions
 
-        //- Return true if the phase interfaces are the same
-        virtual bool same(const phaseInterface& interface, bool strict) const;
+    //- Return true if the phase interfaces are the same
+    virtual bool same(const phaseInterface& interface, bool strict) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("dispersedDisplacedSidedPhaseInterface");
 
 
     // Constructors
 
-        //- Construct from phases
-        dispersedDisplacedSidedPhaseInterface
-        (
-            const phaseModel& dispersed,
-            const phaseModel& continuous,
-            const phaseModel& displacing,
-            const phaseModel& phase
-        );
+    //- Construct from phases
+    dispersedDisplacedSidedPhaseInterface(const phaseModel& dispersed,
+                                          const phaseModel& continuous,
+                                          const phaseModel& displacing,
+                                          const phaseModel& phase);
 
-        //- Construct from fluid and name
-        dispersedDisplacedSidedPhaseInterface
-        (
-            const phaseSystem& fluid,
-            const word& name
-        );
+    //- Construct from fluid and name
+    dispersedDisplacedSidedPhaseInterface(const phaseSystem& fluid,
+                                          const word& name);
 
 
     //- Destructor
@@ -95,8 +85,8 @@ public:
 
     // Member Functions
 
-        //- Name
-        virtual word name() const;
+    //- Name
+    virtual word name() const;
 };
 
 

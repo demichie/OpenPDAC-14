@@ -39,57 +39,50 @@ void Foam::CloudFunctionObject<CloudType>::write()
 
 template<class CloudType>
 Foam::CloudFunctionObject<CloudType>::CloudFunctionObject(CloudType& owner)
-:
-    CloudSubModelBase<CloudType>(owner),
-    outputDir_()
-{}
-
-
-template<class CloudType>
-Foam::CloudFunctionObject<CloudType>::CloudFunctionObject
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& modelName,
-    const word& objectType
-)
-:
-    CloudSubModelBase<CloudType>(modelName, owner, dict, typeName, objectType),
-    outputDir_()
+: CloudSubModelBase<CloudType>(owner), outputDir_()
 {
-    const fileName relPath =
-        functionObjects::writeFile::outputPrefix
-       /lagrangian::cloud::prefix
-       /owner.name()
-       /this->modelName();
-
-    outputDir_ = owner.mesh().time().globalPath()/relPath;
 }
 
 
 template<class CloudType>
-Foam::CloudFunctionObject<CloudType>::CloudFunctionObject
-(
-    const CloudFunctionObject<CloudType>& ppm
-)
-:
-    CloudSubModelBase<CloudType>(ppm),
-    outputDir_(ppm.outputDir_)
-{}
+Foam::CloudFunctionObject<CloudType>::CloudFunctionObject(
+    const dictionary& dict,
+    CloudType& owner,
+    const word& modelName,
+    const word& objectType)
+: CloudSubModelBase<CloudType>(modelName, owner, dict, typeName, objectType),
+  outputDir_()
+{
+    const fileName relPath = functionObjects::writeFile::outputPrefix
+                           / lagrangian::cloud::prefix / owner.name()
+                           / this->modelName();
+
+    outputDir_ = owner.mesh().time().globalPath() / relPath;
+}
+
+
+template<class CloudType>
+Foam::CloudFunctionObject<CloudType>::CloudFunctionObject(
+    const CloudFunctionObject<CloudType>& ppm)
+: CloudSubModelBase<CloudType>(ppm), outputDir_(ppm.outputDir_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::CloudFunctionObject<CloudType>::~CloudFunctionObject()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class CloudType>
 void Foam::CloudFunctionObject<CloudType>::preEvolve()
-{}
+{
+}
 
 
 template<class CloudType>
@@ -103,39 +96,31 @@ void Foam::CloudFunctionObject<CloudType>::postEvolve()
 
 
 template<class CloudType>
-void Foam::CloudFunctionObject<CloudType>::postMove
-(
-    typename CloudType::parcelType&,
-    const scalar,
-    const point&,
-    bool&
-)
-{}
+void Foam::CloudFunctionObject<CloudType>::postMove(
+    typename CloudType::parcelType&, const scalar, const point&, bool&)
+{
+}
 
 
 template<class CloudType>
-void Foam::CloudFunctionObject<CloudType>::postPatch
-(
-    const typename CloudType::parcelType&,
-    const polyPatch&
-)
-{}
+void Foam::CloudFunctionObject<CloudType>::postPatch(
+    const typename CloudType::parcelType&, const polyPatch&)
+{
+}
 
 
 template<class CloudType>
-void Foam::CloudFunctionObject<CloudType>::preFace
-(
-    const typename CloudType::parcelType&
-)
-{}
+void Foam::CloudFunctionObject<CloudType>::preFace(
+    const typename CloudType::parcelType&)
+{
+}
 
 
 template<class CloudType>
-void Foam::CloudFunctionObject<CloudType>::postFace
-(
-    const typename CloudType::parcelType&
-)
-{}
+void Foam::CloudFunctionObject<CloudType>::postFace(
+    const typename CloudType::parcelType&)
+{
+}
 
 
 template<class CloudType>
@@ -148,7 +133,7 @@ const Foam::fileName& Foam::CloudFunctionObject<CloudType>::outputDir() const
 template<class CloudType>
 Foam::fileName Foam::CloudFunctionObject<CloudType>::writeTimeDir() const
 {
-    return outputDir_/this->owner().time().name();
+    return outputDir_ / this->owner().time().name();
 }
 
 

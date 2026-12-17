@@ -52,79 +52,60 @@ class fluidThermo;
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-class parcelCloud
-:
-    virtual public parcelCloudBase
+class parcelCloud : virtual public parcelCloudBase
 {
 public:
-
     //- Runtime type information
     TypeName("parcelCloud");
 
 
     // Declare viscosity-based runtime construction
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        parcelCloud,
-        viscosity,
-        (
-            const word& name,
-            const volScalarField& rho,
-            const volVectorField& U,
-            const volScalarField& mu,
-            const dimensionedVector& g
-        ),
-        (name, rho, U, mu, g)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 parcelCloud,
+                                 viscosity,
+                                 (const word& name,
+                                  const volScalarField& rho,
+                                  const volVectorField& U,
+                                  const volScalarField& mu,
+                                  const dimensionedVector& g),
+                                 (name, rho, U, mu, g));
 
     // Declare thermo-based runtime construction
-    declareRunTimeSelectionTable
-    (
-        autoPtr,
-        parcelCloud,
-        thermo,
-        (
-            const word& name,
-            const volScalarField& rho,
-            const volVectorField& U,
-            const dimensionedVector& g,
-            const fluidThermo& carrierThermo
-        ),
-        (name, rho, U, g, carrierThermo)
-    );
+    declareRunTimeSelectionTable(autoPtr,
+                                 parcelCloud,
+                                 thermo,
+                                 (const word& name,
+                                  const volScalarField& rho,
+                                  const volVectorField& U,
+                                  const dimensionedVector& g,
+                                  const fluidThermo& carrierThermo),
+                                 (name, rho, U, g, carrierThermo));
 
 
     // Constructors
 
-        //- Null constructor
-        parcelCloud();
+    //- Null constructor
+    parcelCloud();
 
-        //- Disallow default bitwise copy construction
-        parcelCloud(const parcelCloud&) = delete;
+    //- Disallow default bitwise copy construction
+    parcelCloud(const parcelCloud&) = delete;
 
 
     //- Selectors
 
-        //- Select and construct with given carrier fields
-        static autoPtr<parcelCloud> New
-        (
-            const word& name,
-            const volScalarField& rho,
-            const volVectorField& U,
-            const volScalarField& mu,
-            const dimensionedVector& g
-        );
+    //- Select and construct with given carrier fields
+    static autoPtr<parcelCloud> New(const word& name,
+                                    const volScalarField& rho,
+                                    const volVectorField& U,
+                                    const volScalarField& mu,
+                                    const dimensionedVector& g);
 
-        //- Select and construct with given carrier fields and thermo
-        static autoPtr<parcelCloud> New
-        (
-            const word& name,
-            const volScalarField& rho,
-            const volVectorField& U,
-            const dimensionedVector& g,
-            const fluidThermo& carrierThermo
-        );
+    //- Select and construct with given carrier fields and thermo
+    static autoPtr<parcelCloud> New(const word& name,
+                                    const volScalarField& rho,
+                                    const volVectorField& U,
+                                    const dimensionedVector& g,
+                                    const fluidThermo& carrierThermo);
 
 
     //- Destructor
@@ -133,44 +114,35 @@ public:
 
     // Member Functions
 
-        // Mesh changes
+    // Mesh changes
 
-            //- Call this before a topology change. Stores the particles global
-            //  positions in the database for use during mapping.
-            virtual void storeGlobalPositions() = 0;
+    //- Call this before a topology change. Stores the particles global
+    //  positions in the database for use during mapping.
+    virtual void storeGlobalPositions() = 0;
 
-            //- Update topology using the given map
-            virtual void topoChange(const polyTopoChangeMap&)
-            {
-                NotImplemented;
-            }
+    //- Update topology using the given map
+    virtual void topoChange(const polyTopoChangeMap&) { NotImplemented; }
 
-            //- Update from another mesh using the given map
-            virtual void mapMesh(const polyMeshMap&)
-            {
-                NotImplemented;
-            }
+    //- Update from another mesh using the given map
+    virtual void mapMesh(const polyMeshMap&) { NotImplemented; }
 
-            //- Redistribute or update using the given distribution map
-            virtual void distribute(const polyDistributionMap& map)
-            {
-                NotImplemented;
-            }
+    //- Redistribute or update using the given distribution map
+    virtual void distribute(const polyDistributionMap& map) { NotImplemented; }
 
 
-        // Evolution
+    // Evolution
 
-            //- Evolve the cloud
-            virtual void evolve() = 0;
+    //- Evolve the cloud
+    virtual void evolve() = 0;
 
-            //- Does this cloud provide source terms to the carrier?
-            virtual bool coupled() = 0;
+    //- Does this cloud provide source terms to the carrier?
+    virtual bool coupled() = 0;
 
 
     // Member Operators
 
-        //- Disallow default bitwise assignment
-        void operator=(const parcelCloud&) = delete;
+    //- Disallow default bitwise assignment
+    void operator=(const parcelCloud&) = delete;
 };
 
 

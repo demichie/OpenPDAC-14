@@ -90,72 +90,63 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class ParticleErosion
-:
-    public CloudFunctionObject<CloudType>
+class ParticleErosion : public CloudFunctionObject<CloudType>
 {
     // Private Data
 
-        // Typedefs
+    // Typedefs
 
-            //- Convenience typedef for parcel type
-            typedef typename CloudType::parcelType parcelType;
+    //- Convenience typedef for parcel type
+    typedef typename CloudType::parcelType parcelType;
 
 
-        //- Particle eroded volume field
-        autoPtr<volScalarField> QPtr_;
+    //- Particle eroded volume field
+    autoPtr<volScalarField> QPtr_;
 
-        //- List of patch indices to post-process
-        labelList patchIndices_;
+    //- List of patch indices to post-process
+    labelList patchIndices_;
 
-        //- Plastic flow stress
-        scalar p_;
+    //- Plastic flow stress
+    scalar p_;
 
-        //- Ratio between depth of contact and length of cut. Default 2.
-        scalar psi_;
+    //- Ratio between depth of contact and length of cut. Default 2.
+    scalar psi_;
 
-        //- Ratio of normal and tangential forces. Default 2.
-        scalar K_;
+    //- Ratio of normal and tangential forces. Default 2.
+    scalar K_;
 
 
 protected:
-
     // Protected Member Functions
 
-        //- Returns local patchi if patch is in patchIds_ list
-        label applyToPatch(const label globalPatchi) const;
+    //- Returns local patchi if patch is in patchIds_ list
+    label applyToPatch(const label globalPatchi) const;
 
-        //- Write post-processing info
-        virtual void write();
+    //- Write post-processing info
+    virtual void write();
 
 
 public:
-
     //- Runtime type information
     TypeName("particleErosion");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        ParticleErosion
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& modelName
-        );
+    //- Construct from dictionary
+    ParticleErosion(const dictionary& dict,
+                    CloudType& owner,
+                    const word& modelName);
 
-        //- Construct copy
-        ParticleErosion(const ParticleErosion<CloudType>& pe);
+    //- Construct copy
+    ParticleErosion(const ParticleErosion<CloudType>& pe);
 
-        //- Construct and return a clone
-        virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
-        {
-            return autoPtr<CloudFunctionObject<CloudType>>
-            (
-                new ParticleErosion<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
+    {
+        return autoPtr<CloudFunctionObject<CloudType>>(
+            new ParticleErosion<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -164,13 +155,13 @@ public:
 
     // Member Functions
 
-        // Evaluation
+    // Evaluation
 
-            //- Pre-evolve hook
-            virtual void preEvolve();
+    //- Pre-evolve hook
+    virtual void preEvolve();
 
-            //- Pre-face hook
-            virtual void preFace(const parcelType& p);
+    //- Pre-face hook
+    virtual void preFace(const parcelType& p);
 };
 
 
@@ -181,7 +172,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ParticleErosion.C"
+#include "ParticleErosion.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

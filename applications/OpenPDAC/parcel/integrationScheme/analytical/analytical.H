@@ -49,26 +49,23 @@ namespace integrationSchemes
                          Class analytical Declaration
 \*---------------------------------------------------------------------------*/
 
-class analytical
-:
-    public integrationScheme
+class analytical : public integrationScheme
 {
 public:
-
     //- Runtime type information
     TypeName("analytical");
 
 
     // Constructors
 
-        //- Construct
-        analytical();
+    //- Construct
+    analytical();
 
-        //- Construct and return clone
-        virtual autoPtr<integrationScheme> clone() const
-        {
-            return autoPtr<integrationScheme>(new analytical(*this));
-        }
+    //- Construct and return clone
+    virtual autoPtr<integrationScheme> clone() const
+    {
+        return autoPtr<integrationScheme>(new analytical(*this));
+    }
 
 
     //- Destructor
@@ -77,11 +74,11 @@ public:
 
     // Member Functions
 
-        //- Return the integration effective time step
-        virtual scalar dtEff(const scalar dt, const scalar Beta) const;
+    //- Return the integration effective time step
+    virtual scalar dtEff(const scalar dt, const scalar Beta) const;
 
-        //- Return the integral of the effective time step
-        virtual scalar sumDtEff(const scalar dt, const scalar Beta) const;
+    //- Return the integral of the effective time step
+    virtual scalar sumDtEff(const scalar dt, const scalar Beta) const;
 };
 
 

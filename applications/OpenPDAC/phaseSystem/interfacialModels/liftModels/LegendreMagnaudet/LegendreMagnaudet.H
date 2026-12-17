@@ -62,30 +62,23 @@ namespace liftModels
                       Class LegendreMagnaudet Declaration
 \*---------------------------------------------------------------------------*/
 
-class LegendreMagnaudet
-:
-    public dispersedLiftModel
+class LegendreMagnaudet : public dispersedLiftModel
 {
     // Private Data
 
-        //- Residual Reynold's number
-        const dimensionedScalar residualRe_;
+    //- Residual Reynold's number
+    const dimensionedScalar residualRe_;
 
 
 public:
-
     //- Runtime type information
     TypeName("LegendreMagnaudet");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        LegendreMagnaudet
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    LegendreMagnaudet(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -94,8 +87,8 @@ public:
 
     // Member Functions
 
-        //- Lift coefficient
-        virtual tmp<volScalarField> Cl() const;
+    //- Lift coefficient
+    virtual tmp<volScalarField> Cl() const;
 };
 
 

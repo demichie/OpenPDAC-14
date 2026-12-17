@@ -46,32 +46,27 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class StochasticDispersionRAS
-:
-    public DispersionRASModel<CloudType>
+class StochasticDispersionRAS : public DispersionRASModel<CloudType>
 {
 public:
-
     //- Runtime type information
     TypeName("stochasticDispersionRAS");
 
 
     // Constructors
 
-        //- Construct from components
-        StochasticDispersionRAS(const dictionary& dict, CloudType& owner);
+    //- Construct from components
+    StochasticDispersionRAS(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        StochasticDispersionRAS(const StochasticDispersionRAS<CloudType>& dm);
+    //- Construct copy
+    StochasticDispersionRAS(const StochasticDispersionRAS<CloudType>& dm);
 
-        //- Construct and return a clone
-        virtual autoPtr<DispersionModel<CloudType>> clone() const
-        {
-            return autoPtr<DispersionModel<CloudType>>
-            (
-                new StochasticDispersionRAS<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<DispersionModel<CloudType>> clone() const
+    {
+        return autoPtr<DispersionModel<CloudType>>(
+            new StochasticDispersionRAS<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -80,16 +75,13 @@ public:
 
     // Member Functions
 
-        //- Update (disperse particles)
-        virtual vector update
-        (
-            const scalar dt,
-            const label celli,
-            const vector& U,
-            const vector& Uc,
-            vector& UTurb,
-            scalar& tTurb
-        );
+    //- Update (disperse particles)
+    virtual vector update(const scalar dt,
+                          const label celli,
+                          const vector& U,
+                          const vector& Uc,
+                          vector& UTurb,
+                          scalar& tTurb);
 };
 
 
@@ -100,7 +92,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "StochasticDispersionRAS.C"
+#include "StochasticDispersionRAS.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

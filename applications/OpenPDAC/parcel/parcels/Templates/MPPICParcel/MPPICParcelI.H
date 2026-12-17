@@ -28,33 +28,27 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
-inline Foam::MPPICParcel<ParcelType>::MPPICParcel
-(
+inline Foam::MPPICParcel<ParcelType>::MPPICParcel(
     const polyMesh& mesh,
     const barycentric& coordinates,
     const label celli,
     const label tetFacei,
     const label tetPti,
-    const label facei
-)
-:
-    ParcelType(mesh, coordinates, celli, tetFacei, tetPti, facei),
-    id_(-1, -1)
-{}
+    const label facei)
+: ParcelType(mesh, coordinates, celli, tetFacei, tetPti, facei), id_(-1, -1)
+{
+}
 
 
 template<class ParcelType>
-inline Foam::MPPICParcel<ParcelType>::MPPICParcel
-(
+inline Foam::MPPICParcel<ParcelType>::MPPICParcel(
     const meshSearch& searchEngine,
     const vector& position,
     const label celli,
-    label& nLocateBoundaryHits
-)
-:
-    ParcelType(searchEngine, position, celli, nLocateBoundaryHits),
-    id_(-1, -1)
-{}
+    label& nLocateBoundaryHits)
+: ParcelType(searchEngine, position, celli, nLocateBoundaryHits), id_(-1, -1)
+{
+}
 
 
 // * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * * //

@@ -29,7 +29,7 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(ReactingMultiphaseParcelName, 0);
+defineTypeNameAndDebug(ReactingMultiphaseParcelName, 0);
 }
 
 

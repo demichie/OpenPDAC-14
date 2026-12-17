@@ -54,21 +54,15 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class BasePhaseModel>
-class StationaryPhaseModel
-:
-    public BasePhaseModel
+class StationaryPhaseModel : public BasePhaseModel
 {
 public:
-
     // Constructors
 
-        StationaryPhaseModel
-        (
-            const phaseSystem& fluid,
-            const word& phaseName,
-            const bool referencePhase,
-            const label index
-        );
+    StationaryPhaseModel(const phaseSystem& fluid,
+                         const word& phaseName,
+                         const bool referencePhase,
+                         const label index);
 
 
     //- Destructor
@@ -77,95 +71,95 @@ public:
 
     // Member Functions
 
-        // Momentum
+    // Momentum
 
-            //- Return whether the phase is stationary
-            virtual bool stationary() const;
+    //- Return whether the phase is stationary
+    virtual bool stationary() const;
 
-            //- Return the momentum equation
-            virtual tmp<fvVectorMatrix> UEqn();
+    //- Return the momentum equation
+    virtual tmp<fvVectorMatrix> UEqn();
 
-            //- Return the momentum equation for the face-based algorithm
-            virtual tmp<fvVectorMatrix> UfEqn();
+    //- Return the momentum equation for the face-based algorithm
+    virtual tmp<fvVectorMatrix> UfEqn();
 
-            //- Return the velocity
-            virtual tmp<volVectorField> U() const;
+    //- Return the velocity
+    virtual tmp<volVectorField> U() const;
 
-            //- Access the velocity
-            virtual volVectorField& URef();
+    //- Access the velocity
+    virtual volVectorField& URef();
 
-            //- Access the velocity
-            virtual const volVectorField& URef() const;
+    //- Access the velocity
+    virtual const volVectorField& URef() const;
 
-            //- Return the volumetric flux
-            virtual tmp<surfaceScalarField> phi() const;
+    //- Return the volumetric flux
+    virtual tmp<surfaceScalarField> phi() const;
 
-            //- Access the volumetric flux
-            virtual surfaceScalarField& phiRef();
+    //- Access the volumetric flux
+    virtual surfaceScalarField& phiRef();
 
-            //- Access the volumetric flux
-            virtual const surfaceScalarField& phiRef() const;
+    //- Access the volumetric flux
+    virtual const surfaceScalarField& phiRef() const;
 
-            //- Return the face velocity
-            //  Required for moving mesh cases
-            virtual const autoPtr<surfaceVectorField>& Uf() const;
+    //- Return the face velocity
+    //  Required for moving mesh cases
+    virtual const autoPtr<surfaceVectorField>& Uf() const;
 
-            //- Access the face velocity
-            //  Required for moving mesh cases
-            virtual surfaceVectorField& UfRef();
+    //- Access the face velocity
+    //  Required for moving mesh cases
+    virtual surfaceVectorField& UfRef();
 
-            //- Access the face velocity
-            //  Required for moving mesh cases
-            virtual const surfaceVectorField& UfRef() const;
+    //- Access the face velocity
+    //  Required for moving mesh cases
+    virtual const surfaceVectorField& UfRef() const;
 
-            //- Return the volumetric flux of the phase
-            virtual tmp<surfaceScalarField> alphaPhi() const;
+    //- Return the volumetric flux of the phase
+    virtual tmp<surfaceScalarField> alphaPhi() const;
 
-            //- Access the volumetric flux of the phase
-            virtual surfaceScalarField& alphaPhiRef();
+    //- Access the volumetric flux of the phase
+    virtual surfaceScalarField& alphaPhiRef();
 
-            //- Access the volumetric flux of the phase
-            virtual const surfaceScalarField& alphaPhiRef() const;
+    //- Access the volumetric flux of the phase
+    virtual const surfaceScalarField& alphaPhiRef() const;
 
-            //- Return the mass flux of the phase
-            virtual tmp<surfaceScalarField> alphaRhoPhi() const;
+    //- Return the mass flux of the phase
+    virtual tmp<surfaceScalarField> alphaRhoPhi() const;
 
-            //- Access the mass flux of the phase
-            virtual surfaceScalarField& alphaRhoPhiRef();
+    //- Access the mass flux of the phase
+    virtual surfaceScalarField& alphaRhoPhiRef();
 
-            //- Access the mass flux of the phase
-            virtual const surfaceScalarField& alphaRhoPhiRef() const;
+    //- Access the mass flux of the phase
+    virtual const surfaceScalarField& alphaRhoPhiRef() const;
 
-            //- Return the velocity transport matrix
-            virtual tmp<fvVectorMatrix> UgradU() const;
+    //- Return the velocity transport matrix
+    virtual tmp<fvVectorMatrix> UgradU() const;
 
-            //- Return the substantive acceleration matrix
-            virtual tmp<fvVectorMatrix> DUDt() const;
+    //- Return the substantive acceleration matrix
+    virtual tmp<fvVectorMatrix> DUDt() const;
 
-            //- Return the continuity error
-            virtual tmp<volScalarField> continuityError() const;
+    //- Return the continuity error
+    virtual tmp<volScalarField> continuityError() const;
 
-            //- Return the phase kinetic energy
-            virtual tmp<volScalarField> K() const;
-
-
-        // Compressibility (variable density)
-
-            //- Return the phase dilatation rate (d(alpha)/dt + div(alpha*phi))
-            virtual const autoPtr<volScalarField>& divU() const;
-
-            //- Set the phase dilatation rate (d(alpha)/dt + div(alpha*phi))
-            virtual void divU(tmp<volScalarField> divU);
+    //- Return the phase kinetic energy
+    virtual tmp<volScalarField> K() const;
 
 
-        // Momentum transport
+    // Compressibility (variable density)
 
-            //- Return the turbulent kinetic energy
-            virtual tmp<volScalarField> k() const;
+    //- Return the phase dilatation rate (d(alpha)/dt + div(alpha*phi))
+    virtual const autoPtr<volScalarField>& divU() const;
 
-            //- Return the face-phase-pressure'
-            // (derivative of phase-pressure w.r.t. phase-fraction)
-            virtual tmp<surfaceScalarField> pPrimef() const;
+    //- Set the phase dilatation rate (d(alpha)/dt + div(alpha*phi))
+    virtual void divU(tmp<volScalarField> divU);
+
+
+    // Momentum transport
+
+    //- Return the turbulent kinetic energy
+    virtual tmp<volScalarField> k() const;
+
+    //- Return the face-phase-pressure'
+    // (derivative of phase-pressure w.r.t. phase-fraction)
+    virtual tmp<surfaceScalarField> pPrimef() const;
 };
 
 
@@ -176,7 +170,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "StationaryPhaseModel.C"
+#include "StationaryPhaseModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

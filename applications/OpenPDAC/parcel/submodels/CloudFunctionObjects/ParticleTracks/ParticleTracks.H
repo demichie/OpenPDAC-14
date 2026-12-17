@@ -48,73 +48,64 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class ParticleTracks
-:
-    public CloudFunctionObject<CloudType>
+class ParticleTracks : public CloudFunctionObject<CloudType>
 {
     // Private Typedefs
 
-        //- Convenience typedef for parcel type
-        typedef typename CloudType::parcelType parcelType;
+    //- Convenience typedef for parcel type
+    typedef typename CloudType::parcelType parcelType;
 
-        //- Convenience typedef for hash hit-table
-        typedef HashTable<label, labelPair, typename labelPair::Hash<>>
-            hitCountTable;
+    //- Convenience typedef for hash hit-table
+    typedef HashTable<label, labelPair, typename labelPair::Hash<>>
+        hitCountTable;
 
 
     // Private Data
 
-        //- Number of face-hit intervals between storing parcel data
-        label trackInterval_;
+    //- Number of face-hit intervals between storing parcel data
+    label trackInterval_;
 
-        //- Maximum number of particles to store per track
-        label maxSamples_;
+    //- Maximum number of particles to store per track
+    label maxSamples_;
 
-        //- Flag to indicate whether data should be reset/cleared on writing
-        Switch resetOnWrite_;
+    //- Flag to indicate whether data should be reset/cleared on writing
+    Switch resetOnWrite_;
 
-        //- Table of number of times a particle has hit a face
-        hitCountTable faceHitCounter_;
+    //- Table of number of times a particle has hit a face
+    hitCountTable faceHitCounter_;
 
-        //- Pointer to the cloud storage
-        autoPtr<lagrangian::Cloud<parcelType>> cloudPtr_;
+    //- Pointer to the cloud storage
+    autoPtr<lagrangian::Cloud<parcelType>> cloudPtr_;
 
 
 protected:
-
     // Protected Member Functions
 
-        //- Write post-processing info
-        void write();
+    //- Write post-processing info
+    void write();
 
 
 public:
-
     //- Runtime type information
     TypeName("particleTracks");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        ParticleTracks
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& modelName
-        );
+    //- Construct from dictionary
+    ParticleTracks(const dictionary& dict,
+                   CloudType& owner,
+                   const word& modelName);
 
-        //- Construct copy
-        ParticleTracks(const ParticleTracks<CloudType>& ppm);
+    //- Construct copy
+    ParticleTracks(const ParticleTracks<CloudType>& ppm);
 
-        //- Construct and return a clone
-        virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
-        {
-            return autoPtr<CloudFunctionObject<CloudType>>
-            (
-                new ParticleTracks<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
+    {
+        return autoPtr<CloudFunctionObject<CloudType>>(
+            new ParticleTracks<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -123,16 +114,16 @@ public:
 
     // Member Functions
 
-        // Evaluation
+    // Evaluation
 
-            //- Pre-evolve hook
-            virtual void preEvolve();
+    //- Pre-evolve hook
+    virtual void preEvolve();
 
-            //- Post-patch hook
-            virtual void postPatch(const parcelType& p, const polyPatch& pp);
+    //- Post-patch hook
+    virtual void postPatch(const parcelType& p, const polyPatch& pp);
 
-            //- Post-face hook
-            virtual void preFace(const parcelType& p);
+    //- Post-face hook
+    virtual void preFace(const parcelType& p);
 };
 
 
@@ -143,7 +134,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ParticleTracks.C"
+#include "ParticleTracks.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

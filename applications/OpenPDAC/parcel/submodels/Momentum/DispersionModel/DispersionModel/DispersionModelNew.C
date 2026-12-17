@@ -29,15 +29,11 @@ License
 
 template<class CloudType>
 Foam::autoPtr<Foam::DispersionModel<CloudType>>
-Foam::DispersionModel<CloudType>::New
-(
-    const dictionary& dict,
-    CloudType& owner
-)
+Foam::DispersionModel<CloudType>::New(const dictionary& dict, CloudType& owner)
 {
     const word modelType(dict.lookup("dispersionModel"));
 
-    Info<< indentOrNl << "Selecting dispersion model " << modelType << endl;
+    Info << indentOrNl << "Selecting dispersion model " << modelType << endl;
 
     typename dictionaryConstructorTable::iterator cstrIter =
         dictionaryConstructorTablePtr_->find(modelType);
@@ -45,11 +41,9 @@ Foam::DispersionModel<CloudType>::New
     if (cstrIter == dictionaryConstructorTablePtr_->end())
     {
         FatalErrorInFunction
-            << "Unknown dispersion model type "
-            << modelType << nl << nl
+            << "Unknown dispersion model type " << modelType << nl << nl
             << "Valid dispersion model types are:" << nl
-            << dictionaryConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+            << dictionaryConstructorTablePtr_->sortedToc() << exit(FatalError);
     }
 
     return autoPtr<DispersionModel<CloudType>>(cstrIter()(dict, owner));

@@ -148,7 +148,7 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
             return;
         }
 
-        volScalarField solvedSum(0*alphaVoid);
+        volScalarField solvedSum(0 * alphaVoid);
         forAll(solvePhases, solvePhasei)
         {
             solvedSum += solvePhases[solvePhasei];
@@ -156,18 +156,16 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
         referenceAlpha = alphaVoid - solvedSum;
     };
 
-    const bool auditAlpha =
-        mesh_.time().controlDict().lookupOrDefault<Switch>
-        (
-            "auditFractionClosure", false
-        );
+    const bool auditAlpha = mesh_.time().controlDict().lookupOrDefault<Switch>(
+        "auditFractionClosure", false);
     const auto auditSum = [&](const char* stage)
     {
         if (!auditAlpha) return;
         scalarField err(mesh_.nCells(), -1);
-        forAll(phases(), i) err += phases()[i].primitiveField();
-        Info<< "FractionClosure " << mesh_.time().value() << ' '
-            << stage << ' ' << gMax(mag(err)) << nl;
+        forAll(phases(), i)
+            err += phases()[i].primitiveField();
+        Info << "FractionClosure " << mesh_.time().value() << ' ' << stage
+             << ' ' << gMax(mag(err)) << nl;
     };
 
     // Calculate the effective flux of the moving phases
@@ -201,11 +199,9 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
     // A non-zero solid divU (e.g. from mass sources) or a moving/stationary
     // phase configuration outside this model retains the original general
     // source treatment below; such cases need a separate derivation.
-    bool splitConsistentDilatation =
-        dilatation
-     && !mesh_.moving()
-     && stationaryPhases().size() == 0
-     && continuousPhaseName_ != word::null;
+    bool splitConsistentDilatation = dilatation && !mesh_.moving()
+                                  && stationaryPhases().size() == 0
+                                  && continuousPhaseName_ != word::null;
 
     const phaseModel* gasPhase = nullptr;
 
@@ -214,10 +210,8 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
         gasPhase = &phases()[continuousPhaseName_];
 
         splitConsistentDilatation =
-            !gasPhase->stationary()
-         && !gasPhase->isochoric()
-         && !gasPhase->incompressible()
-         && gasPhase->divU().valid();
+            !gasPhase->stationary() && !gasPhase->isochoric()
+            && !gasPhase->incompressible() && gasPhase->divU().valid();
 
         if (splitConsistentDilatation)
         {
@@ -230,17 +224,9 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
                     continue;
                 }
 
-                if
-                (
-                    phase.stationary()
-                 || !phase.pure()
-                 || !phase.isochoric()
-                 ||
-                    (
-                        phase.divU().valid()
-                     && max(mag(phase.divU()())).value() > 0
-                    )
-                )
+                if (phase.stationary() || !phase.pure() || !phase.isochoric()
+                    || (phase.divU().valid()
+                        && max(mag(phase.divU()())).value() > 0))
                 {
                     splitConsistentDilatation = false;
                     break;
@@ -326,12 +312,10 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
     {
         // Sum the fractions of ALL phases, including different solid species.
         // This is a local mixture property, not a phase-splitting group.
-        volScalarField::Internal alphaTotal
-        (
+        volScalarField::Internal alphaTotal(
             IOobject("vDotAlphaTotal", mesh_.time().name(), mesh_),
             mesh_,
-            dimensionedScalar(dimless, 0)
-        );
+            dimensionedScalar(dimless, 0));
 
         forAll(phases(), phasei)
         {
@@ -357,7 +341,8 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
         // so the linearised vDot source has zero mixture sum.
         //
         // vDotResidualAlpha now protects ONLY the gas denominator in this
-        // branch. With a small configured floor and physical maximum packing it is inactive.
+        // branch. With a small configured floor and physical maximum packing it
+        // is inactive.
         forAll(alphaTotal, celli)
         {
             const scalar gasAlpha = alphaGas[celli];
@@ -368,10 +353,10 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
                 max(gasAlpha, alphaControls.vDotResidualAlpha);
 
             const scalar compressionByGasAlpha =
-                gasCompression/gasDenominator;
+                gasCompression / gasDenominator;
 
             const scalar lambda =
-                gasExpansion + compressionByGasAlpha*solidsAlpha;
+                gasExpansion + compressionByGasAlpha * solidsAlpha;
 
             forAll(movingPhases(), movingPhasei)
             {
@@ -382,13 +367,12 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
 
                 if (&phase == gasPhase)
                 {
-                    Sus[phasei][celli] += gasExpansion*alphaTotal[celli];
+                    Sus[phasei][celli] += gasExpansion * alphaTotal[celli];
                 }
                 else
                 {
-                    Sus[phasei][celli] +=
-                        compressionByGasAlpha
-                       *alphaTotal[celli]*phase[celli];
+                    Sus[phasei][celli] += compressionByGasAlpha
+                                        * alphaTotal[celli] * phase[celli];
                 }
             }
         }
@@ -414,72 +398,67 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
     // On internal faces, let the reconstructed gas close a roundoff-sized
     // residual rather than switching which class of corrections is reduced.
     const bool roundoffFluxClosure =
-        referencePhasePtr
-     && referencePhasePtr->name() == continuousPhaseName()
-     && solvePhases.size() > 1
-     && stationaryPhases().size() == 0;
-    const auto limitPhaseFluxSum =
-        [&](PtrList<surfaceScalarField>& fluxes)
+        referencePhasePtr && referencePhasePtr->name() == continuousPhaseName()
+        && solvePhases.size() > 1 && stationaryPhases().size() == 0;
+    const auto limitPhaseFluxSum = [&](PtrList<surfaceScalarField>& fluxes)
+    {
+        if (!roundoffFluxClosure)
         {
-            if (!roundoffFluxClosure)
-            {
-                MULES::limitSum(alphasMoving, fluxes, phiMoving);
-                return;
-            }
+            MULES::limitSum(alphasMoving, fluxes, phiMoving);
+            return;
+        }
 
-            PtrList<surfaceScalarField> upwindFluxes(fluxes.size());
-            List<scalarField> originalFluxes(fluxes.size());
+        PtrList<surfaceScalarField> upwindFluxes(fluxes.size());
+        List<scalarField> originalFluxes(fluxes.size());
+        forAll(fluxes, phasei)
+        {
+            upwindFluxes.set(
+                phasei,
+                upwind<scalar>(mesh_, phiMoving).flux(alphasMoving[phasei]));
+            originalFluxes[phasei] = fluxes[phasei].primitiveField();
+        }
+
+        // The comparison is made on the actual operands of limitSum,
+        // including the large gas flux in the tiny-correction limit.
+        const scalar tolerance = 128 * std::numeric_limits<scalar>::epsilon();
+        const scalarField& mixture = phiMoving.primitiveField();
+        MULES::limitSum(alphasMoving, upwindFluxes, fluxes, phiMoving);
+
+        forAll(mixture, facei)
+        {
+            scalar residual = 0;
+            scalar transportedFlux = 0;
+            scalar scale = mag(mixture[facei]);
             forAll(fluxes, phasei)
             {
-                upwindFluxes.set
-                (
-                    phasei,
-                    upwind<scalar>(mesh_, phiMoving).flux(alphasMoving[phasei])
-                );
-                originalFluxes[phasei] = fluxes[phasei].primitiveField();
+                const scalar flux = originalFluxes[phasei][facei];
+                const scalar baseline = upwindFluxes[phasei][facei];
+                residual += flux - baseline;
+                scale = max(scale, max(mag(flux), mag(baseline)));
+                if (phasei != referenceMovingPhaseIndex)
+                {
+                    transportedFlux += flux;
+                }
             }
+            const scalar referenceFlux = mixture[facei] - transportedFlux;
+            const scalar gasShift =
+                referenceFlux
+                - originalFluxes[referenceMovingPhaseIndex][facei];
+            const bool roundoff = mag(residual) <= tolerance * scale
+                               && mag(gasShift) <= tolerance * scale;
 
-            // The comparison is made on the actual operands of limitSum,
-            // including the large gas flux in the tiny-correction limit.
-            const scalar tolerance = 128*std::numeric_limits<scalar>::epsilon();
-            const scalarField& mixture = phiMoving.primitiveField();
-            MULES::limitSum(alphasMoving, upwindFluxes, fluxes, phiMoving);
-
-            forAll(mixture, facei)
+            if (roundoff)
             {
-                scalar residual = 0;
-                scalar transportedFlux = 0;
-                scalar scale = mag(mixture[facei]);
                 forAll(fluxes, phasei)
                 {
-                    const scalar flux = originalFluxes[phasei][facei];
-                    const scalar baseline = upwindFluxes[phasei][facei];
-                    residual += flux - baseline;
-                    scale = max(scale, max(mag(flux), mag(baseline)));
-                    if (phasei != referenceMovingPhaseIndex)
-                    {
-                        transportedFlux += flux;
-                    }
-                }
-                const scalar referenceFlux = mixture[facei] - transportedFlux;
-                const scalar gasShift =
-                    referenceFlux - originalFluxes[referenceMovingPhaseIndex][facei];
-                const bool roundoff =
-                    mag(residual) <= tolerance*scale
-                 && mag(gasShift) <= tolerance*scale;
-
-                if (roundoff)
-                {
-                    forAll(fluxes, phasei)
-                    {
-                        fluxes[phasei].primitiveFieldRef()[facei] =
-                            phasei == referenceMovingPhaseIndex
-                          ? referenceFlux
-                          : originalFluxes[phasei][facei];
-                    }
+                    fluxes[phasei].primitiveFieldRef()[facei] =
+                        phasei == referenceMovingPhaseIndex
+                            ? referenceFlux
+                            : originalFluxes[phasei][facei];
                 }
             }
-        };
+        }
+    };
 
     // Optional current phase-pressure diffusion fluxes
     PtrList<surfaceScalarField> alphaPhiDByA(movingPhases().size());
@@ -540,7 +519,8 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
                 {
                     Info << phase.name() << " predicted fraction, min, max = "
                          << phase.weightedAverage(mesh_.Vsc()).value() << ' '
-                         << min(phase).value() << ' ' << max(phase).value() << endl;
+                         << min(phase).value() << ' ' << max(phase).value()
+                         << endl;
                 }
             }
 
@@ -593,21 +573,13 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
                 const phaseModel& phase = movingPhases()[movingPhasei];
                 const volScalarField& alpha = phase;
 
-                alphaPhis.set
-                (
-                    movingPhasei,
-                    surfaceScalarField::New
-                    (
-                        IOobject::groupName("alphaPhi", phase.name()),
-                        fvc::flux
-                        (
-                            phase.phi()(),
-                            alpha,
-                            "div(phi," + alpha.name() + ')'
-                        ),
-                        phase.alphaPhi()().boundaryField().types()
-                    )
-                );
+                alphaPhis.set(movingPhasei,
+                              surfaceScalarField::New(
+                                  IOobject::groupName("alphaPhi", phase.name()),
+                                  fvc::flux(phase.phi()(),
+                                            alpha,
+                                            "div(phi," + alpha.name() + ')'),
+                                  phase.alphaPhi()().boundaryField().types()));
 
                 surfaceScalarField& alphaPhi = alphaPhis[movingPhasei];
 
@@ -659,16 +631,12 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
                 // Construct the optional bounded phase-flux
                 if (boundedPredictor)
                 {
-                    alphaPhiBDs.set
-                    (
+                    alphaPhiBDs.set(
                         movingPhasei,
-                        surfaceScalarField::New
-                        (
+                        surfaceScalarField::New(
                             IOobject::groupName("alphaPhiBD", phase.name()),
                             upwind<scalar>(mesh_, phase.phi()()).flux(alpha),
-                            phase.alphaPhi()().boundaryField().types()
-                        )
-                    );
+                            phase.alphaPhi()().boundaryField().types()));
 
                     const surfaceScalarField::Boundary& alphaPhiBf =
                         alphaPhi.boundaryField();
@@ -705,9 +673,9 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
 
                     // Calculate the phase-flux correction
                     // with respect to the bounded implicit prediction
-                    alphaPhiCorrs[movingPhasei] ==
-                        alphaPhiCorrs[movingPhasei]
-                      - alphaPhiPreds[movingPhasei];
+                    alphaPhiCorrs[movingPhasei]
+                        == alphaPhiCorrs[movingPhasei]
+                               - alphaPhiPreds[movingPhasei];
 
                     // Limit the phase-flux correction
                     MULES::limitCorr(boundedPredictor ? MULESBD
@@ -899,7 +867,8 @@ void Foam::phaseSystem::solve(const alphaControl& alphaControls,
                 {
                     Info << phase.name() << " fraction: avg, min, max = "
                          << phase.weightedAverage(mesh_.Vsc()).value() << ' '
-                         << min(phase).value() << ' ' << max(phase).value() << endl;
+                         << min(phase).value() << ' ' << max(phase).value()
+                         << endl;
                 }
             }
 

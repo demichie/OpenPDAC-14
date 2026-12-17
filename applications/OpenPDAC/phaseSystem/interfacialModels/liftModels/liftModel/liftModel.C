@@ -30,9 +30,9 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(liftModel, 0);
-    defineBlendedInterfacialModelTypeNameAndDebug(liftModel, 0);
-    defineRunTimeSelectionTable(liftModel, dictionary);
+defineTypeNameAndDebug(liftModel, 0);
+defineBlendedInterfacialModelTypeNameAndDebug(liftModel, 0);
+defineRunTimeSelectionTable(liftModel, dictionary);
 }
 
 const Foam::dimensionSet Foam::liftModel::dimF(1, -2, -2, 0, 0);
@@ -40,41 +40,30 @@ const Foam::dimensionSet Foam::liftModel::dimF(1, -2, -2, 0, 0);
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::liftModel::liftModel
-(
-    const dictionary& dict,
-    const phaseInterface& interface
-)
-{}
+Foam::liftModel::liftModel(const dictionary& dict,
+                           const phaseInterface& interface)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::liftModel::~liftModel()
-{}
+Foam::liftModel::~liftModel() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::volVectorField> Foam::blendedLiftModel::F() const
 {
-    return
-        correctFixedFluxBCs
-        (
-            interface(),
-            evaluate(&liftModel::F, "F", liftModel::dimF)
-        );
+    return correctFixedFluxBCs(interface(),
+                               evaluate(&liftModel::F, "F", liftModel::dimF));
 }
 
 
 Foam::tmp<Foam::surfaceScalarField> Foam::blendedLiftModel::Ff() const
 {
-    return
-        correctFixedFluxBCs
-        (
-            interface(),
-            evaluate(&liftModel::Ff, "Ff", liftModel::dimF*dimArea)
-        );
+    return correctFixedFluxBCs(
+        interface(), evaluate(&liftModel::Ff, "Ff", liftModel::dimF * dimArea));
 }
 
 

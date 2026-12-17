@@ -30,68 +30,52 @@ License
 
 template<class CloudType>
 Foam::CompositionModel<CloudType>::CompositionModel(CloudType& owner)
-:
-    CloudSubModelBase<CloudType>(owner),
-    carrierThermo_(owner.carrierThermo()),
-    carrierMcThermoPtr_
-    (
-        isA<fluidMulticomponentThermo>(carrierThermo_)
-      ? &refCast<const fluidMulticomponentThermo>(carrierThermo_)
-      : nullptr
-    ),
-    thermo_(owner.thermo()),
-    phaseProps_()
-{}
+: CloudSubModelBase<CloudType>(owner), carrierThermo_(owner.carrierThermo()),
+  carrierMcThermoPtr_(
+      isA<fluidMulticomponentThermo>(carrierThermo_)
+          ? &refCast<const fluidMulticomponentThermo>(carrierThermo_)
+          : nullptr),
+  thermo_(owner.thermo()), phaseProps_()
+{
+}
 
 
 template<class CloudType>
-Foam::CompositionModel<CloudType>::CompositionModel
-(
-    const dictionary& dict,
-    CloudType& owner,
-    const word& type
-)
-:
-    CloudSubModelBase<CloudType>(owner, dict, typeName, type),
-    carrierThermo_(owner.carrierThermo()),
-    carrierMcThermoPtr_
-    (
-        isA<fluidMulticomponentThermo>(carrierThermo_)
-      ? &refCast<const fluidMulticomponentThermo>(carrierThermo_)
-      : nullptr
-    ),
-    thermo_(owner.thermo()),
-    phaseProps_
-    (
-        this->typeDict().lookup("phases"),
-        carrierMcThermoPtr_ == nullptr
-      ? hashedWordList::null
-      : carrierMcThermoPtr_->species(),
-        thermo_.liquids().components(),
-        thermo_.solids().components()
-    )
-{}
+Foam::CompositionModel<CloudType>::CompositionModel(const dictionary& dict,
+                                                    CloudType& owner,
+                                                    const word& type)
+: CloudSubModelBase<CloudType>(owner, dict, typeName, type),
+  carrierThermo_(owner.carrierThermo()),
+  carrierMcThermoPtr_(
+      isA<fluidMulticomponentThermo>(carrierThermo_)
+          ? &refCast<const fluidMulticomponentThermo>(carrierThermo_)
+          : nullptr),
+  thermo_(owner.thermo()),
+  phaseProps_(this->typeDict().lookup("phases"),
+              carrierMcThermoPtr_ == nullptr ? hashedWordList::null
+                                             : carrierMcThermoPtr_->species(),
+              thermo_.liquids().components(),
+              thermo_.solids().components())
+{
+}
 
 
 template<class CloudType>
-Foam::CompositionModel<CloudType>::CompositionModel
-(
-    const CompositionModel<CloudType>& cm
-)
-:
-    CloudSubModelBase<CloudType>(cm),
-    carrierThermo_(cm.carrierThermo_),
-    carrierMcThermoPtr_(cm.carrierMcThermoPtr_),
-    thermo_(cm.thermo_),
-    phaseProps_(cm.phaseProps_)
-{}
+Foam::CompositionModel<CloudType>::CompositionModel(
+    const CompositionModel<CloudType>& cm)
+: CloudSubModelBase<CloudType>(cm), carrierThermo_(cm.carrierThermo_),
+  carrierMcThermoPtr_(cm.carrierMcThermoPtr_), thermo_(cm.thermo_),
+  phaseProps_(cm.phaseProps_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::CompositionModel<CloudType>::~CompositionModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -109,9 +93,8 @@ Foam::CompositionModel<CloudType>::carrier() const
 {
     if (carrierMcThermoPtr_ == nullptr)
     {
-        FatalErrorInFunction
-            << "carrier requested, but object is not allocated"
-            << abort(FatalError);
+        FatalErrorInFunction << "carrier requested, but object is not allocated"
+                             << abort(FatalError);
     }
 
     return *carrierMcThermoPtr_;
@@ -180,11 +163,9 @@ Foam::CompositionModel<CloudType>::componentNames(const label phasei) const
 
 
 template<class CloudType>
-Foam::label Foam::CompositionModel<CloudType>::carrierId
-(
-    const word& cmptName,
-    const bool allowNotFound
-) const
+Foam::label
+Foam::CompositionModel<CloudType>::carrierId(const word& cmptName,
+                                             const bool allowNotFound) const
 {
     label id = -1;
 
@@ -201,8 +182,7 @@ Foam::label Foam::CompositionModel<CloudType>::carrierId
         FatalErrorInFunction
             << "Unable to determine global id for requested component "
             << cmptName << ". Available components are " << nl
-            << carrierMcThermoPtr_->species()
-            << abort(FatalError);
+            << carrierMcThermoPtr_->species() << abort(FatalError);
     }
 
     return id;
@@ -210,20 +190,15 @@ Foam::label Foam::CompositionModel<CloudType>::carrierId
 
 
 template<class CloudType>
-Foam::label Foam::CompositionModel<CloudType>::localId
-(
-    const label phasei,
-    const word& cmptName,
-    const bool allowNotFound
-) const
+Foam::label Foam::CompositionModel<CloudType>::localId(
+    const label phasei, const word& cmptName, const bool allowNotFound) const
 {
     label id = phaseProps_[phasei].id(cmptName);
 
     if (id < 0 && !allowNotFound)
     {
-        FatalErrorInFunction
-            << "Unable to determine local id for component " << cmptName
-            << abort(FatalError);
+        FatalErrorInFunction << "Unable to determine local id for component "
+                             << cmptName << abort(FatalError);
     }
 
     return id;
@@ -231,21 +206,16 @@ Foam::label Foam::CompositionModel<CloudType>::localId
 
 
 template<class CloudType>
-Foam::label Foam::CompositionModel<CloudType>::localToCarrierId
-(
-    const label phasei,
-    const label id,
-    const bool allowNotFound
-) const
+Foam::label Foam::CompositionModel<CloudType>::localToCarrierId(
+    const label phasei, const label id, const bool allowNotFound) const
 {
     label cid = phaseProps_[phasei].carrierId(id);
 
     if (cid < 0 && !allowNotFound)
     {
         FatalErrorInFunction
-            << "Unable to determine global carrier id for phase "
-            << phasei << " with local id " << id
-            << abort(FatalError);
+            << "Unable to determine global carrier id for phase " << phasei
+            << " with local id " << id << abort(FatalError);
     }
 
     return cid;
@@ -253,52 +223,48 @@ Foam::label Foam::CompositionModel<CloudType>::localToCarrierId
 
 
 template<class CloudType>
-const Foam::scalarField& Foam::CompositionModel<CloudType>::Y0
-(
-    const label phasei
-) const
+const Foam::scalarField&
+Foam::CompositionModel<CloudType>::Y0(const label phasei) const
 {
     return phaseProps_[phasei].Y();
 }
 
 
 template<class CloudType>
-Foam::scalarField Foam::CompositionModel<CloudType>::X
-(
-    const label phasei,
-    const scalarField& Y
-) const
+Foam::scalarField
+Foam::CompositionModel<CloudType>::X(const label phasei,
+                                     const scalarField& Y) const
 {
     const phaseProperties& props = phaseProps_[phasei];
     scalarField X(Y.size());
     scalar WInv = 0.0;
     switch (props.phase())
     {
-        case phaseProperties::GAS:
+    case phaseProperties::GAS:
+    {
+        forAll(Y, i)
         {
-            forAll(Y, i)
-            {
-                label cid = props.carrierId(i);
-                X[i] = Y[i]/carrierMcThermoPtr_->WiValue(cid);
-                WInv += X[i];
-            }
-            break;
+            label cid = props.carrierId(i);
+            X[i] = Y[i] / carrierMcThermoPtr_->WiValue(cid);
+            WInv += X[i];
         }
-        case phaseProperties::LIQUID:
+        break;
+    }
+    case phaseProperties::LIQUID:
+    {
+        forAll(Y, i)
         {
-            forAll(Y, i)
-            {
-                X[i] = Y[i]/thermo_.liquids().properties()[i].W();
-                WInv += X[i];
-            }
-            break;
+            X[i] = Y[i] / thermo_.liquids().properties()[i].W();
+            WInv += X[i];
         }
-        default:
-        {
-            FatalErrorInFunction
-                << "Only possible to convert gas and liquid mass fractions"
-                << abort(FatalError);
-        }
+        break;
+    }
+    default:
+    {
+        FatalErrorInFunction
+            << "Only possible to convert gas and liquid mass fractions"
+            << abort(FatalError);
+    }
     }
 
     X /= WInv;
@@ -308,48 +274,45 @@ Foam::scalarField Foam::CompositionModel<CloudType>::X
 
 
 template<class CloudType>
-Foam::scalar Foam::CompositionModel<CloudType>::ha
-(
-    const label phasei,
-    const scalarField& Y,
-    const scalar p,
-    const scalar T
-) const
+Foam::scalar Foam::CompositionModel<CloudType>::ha(const label phasei,
+                                                   const scalarField& Y,
+                                                   const scalar p,
+                                                   const scalar T) const
 {
     const phaseProperties& props = phaseProps_[phasei];
     scalar HMixture = 0.0;
     switch (props.phase())
     {
-        case phaseProperties::GAS:
+    case phaseProperties::GAS:
+    {
+        forAll(Y, i)
         {
-            forAll(Y, i)
-            {
-                label cid = props.carrierId(i);
-                HMixture += Y[i]*carrierMcThermoPtr_->hai(cid, p, T);
-            }
-            break;
+            label cid = props.carrierId(i);
+            HMixture += Y[i] * carrierMcThermoPtr_->hai(cid, p, T);
         }
-        case phaseProperties::LIQUID:
+        break;
+    }
+    case phaseProperties::LIQUID:
+    {
+        forAll(Y, i)
         {
-            forAll(Y, i)
-            {
-                HMixture += Y[i]*thermo_.liquids().properties()[i].ha(p, T);
-            }
-            break;
+            HMixture += Y[i] * thermo_.liquids().properties()[i].ha(p, T);
         }
-        case phaseProperties::SOLID:
+        break;
+    }
+    case phaseProperties::SOLID:
+    {
+        forAll(Y, i)
         {
-            forAll(Y, i)
-            {
-                HMixture += Y[i]*thermo_.solids().properties()[i].ha(T);
-            }
-            break;
+            HMixture += Y[i] * thermo_.solids().properties()[i].ha(T);
         }
-        default:
-        {
-            FatalErrorInFunction
-                << "Unknown phase enumeration" << abort(FatalError);
-        }
+        break;
+    }
+    default:
+    {
+        FatalErrorInFunction << "Unknown phase enumeration"
+                             << abort(FatalError);
+    }
     }
 
     return HMixture;
@@ -357,50 +320,45 @@ Foam::scalar Foam::CompositionModel<CloudType>::ha
 
 
 template<class CloudType>
-Foam::scalar Foam::CompositionModel<CloudType>::hs
-(
-    const label phasei,
-    const scalarField& Y,
-    const scalar p,
-    const scalar T
-) const
+Foam::scalar Foam::CompositionModel<CloudType>::hs(const label phasei,
+                                                   const scalarField& Y,
+                                                   const scalar p,
+                                                   const scalar T) const
 {
     const phaseProperties& props = phaseProps_[phasei];
     scalar hsMixture = 0.0;
     switch (props.phase())
     {
-        case phaseProperties::GAS:
+    case phaseProperties::GAS:
+    {
+        forAll(Y, i)
         {
-            forAll(Y, i)
-            {
-                label cid = props.carrierId(i);
-                hsMixture += Y[i]*carrierMcThermoPtr_->hsi(cid, p, T);
-            }
-            break;
+            label cid = props.carrierId(i);
+            hsMixture += Y[i] * carrierMcThermoPtr_->hsi(cid, p, T);
         }
-        case phaseProperties::LIQUID:
+        break;
+    }
+    case phaseProperties::LIQUID:
+    {
+        forAll(Y, i)
         {
-            forAll(Y, i)
-            {
-                hsMixture +=
-                    Y[i]*(thermo_.liquids().properties()[i].hs(p, T));
-            }
-            break;
+            hsMixture += Y[i] * (thermo_.liquids().properties()[i].hs(p, T));
         }
-        case phaseProperties::SOLID:
+        break;
+    }
+    case phaseProperties::SOLID:
+    {
+        forAll(Y, i)
         {
-            forAll(Y, i)
-            {
-                hsMixture += Y[i]*thermo_.solids().properties()[i].hs(T);
-            }
-            break;
+            hsMixture += Y[i] * thermo_.solids().properties()[i].hs(T);
         }
-        default:
-        {
-            FatalErrorInFunction
-                << "Unknown phase enumeration"
-                << abort(FatalError);
-        }
+        break;
+    }
+    default:
+    {
+        FatalErrorInFunction << "Unknown phase enumeration"
+                             << abort(FatalError);
+    }
     }
 
     return hsMixture;
@@ -408,49 +366,45 @@ Foam::scalar Foam::CompositionModel<CloudType>::hs
 
 
 template<class CloudType>
-Foam::scalar Foam::CompositionModel<CloudType>::Cp
-(
-    const label phasei,
-    const scalarField& Y,
-    const scalar p,
-    const scalar T
-) const
+Foam::scalar Foam::CompositionModel<CloudType>::Cp(const label phasei,
+                                                   const scalarField& Y,
+                                                   const scalar p,
+                                                   const scalar T) const
 {
     const phaseProperties& props = phaseProps_[phasei];
     scalar CpMixture = 0.0;
     switch (props.phase())
     {
-        case phaseProperties::GAS:
+    case phaseProperties::GAS:
+    {
+        forAll(Y, i)
         {
-            forAll(Y, i)
-            {
-                label cid = props.carrierId(i);
-                CpMixture += Y[i]*carrierMcThermoPtr_->Cpi(cid, p, T);
-            }
-            break;
+            label cid = props.carrierId(i);
+            CpMixture += Y[i] * carrierMcThermoPtr_->Cpi(cid, p, T);
         }
-        case phaseProperties::LIQUID:
+        break;
+    }
+    case phaseProperties::LIQUID:
+    {
+        forAll(Y, i)
         {
-            forAll(Y, i)
-            {
-                CpMixture += Y[i]*thermo_.liquids().properties()[i].Cp(p, T);
-            }
-            break;
+            CpMixture += Y[i] * thermo_.liquids().properties()[i].Cp(p, T);
         }
-        case phaseProperties::SOLID:
+        break;
+    }
+    case phaseProperties::SOLID:
+    {
+        forAll(Y, i)
         {
-            forAll(Y, i)
-            {
-                CpMixture += Y[i]*thermo_.solids().properties()[i].Cp();
-            }
-            break;
+            CpMixture += Y[i] * thermo_.solids().properties()[i].Cp();
         }
-        default:
-        {
-            FatalErrorInFunction
-                << "Unknown phase enumeration"
-                << abort(FatalError);
-        }
+        break;
+    }
+    default:
+    {
+        FatalErrorInFunction << "Unknown phase enumeration"
+                             << abort(FatalError);
+    }
     }
 
     return CpMixture;
@@ -458,50 +412,44 @@ Foam::scalar Foam::CompositionModel<CloudType>::Cp
 
 
 template<class CloudType>
-Foam::scalar Foam::CompositionModel<CloudType>::L
-(
-    const label phasei,
-    const scalarField& Y,
-    const scalar p,
-    const scalar T
-) const
+Foam::scalar Foam::CompositionModel<CloudType>::L(const label phasei,
+                                                  const scalarField& Y,
+                                                  const scalar p,
+                                                  const scalar T) const
 {
     const phaseProperties& props = phaseProps_[phasei];
     scalar LMixture = 0.0;
     switch (props.phase())
     {
-        case phaseProperties::GAS:
+    case phaseProperties::GAS:
+    {
+        if (debug)
         {
-            if (debug)
-            {
-                WarningInFunction
-                    << "No support for gaseous components" << endl;
-            }
-            break;
+            WarningInFunction << "No support for gaseous components" << endl;
         }
-        case phaseProperties::LIQUID:
+        break;
+    }
+    case phaseProperties::LIQUID:
+    {
+        forAll(Y, i)
         {
-            forAll(Y, i)
-            {
-                LMixture += Y[i]*thermo_.liquids().properties()[i].hl(p, T);
-            }
-            break;
+            LMixture += Y[i] * thermo_.liquids().properties()[i].hl(p, T);
         }
-        case phaseProperties::SOLID:
+        break;
+    }
+    case phaseProperties::SOLID:
+    {
+        if (debug)
         {
-            if (debug)
-            {
-                WarningInFunction
-                    << "No support for solid components" << endl;
-            }
-            break;
+            WarningInFunction << "No support for solid components" << endl;
         }
-        default:
-        {
-            FatalErrorInFunction
-                << "Unknown phase enumeration"
-                << abort(FatalError);
-        }
+        break;
+    }
+    default:
+    {
+        FatalErrorInFunction << "Unknown phase enumeration"
+                             << abort(FatalError);
+    }
     }
 
     return LMixture;

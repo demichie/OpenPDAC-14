@@ -28,49 +28,37 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class Type>
-Foam::WallSiteData<Type>::WallSiteData()
-:
-    patchi_(),
-    wallData_()
-{}
+Foam::WallSiteData<Type>::WallSiteData() : patchi_(), wallData_()
+{
+}
 
 
 template<class Type>
-Foam::WallSiteData<Type>::WallSiteData
-(
-    label patchi,
-    const Type& wallData
-)
-:
-    patchi_(patchi),
-    wallData_(wallData)
-{}
+Foam::WallSiteData<Type>::WallSiteData(label patchi, const Type& wallData)
+: patchi_(patchi), wallData_(wallData)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class Type>
 Foam::WallSiteData<Type>::~WallSiteData()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * * //
 
 template<class Type>
-bool Foam::WallSiteData<Type>::operator==
-(
-    const WallSiteData<Type>& rhs
-) const
+bool Foam::WallSiteData<Type>::operator==(const WallSiteData<Type>& rhs) const
 {
     return patchi_ == rhs.patchi_ && wallData_ == rhs.wallData_;
 }
 
 
 template<class Type>
-bool Foam::WallSiteData<Type>::operator!=
-(
-    const WallSiteData<Type>& rhs
-) const
+bool Foam::WallSiteData<Type>::operator!=(const WallSiteData<Type>& rhs) const
 {
     return !(*this == rhs);
 }
@@ -79,40 +67,26 @@ bool Foam::WallSiteData<Type>::operator!=
 // * * * * * * * * * * * * * * * IOstream Operators  * * * * * * * * * * * * //
 
 template<class Type>
-Foam::Istream& Foam::operator>>
-(
-    Istream& is,
-    WallSiteData<Type>& wIS
-)
+Foam::Istream& Foam::operator>>(Istream& is, WallSiteData<Type>& wIS)
 {
-    is  >> wIS.patchi_ >> wIS.wallData_;
+    is >> wIS.patchi_ >> wIS.wallData_;
 
     // Check state of Istream
-    is.check
-    (
-        "Foam::Istream& Foam::operator>>"
-        "(Foam::Istream&, Foam::WallSiteData<Type>&)"
-    );
+    is.check("Foam::Istream& Foam::operator>>"
+             "(Foam::Istream&, Foam::WallSiteData<Type>&)");
 
     return is;
 }
 
 
 template<class Type>
-Foam::Ostream& Foam::operator<<
-(
-    Ostream& os,
-    const WallSiteData<Type>& wIS
-)
+Foam::Ostream& Foam::operator<<(Ostream& os, const WallSiteData<Type>& wIS)
 {
-    os  << wIS.patchi_ << token::SPACE << wIS.wallData_;
+    os << wIS.patchi_ << token::SPACE << wIS.wallData_;
 
     // Check state of Ostream
-    os.check
-    (
-        "Foam::Ostream& Foam::operator<<"
-        "(Ostream&, const WallSiteData<Type>&)"
-    );
+    os.check("Foam::Ostream& Foam::operator<<"
+             "(Ostream&, const WallSiteData<Type>&)");
 
     return os;
 }

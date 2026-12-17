@@ -47,33 +47,26 @@ namespace virtualMassModels
                         Class noVirtualMass Declaration
 \*---------------------------------------------------------------------------*/
 
-class noVirtualMass
-:
-    public virtualMassModel
+class noVirtualMass : public virtualMassModel
 {
 protected:
-
     // Protected data
 
-        //- Interface
-        const phaseInterface interface_;
+    //- Interface
+    const phaseInterface interface_;
 
 
 public:
-
     //- Runtime type information
     TypeName("none");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        noVirtualMass
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    //- Construct from a dictionary and an interface
+    noVirtualMass(const dictionary& dict,
+                  const phaseInterface& interface,
+                  const bool registerObject);
 
 
     //- Destructor
@@ -82,9 +75,9 @@ public:
 
     // Member Functions
 
-        //- Return the virtual mass coefficient K
-        //  used in the momentum equations
-        virtual tmp<volScalarField> K() const;
+    //- Return the virtual mass coefficient K
+    //  used in the momentum equations
+    virtual tmp<volScalarField> K() const;
 };
 
 

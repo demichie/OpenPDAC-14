@@ -32,45 +32,37 @@ License
 
 namespace Foam
 {
-    wordList phaseInterface::headSeparators_ = Foam::wordList();
+wordList phaseInterface::headSeparators_ = Foam::wordList();
 
-    bool phaseInterfaceAddedHeadSeparator =
-        phaseInterface::addHeadSeparator(Foam::word::null);
+bool phaseInterfaceAddedHeadSeparator =
+    phaseInterface::addHeadSeparator(Foam::word::null);
 
-    HashTable<word> phaseInterface::oldSeparatorToSeparator_ =
-        Foam::HashTable<word>();
+HashTable<word> phaseInterface::oldSeparatorToSeparator_ =
+    Foam::HashTable<word>();
 }
 
 namespace Foam
 {
-    defineTypeNameAndDebugWithName
-    (
-       phaseInterface,
-       separatorsToTypeName(wordList(1, word::null)).c_str(),
-       0
-    );
-    defineRunTimeSelectionTable(phaseInterface, word);
-    addToRunTimeSelectionTable(phaseInterface, phaseInterface, word);
+defineTypeNameAndDebugWithName(
+    phaseInterface, separatorsToTypeName(wordList(1, word::null)).c_str(), 0);
+defineRunTimeSelectionTable(phaseInterface, word);
+addToRunTimeSelectionTable(phaseInterface, phaseInterface, word);
 }
 
 
 // * * * * * * * * * * * * * Static Member Functions * * * * * * * * * * * * //
 
-const Foam::phaseModel& Foam::phaseInterface::getPhase1
-(
-    const phaseModel& phase1,
-    const phaseModel& phase2
-)
+const Foam::phaseModel&
+Foam::phaseInterface::getPhase1(const phaseModel& phase1,
+                                const phaseModel& phase2)
 {
     return phase1.index() < phase2.index() ? phase1 : phase2;
 }
 
 
-const Foam::phaseModel& Foam::phaseInterface::getPhase2
-(
-    const phaseModel& phase1,
-    const phaseModel& phase2
-)
+const Foam::phaseModel&
+Foam::phaseInterface::getPhase2(const phaseModel& phase1,
+                                const phaseModel& phase2)
 {
     return phase1.index() < phase2.index() ? phase2 : phase1;
 }
@@ -90,27 +82,20 @@ bool Foam::phaseInterface::addHeadSeparator(const word& separator)
 }
 
 
-bool Foam::phaseInterface::addOldSeparatorToSeparator
-(
-    const word& oldSeparator,
-    const word& separator
-)
+bool Foam::phaseInterface::addOldSeparatorToSeparator(const word& oldSeparator,
+                                                      const word& separator)
 {
     return oldSeparatorToSeparator_.insert(oldSeparator, separator);
 }
 
 
-Foam::wordList Foam::phaseInterface::nameToNameParts
-(
-    const phaseSystem& fluid,
-    const word& name
-)
+Foam::wordList Foam::phaseInterface::nameToNameParts(const phaseSystem& fluid,
+                                                     const word& name)
 {
     auto error = [&]()
     {
-        FatalErrorInFunction
-            << "Could not parse interface name \""
-            << name << "\"" << exit(FatalError);
+        FatalErrorInFunction << "Could not parse interface name \"" << name
+                             << "\"" << exit(FatalError);
     };
 
     wordList nameParts;
@@ -125,16 +110,12 @@ Foam::wordList Foam::phaseInterface::nameToNameParts
             word phaseNamePart;
             forAll(fluid.phases(), phasei)
             {
-                const word& phaseName =
-                    fluid.phases()[phasei].name();
-                if
-                (
-                    phaseNamePart.size() < phaseName.size()
-                 && name.size() - i >= phaseName.size()
-                 && name(i, phaseName.size()) == phaseName
-                )
+                const word& phaseName = fluid.phases()[phasei].name();
+                if (phaseNamePart.size() < phaseName.size()
+                    && name.size() - i >= phaseName.size()
+                    && name(i, phaseName.size()) == phaseName)
                 {
-                    nPhaseNameParts ++;
+                    nPhaseNameParts++;
                     phaseNamePart = phaseName;
                 }
             }
@@ -176,28 +157,23 @@ Foam::wordList Foam::phaseInterface::nameToNameParts
 }
 
 
-Foam::wordList Foam::phaseInterface::nameToSeparators
-(
-    const phaseSystem& fluid,
-    const word& name
-)
+Foam::wordList Foam::phaseInterface::nameToSeparators(const phaseSystem& fluid,
+                                                      const word& name)
 {
     const wordList nameParts = nameToNameParts(fluid, name);
 
-    wordList separators(nameParts.size()/2);
+    wordList separators(nameParts.size() / 2);
     forAll(separators, separatori)
     {
-        separators[separatori] = nameParts[2*separatori + 1];
+        separators[separatori] = nameParts[2 * separatori + 1];
     }
 
     return separators;
 }
 
 
-Foam::word Foam::phaseInterface::separatorsToTypeName
-(
-    const wordList& separatorsUnsorted
-)
+Foam::word
+Foam::phaseInterface::separatorsToTypeName(const wordList& separatorsUnsorted)
 {
     // Take a copy of the separators
     wordList separators(separatorsUnsorted);
@@ -211,34 +187,24 @@ Foam::word Foam::phaseInterface::separatorsToTypeName
     word typeName = phaseName;
     forAll(separators, separatori)
     {
-        typeName.append
-        (
-            '_'
-          + separators[separatori]
-          + (separators[separatori].empty() ? "" : "_")
-          + phaseName
-        );
+        typeName.append('_' + separators[separatori]
+                        + (separators[separatori].empty() ? "" : "_")
+                        + phaseName);
     }
 
     return typeName;
 }
 
 
-Foam::word Foam::phaseInterface::nameToTypeName
-(
-    const phaseSystem& fluid,
-    const word& name
-)
+Foam::word Foam::phaseInterface::nameToTypeName(const phaseSystem& fluid,
+                                                const word& name)
 {
     return separatorsToTypeName(nameToSeparators(fluid, name));
 }
 
 
-Foam::word Foam::phaseInterface::namePartsToName
-(
-    const phaseSystem& fluid,
-    const wordList& nameParts
-)
+Foam::word Foam::phaseInterface::namePartsToName(const phaseSystem& fluid,
+                                                 const wordList& nameParts)
 {
     word name;
 
@@ -254,11 +220,9 @@ Foam::word Foam::phaseInterface::namePartsToName
 }
 
 
-Foam::word Foam::phaseInterface::oldNamePartsToName
-(
-    const phaseSystem& fluid,
-    const wordList& oldNameParts
-)
+Foam::word
+Foam::phaseInterface::oldNamePartsToName(const phaseSystem& fluid,
+                                         const wordList& oldNameParts)
 {
     word name;
 
@@ -288,12 +252,9 @@ Foam::word Foam::phaseInterface::oldNamePartsToName
 
 
 Foam::Tuple2<const Foam::phaseModel&, const Foam::phaseModel&>
-Foam::phaseInterface::identifyPhases
-(
-    const phaseSystem& fluid,
-    const word& name,
-    const wordList& separators
-)
+Foam::phaseInterface::identifyPhases(const phaseSystem& fluid,
+                                     const word& name,
+                                     const wordList& separators)
 {
     const wordList nameParts = nameToNameParts(fluid, name);
 
@@ -313,82 +274,61 @@ Foam::phaseInterface::identifyPhases
 
     if (nameParti == -1)
     {
-        FatalErrorInFunction
-            << "No matches identified in \"" << name
-            << "\" for separators " << separators << exit(FatalError);
+        FatalErrorInFunction << "No matches identified in \"" << name
+                             << "\" for separators " << separators
+                             << exit(FatalError);
     }
 
     if (multiple)
     {
-        FatalErrorInFunction
-            << "Multiple matches identified in \"" << name
-            << "\" for separators " << separators << exit(FatalError);
+        FatalErrorInFunction << "Multiple matches identified in \"" << name
+                             << "\" for separators " << separators
+                             << exit(FatalError);
     }
 
-    return
-        Tuple2<const phaseModel&, const phaseModel&>
-        (
-            fluid.phases()[nameParts[nameParti - 1]],
-            fluid.phases()[nameParts[nameParti + 1]]
-        );
+    return Tuple2<const phaseModel&, const phaseModel&>(
+        fluid.phases()[nameParts[nameParti - 1]],
+        fluid.phases()[nameParts[nameParti + 1]]);
 }
 
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
-bool Foam::phaseInterface::same
-(
-    const phaseInterface& interface,
-    bool strict
-) const
+bool Foam::phaseInterface::same(const phaseInterface& interface,
+                                bool strict) const
 {
-    return
-        (!strict || isType<phaseInterface>(interface))
-     && &phase1_ == &interface.phase1_
-     && &phase2_ == &interface.phase2_;
+    return (!strict || isType<phaseInterface>(interface))
+        && &phase1_ == &interface.phase1_ && &phase2_ == &interface.phase2_;
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::phaseInterface::phaseInterface
-(
-    const phaseModel& phase1,
-    const phaseModel& phase2
-)
-:
-    phase1_(getPhase1(phase1, phase2)),
-    phase2_(getPhase2(phase1, phase2))
-{}
+Foam::phaseInterface::phaseInterface(const phaseModel& phase1,
+                                     const phaseModel& phase2)
+: phase1_(getPhase1(phase1, phase2)), phase2_(getPhase2(phase1, phase2))
+{
+}
 
 
-Foam::phaseInterface::phaseInterface
-(
-    const Tuple2<const phaseModel&, const phaseModel&>& phases
-)
-:
-    phaseInterface(phases.first(), phases.second())
-{}
+Foam::phaseInterface::phaseInterface(
+    const Tuple2<const phaseModel&, const phaseModel&>& phases)
+: phaseInterface(phases.first(), phases.second())
+{
+}
 
 
-Foam::phaseInterface::phaseInterface
-(
-    const phaseSystem& fluid,
-    const word& name
-)
-:
-    phaseInterface(identifyPhases(fluid, name, headSeparators_))
-{}
+Foam::phaseInterface::phaseInterface(const phaseSystem& fluid, const word& name)
+: phaseInterface(identifyPhases(fluid, name, headSeparators_))
+{
+}
 
 
-Foam::phaseInterface::phaseInterface
-(
-    const phaseSystem& fluid,
-    const phaseInterfaceKey& key
-)
-:
-    phaseInterface(fluid.phases()[key.first()], fluid.phases()[key.second()])
-{}
+Foam::phaseInterface::phaseInterface(const phaseSystem& fluid,
+                                     const phaseInterfaceKey& key)
+: phaseInterface(fluid.phases()[key.first()], fluid.phases()[key.second()])
+{
+}
 
 
 Foam::autoPtr<Foam::phaseInterface> Foam::phaseInterface::clone() const
@@ -399,48 +339,41 @@ Foam::autoPtr<Foam::phaseInterface> Foam::phaseInterface::clone() const
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::phaseInterface::~phaseInterface()
-{}
+Foam::phaseInterface::~phaseInterface() {}
 
 
 // * * * * * * * * * * * * * * * * Selector  * * * * * * * * * * * * * * * * //
 
-Foam::autoPtr<Foam::phaseInterface> Foam::phaseInterface::New
-(
-    const phaseSystem& fluid,
-    const word& name
-)
+Foam::autoPtr<Foam::phaseInterface>
+Foam::phaseInterface::New(const phaseSystem& fluid, const word& name)
 {
     wordConstructorTable::iterator cstrIter =
         wordConstructorTablePtr_->find(nameToTypeName(fluid, name));
 
     if (cstrIter == wordConstructorTablePtr_->end())
     {
-        FatalErrorInFunction
-            << "Unknown phaseInterface type "
-            << name << endl << endl
-            << "Valid phaseInterface types are : " << endl
-            << wordConstructorTablePtr_->sortedToc()
-            << exit(FatalError);
+        FatalErrorInFunction << "Unknown phaseInterface type " << name << endl
+                             << endl
+                             << "Valid phaseInterface types are : " << endl
+                             << wordConstructorTablePtr_->sortedToc()
+                             << exit(FatalError);
     }
 
     return cstrIter()(fluid, name);
 }
 
 
-Foam::autoPtr<Foam::phaseInterface> Foam::phaseInterface::New
-(
-    const phaseInterface& interface1,
-    const phaseInterface& interface2
-)
+Foam::autoPtr<Foam::phaseInterface>
+Foam::phaseInterface::New(const phaseInterface& interface1,
+                          const phaseInterface& interface2)
 {
     const phaseSystem& fluid = interface1.fluid();
 
     auto error = [&]()
     {
-        FatalErrorInFunction
-            << "Could not combine interfaces " << interface1.name()
-            << " and " << interface2.name() << exit(FatalError);
+        FatalErrorInFunction << "Could not combine interfaces "
+                             << interface1.name() << " and "
+                             << interface2.name() << exit(FatalError);
     };
 
     // Split the names into parts
@@ -455,25 +388,16 @@ Foam::autoPtr<Foam::phaseInterface> Foam::phaseInterface::New
     const label headNamesCompare = Pair<word>::compare(headNames1, headNames2);
     const bool haveBothHeadSeparators =
         headSeparator1 != word::null && headSeparator2 != word::null;
-    if
-    (
-        (headNamesCompare == 0)
-     || (haveBothHeadSeparators && headSeparator1 != headSeparator2)
-     || (haveBothHeadSeparators && headNamesCompare != 1)
-    )
+    if ((headNamesCompare == 0)
+        || (haveBothHeadSeparators && headSeparator1 != headSeparator2)
+        || (haveBothHeadSeparators && headNamesCompare != 1))
     {
         error();
     }
 
     // Add the head to the list
-    wordList nameParts
-    (
-        SubList<word>
-        (
-            headSeparator1 != word::null ? nameParts1 : nameParts2,
-            3
-        )
-    );
+    wordList nameParts(SubList<word>(
+        headSeparator1 != word::null ? nameParts1 : nameParts2, 3));
 
     // Add the tail from interface 1
     for (label i1 = 3; i1 < nameParts1.size(); i1 += 2)
@@ -516,14 +440,12 @@ Foam::word Foam::phaseInterface::name() const
 
 Foam::tmp<Foam::volScalarField> Foam::phaseInterface::rho() const
 {
-    return phase1()*phase1().rho() + phase2()*phase2().rho();
+    return phase1() * phase1().rho() + phase2() * phase2().rho();
 }
 
 
-Foam::tmp<Foam::volVectorField> Foam::phaseInterface::Ur
-(
-    const phaseModel& phase
-) const
+Foam::tmp<Foam::volVectorField>
+Foam::phaseInterface::Ur(const phaseModel& phase) const
 {
     const phaseModel& otherPhase = this->otherPhase(phase);
 
@@ -533,7 +455,7 @@ Foam::tmp<Foam::volVectorField> Foam::phaseInterface::Ur
     }
     else if (phase.stationary())
     {
-        return - otherPhase.U();
+        return -otherPhase.U();
     }
     else
     {
@@ -548,10 +470,8 @@ Foam::tmp<Foam::volScalarField> Foam::phaseInterface::magUr() const
 }
 
 
-Foam::tmp<Foam::volVectorField> Foam::phaseInterface::DUDtr
-(
-    const phaseModel& phase
-) const
+Foam::tmp<Foam::volVectorField>
+Foam::phaseInterface::DUDtr(const phaseModel& phase) const
 {
     const phaseModel& otherPhase = this->otherPhase(phase);
 
@@ -561,13 +481,12 @@ Foam::tmp<Foam::volVectorField> Foam::phaseInterface::DUDtr
     }
     else if (phase.stationary())
     {
-        return - (otherPhase.DUDt() & phase.U());
+        return -(otherPhase.DUDt() & phase.U());
     }
     else
     {
-        return
-            (phase.DUDt() & phase.U())
-          - (otherPhase.DUDt() & otherPhase.U());
+        return (phase.DUDt() & phase.U())
+             - (otherPhase.DUDt() & otherPhase.U());
     }
 }
 

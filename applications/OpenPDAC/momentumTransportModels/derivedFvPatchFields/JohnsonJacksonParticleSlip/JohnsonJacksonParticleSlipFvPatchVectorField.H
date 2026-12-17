@@ -63,92 +63,77 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 class JohnsonJacksonParticleSlipFvPatchVectorField
-:
-    public partialSlipFvPatchVectorField
+: public partialSlipFvPatchVectorField
 {
     // Private Data
 
-        //- Specularity coefficient
-        const scalar specularityCoefficient_;
+    //- Specularity coefficient
+    const scalar specularityCoefficient_;
 
-        // Frozen collision mass flux and kinetic dynamic viscosity.
-        scalarField impacts_, muK_, contactWork_;
-        bool contactActive_ = false;
-
+    // Frozen collision mass flux and kinetic dynamic viscosity.
+    scalarField impacts_, muK_, contactWork_;
+    bool contactActive_ = false;
 
 
 public:
-
     //- Runtime type information
     TypeName("JohnsonJacksonParticleSlip");
 
 
     // Constructors
 
-        //- Construct from patch, internal field and dictionary
-        JohnsonJacksonParticleSlipFvPatchVectorField
-        (
-            const fvPatch&,
-            const DimensionedField<vector, fvMesh>&,
-            const dictionary&
-        );
+    //- Construct from patch, internal field and dictionary
+    JohnsonJacksonParticleSlipFvPatchVectorField(
+        const fvPatch&,
+        const DimensionedField<vector, fvMesh>&,
+        const dictionary&);
 
-        //- Construct by mapping onto a new patch
-        JohnsonJacksonParticleSlipFvPatchVectorField
-        (
-            const JohnsonJacksonParticleSlipFvPatchVectorField&,
-            const fvPatch&,
-            const DimensionedField<vector, fvMesh>&,
-            const fieldMapper&
-        );
+    //- Construct by mapping onto a new patch
+    JohnsonJacksonParticleSlipFvPatchVectorField(
+        const JohnsonJacksonParticleSlipFvPatchVectorField&,
+        const fvPatch&,
+        const DimensionedField<vector, fvMesh>&,
+        const fieldMapper&);
 
-        //- Disallow copy without setting internal field reference
-        JohnsonJacksonParticleSlipFvPatchVectorField
-        (
-            const JohnsonJacksonParticleSlipFvPatchVectorField&
-        ) = delete;
+    //- Disallow copy without setting internal field reference
+    JohnsonJacksonParticleSlipFvPatchVectorField(
+        const JohnsonJacksonParticleSlipFvPatchVectorField&) = delete;
 
-        //- Copy constructor setting internal field reference
-        JohnsonJacksonParticleSlipFvPatchVectorField
-        (
-            const JohnsonJacksonParticleSlipFvPatchVectorField&,
-            const DimensionedField<vector, fvMesh>&
-        );
+    //- Copy constructor setting internal field reference
+    JohnsonJacksonParticleSlipFvPatchVectorField(
+        const JohnsonJacksonParticleSlipFvPatchVectorField&,
+        const DimensionedField<vector, fvMesh>&);
 
-        //- Construct and return a clone setting internal field reference
-        virtual tmp<fvPatchVectorField> clone
-        (
-            const DimensionedField<vector, fvMesh>& iF
-        ) const
-        {
-            return tmp<fvPatchVectorField>
-            (
-                new JohnsonJacksonParticleSlipFvPatchVectorField(*this, iF)
-            );
-        }
+    //- Construct and return a clone setting internal field reference
+    virtual tmp<fvPatchVectorField>
+    clone(const DimensionedField<vector, fvMesh>& iF) const
+    {
+        return tmp<fvPatchVectorField>(
+            new JohnsonJacksonParticleSlipFvPatchVectorField(*this, iF));
+    }
 
 
     // Member Functions
 
-        scalar specularity() const { return specularityCoefficient_; }
-        const scalarField& impacts() const { return impacts_; }
-        scalar contactWork(label i) const
-        {
-            return contactActive_ ? contactWork_[i] : 0;
-        }
-        const scalarField& muK() const { return muK_; }
+    scalar specularity() const { return specularityCoefficient_; }
+    const scalarField& impacts() const { return impacts_; }
+    scalar contactWork(label i) const
+    {
+        return contactActive_ ? contactWork_[i] : 0;
+    }
+    const scalarField& muK() const { return muK_; }
 
-        //- Update the coefficients
-        virtual void updateCoeffs();
+    //- Update the coefficients
+    virtual void updateCoeffs();
 
-        //- Write
-        virtual void write(Ostream&) const;
+    //- Write
+    virtual void write(Ostream&) const;
 
 
     // Member Operators
 
-        //- Inherit assignment
-        using partialSlipFvPatchVectorField::operator=;        
+    //- Inherit assignment
+    using partialSlipFvPatchVectorField::operator=;
 };
 
 

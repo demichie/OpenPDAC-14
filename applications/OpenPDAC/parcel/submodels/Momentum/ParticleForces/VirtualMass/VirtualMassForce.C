@@ -28,35 +28,29 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::VirtualMassForce<CloudType>::VirtualMassForce
-(
-    CloudType& owner,
-    const fvMesh& mesh,
-    const dictionary& dict,
-    const word& forceType
-)
-:
-    PressureGradientForce<CloudType>(owner, mesh, dict, forceType),
-    Cvm_(this->coeffs().template lookup<scalar>("Cvm"))
-{}
+Foam::VirtualMassForce<CloudType>::VirtualMassForce(CloudType& owner,
+                                                    const fvMesh& mesh,
+                                                    const dictionary& dict,
+                                                    const word& forceType)
+: PressureGradientForce<CloudType>(owner, mesh, dict, forceType),
+  Cvm_(this->coeffs().template lookup<scalar>("Cvm"))
+{
+}
 
 
 template<class CloudType>
-Foam::VirtualMassForce<CloudType>::VirtualMassForce
-(
-    const VirtualMassForce& vmf
-)
-:
-    PressureGradientForce<CloudType>(vmf),
-    Cvm_(vmf.Cvm_)
-{}
+Foam::VirtualMassForce<CloudType>::VirtualMassForce(const VirtualMassForce& vmf)
+: PressureGradientForce<CloudType>(vmf), Cvm_(vmf.Cvm_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::VirtualMassForce<CloudType>::~VirtualMassForce()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -69,15 +63,13 @@ void Foam::VirtualMassForce<CloudType>::cacheFields(const bool store)
 
 
 template<class CloudType>
-Foam::forceSuSp Foam::VirtualMassForce<CloudType>::calcCoupled
-(
+Foam::forceSuSp Foam::VirtualMassForce<CloudType>::calcCoupled(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
     const scalar dt,
     const scalar mass,
     const scalar Re,
-    const scalar muc
-) const
+    const scalar muc) const
 {
     forceSuSp value =
         PressureGradientForce<CloudType>::calcCoupled(p, td, dt, mass, Re, muc);
@@ -89,14 +81,12 @@ Foam::forceSuSp Foam::VirtualMassForce<CloudType>::calcCoupled
 
 
 template<class CloudType>
-Foam::scalar Foam::VirtualMassForce<CloudType>::massAdd
-(
+Foam::scalar Foam::VirtualMassForce<CloudType>::massAdd(
     const typename CloudType::parcelType& p,
     const typename CloudType::parcelType::trackingData& td,
-    const scalar mass
-) const
+    const scalar mass) const
 {
-    return mass*td.rhoc()/p.rho()*Cvm_;
+    return mass * td.rhoc() / p.rho() * Cvm_;
 }
 
 

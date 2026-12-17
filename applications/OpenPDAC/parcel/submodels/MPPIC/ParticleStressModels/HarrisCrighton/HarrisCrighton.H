@@ -66,50 +66,44 @@ namespace ParticleStressModels
                        Class HarrisCrighton Declaration
 \*---------------------------------------------------------------------------*/
 
-class HarrisCrighton
-:
-    public ParticleStressModel
+class HarrisCrighton : public ParticleStressModel
 {
     // Private Data
 
-        //- Solid pressure coefficient
-        scalar pSolid_;
+    //- Solid pressure coefficient
+    scalar pSolid_;
 
-        //- Exponent of the volume fraction
-        scalar beta_;
+    //- Exponent of the volume fraction
+    scalar beta_;
 
-        //- Smallest allowable difference from the packed volume fraction
-        scalar eps_;
+    //- Smallest allowable difference from the packed volume fraction
+    scalar eps_;
 
 
     // Private Member Functions
 
-        //- Return the limited denominator of the radial distribution function
-        tmp<Field<scalar>> denominator(const Field<scalar>& alpha) const;
+    //- Return the limited denominator of the radial distribution function
+    tmp<Field<scalar>> denominator(const Field<scalar>& alpha) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("HarrisCrighton");
 
 
     //- Constructors
 
-        //- Construct from components
-        HarrisCrighton(const dictionary& dict);
+    //- Construct from components
+    HarrisCrighton(const dictionary& dict);
 
-        //- Construct copy
-        HarrisCrighton(const HarrisCrighton& hc);
+    //- Construct copy
+    HarrisCrighton(const HarrisCrighton& hc);
 
-        //- Clone
-        virtual autoPtr<ParticleStressModel> clone() const
-        {
-            return autoPtr<ParticleStressModel>
-            (
-                new HarrisCrighton(*this)
-            );
-        }
+    //- Clone
+    virtual autoPtr<ParticleStressModel> clone() const
+    {
+        return autoPtr<ParticleStressModel>(new HarrisCrighton(*this));
+    }
 
 
     //- Destructor
@@ -118,21 +112,15 @@ public:
 
     //- Member Functions
 
-        //- Collision stress
-        tmp<Field<scalar>> tau
-        (
-            const Field<scalar>& alpha,
-            const Field<scalar>& rho,
-            const Field<scalar>& uRms
-        ) const;
+    //- Collision stress
+    tmp<Field<scalar>> tau(const Field<scalar>& alpha,
+                           const Field<scalar>& rho,
+                           const Field<scalar>& uRms) const;
 
-        //- Collision stress derivative w.r.t. the volume fraction
-        tmp<Field<scalar>> dTaudTheta
-        (
-            const Field<scalar>& alpha,
-            const Field<scalar>& rho,
-            const Field<scalar>& uRms
-        ) const;
+    //- Collision stress derivative w.r.t. the volume fraction
+    tmp<Field<scalar>> dTaudTheta(const Field<scalar>& alpha,
+                                  const Field<scalar>& rho,
+                                  const Field<scalar>& uRms) const;
 };
 
 

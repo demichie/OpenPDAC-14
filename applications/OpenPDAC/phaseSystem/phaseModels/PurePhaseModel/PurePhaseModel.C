@@ -29,23 +29,21 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
-Foam::PurePhaseModel<BasePhaseModel>::PurePhaseModel
-(
-    const phaseSystem& fluid,
-    const word& phaseName,
-    const bool referencePhase,
-    const label index
-)
-:
-    BasePhaseModel(fluid, phaseName, referencePhase, index)
-{}
+Foam::PurePhaseModel<BasePhaseModel>::PurePhaseModel(const phaseSystem& fluid,
+                                                     const word& phaseName,
+                                                     const bool referencePhase,
+                                                     const label index)
+: BasePhaseModel(fluid, phaseName, referencePhase, index)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
 Foam::PurePhaseModel<BasePhaseModel>::~PurePhaseModel()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -115,10 +113,8 @@ Foam::PurePhaseModel<BasePhaseModel>::YRef()
 
 
 template<class BasePhaseModel>
-bool Foam::PurePhaseModel<BasePhaseModel>::solveSpecie
-(
-    const label speciei
-) const
+bool Foam::PurePhaseModel<BasePhaseModel>::solveSpecie(
+    const label speciei) const
 {
     return false;
 }

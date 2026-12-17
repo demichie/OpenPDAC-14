@@ -33,19 +33,14 @@ Foam::string Foam::ReactingParcel<ParcelType>::propertyList_ =
     Foam::ReactingParcel<ParcelType>::propertyList();
 
 template<class ParcelType>
-const std::size_t Foam::ReactingParcel<ParcelType>::sizeofFields_
-(
-    0
-);
+const std::size_t Foam::ReactingParcel<ParcelType>::sizeofFields_(0);
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class ParcelType>
 Foam::ReactingParcel<ParcelType>::ReactingParcel(Istream& is, bool readFields)
-:
-    ParcelType(is, readFields),
-    Y_(0)
+: ParcelType(is, readFields), Y_(0)
 {
     if (readFields)
     {
@@ -57,15 +52,12 @@ Foam::ReactingParcel<ParcelType>::ReactingParcel(Istream& is, bool readFields)
     }
 
     // Check state of Istream
-    is.check
-    (
-        "ReactingParcel<ParcelType>::ReactingParcel"
-        "("
-            "const polyMesh&, "
-            "Istream&, "
-            "bool"
-        ")"
-    );
+    is.check("ReactingParcel<ParcelType>::ReactingParcel"
+             "("
+             "const polyMesh&, "
+             "Istream&, "
+             "bool"
+             ")");
 }
 
 
@@ -79,11 +71,8 @@ void Foam::ReactingParcel<ParcelType>::readFields(CloudType& c)
 
 template<class ParcelType>
 template<class CloudType, class CompositionType>
-void Foam::ReactingParcel<ParcelType>::readFields
-(
-    CloudType& c,
-    const CompositionType& compModel
-)
+void Foam::ReactingParcel<ParcelType>::readFields(
+    CloudType& c, const CompositionType& compModel)
 {
     bool valid = c.size();
 
@@ -108,15 +97,9 @@ void Foam::ReactingParcel<ParcelType>::readFields
     // Populate Y for each parcel
     forAll(phaseTypes, j)
     {
-        IOField<scalar> Y
-        (
-            c.fieldIOobject
-            (
-                "Y" + phaseTypes[j] + stateLabels[j],
-                 IOobject::MUST_READ
-            ),
-            valid
-        );
+        IOField<scalar> Y(c.fieldIOobject("Y" + phaseTypes[j] + stateLabels[j],
+                                          IOobject::MUST_READ),
+                          valid);
 
         label i = 0;
         forAllIter(typename CloudType, c, iter)
@@ -138,11 +121,8 @@ void Foam::ReactingParcel<ParcelType>::writeFields(const CloudType& c)
 
 template<class ParcelType>
 template<class CloudType, class CompositionType>
-void Foam::ReactingParcel<ParcelType>::writeFields
-(
-    const CloudType& c,
-    const CompositionType& compModel
-)
+void Foam::ReactingParcel<ParcelType>::writeFields(
+    const CloudType& c, const CompositionType& compModel)
 {
     ParcelType::writeFields(c, compModel);
 
@@ -159,15 +139,10 @@ void Foam::ReactingParcel<ParcelType>::writeFields
 
         forAll(phaseTypes, j)
         {
-            IOField<scalar> Y
-            (
-                c.fieldIOobject
-                (
-                    "Y" + phaseTypes[j] + stateLabels[j],
-                    IOobject::NO_READ
-                ),
-                np
-            );
+            IOField<scalar> Y(
+                c.fieldIOobject("Y" + phaseTypes[j] + stateLabels[j],
+                                IOobject::NO_READ),
+                np);
             label i = 0;
             forAllConstIter(typename CloudType, c, iter)
             {
@@ -184,28 +159,22 @@ void Foam::ReactingParcel<ParcelType>::writeFields
 // * * * * * * * * * * * * * * * IOstream Operators  * * * * * * * * * * * * //
 
 template<class ParcelType>
-Foam::Ostream& Foam::operator<<
-(
-    Ostream& os,
-    const ReactingParcel<ParcelType>& p
-)
+Foam::Ostream& Foam::operator<<(Ostream& os,
+                                const ReactingParcel<ParcelType>& p)
 {
     if (os.format() == IOstream::ASCII)
     {
-        os  << static_cast<const ParcelType&>(p)
-            << token::SPACE << p.Y();
+        os << static_cast<const ParcelType&>(p) << token::SPACE << p.Y();
     }
     else
     {
-        os  << static_cast<const ParcelType&>(p);
-        os  << p.Y();
+        os << static_cast<const ParcelType&>(p);
+        os << p.Y();
     }
 
     // Check state of Ostream
-    os.check
-    (
-        "Ostream& operator<<(Ostream&, const ReactingParcel<ParcelType>&)"
-    );
+    os.check(
+        "Ostream& operator<<(Ostream&, const ReactingParcel<ParcelType>&)");
 
     return os;
 }

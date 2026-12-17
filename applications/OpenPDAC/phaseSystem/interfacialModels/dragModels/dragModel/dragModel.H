@@ -50,47 +50,36 @@ namespace Foam
                           Class dragModel Declaration
 \*---------------------------------------------------------------------------*/
 
-class dragModel
-:
-    public regIOobject
+class dragModel : public regIOobject
 {
 public:
-
     //- Runtime type information
     TypeName("dragModel");
 
 
     // Declare runtime construction
 
-        declareRunTimeSelectionTable
-        (
-            autoPtr,
-            dragModel,
-            dictionary,
-            (
-                const dictionary& dict,
-                const phaseInterface& interface,
-                const bool registerObject
-            ),
-            (dict, interface, registerObject)
-        );
+    declareRunTimeSelectionTable(autoPtr,
+                                 dragModel,
+                                 dictionary,
+                                 (const dictionary& dict,
+                                  const phaseInterface& interface,
+                                  const bool registerObject),
+                                 (dict, interface, registerObject));
 
 
     // Static Data Members
 
-        //- Coefficient dimensions
-        static const dimensionSet dimK;
+    //- Coefficient dimensions
+    static const dimensionSet dimK;
 
 
     // Constructors
 
-        // Construct from a dictionary and an interface
-        dragModel
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    // Construct from a dictionary and an interface
+    dragModel(const dictionary& dict,
+              const phaseInterface& interface,
+              const bool registerObject);
 
 
     //- Destructor
@@ -99,34 +88,28 @@ public:
 
     // Selectors
 
-        static autoPtr<dragModel> New
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject = false
-        );
+    static autoPtr<dragModel> New(const dictionary& dict,
+                                  const phaseInterface& interface,
+                                  const bool registerObject = false);
 
-        static autoPtr<dragModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface
-        );
+    static autoPtr<dragModel> New(const UPtrList<const dictionary>& subDicts,
+                                  const phaseInterface& interface);
 
 
     // Member Functions
 
-        //- Return the drag coefficient K
-        //  used in the momentum equations
-        //    ddt(alpha1*rho1*U1) + ... = ... K*(U1-U2)
-        //    ddt(alpha2*rho2*U2) + ... = ... K*(U2-U1)
-        virtual tmp<volScalarField> K() const = 0;
+    //- Return the drag coefficient K
+    //  used in the momentum equations
+    //    ddt(alpha1*rho1*U1) + ... = ... K*(U1-U2)
+    //    ddt(alpha2*rho2*U2) + ... = ... K*(U2-U1)
+    virtual tmp<volScalarField> K() const = 0;
 
-        //- Return the drag coefficient Kf
-        //  used in the face-momentum equations
-        virtual tmp<surfaceScalarField> Kf() const = 0;
+    //- Return the drag coefficient Kf
+    //  used in the face-momentum equations
+    virtual tmp<surfaceScalarField> Kf() const = 0;
 
-        //- Dummy write for regIOobject
-        bool writeData(Ostream& os) const;
+    //- Dummy write for regIOobject
+    bool writeData(Ostream& os) const;
 };
 
 
@@ -134,41 +117,34 @@ public:
                       Class blendedDragModel Declaration
 \*---------------------------------------------------------------------------*/
 
-class blendedDragModel
-:
-    public BlendedInterfacialModel<dragModel>
+class blendedDragModel : public BlendedInterfacialModel<dragModel>
 {
 public:
-
     // Constructors
 
-        //- Inherit base class constructors
-        using BlendedInterfacialModel<dragModel>::BlendedInterfacialModel;
+    //- Inherit base class constructors
+    using BlendedInterfacialModel<dragModel>::BlendedInterfacialModel;
 
 
     // Selectors
 
-        inline static autoPtr<blendedDragModel> New
-        (
-            const UPtrList<const dictionary>& subDicts,
-            const phaseInterface& interface,
-            const dictionary& blendingDict
-        )
-        {
-            return autoPtr<blendedDragModel>
-            (
-                new blendedDragModel(subDicts, interface, blendingDict)
-            );
-        }
+    inline static autoPtr<blendedDragModel>
+    New(const UPtrList<const dictionary>& subDicts,
+        const phaseInterface& interface,
+        const dictionary& blendingDict)
+    {
+        return autoPtr<blendedDragModel>(
+            new blendedDragModel(subDicts, interface, blendingDict));
+    }
 
 
     // Member Functions
 
-        //- Return the drag coefficient K
-        tmp<volScalarField> K() const;
+    //- Return the drag coefficient K
+    tmp<volScalarField> K() const;
 
-        //- Return the drag coefficient Kf
-        tmp<surfaceScalarField> Kf() const;
+    //- Return the drag coefficient Kf
+    tmp<surfaceScalarField> Kf() const;
 };
 
 

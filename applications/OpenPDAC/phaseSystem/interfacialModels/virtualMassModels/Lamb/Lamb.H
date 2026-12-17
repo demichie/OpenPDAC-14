@@ -58,33 +58,26 @@ namespace virtualMassModels
                             Class Lamb Declaration
 \*---------------------------------------------------------------------------*/
 
-class Lamb
-:
-    public dispersedVirtualMassModel
+class Lamb : public dispersedVirtualMassModel
 {
 private:
-
     //- Private Data
 
-        //- The aspect ratio model
-        autoPtr<aspectRatioModel> aspectRatio_;
+    //- The aspect ratio model
+    autoPtr<aspectRatioModel> aspectRatio_;
 
 
 public:
-
     //- Runtime type information
     TypeName("Lamb");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        Lamb
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    //- Construct from a dictionary and an interface
+    Lamb(const dictionary& dict,
+         const phaseInterface& interface,
+         const bool registerObject);
 
 
     //- Destructor
@@ -93,8 +86,8 @@ public:
 
     // Member Functions
 
-        //- Virtual mass coefficient
-        virtual tmp<volScalarField> Cvm() const;
+    //- Virtual mass coefficient
+    virtual tmp<volScalarField> Cvm() const;
 };
 
 

@@ -28,41 +28,36 @@ License
 // * * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * //
 
 template<class CloudType>
-void Foam::NoStochasticCollision<CloudType>::collide
-(
-    typename CloudType::parcelType::trackingData&
-)
-{}
+void Foam::NoStochasticCollision<CloudType>::collide(
+    typename CloudType::parcelType::trackingData&)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
-Foam::NoStochasticCollision<CloudType>::NoStochasticCollision
-(
-    const dictionary& dict,
-    CloudType& owner
-)
-:
-    StochasticCollisionModel<CloudType>(owner)
-{}
+Foam::NoStochasticCollision<CloudType>::NoStochasticCollision(
+    const dictionary& dict, CloudType& owner)
+: StochasticCollisionModel<CloudType>(owner)
+{
+}
 
 
 template<class CloudType>
-Foam::NoStochasticCollision<CloudType>::NoStochasticCollision
-(
-    const NoStochasticCollision<CloudType>& cm
-)
-:
-    StochasticCollisionModel<CloudType>(cm)
-{}
+Foam::NoStochasticCollision<CloudType>::NoStochasticCollision(
+    const NoStochasticCollision<CloudType>& cm)
+: StochasticCollisionModel<CloudType>(cm)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class CloudType>
 Foam::NoStochasticCollision<CloudType>::~NoStochasticCollision()
-{}
+{
+}
 
 
 // ************************************************************************* //

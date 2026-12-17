@@ -52,46 +52,35 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class WenYuDragForce
-:
-    public DenseDragForce<CloudType>
+class WenYuDragForce : public DenseDragForce<CloudType>
 {
 public:
-
     //- Runtime type information
     TypeName("WenYuDrag");
 
 
     // Constructors
 
-        //- Construct from mesh
-        WenYuDragForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict
-        );
+    //- Construct from mesh
+    WenYuDragForce(CloudType& owner,
+                   const fvMesh& mesh,
+                   const dictionary& dict);
 
-        //- Construct from mesh
-        WenYuDragForce
-        (
-            CloudType& owner,
-            const fvMesh& mesh,
-            const dictionary& dict,
-            const word& typeName
-        );
+    //- Construct from mesh
+    WenYuDragForce(CloudType& owner,
+                   const fvMesh& mesh,
+                   const dictionary& dict,
+                   const word& typeName);
 
-        //- Construct copy
-        WenYuDragForce(const WenYuDragForce<CloudType>& df);
+    //- Construct copy
+    WenYuDragForce(const WenYuDragForce<CloudType>& df);
 
-        //- Construct and return a clone
-        virtual autoPtr<ParticleForce<CloudType>> clone() const
-        {
-            return autoPtr<ParticleForce<CloudType>>
-            (
-                new WenYuDragForce<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<ParticleForce<CloudType>> clone() const
+    {
+        return autoPtr<ParticleForce<CloudType>>(
+            new WenYuDragForce<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -100,18 +89,16 @@ public:
 
     // Member Functions
 
-        // Evaluation
+    // Evaluation
 
-            //- Calculate the coupled force
-            virtual forceSuSp calcCoupled
-            (
-                const typename CloudType::parcelType& p,
+    //- Calculate the coupled force
+    virtual forceSuSp
+    calcCoupled(const typename CloudType::parcelType& p,
                 const typename CloudType::parcelType::trackingData& td,
                 const scalar dt,
                 const scalar mass,
                 const scalar Re,
-                const scalar muc
-            ) const;
+                const scalar muc) const;
 };
 
 
@@ -122,7 +109,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "WenYuDragForce.C"
+#include "WenYuDragForce.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

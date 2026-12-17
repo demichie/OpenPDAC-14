@@ -55,61 +55,41 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 class parcelClouds
-:
-    public DemandDrivenMeshObject
-    <
-        fvMesh,
-        TopoChangeableMeshObject,
-        parcelClouds
-    >,
-    public parcelCloudList
+: public DemandDrivenMeshObject<fvMesh, TopoChangeableMeshObject, parcelClouds>,
+  public parcelCloudList
 {
 protected:
-
-    friend class DemandDrivenMeshObject
-    <
-        fvMesh,
-        TopoChangeableMeshObject,
-        parcelClouds
-    >;
+    friend class DemandDrivenMeshObject<fvMesh,
+                                        TopoChangeableMeshObject,
+                                        parcelClouds>;
 
     // Protected Constructors
 
-        //- Construct with given mesh and carrier fields
-        parcelClouds
-        (
-            const fvMesh& mesh,
-            const volScalarField& rho,
-            const volVectorField& U,
-            const volScalarField& mu,
-            const dimensionedVector& g
-        );
+    //- Construct with given mesh and carrier fields
+    parcelClouds(const fvMesh& mesh,
+                 const volScalarField& rho,
+                 const volVectorField& U,
+                 const volScalarField& mu,
+                 const dimensionedVector& g);
 
-        //- Construct with given mesh and carrier fields and thermo
-        parcelClouds
-        (
-            const fvMesh& mesh,
-            const volScalarField& rho,
-            const volVectorField& U,
-            const dimensionedVector& g,
-            const fluidThermo& carrierThermo
-        );
+    //- Construct with given mesh and carrier fields and thermo
+    parcelClouds(const fvMesh& mesh,
+                 const volScalarField& rho,
+                 const volVectorField& U,
+                 const dimensionedVector& g,
+                 const fluidThermo& carrierThermo);
 
 
 public:
-
     // Constructors
 
-        //- Disallow default bitwise copy construction
-        parcelClouds(const parcelClouds&) = delete;
+    //- Disallow default bitwise copy construction
+    parcelClouds(const parcelClouds&) = delete;
 
-        //- Inherit the base New method
-        using DemandDrivenMeshObject
-        <
-            fvMesh,
-            TopoChangeableMeshObject,
-            parcelClouds
-        >::New;
+    //- Inherit the base New method
+    using DemandDrivenMeshObject<fvMesh,
+                                 TopoChangeableMeshObject,
+                                 parcelClouds>::New;
 
 
     //- Destructor
@@ -118,22 +98,22 @@ public:
 
     // Member Functions
 
-        // Mesh changes
+    // Mesh changes
 
-            //- Prepare for mesh update
-            virtual void preUpdateMesh();
+    //- Prepare for mesh update
+    virtual void preUpdateMesh();
 
-            //- Update for mesh motion
-            virtual bool movePoints();
+    //- Update for mesh motion
+    virtual bool movePoints();
 
-            //- Update topology using the given map
-            virtual void topoChange(const polyTopoChangeMap&);
+    //- Update topology using the given map
+    virtual void topoChange(const polyTopoChangeMap&);
 
-            //- Update from another mesh using the given map
-            virtual void mapMesh(const polyMeshMap&);
+    //- Update from another mesh using the given map
+    virtual void mapMesh(const polyMeshMap&);
 
-            //- Redistribute or update using the given distribution map
-            virtual void distribute(const polyDistributionMap&);
+    //- Redistribute or update using the given distribution map
+    virtual void distribute(const polyDistributionMap&);
 };
 
 

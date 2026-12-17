@@ -30,39 +30,31 @@ License
 
 template<class BasePhaseModel>
 Foam::ThermophysicalTransportPhaseModel<BasePhaseModel>::
-ThermophysicalTransportPhaseModel
-(
-    const phaseSystem& fluid,
-    const word& phaseName,
-    const bool referencePhase,
-    const label index
-)
-:
-    BasePhaseModel(fluid, phaseName, referencePhase, index),
-    thermophysicalTransport_
-    (
-        thermophysicalTransportModel::New
-        (
-            this->momentumTransport_,
-            this->thermo_
-        )
-    )
-{}
+    ThermophysicalTransportPhaseModel(const phaseSystem& fluid,
+                                      const word& phaseName,
+                                      const bool referencePhase,
+                                      const label index)
+: BasePhaseModel(fluid, phaseName, referencePhase, index),
+  thermophysicalTransport_(thermophysicalTransportModel::New(
+      this->momentumTransport_, this->thermo_))
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
-Foam::ThermophysicalTransportPhaseModel<BasePhaseModel>::
-~ThermophysicalTransportPhaseModel()
-{}
+Foam::ThermophysicalTransportPhaseModel<
+    BasePhaseModel>::~ThermophysicalTransportPhaseModel()
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class BasePhaseModel>
-void Foam::ThermophysicalTransportPhaseModel<BasePhaseModel>::
-predictThermophysicalTransport()
+void Foam::ThermophysicalTransportPhaseModel<
+    BasePhaseModel>::predictThermophysicalTransport()
 {
     BasePhaseModel::predictThermophysicalTransport();
     thermophysicalTransport_->predict();
@@ -70,8 +62,8 @@ predictThermophysicalTransport()
 
 
 template<class BasePhaseModel>
-void Foam::ThermophysicalTransportPhaseModel<BasePhaseModel>::
-correctThermophysicalTransport()
+void Foam::ThermophysicalTransportPhaseModel<
+    BasePhaseModel>::correctThermophysicalTransport()
 {
     BasePhaseModel::correctThermophysicalTransport();
     thermophysicalTransport_->correct();
@@ -80,10 +72,8 @@ correctThermophysicalTransport()
 
 template<class BasePhaseModel>
 Foam::tmp<Foam::scalarField>
-Foam::ThermophysicalTransportPhaseModel<BasePhaseModel>::kappaEff
-(
-    const label patchi
-) const
+Foam::ThermophysicalTransportPhaseModel<BasePhaseModel>::kappaEff(
+    const label patchi) const
 {
     return thermophysicalTransport_->kappaEff(patchi);
 }
@@ -91,10 +81,8 @@ Foam::ThermophysicalTransportPhaseModel<BasePhaseModel>::kappaEff
 
 template<class BasePhaseModel>
 Foam::tmp<Foam::fvScalarMatrix>
-Foam::ThermophysicalTransportPhaseModel<BasePhaseModel>::divq
-(
-    volScalarField& he
-) const
+Foam::ThermophysicalTransportPhaseModel<BasePhaseModel>::divq(
+    volScalarField& he) const
 {
     return thermophysicalTransport_->divq(he);
 }
@@ -102,10 +90,8 @@ Foam::ThermophysicalTransportPhaseModel<BasePhaseModel>::divq
 
 template<class BasePhaseModel>
 Foam::tmp<Foam::fvScalarMatrix>
-Foam::ThermophysicalTransportPhaseModel<BasePhaseModel>::divj
-(
-    volScalarField& Yi
-) const
+Foam::ThermophysicalTransportPhaseModel<BasePhaseModel>::divj(
+    volScalarField& Yi) const
 {
     return thermophysicalTransport_->divj(Yi);
 }

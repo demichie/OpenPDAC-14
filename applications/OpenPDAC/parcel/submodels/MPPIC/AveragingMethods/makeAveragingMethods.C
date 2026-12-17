@@ -34,62 +34,43 @@ License
 defineNamedTemplateTypeNameAndDebug(Foam::AveragingMethod<Foam::scalar>, 0);
 namespace Foam
 {
-    defineTemplateRunTimeSelectionTable
-    (
-        AveragingMethod<Foam::scalar>,
-        dictionary
-    );
+defineTemplateRunTimeSelectionTable(AveragingMethod<Foam::scalar>, dictionary);
 }
 
 // Vector interpolation
 defineNamedTemplateTypeNameAndDebug(Foam::AveragingMethod<Foam::vector>, 0);
 namespace Foam
 {
-    defineTemplateRunTimeSelectionTable
-    (
-        Foam::AveragingMethod<Foam::vector>,
-        dictionary
-    );
+defineTemplateRunTimeSelectionTable(Foam::AveragingMethod<Foam::vector>,
+                                    dictionary);
 }
 
 
 // Basic interpolation
-defineNamedTemplateTypeNameAndDebug
-(
-    Foam::AveragingMethods::Basic<Foam::scalar>,
-    0
-);
-Foam::AveragingMethod<Foam::scalar>::
-adddictionaryConstructorToTable<Foam::AveragingMethods::Basic<Foam::scalar>>
+defineNamedTemplateTypeNameAndDebug(Foam::AveragingMethods::Basic<Foam::scalar>,
+                                    0);
+Foam::AveragingMethod<Foam::scalar>::adddictionaryConstructorToTable<
+    Foam::AveragingMethods::Basic<Foam::scalar>>
     addBasicscalarConstructorToTable_;
 
-defineNamedTemplateTypeNameAndDebug
-(
-    Foam::AveragingMethods::Basic<Foam::vector>,
-    0
-);
-Foam::AveragingMethod<Foam::vector>::
-adddictionaryConstructorToTable<Foam::AveragingMethods::Basic<Foam::vector>>
+defineNamedTemplateTypeNameAndDebug(Foam::AveragingMethods::Basic<Foam::vector>,
+                                    0);
+Foam::AveragingMethod<Foam::vector>::adddictionaryConstructorToTable<
+    Foam::AveragingMethods::Basic<Foam::vector>>
     addBasicvectorConstructorToTable_;
 
 
 // Dual interpolation
-defineNamedTemplateTypeNameAndDebug
-(
-    Foam::AveragingMethods::Dual<Foam::scalar>,
-    0
-);
-Foam::AveragingMethod<Foam::scalar>::
-adddictionaryConstructorToTable<Foam::AveragingMethods::Dual<Foam::scalar>>
+defineNamedTemplateTypeNameAndDebug(Foam::AveragingMethods::Dual<Foam::scalar>,
+                                    0);
+Foam::AveragingMethod<Foam::scalar>::adddictionaryConstructorToTable<
+    Foam::AveragingMethods::Dual<Foam::scalar>>
     addDualscalarConstructorToTable_;
 
-defineNamedTemplateTypeNameAndDebug
-(
-    Foam::AveragingMethods::Dual<Foam::vector>,
-    0
-);
-Foam::AveragingMethod<Foam::vector>::
-adddictionaryConstructorToTable<Foam::AveragingMethods::Dual<Foam::vector>>
+defineNamedTemplateTypeNameAndDebug(Foam::AveragingMethods::Dual<Foam::vector>,
+                                    0);
+Foam::AveragingMethod<Foam::vector>::adddictionaryConstructorToTable<
+    Foam::AveragingMethods::Dual<Foam::vector>>
     addDualvectorConstructorToTable_;
 
 

@@ -54,74 +54,63 @@ class COxidationDiffusionLimitedRate;
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class COxidationDiffusionLimitedRate
-:
-    public SurfaceReactionModel<CloudType>
+class COxidationDiffusionLimitedRate : public SurfaceReactionModel<CloudType>
 {
     // Private Data
 
-        // Model constants
+    // Model constants
 
-            //- Stoichiometry of reaction
-            const scalar Sb_;
+    //- Stoichiometry of reaction
+    const scalar Sb_;
 
-            //- Diffusion coefficient of oxidants [m^2/s]
-            const scalar D_;
-
-
-        // Addressing
-
-            //- Cs positions in global/local lists
-            label CsLocalId_;
-
-            //- O2 position in global list
-            label O2GlobalId_;
-
-            //- CO2 positions in global list
-            label CO2GlobalId_;
+    //- Diffusion coefficient of oxidants [m^2/s]
+    const scalar D_;
 
 
-        // Local copies of thermo properties
+    // Addressing
 
-            //- Molecular weight of C [kg/kmol]
-            scalar WC_;
+    //- Cs positions in global/local lists
+    label CsLocalId_;
 
-            //- Molecular weight of O2 [kg/kmol]
-            scalar WO2_;
+    //- O2 position in global list
+    label O2GlobalId_;
 
-            //- Formation enthalpy for CO2 [J/kg]
-            scalar HcCO2_;
+    //- CO2 positions in global list
+    label CO2GlobalId_;
+
+
+    // Local copies of thermo properties
+
+    //- Molecular weight of C [kg/kmol]
+    scalar WC_;
+
+    //- Molecular weight of O2 [kg/kmol]
+    scalar WO2_;
+
+    //- Formation enthalpy for CO2 [J/kg]
+    scalar HcCO2_;
 
 
 public:
-
     //- Runtime type information
     TypeName("COxidationDiffusionLimitedRate");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        COxidationDiffusionLimitedRate
-        (
-            const dictionary& dict,
-            CloudType& owner
-        );
+    //- Construct from dictionary
+    COxidationDiffusionLimitedRate(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        COxidationDiffusionLimitedRate
-        (
-            const COxidationDiffusionLimitedRate<CloudType>& srm
-        );
+    //- Construct copy
+    COxidationDiffusionLimitedRate(
+        const COxidationDiffusionLimitedRate<CloudType>& srm);
 
-        //- Construct and return a clone
-        virtual autoPtr<SurfaceReactionModel<CloudType>> clone() const
-        {
-            return autoPtr<SurfaceReactionModel<CloudType>>
-            (
-                new COxidationDiffusionLimitedRate<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<SurfaceReactionModel<CloudType>> clone() const
+    {
+        return autoPtr<SurfaceReactionModel<CloudType>>(
+            new COxidationDiffusionLimitedRate<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -130,27 +119,24 @@ public:
 
     // Member Functions
 
-        //- Update surface reactions
-        virtual scalar calculate
-        (
-            const scalar dt,
-            const label celli,
-            const scalar d,
-            const scalar T,
-            const scalar Tc,
-            const scalar pc,
-            const scalar rhoc,
-            const scalar mass,
-            const scalarField& YGas,
-            const scalarField& YLiquid,
-            const scalarField& YSolid,
-            const scalarField& YMixture,
-            const scalar N,
-            scalarField& dMassGas,
-            scalarField& dMassLiquid,
-            scalarField& dMassSolid,
-            scalarField& dMassSRCarrier
-        ) const;
+    //- Update surface reactions
+    virtual scalar calculate(const scalar dt,
+                             const label celli,
+                             const scalar d,
+                             const scalar T,
+                             const scalar Tc,
+                             const scalar pc,
+                             const scalar rhoc,
+                             const scalar mass,
+                             const scalarField& YGas,
+                             const scalarField& YLiquid,
+                             const scalarField& YSolid,
+                             const scalarField& YMixture,
+                             const scalar N,
+                             scalarField& dMassGas,
+                             scalarField& dMassLiquid,
+                             scalarField& dMassSolid,
+                             scalarField& dMassSRCarrier) const;
 };
 
 
@@ -161,7 +147,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "COxidationDiffusionLimitedRate.C"
+#include "COxidationDiffusionLimitedRate.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

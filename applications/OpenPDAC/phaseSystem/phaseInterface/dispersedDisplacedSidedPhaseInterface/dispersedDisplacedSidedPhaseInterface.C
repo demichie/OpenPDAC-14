@@ -33,95 +33,70 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebugWithName
-    (
-        dispersedDisplacedSidedPhaseInterface,
-        separatorsToTypeName
-        ({
-            dispersedPhaseInterface::separator(),
-            displacedPhaseInterface::separator(),
-            sidedPhaseInterface::separator()
-        }).c_str(),
-        0
-    );
-    addToRunTimeSelectionTable
-    (
-        phaseInterface,
-        dispersedDisplacedSidedPhaseInterface,
-        word
-    );
+defineTypeNameAndDebugWithName(
+    dispersedDisplacedSidedPhaseInterface,
+    separatorsToTypeName({dispersedPhaseInterface::separator(),
+                          displacedPhaseInterface::separator(),
+                          sidedPhaseInterface::separator()})
+        .c_str(),
+    0);
+addToRunTimeSelectionTable(phaseInterface,
+                           dispersedDisplacedSidedPhaseInterface,
+                           word);
 }
 
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 
-bool Foam::dispersedDisplacedSidedPhaseInterface::same
-(
-    const phaseInterface& interface,
-    bool strict
-) const
+bool Foam::dispersedDisplacedSidedPhaseInterface::same(
+    const phaseInterface& interface, bool strict) const
 {
-    return
-        (!strict || isType<dispersedDisplacedSidedPhaseInterface>(interface))
-     && dispersedPhaseInterface::same(interface, false)
-     && displacedPhaseInterface::same(interface, false)
-     && sidedPhaseInterface::same(interface, false);
+    return (!strict || isType<dispersedDisplacedSidedPhaseInterface>(interface))
+        && dispersedPhaseInterface::same(interface, false)
+        && displacedPhaseInterface::same(interface, false)
+        && sidedPhaseInterface::same(interface, false);
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::dispersedDisplacedSidedPhaseInterface::
-dispersedDisplacedSidedPhaseInterface
-(
-    const phaseModel& dispersed,
-    const phaseModel& continuous,
-    const phaseModel& displacing,
-    const phaseModel& phase
-)
-:
-    phaseInterface(dispersed, continuous),
-    dispersedPhaseInterface(dispersed, continuous),
-    displacedPhaseInterface(dispersed, continuous, displacing),
-    sidedPhaseInterface(phase, phaseInterface::otherPhase(phase))
-{}
+    dispersedDisplacedSidedPhaseInterface(const phaseModel& dispersed,
+                                          const phaseModel& continuous,
+                                          const phaseModel& displacing,
+                                          const phaseModel& phase)
+: phaseInterface(dispersed, continuous),
+  dispersedPhaseInterface(dispersed, continuous),
+  displacedPhaseInterface(dispersed, continuous, displacing),
+  sidedPhaseInterface(phase, phaseInterface::otherPhase(phase))
+{
+}
 
 
 Foam::dispersedDisplacedSidedPhaseInterface::
-dispersedDisplacedSidedPhaseInterface
-(
-    const phaseSystem& fluid,
-    const word& name
-)
-:
-    phaseInterface(fluid, name),
-    dispersedPhaseInterface(fluid, name),
-    displacedPhaseInterface(fluid, name),
-    sidedPhaseInterface(fluid, name)
-{}
+    dispersedDisplacedSidedPhaseInterface(const phaseSystem& fluid,
+                                          const word& name)
+: phaseInterface(fluid, name), dispersedPhaseInterface(fluid, name),
+  displacedPhaseInterface(fluid, name), sidedPhaseInterface(fluid, name)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 Foam::dispersedDisplacedSidedPhaseInterface::
-~dispersedDisplacedSidedPhaseInterface()
-{}
+    ~dispersedDisplacedSidedPhaseInterface()
+{
+}
 
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
 Foam::word Foam::dispersedDisplacedSidedPhaseInterface::name() const
 {
-    return
-        dispersedPhaseInterface::name()
-      + '_'
-      + displacedPhaseInterface::separator()
-      + '_'
-      + displacing().name()
-      + '_'
-      + sidedPhaseInterface::separator()
-      + '_'
-      + phase().name();
+    return dispersedPhaseInterface::name() + '_'
+         + displacedPhaseInterface::separator() + '_' + displacing().name()
+         + '_' + sidedPhaseInterface::separator() + '_' + phase().name();
 }
 
 

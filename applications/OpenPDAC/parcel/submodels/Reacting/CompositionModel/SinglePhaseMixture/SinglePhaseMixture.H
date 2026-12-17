@@ -47,53 +47,48 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class SinglePhaseMixture
-:
-    public CompositionModel<CloudType>
+class SinglePhaseMixture : public CompositionModel<CloudType>
 {
     // Private Data
 
-        // Indices of the phases - only 1 will be set
+    // Indices of the phases - only 1 will be set
 
-            //- Gas
-            label idGas_;
+    //- Gas
+    label idGas_;
 
-            //- Liquid
-            label idLiquid_;
+    //- Liquid
+    label idLiquid_;
 
-            //- Solid
-            label idSolid_;
+    //- Solid
+    label idSolid_;
 
 
     // Private Member Functions
 
-        //- Construct the indices and check correct specification of
-        //  1 gas or 1 liquid or 1 solid
-        void constructIds();
+    //- Construct the indices and check correct specification of
+    //  1 gas or 1 liquid or 1 solid
+    void constructIds();
 
 
 public:
-
     //- Runtime type information
     TypeName("singlePhaseMixture");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        SinglePhaseMixture(const dictionary& dict, CloudType& owner);
+    //- Construct from dictionary
+    SinglePhaseMixture(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        SinglePhaseMixture(const SinglePhaseMixture<CloudType>& cm);
+    //- Construct copy
+    SinglePhaseMixture(const SinglePhaseMixture<CloudType>& cm);
 
-        //- Construct and return a clone
-        virtual autoPtr<CompositionModel<CloudType>> clone() const
-        {
-            return autoPtr<CompositionModel<CloudType>>
-            (
-                new SinglePhaseMixture<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<CompositionModel<CloudType>> clone() const
+    {
+        return autoPtr<CompositionModel<CloudType>>(
+            new SinglePhaseMixture<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -102,24 +97,24 @@ public:
 
     // Member Functions
 
-        // Access
+    // Access
 
-            // Mixture properties
+    // Mixture properties
 
-                //- Return the list of mixture mass fractions
-                virtual const scalarField& YMixture0() const;
+    //- Return the list of mixture mass fractions
+    virtual const scalarField& YMixture0() const;
 
-                // Indices of gas, liquid and solid phases in phase properties
-                // list
+    // Indices of gas, liquid and solid phases in phase properties
+    // list
 
-                    //- Gas id
-                    virtual label idGas() const;
+    //- Gas id
+    virtual label idGas() const;
 
-                    //- Liquid id
-                    virtual label idLiquid() const;
+    //- Liquid id
+    virtual label idLiquid() const;
 
-                    //- Solid id
-                    virtual label idSolid() const;
+    //- Solid id
+    virtual label idSolid() const;
 };
 
 
@@ -130,7 +125,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "SinglePhaseMixture.C"
+#include "SinglePhaseMixture.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

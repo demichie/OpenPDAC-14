@@ -44,54 +44,47 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class ConstantRateDevolatilisation
-:
-    public DevolatilisationModel<CloudType>
+class ConstantRateDevolatilisation : public DevolatilisationModel<CloudType>
 {
     // Private Data
 
-        // Model constants
+    // Model constants
 
-            //- List of volatile data - (name A0)
-            List<Tuple2<word, scalar>> volatileData_;
+    //- List of volatile data - (name A0)
+    List<Tuple2<word, scalar>> volatileData_;
 
-            //- List of initial volatile mass fractions
-            List<scalar> YVolatile0_;
+    //- List of initial volatile mass fractions
+    List<scalar> YVolatile0_;
 
-            //- Mapping between local and cloud gaseous species
-            List<label> volatileToGasMap_;
+    //- Mapping between local and cloud gaseous species
+    List<label> volatileToGasMap_;
 
-            //- Volatile residual coefficient (0-1)
-            //  When the fraction of volatiles are depleted below this
-            //  threshold, reaction can occur
-            const scalar residualCoeff_;
+    //- Volatile residual coefficient (0-1)
+    //  When the fraction of volatiles are depleted below this
+    //  threshold, reaction can occur
+    const scalar residualCoeff_;
 
 
 public:
-
     //- Runtime type information
     TypeName("constantRateDevolatilisation");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        ConstantRateDevolatilisation(const dictionary& dict, CloudType& owner);
+    //- Construct from dictionary
+    ConstantRateDevolatilisation(const dictionary& dict, CloudType& owner);
 
-        //- Construct copy
-        ConstantRateDevolatilisation
-        (
-            const ConstantRateDevolatilisation<CloudType>& dm
-        );
+    //- Construct copy
+    ConstantRateDevolatilisation(
+        const ConstantRateDevolatilisation<CloudType>& dm);
 
-        //- Construct and return a clone
-        virtual autoPtr<DevolatilisationModel<CloudType>> clone() const
-        {
-            return autoPtr<DevolatilisationModel<CloudType>>
-            (
-                new ConstantRateDevolatilisation<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<DevolatilisationModel<CloudType>> clone() const
+    {
+        return autoPtr<DevolatilisationModel<CloudType>>(
+            new ConstantRateDevolatilisation<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -100,21 +93,19 @@ public:
 
     // Member Functions
 
-        //- Update model
-        virtual void calculate
-        (
-            const typename CloudType::parcelType& p,
-            const typename CloudType::parcelType::trackingData& td,
-            const scalar dt,
-            const scalar mass0,
-            const scalar mass,
-            const scalar T,
-            const scalarField& YGasEff,
-            const scalarField& YLiquidEff,
-            const scalarField& YSolidEff,
-            label& canReact,
-            scalarField& dMassDV
-        ) const;
+    //- Update model
+    virtual void
+    calculate(const typename CloudType::parcelType& p,
+              const typename CloudType::parcelType::trackingData& td,
+              const scalar dt,
+              const scalar mass0,
+              const scalar mass,
+              const scalar T,
+              const scalarField& YGasEff,
+              const scalarField& YLiquidEff,
+              const scalarField& YSolidEff,
+              label& canReact,
+              scalarField& dMassDV) const;
 };
 
 
@@ -125,7 +116,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ConstantRateDevolatilisation.C"
+#include "ConstantRateDevolatilisation.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

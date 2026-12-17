@@ -47,32 +47,24 @@ namespace wallDampingModels
                            Class linear Declaration
 \*---------------------------------------------------------------------------*/
 
-class linear
-:
-    public wallDampingModel
+class linear : public wallDampingModel
 {
 protected:
-
     // Protected Member Functions
 
-        //- Return the force limiter field
-        virtual tmp<volScalarField> limiter() const;
+    //- Return the force limiter field
+    virtual tmp<volScalarField> limiter() const;
 
 
 public:
-
     //- Runtime type information
     TypeName("linear");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        linear
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    linear(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor

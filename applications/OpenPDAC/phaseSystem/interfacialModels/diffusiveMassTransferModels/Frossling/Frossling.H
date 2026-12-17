@@ -50,33 +50,26 @@ namespace diffusiveMassTransferModels
                           Class Frossling Declaration
 \*---------------------------------------------------------------------------*/
 
-class Frossling
-:
-    public diffusiveMassTransferModel
+class Frossling : public diffusiveMassTransferModel
 {
     // Private Data
 
-        //- Interface
-        const dispersedPhaseInterface interface_;
+    //- Interface
+    const dispersedPhaseInterface interface_;
 
-        //- Lewis number
-        const dimensionedScalar Le_;
+    //- Lewis number
+    const dimensionedScalar Le_;
 
 
 public:
-
     //- Runtime type information
     TypeName("Frossling");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        Frossling
-        (
-            const dictionary& dict,
-            const phaseInterface& interface
-        );
+    //- Construct from a dictionary and an interface
+    Frossling(const dictionary& dict, const phaseInterface& interface);
 
 
     //- Destructor
@@ -85,8 +78,8 @@ public:
 
     // Member Functions
 
-        //- The implicit mass transfer coefficient
-        virtual tmp<volScalarField> K() const;
+    //- The implicit mass transfer coefficient
+    virtual tmp<volScalarField> K() const;
 };
 
 

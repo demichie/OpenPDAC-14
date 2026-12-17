@@ -57,113 +57,92 @@ class blendedTurbulentDispersionModel;
                  Class momentumTransferSystem Declaration
 \*---------------------------------------------------------------------------*/
 
-class momentumTransferSystem
-:
-    public IOdictionary
+class momentumTransferSystem : public IOdictionary
 {
     // Private Type Definitions
 
-        typedef HashPtrTable
-        <
-            volScalarField,
-            phaseInterfaceKey,
-            phaseInterfaceKey::hash
-        > KdTable;
+    typedef HashPtrTable<volScalarField,
+                         phaseInterfaceKey,
+                         phaseInterfaceKey::hash>
+        KdTable;
 
-        typedef HashPtrTable
-        <
-            blendedDragModel,
-            phaseInterfaceKey,
-            phaseInterfaceKey::hash
-        > dragModelTable;
+    typedef HashPtrTable<blendedDragModel,
+                         phaseInterfaceKey,
+                         phaseInterfaceKey::hash>
+        dragModelTable;
 
-        typedef HashPtrTable
-        <
-            blendedVirtualMassModel,
-            phaseInterfaceKey,
-            phaseInterfaceKey::hash
-        > virtualMassModelTable;
+    typedef HashPtrTable<blendedVirtualMassModel,
+                         phaseInterfaceKey,
+                         phaseInterfaceKey::hash>
+        virtualMassModelTable;
 
-        typedef HashPtrTable
-        <
-            blendedLiftModel,
-            phaseInterfaceKey,
-            phaseInterfaceKey::hash
-        > liftModelTable;
+    typedef HashPtrTable<blendedLiftModel,
+                         phaseInterfaceKey,
+                         phaseInterfaceKey::hash>
+        liftModelTable;
 
-        typedef HashPtrTable
-        <
-            blendedWallLubricationModel,
-            phaseInterfaceKey,
-            phaseInterfaceKey::hash
-        > wallLubricationModelTable;
+    typedef HashPtrTable<blendedWallLubricationModel,
+                         phaseInterfaceKey,
+                         phaseInterfaceKey::hash>
+        wallLubricationModelTable;
 
-        typedef HashPtrTable
-        <
-            blendedTurbulentDispersionModel,
-            phaseInterfaceKey,
-            phaseInterfaceKey::hash
-        > turbulentDispersionModelTable;
+    typedef HashPtrTable<blendedTurbulentDispersionModel,
+                         phaseInterfaceKey,
+                         phaseInterfaceKey::hash>
+        turbulentDispersionModelTable;
 
 
     // Private Data
 
-        //- Reference to the phase system
-        const phaseSystem& fluid_;
+    //- Reference to the phase system
+    const phaseSystem& fluid_;
 
-        //- Cached drag coefficients for dragCorrs
-        mutable KdTable Kds_;
+    //- Cached drag coefficients for dragCorrs
+    mutable KdTable Kds_;
 
-        //- Drag models
-        dragModelTable dragModels_;
+    //- Drag models
+    dragModelTable dragModels_;
 
-        //- Virtual mass models
-        virtualMassModelTable virtualMassModels_;
+    //- Virtual mass models
+    virtualMassModelTable virtualMassModels_;
 
-        //- Lift models
-        liftModelTable liftModels_;
+    //- Lift models
+    liftModelTable liftModels_;
 
-        //- Wall lubrication models
-        wallLubricationModelTable wallLubricationModels_;
+    //- Wall lubrication models
+    wallLubricationModelTable wallLubricationModels_;
 
-        //- Turbulent dispersion models
-        turbulentDispersionModelTable turbulentDispersionModels_;
+    //- Turbulent dispersion models
+    turbulentDispersionModelTable turbulentDispersionModels_;
 
 
     // Private Member Functions
 
-        //- Create IO object for an optional constant/momentumTransfer file
-        static IOobject io(const phaseSystem&);
+    //- Create IO object for an optional constant/momentumTransfer file
+    static IOobject io(const phaseSystem&);
 
-        //- Return the models dictionary
-        template<class ModelType>
-        const dictionary& modelsDict() const;
+    //- Return the models dictionary
+    template<class ModelType>
+    const dictionary& modelsDict() const;
 
-        //- Read the models
-        void readModels();
-        
-        //- Add a field to the given result. If the result is not valid then
-        //  copy the field in as if the result was initially zero.
+    //- Read the models
+    void readModels();
 
-        void addTmpField
-        (
-            tmp<surfaceScalarField>& result,
-            const tmp<surfaceScalarField>& field
-        ) const;
+    //- Add a field to the given result. If the result is not valid then
+    //  copy the field in as if the result was initially zero.
 
-        //- Invert the ADVs matrix inplace
-        void invADVs(List<UPtrList<scalarField>>& ADVs) const;
+    void addTmpField(tmp<surfaceScalarField>& result,
+                     const tmp<surfaceScalarField>& field) const;
 
-        //- Invert the ADVs matrix inplace
-        template<class GeoMesh>
-        void invADVs
-        (
-            PtrList<PtrList<GeometricField<scalar, GeoMesh>>>& ADVs
-        ) const;
+    //- Invert the ADVs matrix inplace
+    void invADVs(List<UPtrList<scalarField>>& ADVs) const;
+
+    //- Invert the ADVs matrix inplace
+    template<class GeoMesh>
+    void invADVs(PtrList<PtrList<GeometricField<scalar, GeoMesh>>>& ADVs) const;
 
 
 public:
-
     //- Runtime type information
     TypeName("momentumTransferSystem");
 
@@ -174,8 +153,8 @@ public:
 
     // Constructors
 
-        //- Construct from a phase system
-        momentumTransferSystem(const phaseSystem&);
+    //- Construct from a phase system
+    momentumTransferSystem(const phaseSystem&);
 
 
     //- Destructor
@@ -184,66 +163,50 @@ public:
 
     // Member Functions
 
-        //- Return the explicit force fluxes for the cell-based algorithm, that
-        //  do not depend on phase mass/volume fluxes, and can therefore be
-        //  evaluated outside the corrector loop. This includes things like
-        //  lift, turbulent dispersion, and wall lubrication.
-        PtrList<surfaceScalarField> Fs() const;
+    //- Return the explicit force fluxes for the cell-based algorithm, that
+    //  do not depend on phase mass/volume fluxes, and can therefore be
+    //  evaluated outside the corrector loop. This includes things like
+    //  lift, turbulent dispersion, and wall lubrication.
+    PtrList<surfaceScalarField> Fs() const;
 
-        //- As Fs, but for the face-based algorithm
-        PtrList<surfaceScalarField> Ffs() const;
+    //- As Fs, but for the face-based algorithm
+    PtrList<surfaceScalarField> Ffs() const;
 
-        //- Return the inverse of the central + drag + virtual mass
-        //  coefficient matrix
-        void invADVs
-        (
-            const PtrList<volScalarField>& As,
-            PtrList<volVectorField>& HVms,
-            PtrList<PtrList<volScalarField>>& invADVs,
-            PtrList<PtrList<surfaceScalarField>>& invADVfs
-        ) const;
+    //- Return the inverse of the central + drag + virtual mass
+    //  coefficient matrix
+    void invADVs(const PtrList<volScalarField>& As,
+                 PtrList<volVectorField>& HVms,
+                 PtrList<PtrList<volScalarField>>& invADVs,
+                 PtrList<PtrList<surfaceScalarField>>& invADVfs) const;
 
-        //- Return the inverse of the central + drag + virtual mass
-        //  coefficient matrix
-        PtrList<PtrList<surfaceScalarField>> invADVfs
-        (
-            const PtrList<surfaceScalarField>& Afs,
-            PtrList<surfaceScalarField>& HVmfs
-        ) const;
+    //- Return the inverse of the central + drag + virtual mass
+    //  coefficient matrix
+    PtrList<PtrList<surfaceScalarField>>
+    invADVfs(const PtrList<surfaceScalarField>& Afs,
+             PtrList<surfaceScalarField>& HVmfs) const;
 
-        //- Return the phase diffusivity
-        //  divided by the momentum central coefficient
-        virtual tmp<surfaceScalarField> alphaDByAf
-        (
-            const PtrList<volScalarField>& rAs
-        ) const;
+    //- Return the phase diffusivity
+    //  divided by the momentum central coefficient
+    virtual tmp<surfaceScalarField>
+    alphaDByAf(const PtrList<volScalarField>& rAs) const;
 
-        //- Return the flux corrections for the cell-based algorithm. These
-        //  depend on phase mass/volume fluxes, and must therefore be evaluated
-        //  inside the corrector loop.
-        PtrList<surfaceScalarField> ddtCorrs() const;
+    //- Return the flux corrections for the cell-based algorithm. These
+    //  depend on phase mass/volume fluxes, and must therefore be evaluated
+    //  inside the corrector loop.
+    PtrList<surfaceScalarField> ddtCorrs() const;
 
-        //- Set the cell and faces drag correction fields
-        void dragCorrs
-        (
-            PtrList<volVectorField>& dragCorrs,
-            PtrList<surfaceScalarField>& dragCorrf
-        ) const;
+    //- Set the cell and faces drag correction fields
+    void dragCorrs(PtrList<volVectorField>& dragCorrs,
+                   PtrList<surfaceScalarField>& dragCorrf) const;
 
-        //- Set the cell drag correction for total energy equations
-        void dragEnergy
-        (
-            PtrList<volScalarField>& dragEnergyTransfer
-        ) const;
+    //- Set the cell drag correction for total energy equations
+    void dragEnergy(PtrList<volScalarField>& dragEnergyTransfer) const;
 
-        //- Set the cell drag correction for internal energy equations
-        void dragDissipation
-        (
-            PtrList<volScalarField>& dragDissipations
-        ) const;
+    //- Set the cell drag correction for internal energy equations
+    void dragDissipation(PtrList<volScalarField>& dragDissipations) const;
 
-        //- Read base phaseProperties dictionary
-        virtual bool read();
+    //- Read base phaseProperties dictionary
+    virtual bool read();
 };
 
 

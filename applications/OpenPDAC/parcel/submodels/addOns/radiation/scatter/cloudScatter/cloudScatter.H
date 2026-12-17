@@ -50,26 +50,23 @@ namespace scatterModels
                             Class cloud Declaration
 \*---------------------------------------------------------------------------*/
 
-class cloud
-:
-    public scatterModel
+class cloud : public scatterModel
 {
     // Private Data
 
-        //- Cloud names
-        wordList cloudNames_;
+    //- Cloud names
+    wordList cloudNames_;
 
 
 public:
-
     //- Runtime type information
     TypeName("cloud");
 
 
     // Constructors
 
-        //- Construct from components
-        cloud(const dictionary& dict, const fvMesh& mesh);
+    //- Construct from components
+    cloud(const dictionary& dict, const fvMesh& mesh);
 
 
     //- Destructor
@@ -78,8 +75,8 @@ public:
 
     // Member Functions
 
-        //- Return scatter coefficient
-        tmp<volScalarField> sigmaEff() const;
+    //- Return scatter coefficient
+    tmp<volScalarField> sigmaEff() const;
 };
 
 

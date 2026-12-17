@@ -51,37 +51,31 @@ namespace heatTransferModels
                 Class timeScaleFilteredHeatTransfer Declaration
 \*---------------------------------------------------------------------------*/
 
-class timeScaleFilteredHeatTransfer
-:
-    public heatTransferModel
+class timeScaleFilteredHeatTransfer : public heatTransferModel
 {
     // Private Data
 
-        //- Interface
-        const dispersedPhaseInterface interface_;
+    //- Interface
+    const dispersedPhaseInterface interface_;
 
-        //- Pointer to the underlying heat transfer model
-        autoPtr<heatTransferModel> heatTransferModel_;
+    //- Pointer to the underlying heat transfer model
+    autoPtr<heatTransferModel> heatTransferModel_;
 
-        //- The minimum relaxation time
-        const dimensionedScalar minRelaxTime_;
+    //- The minimum relaxation time
+    const dimensionedScalar minRelaxTime_;
 
 
 public:
-
     //- Runtime type information
     TypeName("timeScaleFiltered");
 
 
     // Constructors
 
-        //- Construct from a dictionary and an interface
-        timeScaleFilteredHeatTransfer
-        (
-            const dictionary& dict,
-            const phaseInterface& interface,
-            const bool registerObject
-        );
+    //- Construct from a dictionary and an interface
+    timeScaleFilteredHeatTransfer(const dictionary& dict,
+                                  const phaseInterface& interface,
+                                  const bool registerObject);
 
 
     //- Destructor
@@ -90,8 +84,8 @@ public:
 
     // Member Functions
 
-        //- The heat transfer function K used in the enthalpy equation
-        tmp<volScalarField> K(const scalar residualAlpha) const;
+    //- The heat transfer function K used in the enthalpy equation
+    tmp<volScalarField> K(const scalar residualAlpha) const;
 };
 
 

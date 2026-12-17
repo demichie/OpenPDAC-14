@@ -32,81 +32,54 @@ namespace Foam
 {
 namespace ParticleStressModels
 {
-    defineTypeNameAndDebug(Lun, 0);
+defineTypeNameAndDebug(Lun, 0);
 
-    addToRunTimeSelectionTable
-    (
-        ParticleStressModel,
-        Lun,
-        dictionary
-    );
+addToRunTimeSelectionTable(ParticleStressModel, Lun, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::ParticleStressModels::Lun::Lun
-(
-    const dictionary& dict
-)
-:
-    ParticleStressModel(dict),
-    e_(dict.template lookup<scalar>("e")),
-    eps_(dict.template lookup<scalar>("eps"))
-{}
+Foam::ParticleStressModels::Lun::Lun(const dictionary& dict)
+: ParticleStressModel(dict), e_(dict.template lookup<scalar>("e")),
+  eps_(dict.template lookup<scalar>("eps"))
+{
+}
 
 
-Foam::ParticleStressModels::Lun::Lun
-(
-    const Lun& ln
-)
-:
-    ParticleStressModel(ln),
-    e_(ln.e_),
-    eps_(ln.eps_)
-{}
+Foam::ParticleStressModels::Lun::Lun(const Lun& ln)
+: ParticleStressModel(ln), e_(ln.e_), eps_(ln.eps_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::ParticleStressModels::Lun::~Lun()
-{}
+Foam::ParticleStressModels::Lun::~Lun() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::Field<Foam::scalar>>
-Foam::ParticleStressModels::Lun::tau
-(
-    const Field<scalar>& alpha,
-    const Field<scalar>& rho,
-    const Field<scalar>& uSqr
-) const
+Foam::ParticleStressModels::Lun::tau(const Field<scalar>& alpha,
+                                     const Field<scalar>& rho,
+                                     const Field<scalar>& uSqr) const
 {
-    tmp<Field<scalar>> g0
-    (
-        0.6
-      / max
-        (
-            1.0 - pow(alpha/alphaPacked_,1.0/3.0),
-            max(eps_*(1.0 - alpha), small)
-        )
-    );
+    tmp<Field<scalar>> g0(0.6
+                          / max(1.0 - pow(alpha / alphaPacked_, 1.0 / 3.0),
+                                max(eps_ * (1.0 - alpha), small)));
 
-    tmp<Field<scalar>> gT(uSqr/3.0);
+    tmp<Field<scalar>> gT(uSqr / 3.0);
 
-    return alpha*rho*(1.0 + alpha*(1.0 + e_)*g0)*gT;
+    return alpha * rho * (1.0 + alpha * (1.0 + e_) * g0) * gT;
 }
 
 
 Foam::tmp<Foam::Field<Foam::scalar>>
-Foam::ParticleStressModels::Lun::dTaudTheta
-(
-    const Field<scalar>& alpha,
-    const Field<scalar>& rho,
-    const Field<scalar>& uSqr
-) const
+Foam::ParticleStressModels::Lun::dTaudTheta(const Field<scalar>& alpha,
+                                            const Field<scalar>& rho,
+                                            const Field<scalar>& uSqr) const
 {
     NotImplemented;
 

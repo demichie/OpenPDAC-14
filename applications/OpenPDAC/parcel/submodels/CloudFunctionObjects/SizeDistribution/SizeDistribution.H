@@ -58,54 +58,45 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class SizeDistribution
-:
-    public CloudFunctionObject<CloudType>
+class SizeDistribution : public CloudFunctionObject<CloudType>
 {
     // Private Data
 
-        //- Number of points to plot
-        const label nPoints_;
+    //- Number of points to plot
+    const label nPoints_;
 
-        //- Set formatter
-        autoPtr<setWriter> formatter_;
+    //- Set formatter
+    autoPtr<setWriter> formatter_;
 
 
 protected:
-
     // Protected Member Functions
 
-        //- Write post-processing info
-        virtual void write();
+    //- Write post-processing info
+    virtual void write();
 
 
 public:
-
     //- Runtime type information
     TypeName("sizeDistribution");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        SizeDistribution
-        (
-            const dictionary& dict,
-            CloudType& owner,
-            const word& modelName
-        );
+    //- Construct from dictionary
+    SizeDistribution(const dictionary& dict,
+                     CloudType& owner,
+                     const word& modelName);
 
-        //- Construct copy
-        SizeDistribution(const SizeDistribution<CloudType>& vf);
+    //- Construct copy
+    SizeDistribution(const SizeDistribution<CloudType>& vf);
 
-        //- Construct and return a clone
-        virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
-        {
-            return autoPtr<CloudFunctionObject<CloudType>>
-            (
-                new SizeDistribution<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<CloudFunctionObject<CloudType>> clone() const
+    {
+        return autoPtr<CloudFunctionObject<CloudType>>(
+            new SizeDistribution<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -120,7 +111,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "SizeDistribution.C"
+#include "SizeDistribution.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

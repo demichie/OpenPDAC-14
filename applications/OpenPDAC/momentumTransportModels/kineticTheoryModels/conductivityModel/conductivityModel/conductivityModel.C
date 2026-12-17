@@ -31,34 +31,31 @@ namespace Foam
 {
 namespace kineticTheoryModels
 {
-    defineTypeNameAndDebug(conductivityModel, 0);
+defineTypeNameAndDebug(conductivityModel, 0);
 
-    defineRunTimeSelectionTable(conductivityModel, dictionary);
+defineRunTimeSelectionTable(conductivityModel, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::kineticTheoryModels::conductivityModel::conductivityModel
-(
-    const dictionary& coeffDict
-)
-{}
+Foam::kineticTheoryModels::conductivityModel::conductivityModel(
+    const dictionary& coeffDict)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::kineticTheoryModels::conductivityModel::~conductivityModel()
-{}
+Foam::kineticTheoryModels::conductivityModel::~conductivityModel() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 bool Foam::kineticTheoryModels::conductivityModel::read(const dictionary& dict)
 {
-    const dictionary& coeffDict =
-        dict.optionalTypeDict(type());
+    const dictionary& coeffDict = dict.optionalTypeDict(type());
     return readCoeffs(coeffDict);
 }
 

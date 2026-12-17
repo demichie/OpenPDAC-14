@@ -50,37 +50,30 @@ namespace Foam
 
 template<class BasePhaseModel>
 class ThermalPhaseModel
-:
-    public ThermophysicalTransportPhaseModel<BasePhaseModel>
+: public ThermophysicalTransportPhaseModel<BasePhaseModel>
 {
     // Private Data
 
-        //- Gravitational acceleration
-        const uniformDimensionedVectorField& g_;
+    //- Gravitational acceleration
+    const uniformDimensionedVectorField& g_;
 
-        //- total/internal energy equation switch
-        Switch totalEnergy;
+    //- total/internal energy equation switch
+    Switch totalEnergy;
 
     // Private Member Functions
 
-        //- Optionally filter the pressure work term as the phase-fraction -> 0
-        tmp<volScalarField> filterPressureWork
-        (
-            const tmp<volScalarField>& pressureWork
-        ) const;
+    //- Optionally filter the pressure work term as the phase-fraction -> 0
+    tmp<volScalarField>
+    filterPressureWork(const tmp<volScalarField>& pressureWork) const;
 
 
 public:
-
     // Constructors
 
-        ThermalPhaseModel
-        (
-            const phaseSystem& fluid,
-            const word& phaseName,
-            const bool referencePhase,
-            const label index
-        );
+    ThermalPhaseModel(const phaseSystem& fluid,
+                      const word& phaseName,
+                      const bool referencePhase,
+                      const label index);
 
 
     //- Destructor
@@ -89,14 +82,14 @@ public:
 
     // Member Functions
 
-        //- Correct the thermodynamics
-        virtual void correctThermo();
+    //- Correct the thermodynamics
+    virtual void correctThermo();
 
-        //- Return whether the phase is isothermal
-        virtual bool isothermal() const;
+    //- Return whether the phase is isothermal
+    virtual bool isothermal() const;
 
-        //- Return the enthalpy equation
-        virtual tmp<fvScalarMatrix> heEqn();
+    //- Return the enthalpy equation
+    virtual tmp<fvScalarMatrix> heEqn();
 };
 
 
@@ -107,7 +100,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "ThermalPhaseModel.C"
+#include "ThermalPhaseModel.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

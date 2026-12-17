@@ -32,79 +32,52 @@ namespace Foam
 {
 namespace ParticleStressModels
 {
-    defineTypeNameAndDebug(exponential, 0);
+defineTypeNameAndDebug(exponential, 0);
 
-    addToRunTimeSelectionTable
-    (
-        ParticleStressModel,
-        exponential,
-        dictionary
-    );
+addToRunTimeSelectionTable(ParticleStressModel, exponential, dictionary);
 }
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::ParticleStressModels::exponential::exponential
-(
-    const dictionary& dict
-)
-:
-    ParticleStressModel(dict),
-    preExp_(dict.template lookup<scalar>("preExp")),
-    expMax_(dict.template lookup<scalar>("expMax")),
-    g0_(dict.template lookup<scalar>("g0"))
-{}
+Foam::ParticleStressModels::exponential::exponential(const dictionary& dict)
+: ParticleStressModel(dict), preExp_(dict.template lookup<scalar>("preExp")),
+  expMax_(dict.template lookup<scalar>("expMax")),
+  g0_(dict.template lookup<scalar>("g0"))
+{
+}
 
 
-Foam::ParticleStressModels::exponential::exponential
-(
-    const exponential& hc
-)
-:
-    ParticleStressModel(hc),
-    preExp_(hc.preExp_),
-    expMax_(hc.expMax_),
-    g0_(hc.g0_)
-{}
+Foam::ParticleStressModels::exponential::exponential(const exponential& hc)
+: ParticleStressModel(hc), preExp_(hc.preExp_), expMax_(hc.expMax_), g0_(hc.g0_)
+{
+}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::ParticleStressModels::exponential::~exponential()
-{}
+Foam::ParticleStressModels::exponential::~exponential() {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 Foam::tmp<Foam::Field<Foam::scalar>>
-Foam::ParticleStressModels::exponential::tau
-(
-    const Field<scalar>& alpha,
-    const Field<scalar>& rho,
-    const Field<scalar>& uSqr
-) const
+Foam::ParticleStressModels::exponential::tau(const Field<scalar>& alpha,
+                                             const Field<scalar>& rho,
+                                             const Field<scalar>& uSqr) const
 {
-    return dTaudTheta(alpha, rho, uSqr)/preExp_;
+    return dTaudTheta(alpha, rho, uSqr) / preExp_;
 }
 
 
 Foam::tmp<Foam::Field<Foam::scalar>>
-Foam::ParticleStressModels::exponential::dTaudTheta
-(
+Foam::ParticleStressModels::exponential::dTaudTheta(
     const Field<scalar>& alpha,
     const Field<scalar>& rho,
-    const Field<scalar>& uSqr
-) const
+    const Field<scalar>& uSqr) const
 {
-    return
-        g0_
-       *min
-        (
-            exp(preExp_*(alpha - alphaPacked_)),
-            expMax_
-        );
+    return g0_ * min(exp(preExp_ * (alpha - alphaPacked_)), expMax_);
 }
 
 

@@ -58,13 +58,10 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 template<class CloudType>
-class LISAAtomisation
-:
-    public AtomisationModel<CloudType>
+class LISAAtomisation : public AtomisationModel<CloudType>
 {
 
 public:
-
     //- Enumeration for SMD calculations
     enum SMDMethods
     {
@@ -74,40 +71,36 @@ public:
 
 
 private:
-
     // Private Data
 
-        scalar Cl_;
-        scalar cTau_;
-        scalar lisaExp_;
-        vector injectorDirection_;
-        word SMDCalcMethod_;
+    scalar Cl_;
+    scalar cTau_;
+    scalar lisaExp_;
+    vector injectorDirection_;
+    word SMDCalcMethod_;
 
-        SMDMethods SMDMethod_;
+    SMDMethods SMDMethod_;
 
 
 public:
-
     //- Runtime type information
     TypeName("LISA");
 
 
     // Constructors
 
-        //- Construct from dictionary
-        LISAAtomisation(const dictionary&, CloudType&);
+    //- Construct from dictionary
+    LISAAtomisation(const dictionary&, CloudType&);
 
-        //- Construct copy
-        LISAAtomisation(const LISAAtomisation<CloudType>& am);
+    //- Construct copy
+    LISAAtomisation(const LISAAtomisation<CloudType>& am);
 
-        //- Construct and return a clone
-        virtual autoPtr<AtomisationModel<CloudType>> clone() const
-        {
-            return autoPtr<AtomisationModel<CloudType>>
-            (
-                new LISAAtomisation<CloudType>(*this)
-            );
-        }
+    //- Construct and return a clone
+    virtual autoPtr<AtomisationModel<CloudType>> clone() const
+    {
+        return autoPtr<AtomisationModel<CloudType>>(
+            new LISAAtomisation<CloudType>(*this));
+    }
 
 
     //- Destructor
@@ -116,30 +109,27 @@ public:
 
     // Member Functions
 
-        //- Initial value of liquidCore
-        virtual scalar initLiquidCore() const;
+    //- Initial value of liquidCore
+    virtual scalar initLiquidCore() const;
 
-        //- Flag to indicate if chi needs to be calculated
-        virtual bool calcChi() const;
+    //- Flag to indicate if chi needs to be calculated
+    virtual bool calcChi() const;
 
-        virtual void update
-        (
-            const scalar dt,
-            scalar& d,
-            scalar& liquidCore,
-            scalar& tc,
-            const scalar rho,
-            const scalar mu,
-            const scalar sigma,
-            const scalar volFlowRate,
-            const scalar rhoAv,
-            const scalar Urel,
-            const vector& pos,
-            const vector& injectionPos,
-            const scalar pAmbient,
-            const scalar chi,
-            randomGenerator& rndGen
-        ) const;
+    virtual void update(const scalar dt,
+                        scalar& d,
+                        scalar& liquidCore,
+                        scalar& tc,
+                        const scalar rho,
+                        const scalar mu,
+                        const scalar sigma,
+                        const scalar volFlowRate,
+                        const scalar rhoAv,
+                        const scalar Urel,
+                        const vector& pos,
+                        const vector& injectionPos,
+                        const scalar pAmbient,
+                        const scalar chi,
+                        randomGenerator& rndGen) const;
 };
 
 
@@ -150,7 +140,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "LISAAtomisation.C"
+#include "LISAAtomisation.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
