@@ -97,11 +97,6 @@ class kineticTheoryModel
     //  switch for frictional regime in granular temperature equation
     Switch frictInTheta_;
 
-    //  switch for modified formulation
-    //- Use multiparticle formulation
-    Switch multiParticles_;
-
-
     // Kinetic Theory Model coefficients
 
     //- Use equilibrium approximation: generation == dissipation
@@ -198,9 +193,6 @@ public:
 
     //- Return the multi-solid crowding term Sigma_s = sum_j(alpha_j*g0_sj)
     const volScalarField& sumAlphaGs0() const { return sumAlphaGs0_; }
-
-    //- Return the continuous phase associated with this kinetic-theory model
-    const phaseModel& continuousPhaseModel() const { return continuousPhase(); }
 
     //- Destructor
     virtual ~kineticTheoryModel();

@@ -62,9 +62,6 @@ class NonSphericalGidaspowErgunWenYu : public dispersedDragModel
 {
     // Private Data
 
-    //- Particle sphericity
-    const dimensionedScalar sphericity_;
-
     //- Ergun drag model
     NonSphericalErgun NonSphericalErgun_;
 

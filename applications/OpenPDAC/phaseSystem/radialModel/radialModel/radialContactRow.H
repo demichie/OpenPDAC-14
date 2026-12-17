@@ -84,7 +84,7 @@ public:
         }
         else if (law == "Lebowitz" || law == "CarnahanStarling")
         {
-            // Use the gas denominator of g0 and g0prime. Maintain the
+            // Use the gas denominator of g0. Maintain the
             // constrained derivative -d(alpha_g)/d(alpha_j) = 1.
             polynomial(1 / gas, 1 + 0 * s);
         }
@@ -93,15 +93,6 @@ public:
             FatalErrorInFunction << "No contact derivative for " << law
                                  << exit(FatalError);
         }
-    }
-
-    const volScalarField& value() const { return S; }
-
-    tmp<volScalarField> derivative(const phaseModel& other) const
-    {
-        const volScalarField dj(other.d());
-        const volScalarField r(radius(dj));
-        return ds + dL * di / dj + dA * r + dB * sqr(r);
     }
 
     // S_i + DS_i[alpha], without dividing by the phase abundance.

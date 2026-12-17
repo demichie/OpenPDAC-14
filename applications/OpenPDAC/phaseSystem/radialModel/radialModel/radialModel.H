@@ -106,12 +106,6 @@ public:
        const dimensionedScalar& alphaMinFriction,
        const volScalarField& alphasMax) const = 0;
 
-    virtual PtrList<volScalarField>
-    g0prime(const phaseModel& phase,
-            const phaseModel& continuousPhase,
-            const dimensionedScalar& alphaMinFriction,
-            const volScalarField& alphasMax) const = 0;
-
 
     // Member Operators
     void operator=(const radialModel&) = delete;

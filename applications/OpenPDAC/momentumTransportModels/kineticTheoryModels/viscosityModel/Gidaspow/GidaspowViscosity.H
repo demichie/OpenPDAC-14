@@ -52,13 +52,6 @@ namespace viscosityModels
 
 class Gidaspow : public viscosityModel
 {
-    // Private Data
-
-    dictionary coeffDict_;
-
-    //- Angle of internal friction
-    dimensionedScalar alfa_;
-
 public:
     //- Runtime type information
     TypeName("Gidaspow");

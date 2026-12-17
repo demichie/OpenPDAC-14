@@ -99,7 +99,6 @@ Foam::RASModels::kineticTheoryModel::kineticTheoryModel(
 
   frictInTheta_(typeDict().lookupOrDefault("frictInTheta", false)),
 
-  multiParticles_(typeDict().lookupOrDefault("multiParticles", false)),
   equilibrium_(typeDict().lookup("equilibrium")), e_("e", dimless, typeDict()),
   residualAlpha_("residualAlpha", dimless, typeDict()),
 
@@ -200,7 +199,6 @@ bool Foam::RASModels::kineticTheoryModel::read()
             RASModel<phaseCompressible::momentumTransportModel>>::read())
     {
         const dictionary& coeffDict = this->typeDict();
-        coeffDict.lookup("multiParticles") >> multiParticles_;
         coeffDict.lookup("equilibrium") >> equilibrium_;
         e_.readIfPresent(coeffDict);
 

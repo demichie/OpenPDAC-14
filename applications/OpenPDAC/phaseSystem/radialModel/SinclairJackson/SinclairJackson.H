@@ -68,11 +68,6 @@ public:
                                const phaseModel& continuousPhase,
                                const dimensionedScalar& alphaMinFriction,
                                const volScalarField& alphasMax) const;
-
-    PtrList<volScalarField> g0prime(const phaseModel& phase,
-                                    const phaseModel& continuousPhase,
-                                    const dimensionedScalar& alphaMinFriction,
-                                    const volScalarField& alphasMax) const;
 };
 
 

@@ -47,8 +47,7 @@ addToRunTimeSelectionTable(viscosityModel, Gidaspow, dictionary);
 
 Foam::kineticTheoryModels::viscosityModels::Gidaspow::Gidaspow(
     const dictionary& coeffDict)
-: viscosityModel(coeffDict),
-  alfa_("alfa", dimless, coeffDict.lookupOrDefault<scalar>("alfa", 1.6))
+: viscosityModel(coeffDict)
 {
 }
 

@@ -55,7 +55,6 @@ Foam::dragModels::NonSphericalGidaspowErgunWenYu::
                                    const phaseInterface& interface,
                                    const bool registerObject)
 : dispersedDragModel(dict, interface, registerObject),
-  sphericity_("sphericity", dimless, dict),
   NonSphericalErgun_(dict, interface, false),
   NonSphericalWenYu_(dict, interface, false)
 {
