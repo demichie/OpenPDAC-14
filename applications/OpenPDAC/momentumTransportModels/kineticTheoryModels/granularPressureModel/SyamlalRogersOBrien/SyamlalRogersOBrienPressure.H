@@ -81,7 +81,6 @@ public:
     granularPressureCoeffPrime(const phaseModel& phase1,
                                const phaseModel& continuousPhase,
                                const PtrList<volScalarField>& g0,
-                               const PtrList<volScalarField>& g0prime,
                                const volScalarField& rho1,
                                const dimensionedScalar& e) const override;
 };

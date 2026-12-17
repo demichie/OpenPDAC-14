@@ -264,8 +264,6 @@ Foam::RASModels::kineticTheoryModel::granularPressurePrime(
              continuousPhase,
              fluid.radial().g0(
                  phase_, continuousPhase, alphaMinFriction, alphasMax),
-             fluid.radial().g0prime(
-                 phase_, continuousPhase, alphaMinFriction, alphasMax),
              phase_.rho(),
              e_);
 }

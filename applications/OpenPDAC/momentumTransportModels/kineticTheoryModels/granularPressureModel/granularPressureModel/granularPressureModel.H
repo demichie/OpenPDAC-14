@@ -102,12 +102,11 @@ public:
                           const volScalarField& rho1,
                           const dimensionedScalar& e) const = 0;
 
-    //- Derivative of the granular pressure coefficient
+    //- Local derivative at fixed contact sum for pPrime()
     virtual tmp<volScalarField>
     granularPressureCoeffPrime(const phaseModel& phase1,
                                const phaseModel& continuousPhase,
                                const PtrList<volScalarField>& g0,
-                               const PtrList<volScalarField>& g0prime,
                                const volScalarField& rho1,
                                const dimensionedScalar& e) const = 0;
 

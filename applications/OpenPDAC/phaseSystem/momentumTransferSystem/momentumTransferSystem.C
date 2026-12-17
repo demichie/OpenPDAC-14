@@ -784,13 +784,6 @@ Foam::tmp<Foam::surfaceScalarField> Foam::momentumTransferSystem::alphaDByAf(
 
     if (commonLaw)
     {
-        if (fluid_.includeG0primeInPPrime())
-        {
-            FatalErrorInFunction << "The solid-pressure stabilizer requires "
-                                 << "includeG0primeInPPrime false."
-                                 << exit(FatalError);
-        }
-
         const phaseModel& gas = fluid_.phases()[gasName];
         const scalarList lawCoeffs(commonLaw->pressureLawCoeffs());
 
