@@ -44,6 +44,22 @@ operate on the existing mesh. Use consistent metric units throughout.
   squared horizontal distance within `interpRelRadius` times the nearest
   centre distance (default 4). A nearly coincident sample is used directly.
   Changing this radius can change the terrain represented by the mesh.
+- **Adaptive surface interpolation (optional).** Set `interpRelRadius 4;`
+  and `maxInterpRelRadius 8;` to start at 4 and allow local increases up to
+  8. Omitting the maximum or setting it equal to the initial radius keeps
+  interpolation uniform. Both radii are dimensionless and must be positive.
+  The maximum must be at least the initial radius.
+  Before volume deformation, topoGrid checks boundary quadrilaterals on
+  the reference plane. It flags a face when the normal separation of its
+  diagonal midpoints exceeds the projected first-layer height, estimated
+  from twice the original vertical face-to-cell-centre distance.
+  Each pass adds 1 at flagged vertices below the cap, then 0.5 and 0.25
+  along the next two rings of surface edges. Overlapping requests use the
+  maximum, including across processor boundaries. Updated points are
+  interpolated from the original face samples. Passes stop when no radius
+  increases. The log may still show flagged faces at the cap. This
+  geometric estimate does not guarantee valid tetrahedra. Check the
+  final mesh with `checkMesh -allGeometry -allTopology`.
 - **Interior interpolation.** The utility combines surface points and top
   face centres, accounting for shared points on processor boundaries.
   For source area A and distance d, the weight is

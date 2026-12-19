@@ -1917,6 +1917,16 @@ int main(int argc, char* argv[])
         const scalar yVent = topoDict.lookupOrDefault<scalar>("yVent", 0.0);
         const scalar interpRelRadius =
             topoDict.lookupOrDefault<scalar>("interpRelRadius", 4.0);
+        const scalar maxInterpRelRadius = topoDict.lookupOrDefault<scalar>
+        (
+            "maxInterpRelRadius", interpRelRadius
+        );
+        if (!(interpRelRadius > 0 && maxInterpRelRadius >= interpRelRadius))
+        {
+            FatalErrorInFunction
+                << "Require 0 < interpRelRadius <= maxInterpRelRadius"
+                << exit(FatalError);
+        }
         const Switch saveSTL =
             topoDict.lookupOrDefault<Switch>("saveSTL", false);
         const Switch saveBinary =
@@ -2403,30 +2413,112 @@ int main(int argc, char* argv[])
 
         label localNumZ0Points = 0;
 
-        forAll(mesh.points(), pointi)
+        // Normalize the contribution of points shared across ranks.
+        const labelList nProcsPerMeshPoint = countProcessorsPerMeshPoint(mesh);
+        scalarField radius(mesh.nPoints(), interpRelRadius);
+        const auto interpolateGround = [&](const label p)
         {
-            // Original mesh point
-            point pEval = mesh.points()[pointi];
-
-            z0Points_deformedZ[pointi].z() = 0.0;
-            z0Points_areas[pointi] = 0.0;
-
-            if (mag(pEval.z()) < 1e-2 * distThr)
+            const auto result = inverseDistanceInterpolationDzBottom
+            (
+                points[p], globalBottomCentresX_agg, globalBottomCentresY_agg,
+                globalBottomCentresDz_agg, globalBottomCentresAreas_agg,
+                radius[p], distThr
+            );
+            z0Points_deformedZ[p].z() = result.first();
+            z0Points_areas[p] = result.second();
+        };
+        forAll(points, p)
+        {
+            z0Points_deformedZ[p].z() = 0;
+            z0Points_areas[p] = 0;
+            if (mag(points[p].z()) < 1e-2 * distThr)
             {
-                Tuple2<scalar, scalar> result =
-                    inverseDistanceInterpolationDzBottom(
-                        pEval,
-                        globalBottomCentresX_agg,
-                        globalBottomCentresY_agg,
-                        globalBottomCentresDz_agg,
-                        globalBottomCentresAreas_agg,
-                        interpRelRadius,
-                        distThr);
-
-                z0Points_deformedZ[pointi].z() = result.first();
-                z0Points_areas[pointi] = result.second();
-                localNumZ0Points++;
+                interpolateGround(p);
+                ++localNumZ0Points;
             }
+        }
+
+        if (maxInterpRelRadius > interpRelRadius)
+        {
+            // Compare the normal gap between diagonal midpoints with the
+            // projected height of the original first layer. Both are lengths.
+            labelList ground;
+            for (const label fi : z0FaceIndices)
+            {
+                const face& f = faces[fi];
+                if (fi < mesh.nInternalFaces() || f.size() != 4) continue;
+                bool onPlane = true;
+                for (const label p : f)
+                    if (mag(points[p].z()) >= 1e-2 * distThr) onPlane = false;
+                if (onPlane) ground.append(fi);
+            }
+
+            for (label pass = 1; ; ++pass)
+            {
+                scalarField increment(mesh.nPoints(), 0);
+                label flagged = 0;
+                for (const label fi : ground)
+                {
+                    const face& f = faces[fi];
+                    const pointField& q = z0Points_deformedZ;
+                    const vector n = (q[f[2]]-q[f[0]]) ^ (q[f[3]]-q[f[1]]);
+                    const vector gap = 0.5*((q[f[0]]-q[f[1]]) + (q[f[2]]-q[f[3]]));
+                    const scalar height = 2*mag
+                    (
+                        mesh.cellCentres()[mesh.faceOwner()[fi]].z()
+                      - faceCentres[fi].z()
+                    );
+                    if (mag(gap & n) <= height*mag(n.z())) continue;
+                    ++flagged;
+                    for (const label p : f)
+                        if (radius[p] < maxInterpRelRadius) increment[p] = 1;
+                }
+                reduce(flagged, sumOp<label>());
+                syncTools::syncPointList(mesh, increment, maxEqOp<scalar>(), scalar(0));
+                for (label ring = 0; ring < 2; ++ring)
+                {
+                    scalarField next(increment);
+                    for (const label fi : ground)
+                    {
+                        const face& f = faces[fi];
+                        forAll(f, i)
+                        {
+                            const label p = f[i], r = f[f.fcIndex(i)];
+                            next[p] = max(next[p], 0.5*increment[r]);
+                            next[r] = max(next[r], 0.5*increment[p]);
+                        }
+                    }
+                    syncTools::syncPointList(mesh, next, maxEqOp<scalar>(), scalar(0));
+                    increment.transfer(next);
+                }
+                label changed = 0;
+                forAll(radius, p)
+                {
+                    const scalar value = min(maxInterpRelRadius, radius[p]+increment[p]);
+                    if (value <= radius[p]) continue;
+                    radius[p] = value;
+                    interpolateGround(p);
+                    ++changed;
+                }
+                reduce(changed, sumOp<label>());
+                Info << "Adaptive pass " << pass << ": flagged " << flagged
+                     << ", updated point copies " << changed << endl;
+                if (!changed) break;
+            }
+            scalar count = 0, modified = 0, total = 0;
+            forAll(radius, p)
+            {
+                if (mag(points[p].z()) >= 1e-2 * distThr) continue;
+                const scalar weight = 1/scalar(nProcsPerMeshPoint[p]);
+                count += weight;
+                total += weight*radius[p];
+                if (radius[p] > interpRelRadius) modified += weight;
+            }
+            reduce(count, sumOp<scalar>());
+            reduce(total, sumOp<scalar>());
+            reduce(modified, sumOp<scalar>());
+            Info << "Adaptive terrain points " << modified << " / " << count
+                 << ", mean radius " << total/max(count,small) << endl;
         }
 
         Info << "sum(globalDzFace) " << sum(globalBottomCentresDz_agg) << endl;
@@ -2513,10 +2605,6 @@ int main(int argc, char* argv[])
         Info << "Aggregated z=0 face Dx/Dy (from deformed Z-points) count: "
              << globalFaceCentresDx_agg.size() << endl;
 
-        // Normalize the contribution of points shared across ranks.
-        const labelList nProcsPerMeshPoint = countProcessorsPerMeshPoint(mesh);
-
-
         // Build the local interpolation sources before gathering them.
         label localNumTopCenters = patchTop.size();
         List<InterpolationSource> rawSources(localNumZ0Points
@@ -2552,7 +2640,7 @@ int main(int argc, char* argv[])
                             globalBottomCentresY_agg,
                             globalFaceCentresDx_agg,
                             globalFaceCentresDy_agg,
-                            interpRelRadius,
+                            radius[pointi],
                             distThr);
                     interpDx_z0 = dxdyResult.first();
                     interpDy_z0 = dxdyResult.second();
@@ -2786,7 +2874,7 @@ int main(int argc, char* argv[])
                         globalBottomCentresY_agg,
                         globalBottomCentresDz_agg,
                         globalBottomCentresAreas_agg,
-                        interpRelRadius,
+                        radius[pointi],
                         distThr);
                     scalar dzLocal = result.first();
 
@@ -2815,7 +2903,7 @@ int main(int argc, char* argv[])
                                 globalPointsY,
                                 globalDx,
                                 globalDy,
-                                interpRelRadius,
+                                radius[pointi],
                                 distThr);
                         interpDx += dxdyFromSources.first();
                         interpDy += dxdyFromSources.second();
