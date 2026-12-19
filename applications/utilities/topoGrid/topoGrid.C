@@ -291,7 +291,9 @@ static scalarField localLaplacianWeights
     countConcaveCellsSimple(mesh, tolerance, &seed);
     forAll(ortho, f)
     {
-        if (ortho[f] >= thresholdCos) continue;
+        // Avoid activating a whole neighbourhood for round-off near the cutoff.
+        const scalar cosineTolerance = 1e-7;
+        if (ortho[f] >= thresholdCos - cosineTolerance) continue;
         seed[mesh.faceOwner()[f]] = true;
         if (f < mesh.nInternalFaces()) seed[mesh.faceNeighbour()[f]] = true;
     }
@@ -1270,6 +1272,10 @@ static void smoothMesh(fvMesh& mesh, const SmoothingControls& controls)
 
         const edgeList& edges = mesh.edges();
 
+        // A shared edge must contribute once across all processor copies.
+        labelList multiplicity(edges.size(), 1);
+        syncTools::syncEdgeList(mesh, multiplicity, plusEqOp<label>(), 0);
+
         for (label layer = 0; layer < normalAwareLayers; ++layer)
         {
             boolList nextFrontier(mesh.nPoints(), false);
@@ -1285,14 +1291,16 @@ static void smoothMesh(fvMesh& mesh, const SmoothingControls& controls)
                 {
                     normalAwarePoint[p1] = true;
                     nextFrontier[p1] = true;
-                    nextNormal[p1] += normalAwareNormal[p0];
+                    nextNormal[p1] += normalAwareNormal[p0]
+                        /scalar(multiplicity[edgeI]);
                 }
 
                 if (frontier[p1] && !fixedPoint[p0])
                 {
                     normalAwarePoint[p0] = true;
                     nextFrontier[p0] = true;
-                    nextNormal[p0] += normalAwareNormal[p1];
+                    nextNormal[p0] += normalAwareNormal[p1]
+                        /scalar(multiplicity[edgeI]);
                 }
             }
 

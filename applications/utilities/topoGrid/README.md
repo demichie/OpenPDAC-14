@@ -154,6 +154,28 @@ advanced
   these with up to four local rollback passes. The three modes use the
   same limits and recheck adjacent elements after each pass.
 
+### Parallel smoothing and reproducibility
+
+When propagating terrain normals through protected layers, each processor
+weights a shared edge by `1/N`, where `N` processors hold that edge. The
+sum across processors then counts each edge once.
+
+In both serial and parallel runs, a face seeds local Laplacian smoothing
+through the angle criterion only when its orthogonality cosine is below
+`cos(activation angle) - 1e-7`. This fixed tolerance reduces sensitivity
+to rounding near the cutoff. It can change which points move even in
+serial runs. Concave cells still seed smoothing independently. Neither
+correction requires a dictionary change.
+
+In full runs with the example defaults, the maximum distance between
+corresponding final points and the serial reference was below 35 nm for
+`testVulcano` (2, 4 and 8 ranks) and `Etna_refinement` (2 and 6 ranks).
+On 4 ranks, `Etna_refinement` reached 1.968 mm, with two points above
+1 mm. Shared point copies agreed exactly in all six runs. All serial,
+decomposed and reconstructed meshes passed
+`checkMesh -allGeometry -allTopology`. These results describe the tested
+decompositions. Other partitions may produce different coordinates.
+
 ### Acceptance, stopping and tetrahedral repair
 
 The score is the maximum angle plus RMS angle excess plus four times
