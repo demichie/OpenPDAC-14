@@ -267,14 +267,11 @@ code #
         label v6 = startIdx + 6; label v7 = startIdx + 7;
 
         // 5. Write Block
-        // OpenFOAM 14 supports run-time selectable block types.  Use the
-        // explicit named-block syntax and make the name a word (layer1,
-        // layer2, ...), rather than writing the numeric layer label alone.
-        os << "    name layer" << layer << " hex ("
+        os << "    hex ("
            << v0 << " " << v1 << " " << v2 << " " << v3 << " "
-           << v4 << " " << v5 << " " << v6 << " " << v7 
+           << v4 << " " << v5 << " " << v6 << " " << v7
            << ") (" << nx << " " << ny << " " << nz << ") "
-           << "simpleGrading (1 1 " << grading_z << ") // Layer " << layer << endl;
+           << "simpleGrading (1 1 " << grading_z << ") " << endl;
 
         // 6. Store Faces for Patches
         if (layer == 1) {
@@ -313,7 +310,7 @@ code #
     os << "        faces" << endl;
     os << "        (" << endl;
     for (label layer = 1; layer <= $n_vert_layers; ++layer) {
-        os << "            " << atmFaces[layer].c_str() << " // Layer " << layer << endl;
+        os << "            " << atmFaces[layer].c_str() << " " << endl;
     }
     os << "        );" << endl;
     os << "    }" << endl;
@@ -333,13 +330,13 @@ code #
 
     for (label layer = 1; layer < $n_vert_layers; ++layer)
     {
-        os << "    top_layer" << layer << endl;
+        os << ("    top_layer" + Foam::name(layer)).c_str() << endl;
         os << "    {" << endl;
         os << "        type patch;" << endl;
         os << "        faces (" << interfaceTopFaces[layer].c_str() << ");" << endl;
         os << "    }" << endl;
 
-        os << "    bottom_layer" << layer+1 << endl;
+        os << ("    bottom_layer" + Foam::name(layer+1)).c_str() << endl;
         os << "    {" << endl;
         os << "        type patch;" << endl;
         os << "        faces (" << interfaceBottomFaces[layer+1].c_str() << ");" << endl;
@@ -352,7 +349,7 @@ code #
     os << "(" << endl;
     for (label layer = 1; layer < $n_vert_layers; ++layer)
     {
-        os << "    (top_layer" << layer << " bottom_layer" << layer+1 << ")" << endl;
+        os << ("    (top_layer" + Foam::name(layer) + " bottom_layer" + Foam::name(layer+1) + ")").c_str() << endl;
     }
     os << ");" << endl;
 

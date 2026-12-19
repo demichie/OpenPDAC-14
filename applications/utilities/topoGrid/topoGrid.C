@@ -19,7 +19,7 @@ Application
     topoGrid
 
 Description
-    Deforms a polyMesh using an ESRI raster ascii file.
+    Deform a mesh from an ESRI ASCII raster and optionally smooth it.
 
 \*---------------------------------------------------------------------------*/
 
@@ -27,203 +27,141 @@ Description
 #include "fvMesh.H"
 #include "vector.H"
 #include "pointFields.H"
-#include "IStringStream.H"
-#include "volPointInterpolation.H"
-#include "UniformTable2.H"
+#include "surfaceFields.H"
+#include "volFields.H"
 #include "RectangularMatrix.H"
+#include <algorithm>
 #include <fstream>
 #include <sstream>
 #include "IOstreams.H"
 #include <cstring>
 #include "Pstream.H"
 #include "tetPointRef.H"
+#include "polyMeshTetDecomposition.H"
 #include "OFstream.H"
-#include "globalIndex.H"
 #include "polyMeshCheck.H"
 #include "syncTools.H"
-#include "vectorList.H"
 
 using namespace Foam;
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-bool isProcessorFace(const Foam::polyMesh& mesh, const Foam::label faceI)
-{
-    // Check if face is internal
-    if (faceI < mesh.nInternalFaces())
-    {
-        return false;
-    }
-
-    // If not internal, get its patch ID
-    const Foam::label patchID = mesh.boundary().whichPatch(faceI);
-
-    // Check if the ID is valid
-    if (patchID == -1)
-    {
-        // This should not happen for a valid boundary face
-        return false;
-    }
-
-    // Get the patch
-    const Foam::polyPatch& pp = mesh.boundary()[patchID];
-
-    // Check if the patch is a processorPolyPatch
-    return Foam::isA<Foam::processorPolyPatch>(pp);
-}
 
 // =========================================================================
 
-/*
- * Calculate the normalization factors for each edge (1.0 / N),
- * where N is the number of processors sharing the edge.
- * This value is a topological invariant.
- */
-scalarList calculateEdgeNormFactors(const fvMesh& mesh)
+// Parse and validate before deforming the mesh. Keep numerical controls
+// separate from the targets and from the geometry of the reference mesh.
+struct SmoothingControls
 {
-    // 1. Count the processors for each edge using synchronization.
-    labelList nProcsPerEdge(mesh.nEdges(), 1);
+    bool enabled;
+    label maxIterations, protectedLayers, laplacianFrequency;
+    scalar maxNonOrthogonality, maxSkewness, edgeVariation, volumeVariation;
+    scalar rotationAngle, rotationThreshold, laplacianRelaxation, skewnessRelaxation;
+    word sizeLimiter;
 
-    syncTools::syncEdgeList(mesh, nProcsPerEdge, plusEqOp<label>(), 0);
-
-    // 2. Convert the count into the normalization factor.
-    scalarList normFactors(mesh.nEdges());
-    forAll(nProcsPerEdge, edgeI)
+    explicit SmoothingControls(const dictionary& topo)
     {
-        normFactors[edgeI] = 1.0 / scalar(nProcsPerEdge[edgeI]);
+        if (topo.found("smoothing") && !topo.isDict("smoothing"))
+        {
+            FatalIOErrorInFunction(topo)
+                << "Expected a smoothing dictionary, e.g. smoothing { enabled true; }"
+                << exit(FatalIOError);
+        }
+        const dictionary& s = topo.subOrEmptyDict("smoothing");
+        if (s.found("advanced") && !s.isDict("advanced"))
+        {
+            FatalIOErrorInFunction(s)
+                << "Expected a dictionary for smoothing.advanced"
+                << exit(FatalIOError);
+        }
+        const dictionary& a = s.subOrEmptyDict("advanced");
+        checkKeys(s, {"enabled", "maxIterations", "protectedLayers",
+            "maxNonOrthogonality", "maxSkewness", "maxEdgeVariation",
+            "maxVolumeVariation", "advanced"});
+        checkKeys(a, {"rotationAngle", "rotationThreshold", "laplacianFrequency",
+            "laplacianRelaxation", "skewnessRelaxation", "sizeLimiter"});
+
+        enabled = s.lookupOrDefault<Switch>("enabled", false);
+        maxIterations = s.lookupOrDefault<label>("maxIterations", 3000);
+        maxNonOrthogonality = s.lookupOrDefault<scalar>("maxNonOrthogonality", 35);
+        maxSkewness = s.lookupOrDefault<scalar>("maxSkewness", 0.8);
+        edgeVariation = s.lookupOrDefault<scalar>("maxEdgeVariation", 0.25);
+        volumeVariation = s.lookupOrDefault<scalar>("maxVolumeVariation", 0.30);
+        protectedLayers = s.lookupOrDefault<label>("protectedLayers", 2);
+
+        rotationAngle = a.lookupOrDefault<scalar>("rotationAngle", 0.1);
+        rotationThreshold = a.lookupOrDefault<scalar>
+        (
+            "rotationThreshold", max(0.0, maxNonOrthogonality - 5)
+        );
+        laplacianFrequency = a.lookupOrDefault<label>("laplacianFrequency", 20);
+        laplacianRelaxation = a.lookupOrDefault<scalar>("laplacianRelaxation", 0.05);
+        skewnessRelaxation = a.lookupOrDefault<scalar>("skewnessRelaxation", 0.02);
+        sizeLimiter = a.lookupOrDefault<word>("sizeLimiter", "local");
+
+        if (maxIterations < 0 || protectedLayers < 0
+         || !(maxNonOrthogonality >= 0 && maxNonOrthogonality <= 180)
+         || !(maxSkewness >= 0))
+        {
+            FatalIOErrorInFunction(s)
+                << "Expected non-negative maxIterations, protectedLayers and "
+                << "maxSkewness, and maxNonOrthogonality in [0,180]"
+                << exit(FatalIOError);
+        }
+        if (!(edgeVariation >= 0 && edgeVariation < 1
+           && volumeVariation >= 0 && volumeVariation < 1))
+        {
+            FatalIOErrorInFunction(s)
+                << "maxEdgeVariation and maxVolumeVariation must be in [0,1)"
+                << exit(FatalIOError);
+        }
+        if (!(rotationAngle > 0 && rotationAngle <= 180
+           && rotationThreshold >= 0 && rotationThreshold <= 180)
+         || laplacianFrequency < 0
+         || !(laplacianRelaxation > 0 && laplacianRelaxation <= 1
+           && skewnessRelaxation > 0 && skewnessRelaxation <= 1))
+        {
+            FatalIOErrorInFunction(a)
+                << "Expected rotationAngle in (0,180], rotationThreshold in [0,180], "
+                << "non-negative laplacianFrequency and relaxations in (0,1]"
+                << exit(FatalIOError);
+        }
+        if (sizeLimiter != "local" && sizeLimiter != "continuous" && sizeLimiter != "hybrid")
+        {
+            FatalIOErrorInFunction(a)
+                << "sizeLimiter must be local, continuous or hybrid"
+                << exit(FatalIOError);
+        }
     }
 
-    return normFactors;
-}
-
-// =========================================================================
-
-/*
- * Computes the physical number of neighbors for each point.
- * This is another topological invariant.
- * Uses pre-calculated edge normalization factors.
- */
-scalarList calculateNeighbourCount(const fvMesh& mesh,
-                                   const scalarList& normFactors)
-{
-    // 1. Accumulate fractions locally
-    scalarList tempNeighbourCount(mesh.nPoints(), 0.0);
-    forAll(mesh.edges(), edgeI)
+    static void checkKeys(const dictionary& dict, const wordList& allowed)
     {
-        const edge& e = mesh.edges()[edgeI];
-        tempNeighbourCount[e.start()] += normFactors[edgeI];
-        tempNeighbourCount[e.end()] += normFactors[edgeI];
+        const wordList keys(dict.toc());
+        forAll(keys, i)
+        {
+            if (findIndex(allowed, keys[i]) < 0)
+            {
+                FatalIOErrorInFunction(dict)
+                    << "Unknown smoothing entry " << keys[i]
+                    << ". Expected one of " << allowed << exit(FatalIOError);
+            }
+        }
     }
+};
 
-    // 2. Synchronize to add fractions. The result will be the correct
-    // count.
-    syncTools::syncPointList(mesh, tempNeighbourCount, plusEqOp<scalar>(), 0.0);
-
-    return tempNeighbourCount;
-}
-
-// =========================================================================
-
-/*
- * Count how many processors see each MESH POINT ---
- * Returns a labelList indexed by local mesh point ID, containing how many procs
- * share it.
- */
+// Number of processor contributions to each shared point.
 labelList countProcessorsPerMeshPoint(const fvMesh& mesh)
 {
-    // 1. Initialize a labelList to keep counts.
-    // Each local point contributes 1 to its count.
     labelList nProcsPerPoint(mesh.nPoints(), 1);
 
-    // 2. Run sync to add these counts for the shared
-    // points.
     syncTools::syncPointList(mesh, nProcsPerPoint, plusEqOp<label>(), 0);
 
     return nProcsPerPoint;
 }
 
-// =========================================================================
-
-scalarList calculateGlobalCellCount(const fvMesh& mesh)
-{
-    // Accumula localmente il conteggio delle celle
-    scalarList tempCellCount(mesh.nPoints(), 0.0);
-    forAll(mesh.points(), pointI)
-    {
-        tempCellCount[pointI] = scalar(mesh.pointCells(pointI).size());
-    }
-
-    // Sincronizza per sommare i conteggi. Il risultato sarà il conteggio
-    // corretto.
-    syncTools::syncPointList(mesh,
-                             tempCellCount,
-                             plusEqOp<scalar>(),
-                             0.0 // NULLVALUE
-    );
-
-    return tempCellCount;
-}
-
-// =========================================================================
-// Funzioni di Smoothing (calcolano solo le posizioni target)
-// =========================================================================
-
-// Calcola le posizioni target secondo lo smoothing basato sui punti
-tmp<pointField> getLaplacianTargetPoints(const fvMesh& mesh,
-                                         const scalarList& normFactors,
-                                         const scalarList& neighbourCount)
-{
-    // --- 1. Accumulo Frazionario Locale ---
-    vectorField sumNeighbourCoords(mesh.nPoints(), vector::zero);
-    forAll(mesh.edges(), edgeI)
-    {
-        const edge& e = mesh.edges()[edgeI];
-        const label p0 = e.start();
-        const label p1 = e.end(); // Corretto: label p1, non scalar p1
-        const scalar normFactor = normFactors[edgeI];
-
-        sumNeighbourCoords[p0] += mesh.points()[p1] * normFactor;
-        sumNeighbourCoords[p1] += mesh.points()[p0] * normFactor;
-    }
-
-    // --- 2. Sincronizzazione Globale dei Contributi ---
-    syncTools::syncPointList(mesh,
-                             sumNeighbourCoords,
-                             plusEqOp<vector>(),
-                             vector::zero // NULLVALUE
-    );
-
-    // --- 3. Calcolo dei Punti Target Laplaciani ---
-    // Pre-allocare la dimensione per il nuovo campo di punti.
-    tmp<pointField> tTargetPoints(new pointField(mesh.points().size()));
-    // --- CORREZIONE QUI: Usare const_cast per rimuovere il qualificatore const
-    // ---
-    pointField& targetPoints = const_cast<pointField&>(tTargetPoints());
-
-    forAll(targetPoints, pointI) // Itera su tutti i punti locali
-    {
-        if (neighbourCount[pointI] > VSMALL) // Verifica che ci siano vicini
-        {
-            targetPoints[pointI] =
-                sumNeighbourCoords[pointI] / neighbourCount[pointI];
-        }
-        else
-        {
-            // Se non ci sono vicini, il punto rimane nella sua posizione
-            // attuale.
-            targetPoints[pointI] = mesh.points()[pointI];
-        }
-    }
-
-    syncTools::syncPointPositions(
-        mesh, targetPoints, minEqOp<point>(), point(great, great, great));
-
-    return tTargetPoints;
-}
 
 tmp<pointField> getCentroidalTargetPoints(const fvMesh& mesh)
 {
-    // --- 1. Accumulo Locale della Somma dei Centri delle Celle ---
     vectorField sumCellCentres(mesh.nPoints(), vector::zero);
     labelField localCellCounts(mesh.nPoints(), 0);
 
@@ -233,29 +171,21 @@ tmp<pointField> getCentroidalTargetPoints(const fvMesh& mesh)
         forAll(pCells, i)
         {
             sumCellCentres[pointI] += mesh.cellCentres()[pCells[i]];
-            localCellCounts[pointI] += 1; // Incrementa il conteggio locale
+            localCellCounts[pointI] += 1;
         }
     }
 
-    // --- 2. Sincronizzazione Globale dei Contributi ---
+    // Average over all cells adjacent to a shared point, across ranks.
     syncTools::syncPointList(
         mesh, sumCellCentres, plusEqOp<vector>(), vector::zero);
-    // NUOVO: Sincronizza anche i conteggi delle celle
-    syncTools::syncPointList(mesh,
-                             localCellCounts,
-                             plusEqOp<label>(),
-                             0 // NULLVALUE
-    );
+    syncTools::syncPointList(mesh, localCellCounts, plusEqOp<label>(), 0);
 
-
-    // --- 3. Calcolo dei Punti Target Centroidali ---
     tmp<pointField> tTargetPoints(new pointField(mesh.points().size()));
-    pointField& targetPoints = const_cast<pointField&>(tTargetPoints());
+    pointField& targetPoints = tTargetPoints.ref();
 
     forAll(targetPoints, pointI)
     {
-        if (localCellCounts[pointI]
-            > VSMALL) // Verifica con il conteggio globale sincronizzato
+        if (localCellCounts[pointI] > VSMALL)
         {
             targetPoints[pointI] =
                 sumCellCentres[pointI] / localCellCounts[pointI];
@@ -270,13 +200,12 @@ tmp<pointField> getCentroidalTargetPoints(const fvMesh& mesh)
 
 
 // =========================================================================
-// Lightweight mesh-quality metrics used by the optional quality-aware
-// Laplacian smoother.  These checks are intentionally local/simple and are
-// not meant to replace checkMesh; they only prevent the smoother from
-// accepting a Laplacian step that worsens the most common checkMesh failures.
+// Local geometric indicators for both smoothing steps. Validate the final
+// mesh separately with checkMesh -allGeometry -allTopology.
 // =========================================================================
 
-label countConcaveCellsSimple(const fvMesh& mesh, const scalar concavityTol)
+label countConcaveCellsSimple(const fvMesh& mesh, const scalar concavityTol,
+                              boolList* flags = nullptr)
 {
     const cellList& cells = mesh.cells();
     const vectorField& faceAreas = mesh.faceAreas();
@@ -336,6 +265,7 @@ label countConcaveCellsSimple(const fvMesh& mesh, const scalar concavityTol)
 
         if (isConcave)
         {
+            if (flags) (*flags)[cellI] = true;
             ++localConcave;
         }
     }
@@ -344,6 +274,52 @@ label countConcaveCellsSimple(const fvMesh& mesh, const scalar concavityTol)
     return localConcave;
 }
 
+
+// Seed all vertices of cells touching a critical face, including both
+// sides of a processor interface. Also treat isolated concavities locally.
+static scalarField localLaplacianWeights
+(
+    const fvMesh& mesh,
+    const scalarField& ortho,
+    const scalar thresholdCos,
+    const scalar tolerance,
+    const label layers,
+    const scalar decay
+)
+{
+    boolList seed(mesh.nCells(), false);
+    countConcaveCellsSimple(mesh, tolerance, &seed);
+    forAll(ortho, f)
+    {
+        if (ortho[f] >= thresholdCos) continue;
+        seed[mesh.faceOwner()[f]] = true;
+        if (f < mesh.nInternalFaces()) seed[mesh.faceNeighbour()[f]] = true;
+    }
+
+    scalarField w(mesh.nPoints(), 0);
+    const auto& cellPoints = mesh.cellPoints();
+    forAll(seed, c)
+    {
+        if (!seed[c]) continue;
+        forAll(cellPoints[c], i) w[cellPoints[c][i]] = 1;
+    }
+    syncTools::syncPointList(mesh, w, maxEqOp<scalar>(), scalar(0));
+    // Read the previous layer only, independent of edge traversal order.
+    const edgeList& edges = mesh.edges();
+    for (label layer = 0; layer < layers; ++layer)
+    {
+        scalarField next(w);
+        forAll(edges, i)
+        {
+            const edge& e = edges[i];
+            next[e[0]] = max(next[e[0]], decay*w[e[1]]);
+            next[e[1]] = max(next[e[1]], decay*w[e[0]]);
+        }
+        syncTools::syncPointList(mesh, next, maxEqOp<scalar>(), scalar(0));
+        w.transfer(next);
+    }
+    return w;
+}
 
 scalar minFaceTetQualitySimple(const fvMesh& mesh)
 {
@@ -388,8 +364,9 @@ scalar minFaceTetQualitySimple(const fvMesh& mesh)
             }
 
             const label ownI = owner[faceI];
+            // Face orientation is outward for the owner and inward for the neighbour.
             const scalar ownHeight =
-                mag((fC - cellCentres[ownI]) & (triNormal / triArea));
+                (fC - cellCentres[ownI]) & (triNormal / triArea);
             const scalar ownVol = triArea * ownHeight / 3.0;
             const scalar ownScale = max(pow(edgeLen, 3), VSMALL);
             localMinQuality = min(localMinQuality, ownVol / ownScale);
@@ -398,7 +375,7 @@ scalar minFaceTetQualitySimple(const fvMesh& mesh)
             {
                 const label neiI = neighbour[faceI];
                 const scalar neiHeight =
-                    mag((fC - cellCentres[neiI]) & (triNormal / triArea));
+                (cellCentres[neiI] - fC) & (triNormal / triArea);
                 const scalar neiVol = triArea * neiHeight / 3.0;
                 const scalar neiScale = max(pow(edgeLen, 3), VSMALL);
                 localMinQuality = min(localMinQuality, neiVol / neiScale);
@@ -441,7 +418,7 @@ struct InterpolationSource
     }
 };
 
-// --- NEW: Global comparison operators for Pstream ---
+// Comparison operators used by Pstream.
 inline bool operator==(const InterpolationSource& a,
                        const InterpolationSource& b)
 {
@@ -455,7 +432,6 @@ inline bool operator!=(const InterpolationSource& a,
 {
     return !(a == b);
 }
-// --- END NEW ---
 
 // Overload of stream operators for easy serialization/deserialization
 Foam::Ostream& operator<<(Foam::Ostream& os, const InterpolationSource& s)
@@ -693,7 +669,6 @@ void writeBinarySTL(const word& stlFileName,
             // First triangle (p1, p2, p3)
             vector normal1 = computeNormal(p1, p2, p3);
 
-            // Info << p1 << p2 << p3 << normal1 << endl;
             writeBinaryTriangle(stlFile, normal1, p1, p2, p3);
 
             // Second triangle (p2, p4, p3)
@@ -1150,6 +1125,748 @@ Tuple2<scalar, scalar> interpolateNegDeformation(scalar z,
 
 //--------------------------------------------------------------
 
+// Keep the deformed geometry as the reference for all trials and repairs.
+static void smoothMesh(fvMesh& mesh, const SmoothingControls& controls)
+{
+    const label nSmoothIter = controls.maxIterations;
+    const scalar maxRotationAngleDeg = controls.rotationAngle;
+    const scalar qualityThresholdDeg = controls.maxNonOrthogonality;
+    const scalar activeDeg = controls.rotationThreshold;
+    const scalar rmsDeg = max(0.0, qualityThresholdDeg - 15);
+    const scalar weightDeg = min(activeDeg, rmsDeg);
+    const scalar qualityCosThreshold = Foam::cos(degToRad(qualityThresholdDeg));
+    const scalar activeCos = Foam::cos(degToRad(activeDeg));
+    const scalar rmsCos = Foam::cos(degToRad(rmsDeg));
+    const scalar skewTarget = controls.maxSkewness;
+    const scalar skewRelax = controls.skewnessRelaxation;
+    const label laplacianFrequency = controls.laplacianFrequency;
+    const scalar laplacianRelaxFactor = controls.laplacianRelaxation;
+    const label normalAwareLayers = controls.protectedLayers;
+    const bool continuous = controls.sizeLimiter != "local";
+    const bool hybrid = controls.sizeLimiter == "hybrid";
+    const scalar minLength = 1 - controls.edgeVariation;
+    const scalar maxLength = 1 + controls.edgeVariation;
+    const scalar minVolume = 1 - controls.volumeVariation;
+    const scalar maxVolume = 1 + controls.volumeVariation;
+
+    // Internal safeguards shared by all cases.
+    const scalar normalAwareNormalRelax = 0.1;
+    const scalar minAllowedTetQuality = 1e-15;
+    const scalar laplacianBacktrackingFactor = 0.5;
+    const scalar laplacianMinRelaxFactor = 0.003;
+    const scalar concavityTolerance = SMALL;
+    const scalar skewWeight = 4;
+    const label layers = 3;
+    const scalar decay = 0.65;
+    const scalar drift = 0.25;
+
+    Info << "Smoothing: up to " << nSmoothIter << " iterations, limiter "
+         << controls.sizeLimiter << ", protected layers " << normalAwareLayers
+         << ", target skewness " << skewTarget << endl;
+    Info << "Thresholds (deg): stop " << qualityThresholdDeg
+         << ", rotation " << activeDeg << ", weight " << weightDeg
+         << ", RMS " << rmsDeg << endl;
+
+    // Keep terrain fixed. Build an orthonormal basis of the constrained
+    // directions at each other point, including shared edges and wedge axes.
+    const auto isTerrain = [](const polyPatch& pp)
+    {
+        return pp.name() == "terrain" || pp.inGroup("terrain");
+    };
+    boolList fixedPoint(mesh.nPoints(), false);
+    vectorField firstNormal(mesh.nPoints(), vector::zero);
+    vectorField secondNormal(mesh.nPoints(), vector::zero);
+    forAll(mesh.boundary(), patchI)
+    {
+        const polyPatch& pp = mesh.poly().boundary()[patchI];
+        if (isA<processorPolyPatch>(pp)) continue;
+        if (isTerrain(pp))
+        {
+            for (const label p : pp.meshPoints()) fixedPoint[p] = true;
+            continue;
+        }
+
+        // Accumulate separately per physical patch so a corner is never
+        // replaced by a single averaged normal. Include remote faces.
+        vectorField normals(mesh.nPoints(), vector::zero);
+        forAll(pp, i)
+        {
+            const label f = pp.start() + i;
+            for (const label p : mesh.faces()[f])
+                normals[p] += mesh.faceAreas()[f];
+        }
+        syncTools::syncPointList(mesh, normals, plusEqOp<vector>(), vector::zero);
+        forAll(normals, p)
+        {
+            if (mag(normals[p]) <= VSMALL) continue;
+            vector n = normalised(normals[p]);
+            vector& a = firstNormal[p];
+            vector& b = secondNormal[p];
+            n -= (n & a)*a;
+            n -= (n & b)*b;
+            if (mag(n) < 1e-8) continue;
+            if (magSqr(a) == 0) a = normalised(n);
+            else if (magSqr(b) == 0) b = normalised(n);
+            else fixedPoint[p] = true;
+        }
+    }
+    syncTools::syncPointList(mesh, fixedPoint, orEqOp<bool>(), false);
+
+    // Attenuate normal motion near terrain patches in both smoothing steps.
+    boolList normalAwarePoint(mesh.nPoints(), false);
+    vectorField normalAwareNormal(mesh.nPoints(), vector::zero);
+
+    if (normalAwareLayers > 0)
+    {
+        Info << "Building normal-aware smoothing mask from terrain patches..."
+             << endl;
+
+        boolList frontier(mesh.nPoints(), false);
+
+        const faceList& faces = mesh.faces();
+        const vectorField& faceAreas = mesh.faceAreas();
+
+        forAll(mesh.boundary(), patchI)
+        {
+            const polyPatch& pp = mesh.poly().boundary()[patchI];
+
+            if (!isA<processorPolyPatch>(pp) && isTerrain(pp))
+            {
+                Info << "  - Using patch '" << pp.name()
+                     << "' for terrain-normal smoothing." << endl;
+
+                forAll(pp, i)
+                {
+                    const label faceI = pp.start() + i;
+                    vector n = faceAreas[faceI];
+
+                    if (mag(n) > VSMALL)
+                    {
+                        n /= mag(n);
+
+                        const face& f = faces[faceI];
+                        forAll(f, fp)
+                        {
+                            const label pI = f[fp];
+                            frontier[pI] = true;
+                            normalAwareNormal[pI] += n;
+                        }
+                    }
+                }
+            }
+        }
+
+        syncTools::syncPointList(mesh, frontier, orEqOp<bool>(), false);
+        syncTools::syncPointList(
+            mesh, normalAwareNormal, plusEqOp<vector>(), vector::zero);
+
+        forAll(normalAwareNormal, pI)
+        {
+            if (mag(normalAwareNormal[pI]) > VSMALL)
+            {
+                normalAwareNormal[pI] /= mag(normalAwareNormal[pI]);
+            }
+        }
+
+        const edgeList& edges = mesh.edges();
+
+        for (label layer = 0; layer < normalAwareLayers; ++layer)
+        {
+            boolList nextFrontier(mesh.nPoints(), false);
+            vectorField nextNormal(mesh.nPoints(), vector::zero);
+
+            forAll(edges, edgeI)
+            {
+                const edge& e = edges[edgeI];
+                const label p0 = e[0];
+                const label p1 = e[1];
+
+                if (frontier[p0] && !fixedPoint[p1])
+                {
+                    normalAwarePoint[p1] = true;
+                    nextFrontier[p1] = true;
+                    nextNormal[p1] += normalAwareNormal[p0];
+                }
+
+                if (frontier[p1] && !fixedPoint[p0])
+                {
+                    normalAwarePoint[p0] = true;
+                    nextFrontier[p0] = true;
+                    nextNormal[p0] += normalAwareNormal[p1];
+                }
+            }
+
+            syncTools::syncPointList(
+                mesh, normalAwarePoint, orEqOp<bool>(), false);
+            syncTools::syncPointList(
+                mesh, nextFrontier, orEqOp<bool>(), false);
+            syncTools::syncPointList(
+                mesh, nextNormal, plusEqOp<vector>(), vector::zero);
+
+            forAll(nextNormal, pI)
+            {
+                if (mag(nextNormal[pI]) > VSMALL)
+                {
+                    nextNormal[pI] /= mag(nextNormal[pI]);
+                    normalAwareNormal[pI] = nextNormal[pI];
+                }
+            }
+
+            frontier = nextFrontier;
+        }
+
+        label nProtected = 0;
+        forAll(normalAwarePoint, pI)
+        {
+            if (normalAwarePoint[pI])
+            {
+                ++nProtected;
+            }
+        }
+        reduce(nProtected, sumOp<label>());
+
+        Info << "  - Normal-aware points: " << nProtected << endl;
+    }
+
+    // Project last so near-terrain damping cannot reintroduce
+    // a normal displacement in either sign of the trial step.
+    const auto constrain = [&](const label p, vector& d)
+    {
+        if (fixedPoint[p])
+        {
+            d = vector::zero;
+            return;
+        }
+        if (normalAwarePoint[p])
+        {
+            const vector& n = normalAwareNormal[p];
+            d -= normalAwareNormalRelax*(d & n)*n;
+        }
+        d -= (d & firstNormal[p])*firstNormal[p];
+        d -= (d & secondNormal[p])*secondNormal[p];
+    };
+
+    scalarField skew;
+    const auto master = syncTools::getMasterFaces(mesh);
+    scalarField ortho(mesh.nFaces());
+    struct Quality
+    {
+        scalar angle, rms, score, minTet, maxSkew;
+        label concave, above;
+    };
+    // Reference geometry after terrain deformation, before any smoothing.
+    scalarField refVolumes, refLengths;
+    {
+        mesh.clearGeom();
+        refVolumes = mesh.cellVolumes();
+        refLengths.setSize(mesh.nEdges());
+        const edgeList& edges = mesh.edges();
+        forAll(edges, e)
+        {
+            const edge& ab = edges[e];
+            refLengths[e] = mag(mesh.points()[ab[0]] - mesh.points()[ab[1]]);
+        }
+        if (gMin(refVolumes) <= VSMALL || gMin(refLengths) <= VSMALL)
+        {
+            FatalErrorInFunction << "Invalid deformed reference geometry"
+                << exit(FatalError);
+        }
+        Info << "Local size bounds: edge " << minLength << " to " << maxLength
+             << ", volume " << minVolume << " to " << maxVolume << endl;
+    }
+
+    label limitedTrials = 0, sizeRejections = 0;
+    label fractionalTrials = 0;
+    label fallbackTrials = 0, fallbackAccepted = 0;
+    bool usedFallback = false;
+    // Anchor each trial at the last accepted mesh. Ratios always refer
+    // to the initial deformed mesh, including after backtracking.
+    scalarField beforeVolumes;
+    const auto limitSizes = [&](const pointField& before)
+    {
+        const edgeList& edges = mesh.edges();
+        pointField& pts = const_cast<pointField&>(mesh.points());
+        scalarField factor(mesh.nPoints(), 1);
+        usedFallback = false;
+        const label fractionalPasses = continuous ? 6 : 0;
+        const label maxPass = fractionalPasses + ((!continuous || hybrid) ? 4 : 0);
+        bool fractional = false;
+        for (label pass = 0; pass <= maxPass; ++pass)
+        {
+            // Once fractional passes are exhausted, alpha stays zero
+            // only on vertices of the remaining violating elements.
+            const bool scaleMotion = pass < fractionalPasses;
+            bool bad = false;
+            forAll(edges, e)
+            {
+                const edge& ab = edges[e];
+                const vector end = pts[ab[0]] - pts[ab[1]];
+                const scalar len = mag(end);
+                const scalar lo = minLength*refLengths[e];
+                const scalar hi = maxLength*refLengths[e];
+                if (len >= lo && len <= hi) continue;
+                bad = true;
+                scalar alpha = 0;
+                if (scaleMotion)
+                {
+                    // Bracket the crossing of the violated length bound.
+                    const vector start = before[ab[0]] - before[ab[1]];
+                    scalar left = 0, right = 1;
+                    for (label k = 0; k < 32; ++k)
+                    {
+                        const scalar mid = 0.5*(left + right);
+                        const scalar l = mag(start + mid*(end - start));
+                        if (l >= lo && l <= hi) left = mid;
+                        else right = mid;
+                    }
+                    alpha = 0.98*left;
+                }
+                factor[ab[0]] = min(factor[ab[0]], alpha);
+                factor[ab[1]] = min(factor[ab[1]], alpha);
+            }
+            const scalarField& volumes = mesh.cellVolumes();
+            forAll(volumes, c)
+            {
+                const scalar lo = minVolume*refVolumes[c];
+                const scalar hi = maxVolume*refVolumes[c];
+                const scalar v = volumes[c];
+                if (v >= lo && v <= hi) continue;
+                bad = true;
+                scalar alpha = 0;
+                if (scaleMotion && mag(v - beforeVolumes[c]) > VSMALL)
+                {
+                    // Secant estimate only. Recompute the actual volumes
+                    // after applying the most restrictive incident factor.
+                    const scalar bound = v < lo ? lo : hi;
+                    alpha = 0.98*max(0.0, min(1.0,
+                        (bound - beforeVolumes[c])/(v - beforeVolumes[c])));
+                }
+                const labelList& vertices = mesh.cellPoints()[c];
+                forAll(vertices, i)
+                {
+                    const label p = vertices[i];
+                    factor[p] = min(factor[p], alpha);
+                }
+            }
+            reduce(bad, orOp<bool>());
+            if (!bad)
+            {
+                if (continuous && pass)
+                {
+                    reduce(fractional, orOp<bool>());
+                    if (fractional) ++fractionalTrials;
+                }
+                return true;
+            }
+            if (!pass) ++limitedTrials;
+            if (pass == maxPass) break;
+            if (hybrid && pass == fractionalPasses)
+            {
+                usedFallback = true;
+                ++fallbackTrials;
+            }
+            syncTools::syncPointList(mesh, factor, minEqOp<scalar>(), scalar(1));
+            forAll(factor, p)
+            {
+                if (factor[p] >= 1) continue;
+                if (factor[p] > 0)
+                {
+                    const vector motion = pts[p] - before[p];
+                    if (magSqr(motion) > VSMALL) fractional = true;
+                    pts[p] = before[p] + factor[p]*motion;
+                }
+                else pts[p] = before[p];
+            }
+            factor = scalar(1);
+            mesh.clearGeom();
+        }
+        ++sizeRejections;
+        return false;
+    };
+
+    const auto measure = [&]()
+    {
+        ortho = meshCheck::faceOrthogonality(
+            mesh, mesh.faceAreas(), mesh.cellCentres());
+        scalar worst = 1, sumSq = 0;
+        label n = 0, above = 0;
+        forAll(ortho, f)
+        {
+            if (!master[f]) continue;
+            ++n;
+            worst = min(worst, ortho[f]);
+            if (ortho[f] < qualityCosThreshold) ++above;
+            if (ortho[f] < rmsCos)
+            {
+                const scalar excess = radToDeg(Foam::acos(max(-1.0, ortho[f])))
+                                    - rmsDeg;
+                sumSq += sqr(excess);
+            }
+        }
+        reduce(worst, minOp<scalar>());
+        reduce(sumSq, sumOp<scalar>());
+        reduce(n, sumOp<label>());
+        reduce(above, sumOp<label>());
+        const scalar angle = radToDeg(Foam::acos(max(-1.0, worst)));
+        const scalar rms = Foam::sqrt(sumSq/max(n, label(1)));
+        Quality q{angle, rms, angle + rms,
+                  minFaceTetQualitySimple(mesh), 0, 0, above};
+        skew = meshCheck::faceSkewness
+        (
+            mesh, mesh.points(), mesh.faceCentres(),
+            mesh.faceAreas(), mesh.cellCentres()
+        );
+        q.maxSkew = gMax(skew);
+        q.score += skewWeight*max(scalar(0), q.maxSkew - skewTarget);
+        q.concave = countConcaveCellsSimple(mesh, concavityTolerance);
+        return q;
+    };
+
+    // mesh.points() holds the current state between trials.
+    mesh.clearGeom();
+    Quality current = measure(), best = current;
+    pointField bestPoints(mesh.points());
+    Info << "Initial worst non-orthogonality: " << best.angle
+         << " deg, above target " << best.above << ", RMS excess "
+         << best.rms << ", signed tet " << best.minTet << endl;
+
+    scalarField gain(mesh.nPoints(), 1);
+    const auto admissible = [&](const Quality& q)
+    {
+        return !q.concave && q.minTet >= minAllowedTetQuality;
+    };
+    const auto reached = [&](const Quality& q)
+    {
+        return admissible(q) && !q.above && q.maxSkew <= skewTarget;
+    };
+    Info << "Initial max skewness " << current.maxSkew
+         << ", target " << skewTarget << ", relaxation " << skewRelax
+         << ", weight (deg) " << skewWeight << endl;
+    scalar rotation = maxRotationAngleDeg;
+    label stalled = 0;
+    bool skipRotation = false;
+    const label period = laplacianFrequency > 0 ? laplacianFrequency : 20;
+    const label maxStalled = 2*period;
+    label bestIter = 0;
+    word reason("iterationLimit");
+    for (label iter = 1; iter <= nSmoothIter && !reached(current); ++iter)
+    {
+        if (current.angle <= activeDeg && current.maxSkew <= skewTarget
+         && !current.concave)
+        {
+            reason = "noLocalSeeds";
+            break;
+        }
+        const bool lap = laplacianFrequency > 0
+            && (iter % period == 0 || skipRotation);
+        if (skipRotation && !lap)
+        {
+            reason = "rotationRejected";
+            break;
+        }
+        vectorField delta(mesh.nPoints(), vector::zero);
+        const bool translate = !lap && current.maxSkew > skewTarget;
+        vectorField shift(translate ? mesh.nPoints() : 0, vector::zero);
+        if (lap)
+        {
+            delta = getCentroidalTargetPoints(mesh) - mesh.points();
+            delta *= laplacianRelaxFactor;
+            const scalarField w = localLaplacianWeights
+            (
+                mesh, ortho, activeCos, concavityTolerance, layers, decay
+            );
+            forAll(delta, p) delta[p] *= w[p]*gain[p];
+        }
+        else
+        {
+            pointField neighbour;
+            syncTools::swapBoundaryCellPositions(mesh, mesh.cellCentres(), neighbour);
+            scalarField weights(mesh.nPoints(), 0);
+            if (translate)
+            {
+                scalarField sums(mesh.nPoints(), 0);
+                const auto& centres = mesh.cellCentres();
+                const auto& cellPoints = mesh.cellPoints();
+                forAll(skew, f)
+                {
+                    if (!master[f] || skew[f] <= skewTarget) continue;
+                    const label own = mesh.faceOwner()[f];
+                    const vector r = mesh.faceCentres()[f] - centres[own];
+                    const vector n = normalised(mesh.faceAreas()[f]);
+                    const bool internal = f < mesh.nInternalFaces();
+                    const bool fixed = !internal
+                        && !mesh.poly().boundary()
+                            [mesh.poly().boundary().whichPatch(f)].coupled();
+                    vector move;
+                    if (fixed)
+                    {
+                        // Move the owner centre towards the wall-normal line.
+                        move = r - (r & n)*n;
+                    }
+                    else
+                    {
+                        const point& other = internal
+                            ? centres[mesh.faceNeighbour()[f]]
+                            : neighbour[f - mesh.nInternalFaces()];
+                        const vector d = other - centres[own];
+                        if (mag(n & d) <= SMALL*mag(d)) continue;
+                        move = ((n & r)/(n & d))*d - r;
+                    }
+                    const scalar w = skew[f] - skewTarget;
+                    // Fade the translation smoothly at the skewness target.
+                    move *= skewRelax*w/skew[f];
+                    const labelUList& pts = fixed
+                        ? static_cast<const labelUList&>(cellPoints[own])
+                        : static_cast<const labelUList&>(mesh.faces()[f]);
+                    forAll(pts, i)
+                    {
+                        const label p = pts[i];
+                        if (fixedPoint[p]) continue;
+                        shift[p] += w*move;
+                        sums[p] += w;
+                    }
+                }
+                syncTools::syncPointList(mesh, shift, plusEqOp<vector>(), vector::zero);
+                syncTools::syncPointList(mesh, sums, plusEqOp<scalar>(), scalar(0));
+                forAll(shift, p)
+                    if (sums[p] > VSMALL) shift[p] /= sums[p];
+            }
+            // Each coupled face contributes only once across processors.
+            forAll(ortho, f)
+            {
+                if (!master[f] || ortho[f] >= activeCos) continue;
+                const point& other = f < mesh.nInternalFaces()
+                    ? mesh.cellCentres()[mesh.faceNeighbour()[f]]
+                    : neighbour[f - mesh.nInternalFaces()];
+                const vector d = other - mesh.cellCentres()[mesh.faceOwner()[f]];
+                const vector axis = normalised(mesh.faceAreas()[f]) ^ normalised(d);
+                if (mag(axis) <= SMALL) continue;
+                const scalar angle = Foam::acos(max(-1.0, ortho[f]));
+                const scalar excess = max(scalar(0), angle - degToRad(activeDeg));
+                const scalar weight = max(scalar(0), angle - degToRad(weightDeg));
+                const quaternion R(normalised(axis), min(excess, degToRad(rotation)));
+                const face& facePts = mesh.faces()[f];
+                forAll(facePts, i)
+                {
+                    const label p = facePts[i];
+                    if (fixedPoint[p]) continue;
+                    const vector r = mesh.points()[p] - mesh.faceCentres()[f];
+                    delta[p] += weight*(R.transform(r) - r);
+                    weights[p] += weight;
+                }
+            }
+            syncTools::syncPointList(mesh, delta, plusEqOp<vector>(), vector::zero);
+            syncTools::syncPointList(mesh, weights, plusEqOp<scalar>(), scalar(0));
+            forAll(delta, p)
+                if (weights[p] > VSMALL) delta[p] /= weights[p];
+        }
+
+        forAll(delta, p)
+        {
+            constrain(p, delta[p]);
+            if (translate) constrain(p, shift[p]);
+        }
+        const pointField before(mesh.points());
+        if (continuous) beforeVolumes = mesh.cellVolumes();
+        const scalarField beforeOrtho(ortho);
+        const scalarField beforeSkew(skew);
+        scalar scale = 1;
+        bool accepted = false;
+        for (label trial = 0; trial < 12; ++trial)
+        {
+            const_cast<pointField&>(mesh.points()) = before + scale*delta;
+            // Only reverse the rotational contribution in opposite trials.
+            if (translate)
+                const_cast<pointField&>(mesh.points()) += mag(scale)*shift;
+            mesh.clearGeom();
+            const bool sizeOK = limitSizes(before);
+            const Quality q = sizeOK ? measure() : current;
+            if (sizeOK && q.concave <= current.concave
+             && q.minTet >= minAllowedTetQuality && q.angle <= best.angle + drift
+             && (lap || q.score < current.score))
+            {
+                if (usedFallback) ++fallbackAccepted;
+                current = q;
+                accepted = true;
+                break;
+            }
+            // Moving the vertices also moves the two cell centres.
+            // Test the opposite displacement if the angle grows.
+            if (!lap && scale > 0)
+            {
+                scale = -scale;
+                continue;
+            }
+            scale = mag(scale);
+            scale *= laplacianBacktrackingFactor;
+            if (lap && scale*laplacianRelaxFactor < laplacianMinRelaxFactor) break;
+        }
+        if (!accepted)
+        {
+            const_cast<pointField&>(mesh.points()) = before;
+            mesh.clearGeom();
+            ortho = beforeOrtho;
+            skew = beforeSkew;
+        }
+        if (lap)
+        {
+            // Reduce relaxation where the worst incident face deteriorates.
+            // Recover slowly after successful local corrections.
+            scalarField oldMin(mesh.nPoints(), 1), newMin(mesh.nPoints(), 1);
+            const faceList& faces = mesh.faces();
+            forAll(faces, f)
+            {
+                forAll(faces[f], i)
+                {
+                    const label p = faces[f][i];
+                    oldMin[p] = min(oldMin[p], beforeOrtho[f]);
+                    newMin[p] = min(newMin[p], ortho[f]);
+                }
+            }
+            syncTools::syncPointList(mesh, oldMin, minEqOp<scalar>(), scalar(1));
+            syncTools::syncPointList(mesh, newMin, minEqOp<scalar>(), scalar(1));
+            forAll(delta, p)
+            {
+                if (magSqr(delta[p]) <= VSMALL) continue;
+                gain[p] = !accepted || newMin[p] < oldMin[p] - SMALL
+                    ? max(0.1, 0.5*gain[p]) : min(1.0, 1.1*gain[p]);
+            }
+        }
+        skipRotation = !lap && !accepted;
+        if (lap && !accepted && stalled > 0)
+        {
+            reason = "localRejected";
+            break;
+        }
+        if (!lap)
+            rotation = min(maxRotationAngleDeg,
+                max(maxRotationAngleDeg*1e-4, rotation*(accepted ? 1.01 : 0.5)));
+        // Prefer a geometrically admissible state over a lower score
+        // from an earlier mesh with residual concavities.
+        const bool valid = admissible(current);
+        const bool bestValid = admissible(best);
+        if ((valid && !bestValid) || (valid == bestValid && current.score < best.score)
+         || reached(current))
+        {
+            bestIter = iter;
+            best = current;
+            bestPoints = mesh.points();
+            stalled = 0;
+        }
+        else ++stalled;
+        Info << "Iteration " << iter << (lap ? " local" : " rotation")
+             << " scale " << (accepted ? scale : 0) << " max " << current.angle
+             << " above " << current.above << " rms " << current.rms
+             << " best " << best.angle;
+        Info << " skew " << current.maxSkew;
+        Info << endl;
+        if (maxStalled > 0 && stalled >= maxStalled)
+        {
+            reason = "stagnation";
+            break;
+        }
+    }
+    const_cast<pointField&>(mesh.points()) = bestPoints;
+    mesh.clearGeom();
+    // checkMesh also requires a common triangulation on both sides.
+    // Run this more expensive test on the restored mesh, then only
+    // after local repairs, not on every rotation trial.
+    const auto checkTets = [&](labelHashSet& bad)
+    {
+        bad.clear();
+        polyMeshTetDecomposition::checkFaceTets
+        (
+            mesh.poly(), polyMeshTetDecomposition::minTetQuality, false, &bad
+        );
+        return returnReduce(label(bad.size()), sumOp<label>());
+    };
+    labelHashSet bad;
+    label remaining = checkTets(bad);
+    Info << "Failed face tet checks before repair: " << remaining << endl;
+    const scalar angleLimit = best.angle + drift;
+    for (label pass = 0; remaining && pass < 8 && nSmoothIter > 0; ++pass)
+    {
+        const pointField before(mesh.points());
+        if (continuous) beforeVolumes = mesh.cellVolumes();
+        vectorField motion(mesh.nPoints(), vector::zero);
+        scalarField weights(mesh.nPoints(), 0);
+        for (const label f : bad.sortedToc())
+        {
+            const vector n = normalised(mesh.faceAreas()[f]);
+            const point& centre = mesh.faceCentres()[f];
+            for (const label p : mesh.faces()[f])
+            {
+                motion[p] += ((centre - before[p]) & n)*n;
+                weights[p] += 1;
+            }
+        }
+        syncTools::syncPointList(mesh, motion, plusEqOp<vector>(), vector::zero);
+        syncTools::syncPointList(mesh, weights, plusEqOp<scalar>(), scalar(0));
+        forAll(motion, p)
+        {
+            if (!weights[p]) continue;
+            motion[p] /= weights[p];
+            constrain(p, motion[p]);
+        }
+
+        // Prefer a small correction. Never trade a failed face for
+        // another elsewhere, even if the global count decreases.
+        bool repaired = false;
+        for (scalar fraction = 0.125; fraction <= 1; fraction *= 2)
+        {
+            const_cast<pointField&>(mesh.points()) = before + fraction*motion;
+            mesh.clearGeom();
+            if (!limitSizes(before)) continue;
+            const Quality q = measure();
+            if (q.concave > best.concave || q.minTet < minAllowedTetQuality
+             || q.angle > angleLimit) continue;
+            labelHashSet trialBad;
+            const label count = checkTets(trialBad);
+            if (count >= remaining) continue;
+            bool introduced = false;
+            for (const label f : trialBad.sortedToc())
+                if (!bad.found(f)) introduced = true;
+            if (returnReduce(introduced, orOp<bool>())) continue;
+            bad.transfer(trialBad);
+            remaining = count;
+            best = q;
+            repaired = true;
+            Info << "Local face tet repair fraction " << fraction
+                 << ", remaining " << remaining << endl;
+            break;
+        }
+        if (!repaired)
+        {
+            const_cast<pointField&>(mesh.points()) = before;
+            mesh.clearGeom();
+            break;
+        }
+    }
+    Info << "Failed face tet checks after repair: " << remaining << endl;
+    if (remaining) reason = "unresolvedFaceTets";
+    else if (reached(best)) reason = "targetReached";
+    Info << "Size-limited trials " << limitedTrials
+         << ", unresolved " << sizeRejections << endl;
+    if (continuous)
+        Info << "Size-feasible trials with fractional motion "
+             << fractionalTrials << endl;
+    if (hybrid)
+        Info << "Fallback trials " << fallbackTrials
+             << ", size-feasible " << fallbackTrials - sizeRejections
+             << ", accepted " << fallbackAccepted << endl;
+    Info << "Saved max skewness " << best.maxSkew << endl;
+    if (remaining || !admissible(best))
+        WarningInFunction << "Saved mesh failed internal checks. Failed face tets: " << remaining
+            << ", concave cells: "
+            << best.concave << ", minimum signed tet: " << best.minTet
+            << ". Run checkMesh before using this mesh." << endl;
+    Info << "Stop reason " << reason << ", best iteration " << bestIter << endl;
+    Info << "Restored best mesh: max " << best.angle << " deg, above target "
+         << best.above << ", RMS excess " << best.rms
+         << ", signed tet " << best.minTet << endl;
+}
+
+
 int main(int argc, char* argv[])
 {
 #include "setRootCase.H"
@@ -1163,14 +1880,14 @@ int main(int argc, char* argv[])
                                    IOobject::MUST_READ,
                                    IOobject::NO_WRITE));
 
-    // Declare variables that need to be accessible outside `if (deform)` block
-    // or need to be initialized before `if (deform)`
+    const SmoothingControls controls(topoDict);
+
     scalar Ldef = 0.0;
     scalar maxTopo = 0.0;
     scalar noDeformLevel = 0.0;
     scalar alphaAll = 0.0;
-    scalar zMin = 0.0; // Declare zMin here
-    scalar zMax = 0.0; // Declare zMax here
+    scalar zMin = 0.0;
+    scalar zMax = 0.0;
 
     // Final aggregated and sorted source fields for interpolation
     scalarField globalPointsX;
@@ -1187,7 +1904,6 @@ int main(int argc, char* argv[])
 
     if (deform)
     {
-        // --- Original initial variable declarations ---
         const word rasterFile = topoDict.lookup<word>("rasterFile");
         const scalar xVent = topoDict.lookupOrDefault<scalar>("xVent", 0.0);
         const scalar yVent = topoDict.lookupOrDefault<scalar>("yVent", 0.0);
@@ -1241,7 +1957,6 @@ int main(int argc, char* argv[])
 
         scalarList zNeg, dxNeg, dyNeg;
         bool useNegDeformation = true;
-        // --- End original declarations ---
 
         if (topoDict.found("zNeg") && topoDict.found("dxNeg")
             && topoDict.found("dyNeg"))
@@ -1516,7 +2231,6 @@ int main(int argc, char* argv[])
 
         scalar minLenSqr = sqr(great);
         scalar maxLenSqr = -sqr(great);
-        labelHashSet smallEdgeSet(mesh.nPoints() / 100);
 
         forAll(faces, facei)
         {
@@ -1537,10 +2251,7 @@ int main(int argc, char* argv[])
         scalar distThr = Foam::sqrt(minLenSqr);
 
 
-        // --- SECTION 1: PREPARATION OF Z=0 FACE CENTERS (FOR INITIAL
-        // INTERPOLATION TO POINTS) --- This block largely retains the original
-        // logic for processing z=0 faces and aggregating their data.
-
+        // Sample the raster at face centres near the reference plane.
         labelList z0FaceIndices;
         forAll(faces, faceI)
         {
@@ -1671,16 +2382,7 @@ int main(int argc, char* argv[])
         Info << "Aggregated z=0 face centers (with duplicates if any): "
              << globalBottomCentresAreas_agg.size() << endl;
 
-        // --- SECTION 2: ORTHOGONAL CORRECTION DX/DY FOR Z=0 FACES (PRESERVED)
-        // --- This block is the original logic for calculating Dx/Dy for z=0
-        // faces and aggregating it. Its results (globalBottomCentresDx_agg,
-        // globalBottomCentresDy_agg) will be used to interpolate dx/dy for z=0
-        // mesh points in the next step.
-
-
-        // Temporary pointField to store the Z-deformed positions of original
-        // mesh points at z=0. This is crucial for calculating face normals in
-        // the orthogonal correction. Initialize with original mesh points.
+        // Estimate horizontal corrections from the lifted surface normals.
         pointField z0Points_deformedZ(mesh.points());
         scalarField z0Points_areas(mesh.points().size());
 
@@ -1803,15 +2505,11 @@ int main(int argc, char* argv[])
         Info << "Aggregated z=0 face Dx/Dy (from deformed Z-points) count: "
              << globalFaceCentresDx_agg.size() << endl;
 
-        // --- Calcola i fattori di normalizzazione per i mesh points ---
+        // Normalize the contribution of points shared across ranks.
         const labelList nProcsPerMeshPoint = countProcessorsPerMeshPoint(mesh);
 
 
-        // --- SECTION 3: GLOBAL INTERPOLATION SOURCE PREPARATION (REPRODUCIBLE)
-        // --- This is the core new logic to build a reproducible
-        // list of sources for the final mesh point deformation.
-
-        // Local list of source points for this processor
+        // Build the local interpolation sources before gathering them.
         label localNumTopCenters = patchTop.size();
         List<InterpolationSource> rawSources(localNumZ0Points
                                              + localNumTopCenters);
@@ -1819,8 +2517,7 @@ int main(int argc, char* argv[])
         // Index to fill rawSources sequentially
         label currentRawSourcesIdx = 0;
 
-        // STEP 1: Populate rawSources with MESH POINTS at z=0 (after initial
-        // Z-deformation)
+        // Start with points on the reference plane.
         Info << "Populating rawSources with z=0 mesh points (final Dz, Dx, "
                 "Dy)..."
              << endl;
@@ -1876,11 +2573,6 @@ int main(int argc, char* argv[])
             }
         }
 
-        // Sout << "Proc" << Pstream::myProcNo()
-        //      << "Finished populating rawSources with z=0 mesh points. Count:
-        //      "
-        //      << rawSources.size() << endl;
-
         const label totalZ0PointsBeforeGlobalDeduplication =
             returnReduce(localNumZ0Points, sumOp<label>());
 
@@ -1889,11 +2581,7 @@ int main(int argc, char* argv[])
              << totalZ0PointsBeforeGlobalDeduplication << endl;
 
 
-        // PASSO 2: Populate rawSources with TOP FACE CENTERS
-        // Retrieve the patchID - ORIGINAL CODE
-
-        // maxTopo must be defined here after globalBottomCentresDz_agg is
-        // populated
+        // Add top face centres after gathering the bottom displacements.
         if (raiseTop)
         {
             maxTopo = max(globalBottomCentresDz_agg);
@@ -1917,16 +2605,11 @@ int main(int argc, char* argv[])
             s.isTopCentre = true;
             rawSources[currentRawSourcesIdx++] = s;
         }
-        // Corrected calculation for Info message, manual count needed
         label numTopCenters = 0;
         for (label i = 0; i < rawSources.size(); ++i)
         {
             if (rawSources[i].isTopCentre) numTopCenters++;
         }
-        // Sout << "Proc" << Pstream::myProcNo()
-        //      << "Finished preparing local top face centers. Count: "
-        //      << numTopCenters << endl;
-
         const label totalTopPointsBeforeGlobalDeduplication =
             returnReduce(numTopCenters, sumOp<label>());
 
@@ -1935,13 +2618,7 @@ int main(int argc, char* argv[])
              << totalTopPointsBeforeGlobalDeduplication << endl;
 
 
-        // --- END OF LOCAL INTERPOLATION SOURCE PREPARATION ---
-
-
-        // --- START OF GLOBAL AGGREGATION AND CANONICAL SORTING (REPRODUCIBLE)
-        // ---
-
-        // PASSO 3: Aggregate all rawSources from all processors
+        // Gather and sort all sources before interpolation.
         Info << "Aggregating local interpolation sources from all processors..."
              << endl;
         List<List<InterpolationSource>> allProcRawSources(Pstream::nProcs());
@@ -1960,14 +2637,8 @@ int main(int argc, char* argv[])
              << actualTotalAggregatedSources << endl;
 
 
-        // --- NUOVO: Semplificazione della combinazione delle sorgenti senza
-        // pre-de-duplicazione --- Ora, semplicemente copiamo tutti gli elementi
-        // aggregati in una singola lista La de-duplicazione efficace avverrà
-        // DOPO l'ordinamento (nel PASSO 4a).
-        List<InterpolationSource> finalGlobalSources(
-            actualTotalAggregatedSources); // Pre-allocata alla dimensione
-                                           // totale
-
+        // Preserve fractional weights when combining shared point sources.
+        List<InterpolationSource> finalGlobalSources(actualTotalAggregatedSources);
         label currentFinalIdx = 0;
         forAll(allProcRawSources, procI)
         {
@@ -1983,7 +2654,7 @@ int main(int argc, char* argv[])
              << finalGlobalSources.size() << endl;
 
 
-        // PASSO 4: Sort the combined list of sources in a canonical way
+        // Sort the combined list of sources in a canonical way
         // Criterio: isTopCentre (false prima di true), poi X, poi Y.
         Info << "Sorting global interpolation sources canonically "
                 "(isTopCentre, then X, then Y)..."
@@ -2000,8 +2671,7 @@ int main(int argc, char* argv[])
                   });
         Info << "Sorting complete." << endl;
 
-        // PASSO 5: Popula le scalarField globali finali dalle sorgenti
-        // normalizzate
+        // Unpack the sorted sources for interpolation.
         globalPointsX.setSize(finalGlobalSources.size());
         globalPointsY.setSize(finalGlobalSources.size());
         globalPointsZ.setSize(finalGlobalSources.size());
@@ -2025,7 +2695,6 @@ int main(int argc, char* argv[])
                 "normalization): "
              << finalGlobalSources.size() << endl;
 
-        // --- ADAPTATION OF pDeform CALCULATION LOOP ---
         pointField pDeform(0.0 * mesh.points());
 
         const label totalPoints = mesh.points().size();
@@ -2223,10 +2892,7 @@ int main(int argc, char* argv[])
         // We are not modifying the mesh itself yet.
         tmp<pointField> tnewPoints = mesh.points() + pDeform;
 
-        // Synchronize the positions of shared points across processors.
-        // For each boundary point, this calculates the average of the positions
-        // proposed by each processor that shares the point.
-        // This "stitches" the mesh back together and eliminates discrepancies.
+        // Reconcile shared point positions using the component-wise maximum.
         syncTools::syncPointPositions(
             mesh, tnewPoints.ref(), maxEqOp<point>(), point::zero);
 
@@ -2282,982 +2948,9 @@ int main(int argc, char* argv[])
         }
     }
 
-    const Switch smoothing =
-        topoDict.lookupOrDefault<Switch>("smoothing", false);
-
-    if (smoothing)
+    if (controls.enabled)
     {
-        // --- Input Parameters ---
-        const int nSmoothIter = topoDict.lookupOrDefault<int>("nIter", 50);
-        const scalar maxRotationAngleDeg =
-            topoDict.lookupOrDefault<scalar>("maxRotationAngleDeg", 1.0);
-        const scalar qualityThresholdDeg =
-            topoDict.lookupOrDefault<scalar>("stopOnQualityDeg", 85.0);
-        const int laplacianFrequency =
-            topoDict.lookupOrDefault<int>("laplacianFrequency", 10);
-        const scalar laplacianRelaxFactor =
-            topoDict.lookupOrDefault<scalar>("laplacianRelaxFactor", 0.01);
-        const scalar blendingFactor =
-            topoDict.lookupOrDefault<scalar>("internalBlending", 0.2);
-        const Switch normalAwareNearGroundSmoothing =
-            topoDict.lookupOrDefault<Switch>("normalAwareNearGroundSmoothing",
-                                             false);
-        const label normalAwareLayers =
-            topoDict.lookupOrDefault<label>("normalAwareLayers", 2);
-        const scalar normalAwareNormalRelax =
-            topoDict.lookupOrDefault<scalar>("normalAwareNormalRelax", 1.0);
-
-        const Switch qualityAwareLaplacian =
-            topoDict.lookupOrDefault<Switch>("qualityAwareLaplacian", false);
-        const Switch rejectLaplacianOnConcave =
-            topoDict.lookupOrDefault<Switch>("rejectLaplacianOnConcave", true);
-        const Switch rejectLaplacianOnLowTetQuality =
-            topoDict.lookupOrDefault<Switch>("rejectLaplacianOnLowTetQuality",
-                                             true);
-        const scalar minAllowedTetQuality =
-            topoDict.lookupOrDefault<scalar>("minAllowedTetQuality", 1e-15);
-        const label maxAllowedConcaveCells =
-            topoDict.lookupOrDefault<label>("maxAllowedConcaveCells", -1);
-        const Switch laplacianBacktracking =
-            topoDict.lookupOrDefault<Switch>("laplacianBacktracking", false);
-        const scalar laplacianBacktrackingFactor =
-            topoDict.lookupOrDefault<scalar>("laplacianBacktrackingFactor",
-                                             0.5);
-        const scalar laplacianMinRelaxFactor =
-            topoDict.lookupOrDefault<scalar>("laplacianMinRelaxFactor", 0.003);
-        const scalar concavityTolerance = topoDict.lookupOrDefault<scalar>(
-            "qualityAwareConcavityTolerance", SMALL);
-
-        const Switch bestStateUseQualityScore =
-            topoDict.lookupOrDefault<Switch>("bestStateUseQualityScore", false);
-        const scalar bestStateConcaveWeight =
-            topoDict.lookupOrDefault<scalar>("bestStateConcaveWeight", 0.005);
-        const scalar bestStateLowTetWeight =
-            topoDict.lookupOrDefault<scalar>("bestStateLowTetWeight", 1000.0);
-
-        const scalar qualityCosThreshold =
-            Foam::cos(degToRad(qualityThresholdDeg));
-
-        // --- User Information ---
-        Info << "\nImproving mesh quality using hybrid smoother..." << endl;
-        Info << "  - Max smoothing iterations: " << nSmoothIter << endl;
-        Info << "  - Max rotation angle (deg): " << maxRotationAngleDeg << endl;
-        Info << "  - Stopping when worst non-orthogonality is below "
-             << qualityThresholdDeg << " degrees." << endl;
-        if (qualityAwareLaplacian)
-        {
-            Info << "  - Quality-aware Laplacian: enabled" << endl;
-            Info << "    reject on concave: " << rejectLaplacianOnConcave
-                 << ", reject on low tet quality: "
-                 << rejectLaplacianOnLowTetQuality << endl;
-            Info << "    minAllowedTetQuality: " << minAllowedTetQuality
-                 << ", maxAllowedConcaveCells: " << maxAllowedConcaveCells
-                 << endl;
-            Info << "    backtracking: " << laplacianBacktracking
-                 << ", factor: " << laplacianBacktrackingFactor
-                 << ", min relax factor: " << laplacianMinRelaxFactor << endl;
-        }
-        if (bestStateUseQualityScore)
-        {
-            Info << "  - Best-state quality score: enabled" << endl;
-            Info << "    score = maxNonOrtho[deg] + " << bestStateConcaveWeight
-                 << "*nConcave + lowTetPenalty" << endl;
-            Info << "    lowTet penalty weight: " << bestStateLowTetWeight
-                 << endl;
-        }
-
-        // --- 0: Identify all boundary points that must remain fixed ---
-        Info << "Identifying fixed boundary points..." << endl;
-        boolList isBoundaryPoint(
-            mesh.nPoints(),
-            false); // Lista di flag per tutti i punti locali della mesh
-        forAll(mesh.boundary(),
-               patchI) // Itera su TUTTI i patch di confine locali
-        {
-            const polyPatch& pp = mesh.poly().boundary()[patchI];
-
-            // --- NUOVA LOGICA: Filtra i patch per tipo ---
-            // Un patch è "fisso" se NON è un processorPolyPatch.
-            // Quindi, include i patch fisici e i cyclicPolyPatch.
-            if (!isA<processorPolyPatch>(pp))
-            {
-                // Se non è un processorPolyPatch, allora è un patch fisico
-                // (wall, inlet, outlet, top, bottom) o un cyclicPolyPatch. I
-                // suoi punti devono rimanere fissi.
-                Info << "  - Considering patch '" << pp.name()
-                     << "' (type: " << pp.type()
-                     << ") as a fixed boundary (physical or cyclic)." << endl;
-                const labelUList& meshPts =
-                    pp.meshPoints(); // Punti della patch attuale (indici
-                                     // locali)
-                forAll(
-                    meshPts,
-                    i) // Itera su tutti i punti che appartengono a questa patch
-                {
-                    isBoundaryPoint[meshPts[i]] =
-                        true; // Marca il punto come "boundary point"
-                }
-            }
-            else // Caso else: è un processorPolyPatch
-            {
-                Info << "  - Patch '" << pp.name() << "' (type: " << pp.type()
-                     << ") is a processor boundary. Points are NOT fixed here."
-                     << endl;
-            }
-        }
-
-        // --- 0b. Optional normal-aware mask for near-terrain Laplacian
-        // smoothing --- The mask is built topologically from wall patches, e.g.
-        // terrain_in/terrain_out. Points in the first normalAwareLayers layers
-        // are allowed to smooth only tangentially to the local terrain normal.
-        boolList normalAwarePoint(mesh.nPoints(), false);
-        vectorField normalAwareNormal(mesh.nPoints(), vector::zero);
-
-        if (normalAwareNearGroundSmoothing && normalAwareLayers > 0)
-        {
-            Info << "Building normal-aware smoothing mask from wall patches..."
-                 << endl;
-
-            boolList frontier(mesh.nPoints(), false);
-
-            const faceList& faces = mesh.faces();
-            const vectorField& faceAreas = mesh.faceAreas();
-
-            forAll(mesh.boundary(), patchI)
-            {
-                const polyPatch& pp = mesh.poly().boundary()[patchI];
-
-                if (!isA<processorPolyPatch>(pp) && pp.type() == "wall")
-                {
-                    Info << "  - Using patch '" << pp.name()
-                         << "' for terrain-normal smoothing." << endl;
-
-                    forAll(pp, i)
-                    {
-                        const label faceI = pp.start() + i;
-                        vector n = faceAreas[faceI];
-
-                        if (mag(n) > VSMALL)
-                        {
-                            n /= mag(n);
-
-                            const face& f = faces[faceI];
-                            forAll(f, fp)
-                            {
-                                const label pI = f[fp];
-                                frontier[pI] = true;
-                                normalAwareNormal[pI] += n;
-                            }
-                        }
-                    }
-                }
-            }
-
-            syncTools::syncPointList(mesh, frontier, orEqOp<bool>(), false);
-            syncTools::syncPointList(
-                mesh, normalAwareNormal, plusEqOp<vector>(), vector::zero);
-
-            forAll(normalAwareNormal, pI)
-            {
-                if (mag(normalAwareNormal[pI]) > VSMALL)
-                {
-                    normalAwareNormal[pI] /= mag(normalAwareNormal[pI]);
-                }
-            }
-
-            const edgeList& edges = mesh.edges();
-
-            for (label layer = 0; layer < normalAwareLayers; ++layer)
-            {
-                boolList nextFrontier(mesh.nPoints(), false);
-                vectorField nextNormal(mesh.nPoints(), vector::zero);
-
-                forAll(edges, edgeI)
-                {
-                    const edge& e = edges[edgeI];
-                    const label p0 = e[0];
-                    const label p1 = e[1];
-
-                    if (frontier[p0] && !isBoundaryPoint[p1])
-                    {
-                        normalAwarePoint[p1] = true;
-                        nextFrontier[p1] = true;
-                        nextNormal[p1] += normalAwareNormal[p0];
-                    }
-
-                    if (frontier[p1] && !isBoundaryPoint[p0])
-                    {
-                        normalAwarePoint[p0] = true;
-                        nextFrontier[p0] = true;
-                        nextNormal[p0] += normalAwareNormal[p1];
-                    }
-                }
-
-                syncTools::syncPointList(
-                    mesh, normalAwarePoint, orEqOp<bool>(), false);
-                syncTools::syncPointList(
-                    mesh, nextFrontier, orEqOp<bool>(), false);
-                syncTools::syncPointList(
-                    mesh, nextNormal, plusEqOp<vector>(), vector::zero);
-
-                forAll(nextNormal, pI)
-                {
-                    if (mag(nextNormal[pI]) > VSMALL)
-                    {
-                        nextNormal[pI] /= mag(nextNormal[pI]);
-                        normalAwareNormal[pI] = nextNormal[pI];
-                    }
-                }
-
-                frontier = nextFrontier;
-            }
-
-            label nProtected = 0;
-            forAll(normalAwarePoint, pI)
-            {
-                if (normalAwarePoint[pI])
-                {
-                    ++nProtected;
-                }
-            }
-            reduce(nProtected, sumOp<label>());
-
-            Info << "  - Normal-aware Laplacian points: " << nProtected << endl;
-        }
-
-        // --- 1. Initial Calculation and Setup for Best-State Tracking ---
-        mesh.clearGeom();
-        tmp<scalarField> t_ortho = meshCheck::faceOrthogonality(
-            mesh, mesh.faceAreas(), mesh.cellCentres());
-        scalarField& ortho = t_ortho.ref();
-
-        // --- BEST MESH LOGIC: Initialize tracking variables ---
-        scalar initialMinOrtho = GREAT;
-        for (label faceI = 0; faceI < mesh.nFaces(); ++faceI)
-        {
-            initialMinOrtho = min(initialMinOrtho, ortho[faceI]);
-        }
-        reduce(initialMinOrtho, minOp<scalar>());
-
-        pointField bestPoints = mesh.points();
-        scalar bestMinOrtho = initialMinOrtho;
-        label bestConcaveCells = 0;
-        scalar bestMinTetQuality = GREAT;
-        scalar bestScore =
-            Foam::radToDeg(Foam::acos(max(-1.0, min(1.0, bestMinOrtho))));
-
-        if (bestStateUseQualityScore)
-        {
-            mesh.clearGeom();
-            bestConcaveCells =
-                countConcaveCellsSimple(mesh, concavityTolerance);
-            bestMinTetQuality = minFaceTetQualitySimple(mesh);
-            bestScore += bestStateConcaveWeight * bestConcaveCells;
-            if (bestMinTetQuality < minAllowedTetQuality)
-            {
-                bestScore += bestStateLowTetWeight;
-            }
-        }
-
-        const scalarList normFactors = calculateEdgeNormFactors(mesh);
-        const scalarList neighbourCount_points =
-            calculateNeighbourCount(mesh, normFactors);
-        const scalarList neighbourCount_cells = calculateGlobalCellCount(mesh);
-
-        if (Pstream::master())
-        {
-            scalar cosVal = max(-1.0, min(1.0, initialMinOrtho));
-            scalar initialWorstAngle = Foam::radToDeg(Foam::acos(cosVal));
-            Info << "  - Initial worst non-orthogonality: " << initialWorstAngle
-                 << " deg." << endl;
-        }
-        // --- END OF BEST MESH LOGIC ---
-
-        /*
-        const point faceA_centroid(
-            -112.692518067, -229.315478954, 389.879622638);
-
-        label labelA = -1;
-        label procA = -1;
-
-        for (label faceI = 0; faceI < mesh.nFaces(); ++faceI)
-        {
-            const point& currentCentroid = mesh.faceCentres()[faceI];
-
-            // Controlliamo se la faccia attuale è una di quelle che
-            // cerchiamo
-            if (mag(currentCentroid - faceA_centroid) < 1e-4)
-            {
-                Sout << "Trovata Face A su proc " << Pstream::myProcNo()
-                     << " faccia " << faceI << endl;
-                labelA = faceI;
-                procA = Pstream::myProcNo();
-            }
-        }
-
-        reduce(procA, maxOp<label>());
-
-        const point faceB_centroid(
-            -201.182612077, -131.209119549, 373.489510406);
-
-        label labelB = -1;
-        label procB = -1;
-
-        for (label faceI = 0; faceI < mesh.nFaces(); ++faceI)
-        {
-            const point& currentCentroid = mesh.faceCentres()[faceI];
-
-            // Controlliamo se la faccia attuale è una di quelle che
-            // cerchiamo
-            if (mag(currentCentroid - faceB_centroid) < 1e-4)
-            {
-                Sout << "Trovata Face B su proc " << Pstream::myProcNo()
-                     << " faccia " << faceI << endl;
-                labelB = faceI;
-                procB = Pstream::myProcNo();
-            }
-        }
-
-        label labelA0 = -1;
-        label labelB0 = -1;
-
-        reduce(procB, maxOp<label>());
-        */
-        scalar currentMaxRotDeg = maxRotationAngleDeg;
-        scalar lastLaplacianBestMinOrtho = bestMinOrtho;
-        Info << "  Adaptive rotation enabled. Starting angle: "
-             << currentMaxRotDeg << " deg." << endl;
-
-        // --- Main Hybrid Smoothing Loop ---
-        for (int iter = 0; iter < nSmoothIter; ++iter)
-        {
-            bool doLaplacianSmoothing =
-                (laplacianFrequency > 0
-                 && (iter + 1) % laplacianFrequency == 0);
-
-            if (doLaplacianSmoothing)
-            {
-
-
-                if (bestMinOrtho > lastLaplacianBestMinOrtho
-                                       + 1e-8) // Usiamo una piccola tolleranza
-                {
-                    currentMaxRotDeg *= 1.01;
-                    // CASO POSITIVO: Abbiamo fatto progressi in questo blocco
-                    // di iterazioni.
-                    if (Pstream::master())
-                    {
-                        Info << "  Iteration " << iter + 1
-                             << " - Progress detected since last Laplacian ("
-                             << lastLaplacianBestMinOrtho << " -> "
-                             << bestMinOrtho
-                             << "). Keeping max rotation: " << currentMaxRotDeg
-                             << " deg." << endl;
-                    }
-                    // Opzionale: Potresti voler ripristinare l'angolo originale
-                    // se le cose vanno bene? currentMaxRotDeg =
-                    // maxRotationAngleDeg;
-                }
-                else
-                {
-                    // CASO NEGATIVO: Nessun record battuto nell'ultimo ciclo.
-                    // Stagnazione o Deadlock. Puniamo l'algoritmo riducendo
-                    // l'angolo.
-
-                    scalar oldAngle = currentMaxRotDeg;
-                    currentMaxRotDeg *= 0.99; // Riduci del 25%
-
-                    if (currentMaxRotDeg < 1e-4)
-                        currentMaxRotDeg = 1e-4; // Limite inferiore
-
-                    if (Pstream::master())
-                    {
-                        Info << "  Iteration " << iter + 1
-                             << " - NO Progress since last Laplacian. Reducing "
-                                "max rotation: "
-                             << oldAngle << " -> " << currentMaxRotDeg
-                             << " deg." << endl;
-                    }
-                }
-
-                // 2. AGGIORNA IL CHECKPOINT PER IL PROSSIMO GIRO
-                lastLaplacianBestMinOrtho = bestMinOrtho;
-
-                // ======================================================= //
-                //             LAPLACIAN SMOOTHING ITERATION               //
-                // ======================================================= //
-
-                // --- BEST MESH LOGIC: Revert to best state before Laplacian
-                // step --- Questo blocco rimane invariato e funziona come da
-                // tua logica originale.
-                if (Pstream::master())
-                {
-                    scalar bestAngleSoFar = Foam::radToDeg(
-                        Foam::acos(max(-1.0, min(1.0, bestMinOrtho))));
-                    Info << "  Iteration " << iter + 1
-                         << " - Reverting to best state (quality: "
-                         << bestAngleSoFar << " deg)"
-                         << " before applying Laplacian smoothing." << endl;
-                }
-
-                /*
-                if (Pstream::myProcNo() == procB)
-                {
-                    const label worstFaceI = labelB;
-
-                    Sout << "faceB center " << mesh.faceCentres()[worstFaceI]
-                         << endl;
-
-                    const face& faceB = mesh.faces()[worstFaceI];
-                    forAll(faceB, fp)
-                    {
-                        label pI = faceB[fp];
-                        labelB0 = pI;
-                        const point& p = mesh.points()[pI];
-                        Sout << "pointB " << pI << " coords " << p << endl;
-                    }
-                }
-
-
-                if (Pstream::myProcNo() == procA)
-                {
-                    const label worstFaceI = labelA;
-
-                    Sout << "faceA center " << mesh.faceCentres()[worstFaceI]
-                         << endl;
-
-                    const face& faceA = mesh.faces()[worstFaceI];
-                    forAll(faceA, fp)
-                    {
-                        label pI = faceA[fp];
-                        labelA0 = pI;
-                        const point& p = mesh.points()[pI];
-                        Sout << "pointA " << pI << " coords " << p << endl;
-                    }
-                }
-                */
-
-
-                const_cast<pointField&>(mesh.points()) = bestPoints;
-                syncTools::syncPointPositions(
-                    mesh,
-                    const_cast<pointField&>(mesh.points()),
-                    minEqOp<point>(),
-                    point(great, great, great));
-                mesh.clearGeom();
-                // --- END OF BEST MESH LOGIC ---
-
-                if (Pstream::master())
-                {
-                    Info
-                        << "  Iteration " << iter + 1
-                        << " - Performing global blended Laplacian smoothing..."
-                        << endl;
-                }
-
-                // --- 1. Compute Target Laplacian Points (Point-based) ---
-                tmp<pointField> tLaplacianTarget = getLaplacianTargetPoints(
-                    mesh, normFactors, neighbourCount_points);
-                const pointField& P_laplacian_target = tLaplacianTarget();
-
-                /*
-                if (Pstream::myProcNo() == procA)
-                {
-                    Sout << "targetA " << labelA0 << " "
-                         << P_laplacian_target[labelA0] << endl;
-                }
-
-                if (Pstream::myProcNo() == procB)
-                {
-                    Sout << "targetB " << labelB0 << " "
-                         << P_laplacian_target[labelB0] << endl;
-                }
-                */
-
-
-                // --- 2. Compute Target Centroidal Points (Cell-based) ---
-                tmp<pointField> tCentroidalTarget = getCentroidalTargetPoints(
-                    mesh); // Passa il global cell count
-                const pointField& P_internal_target = tCentroidalTarget();
-
-
-                // --- 3. Compute blended displacement ---
-                boolList pointsToMove(mesh.nPoints(), false);
-                forAll(pointsToMove, pI)
-                {
-                    if (!isBoundaryPoint[pI])
-                    {
-                        pointsToMove[pI] = true;
-                    }
-                }
-
-                pointField proposedDisplacement(mesh.nPoints(), vector::zero);
-
-                forAll(pointsToMove, pointI)
-                {
-                    if (pointsToMove[pointI])
-                    {
-                        const point& currentPos = mesh.points()[pointI];
-
-                        point P_ideal_blended =
-                            (1.0 - blendingFactor) * P_laplacian_target[pointI]
-                            + blendingFactor * P_internal_target[pointI];
-
-                        proposedDisplacement[pointI] =
-                            laplacianRelaxFactor
-                            * (P_ideal_blended - currentPos);
-
-                        if (normalAwareNearGroundSmoothing
-                            && normalAwarePoint[pointI]
-                            && mag(normalAwareNormal[pointI]) > VSMALL)
-                        {
-                            const vector nHat = normalAwareNormal[pointI]
-                                              / mag(normalAwareNormal[pointI]);
-
-                            proposedDisplacement[pointI] -=
-                                normalAwareNormalRelax
-                                * (proposedDisplacement[pointI] & nHat) * nHat;
-                        }
-                    }
-                }
-
-                // --- 4. Sync the displacements among the processors
-                syncTools::syncPointList(mesh,
-                                         proposedDisplacement,
-                                         minEqOp<point>(),
-                                         point(great, great, great));
-
-
-                /*
-                if (Pstream::myProcNo() == procA)
-                {
-                    Sout << "prop displA " << labelA0 << " "
-                         << proposedDisplacement[labelA0] << endl;
-                }
-
-                if (Pstream::myProcNo() == procB)
-                {
-                    Sout << "prop displB " << labelB0 << " "
-                         << proposedDisplacement[labelB0] << endl;
-                }
-                */
-
-
-                // --- 5. Apply the Laplacian step.  Optionally reject or
-                // backtrack if the step worsens checkMesh-like quality metrics.
-                const pointField pointsBeforeLaplacian = mesh.points();
-
-                bool acceptLaplacianStep = true;
-                scalar acceptedScale = 1.0;
-
-                label oldConcaveCells = 0;
-                scalar oldMinTetQuality = GREAT;
-
-                if (qualityAwareLaplacian)
-                {
-                    mesh.clearGeom();
-                    oldConcaveCells =
-                        countConcaveCellsSimple(mesh, concavityTolerance);
-                    oldMinTetQuality = minFaceTetQualitySimple(mesh);
-                }
-
-                scalar trialScale = 1.0;
-
-                while (true)
-                {
-                    const_cast<pointField&>(mesh.points()) =
-                        pointsBeforeLaplacian
-                        + trialScale * proposedDisplacement;
-
-                    syncTools::syncPointPositions(
-                        mesh,
-                        const_cast<pointField&>(mesh.points()),
-                        minEqOp<point>(),
-                        point(great, great, great));
-
-                    if (!qualityAwareLaplacian)
-                    {
-                        acceptLaplacianStep = true;
-                        acceptedScale = trialScale;
-                        break;
-                    }
-
-                    mesh.clearGeom();
-                    const label newConcaveCells =
-                        countConcaveCellsSimple(mesh, concavityTolerance);
-                    const scalar newMinTetQuality =
-                        minFaceTetQualitySimple(mesh);
-
-                    bool badStep = false;
-
-                    if (rejectLaplacianOnConcave
-                        && newConcaveCells > oldConcaveCells)
-                    {
-                        badStep = true;
-                    }
-
-                    if (rejectLaplacianOnConcave && maxAllowedConcaveCells >= 0
-                        && newConcaveCells > maxAllowedConcaveCells)
-                    {
-                        badStep = true;
-                    }
-
-                    if (rejectLaplacianOnLowTetQuality
-                        && newMinTetQuality < minAllowedTetQuality)
-                    {
-                        badStep = true;
-                    }
-
-                    if (!badStep)
-                    {
-                        acceptLaplacianStep = true;
-                        acceptedScale = trialScale;
-
-                        if (Pstream::master())
-                        {
-                            Info << "    - Accepted quality-aware Laplacian"
-                                 << " scale " << acceptedScale << ": concave "
-                                 << oldConcaveCells << " -> " << newConcaveCells
-                                 << ", minTetQuality " << oldMinTetQuality
-                                 << " -> " << newMinTetQuality << endl;
-                        }
-                        break;
-                    }
-
-                    if (laplacianBacktracking
-                        && trialScale * laplacianRelaxFactor
-                               > laplacianMinRelaxFactor + SMALL)
-                    {
-                        if (Pstream::master())
-                        {
-                            Info << "    - Rejecting Laplacian trial scale "
-                                 << trialScale << ": concave "
-                                 << oldConcaveCells << " -> " << newConcaveCells
-                                 << ", minTetQuality " << oldMinTetQuality
-                                 << " -> " << newMinTetQuality
-                                 << ". Backtracking." << endl;
-                        }
-
-                        trialScale *= laplacianBacktrackingFactor;
-                        continue;
-                    }
-
-                    acceptLaplacianStep = false;
-
-                    if (Pstream::master())
-                    {
-                        Info << "    - Rejected quality-aware Laplacian"
-                             << ": concave " << oldConcaveCells << " -> "
-                             << newConcaveCells << ", minTetQuality "
-                             << oldMinTetQuality << " -> " << newMinTetQuality
-                             << endl;
-                    }
-                    break;
-                }
-
-                if (!acceptLaplacianStep)
-                {
-                    const_cast<pointField&>(mesh.points()) =
-                        pointsBeforeLaplacian;
-
-                    syncTools::syncPointPositions(
-                        mesh,
-                        const_cast<pointField&>(mesh.points()),
-                        minEqOp<point>(),
-                        point(great, great, great));
-                }
-            }
-            else
-            {
-                // ======================================================= //
-                //              ROTATIONAL SMOOTHING ITERATION             //
-                // ======================================================= //
-
-                scalar localMinOrtho = GREAT;
-                label localWorstFaceI = -1;
-                point localWorstFaceCentroid = point::max;
-
-                for (label faceI = 0; faceI < mesh.nFaces(); ++faceI)
-                {
-                    if (ortho[faceI] < localMinOrtho)
-                    {
-                        localMinOrtho = ortho[faceI];
-                        localWorstFaceI = faceI;
-                        localWorstFaceCentroid =
-                            mesh.faceCentres()[faceI]; // Save the centroid
-                    }
-                }
-
-                // --- PHASE 1: Find the global min non-orthogonality ---
-                scalar globalMinOrtho = localMinOrtho;
-                reduce(globalMinOrtho, minOp<scalar>());
-
-
-                // --- PHASE 2: Find the min Z coord among the faces with
-                // globalMinOrtho ---
-                scalar localMinZCoord = GREAT; // Initialize with large value
-                if (localWorstFaceI != -1
-                    && mag(localMinOrtho - globalMinOrtho) < SMALL)
-                {
-                    localMinZCoord = localWorstFaceCentroid.z();
-                }
-                scalar globalMinZCoord = localMinZCoord;
-                reduce(globalMinZCoord, minOp<scalar>());
-
-
-                // --- PHASE 3: Find the master processor among those
-                // satisfying both the criteria ---
-                label masterProcID = -1; // Default: no processor is master
-                if (localWorstFaceI != -1
-                    && mag(localMinOrtho - globalMinOrtho) < 1e-6
-                    && mag(localMinZCoord - globalMinZCoord) < 1e-6)
-                {
-                    masterProcID =
-                        Pstream::myProcNo(); // This processor is a candidate
-                    /*
-                    Sout << "  Iteration " << iter + 1
-                         << "myProc " << masterProcID << " localWorstFaceI "
-                         << localWorstFaceI << " localMinOrtho "
-                         << localMinOrtho << " localMinZCoord "
-                         << localMinZCoord << endl;
-                    */
-                }
-                // Select the processor with the lowest ID among the candidates
-                // for deterministic tie-breaking. If your MPI/OpenFOAM
-                // implementation prefers maxOp for tie-breaking, use that
-                // instead. We use minOp here for the procID for a deterministic
-                // tie-break (e.g., proc 0, then proc 1, etc.).
-                reduce(masterProcID, maxOp<label>());
-
-                if (globalMinOrtho > qualityCosThreshold)
-                {
-                    Info << "  Mesh quality is acceptable. Stopping smoothing."
-                         << endl;
-                    break;
-                }
-
-                List<point> neighbourCellCentres;
-                syncTools::swapBoundaryCellPositions(
-                    mesh, mesh.cellCentres(), neighbourCellCentres);
-
-                pointField displacement(mesh.nPoints(), vector::zero);
-
-                if (Pstream::myProcNo() == masterProcID)
-                {
-                    const label worstFaceI = localWorstFaceI;
-                    const label ownI = mesh.faceOwner()[worstFaceI];
-                    const point& ownC = mesh.cellCentres()[ownI];
-                    point neiC;
-
-                    Sout << "  Iteration " << iter + 1 << " Worst angle "
-                         << localMinOrtho << " Worst face center "
-                         << mesh.faceCentres()[worstFaceI] << endl;
-
-                    if (worstFaceI >= mesh.nInternalFaces())
-                    {
-                        // The face is on the boundary of the local mesh
-                        if (isProcessorFace(mesh, worstFaceI))
-                        {
-                            Sout << "Face Type: processor boundary face"
-                                 << endl;
-                        }
-                        else
-                        {
-                            const label patchID =
-                                mesh.poly().boundary().whichPatch(worstFaceI);
-                            Sout << "Face Type: physical boundary face on "
-                                    "patch '"
-                                 << mesh.boundary()[patchID].name() << "'"
-                                 << endl;
-                        }
-                        Sout << "not internal face" << endl;
-                        // Get the neig.centroid from other proc.
-                        neiC = neighbourCellCentres[worstFaceI
-                                                    - mesh.nInternalFaces()];
-                    }
-                    else
-                    {
-                        // The face is internal for the local mesh
-                        Sout << "internal face" << endl;
-                        neiC = mesh.cellCentres()
-                                   [mesh.faceNeighbour()[worstFaceI]];
-                    }
-
-                    const vector& S = mesh.faceAreas()[worstFaceI];
-                    const point& fC = mesh.faceCentres()[worstFaceI];
-                    vector d = neiC - ownC;
-
-                    if (mag(d) > SMALL && mag(S) > SMALL)
-                    {
-                        vector S_hat = normalised(S);
-                        vector d_hat = normalised(d);
-                        scalar cosAngle = S_hat & d_hat;
-
-                        if (cosAngle < 0.9999)
-                        {
-                            vector axis = S_hat ^ d_hat;
-                            if (mag(axis) > SMALL)
-                            {
-                                scalar totalCorrectionAngle =
-                                    Foam::acos(max(-1.0, min(1.0, cosAngle)));
-                                scalar currentMaxRotRad =
-                                    Foam::degToRad(currentMaxRotDeg);
-                                scalar rotationStepAngle =
-                                    min(totalCorrectionAngle, currentMaxRotRad);
-
-                                // scalar rotationStepAngle = min(
-                                //     totalCorrectionAngle,
-                                //     maxRotationAngleRad);
-                                quaternion R(normalised(axis),
-                                             rotationStepAngle);
-
-                                const face& worstFace =
-                                    mesh.faces()[worstFaceI];
-                                forAll(worstFace, fp)
-                                {
-                                    label pI = worstFace[fp];
-                                    if (!isBoundaryPoint[pI])
-                                    {
-                                        const point& p = mesh.points()[pI];
-                                        vector rotated_vec =
-                                            R.transform(p - fC);
-                                        point p_new = fC + rotated_vec;
-                                        displacement[pI] = p_new - p;
-                                    }
-                                    else
-                                    {
-                                        // Sout << "boundary point " << endl;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                syncTools::syncPointList(mesh,
-                                         displacement,
-                                         plusEqOp<vector>(),
-                                         vector::zero // NULLVALUE
-                );
-
-                const_cast<pointField&>(mesh.points()) += displacement;
-                syncTools::syncPointPositions(
-                    mesh,
-                    const_cast<pointField&>(mesh.points()),
-                    minEqOp<point>(),
-                    point(great, great, great));
-            }
-
-            // --- Recalculate orthogonality and check for new best state ---
-            mesh.clearGeom();
-            tmp<scalarField> t_ortho_new = meshCheck::faceOrthogonality(
-                mesh, mesh.faceAreas(), mesh.cellCentres());
-            ortho = t_ortho_new.ref();
-
-            // --- BEST MESH LOGIC: Check and save if current state is better
-            scalar localMinOrthoForBestMesh = GREAT;
-            for (label faceI = 0; faceI < mesh.nFaces(); ++faceI)
-            {
-                localMinOrthoForBestMesh =
-                    min(localMinOrthoForBestMesh, ortho[faceI]);
-            }
-
-            // --- Global aggregation
-            scalar currentMinOrtho = localMinOrthoForBestMesh;
-            reduce(currentMinOrtho, minOp<scalar>());
-
-            const scalar currentMaxNonOrthoDeg = Foam::radToDeg(
-                Foam::acos(max(-1.0, min(1.0, currentMinOrtho))));
-
-            bool currentIsBest = false;
-
-            if (bestStateUseQualityScore)
-            {
-                mesh.clearGeom();
-                const label currentConcaveCells =
-                    countConcaveCellsSimple(mesh, concavityTolerance);
-                const scalar currentMinTetQuality =
-                    minFaceTetQualitySimple(mesh);
-
-                scalar currentScore =
-                    currentMaxNonOrthoDeg
-                    + bestStateConcaveWeight * currentConcaveCells;
-
-                if (currentMinTetQuality < minAllowedTetQuality)
-                {
-                    currentScore += bestStateLowTetWeight;
-                }
-
-                if (currentScore < bestScore)
-                {
-                    currentIsBest = true;
-                    bestScore = currentScore;
-                    bestConcaveCells = currentConcaveCells;
-                    bestMinTetQuality = currentMinTetQuality;
-                }
-            }
-            else if (currentMinOrtho > bestMinOrtho)
-            {
-                currentIsBest = true;
-            }
-
-            if (currentIsBest)
-            {
-                bestMinOrtho = currentMinOrtho;
-                bestPoints = mesh.points();
-                if (Pstream::master())
-                {
-                    if (bestStateUseQualityScore)
-                    {
-                        Info << "    - New best mesh quality score found at "
-                                "iteration "
-                             << iter + 1 << ": score " << bestScore
-                             << ", nonOrtho " << currentMaxNonOrthoDeg
-                             << " deg, concave " << bestConcaveCells
-                             << ", minTetQuality " << bestMinTetQuality << endl;
-                    }
-                    else
-                    {
-                        Info
-                            << "    - New best mesh quality found at iteration "
-                            << iter + 1 << ": " << currentMaxNonOrthoDeg
-                            << " deg." << endl;
-                    }
-                }
-            }
-            else
-            {
-                Info << "curretnMaxAngle " << currentMaxNonOrthoDeg << " deg."
-                     << endl;
-            }
-            // --- END OF BEST MESH LOGIC ---
-        }
-
-        // --- BEST MESH LOGIC: Final restoration to the best found
-        // configuration ---
-        Info << "\nSmoothing iterations completed." << endl;
-        const_cast<pointField&>(mesh.points()) = bestPoints;
-        syncTools::syncPointPositions(mesh,
-                                      const_cast<pointField&>(mesh.points()),
-                                      minEqOp<point>(),
-                                      point(great, great, great));
-        mesh.clearGeom();
-
-        if (Pstream::master())
-        {
-            scalar finalBestAngle =
-                Foam::radToDeg(Foam::acos(max(-1.e-6, min(1.0, bestMinOrtho))));
-            Info << "Restored mesh to best configuration with worst "
-                    "non-orthogonality: "
-                 << finalBestAngle << " deg." << endl;
-            if (bestStateUseQualityScore)
-            {
-                Info << "Best-state score: " << bestScore
-                     << ", concave cells: " << bestConcaveCells
-                     << ", minTetQuality: " << bestMinTetQuality << endl;
-            }
-        }
-        // --- END OF BEST MESH LOGIC ---
+        smoothMesh(mesh, controls);
     }
 
     const Switch shiftMinZToZero =
