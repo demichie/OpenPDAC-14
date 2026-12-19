@@ -41,6 +41,7 @@ Description
 #include "OFstream.H"
 #include "polyMeshCheck.H"
 #include "syncTools.H"
+#include "processorPolyPatch.H"
 
 using namespace Foam;
 
@@ -2270,12 +2271,25 @@ int main(int argc, char* argv[])
 
 
         // Sample the raster at face centres near the reference plane.
+        // Only ordinary processor patches split internal faces. Keep both
+        // physical sides of cyclic interfaces, even when decomposed.
+        const auto splitInternalFace = [&](const label fi)
+            -> const processorPolyPatch*
+        {
+            if (fi < mesh.nInternalFaces()) return nullptr;
+            const polyBoundaryMesh& patches = mesh.polyMesh::boundary();
+            const polyPatch& pp = patches[patches.whichPatch(fi)];
+            return isType<processorPolyPatch>(pp)
+                ? &refCast<const processorPolyPatch>(pp) : nullptr;
+        };
         labelList z0FaceIndices;
         forAll(faces, faceI)
         {
             if (mag(faceCentres[faceI].z()) < 1e-2 * distThr)
             {
-                z0FaceIndices.append(faceI);
+                // Elevations, areas and normals share this ordering.
+                const auto* pp = splitInternalFace(faceI);
+                if (!pp || pp->owner()) z0FaceIndices.append(faceI);
             }
         }
         Sout << "Proc" << Pstream::myProcNo() << " z=0 faces (local) "
@@ -2397,7 +2411,7 @@ int main(int argc, char* argv[])
             globalBottomCentresAreas_agg.append(allProcBottomAreas[i]);
         }
 
-        Info << "Aggregated z=0 face centers (with duplicates if any): "
+        Info << "Aggregated z=0 face centers: "
              << globalBottomCentresAreas_agg.size() << endl;
 
         // Estimate horizontal corrections from the lifted surface normals.
@@ -2447,6 +2461,7 @@ int main(int argc, char* argv[])
             {
                 const face& f = faces[fi];
                 if (fi < mesh.nInternalFaces() || f.size() != 4) continue;
+                if (splitInternalFace(fi)) continue;
                 bool onPlane = true;
                 for (const label p : f)
                     if (mag(points[p].z()) >= 1e-2 * distThr) onPlane = false;
@@ -2894,20 +2909,8 @@ int main(int argc, char* argv[])
                         interpDz = dzLocal;
                     }
 
-                    if (orthogonalCorrection)
-                    {
-                        Tuple2<scalar, scalar> dxdyFromSources =
-                            inverseDistanceInterpolationDzBottom(
-                                pEval_2D,
-                                globalPointsX,
-                                globalPointsY,
-                                globalDx,
-                                globalDy,
-                                radius[pointi],
-                                distThr);
-                        interpDx += dxdyFromSources.first();
-                        interpDy += dxdyFromSources.second();
-                    }
+                    // Normal components are dimensionless. At and below
+                    // the terrain keep only the prescribed horizontal offsets.
                 }
                 else
                 {

@@ -40,7 +40,10 @@ operate on the existing mesh. Use consistent metric units throughout.
   must cover the interpolation stencil. Missing raster values marked
   `NODATA` are treated as zero elevation.
 - **Surface interpolation.** Bilinear sampling gives elevations at face
-  centres near the reference plane. Point interpolation uses inverse
+  centres near the reference plane. For internal faces split across MPI
+  ranks, only the owner side of the processor patch contributes elevation,
+  area and normal. These faces remain internal for the adaptive test.
+  Point interpolation uses inverse
   squared horizontal distance within `interpRelRadius` times the nearest
   centre distance (default 4). A nearly coincident sample is used directly.
   Changing this radius can change the terrain represented by the mesh.
