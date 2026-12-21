@@ -113,12 +113,6 @@ bool Foam::solvers::OpenPDAC::read()
 
     innerResidual = pimple.dict().lookupOrDefault<scalar>("innerResidual", 0.0);
 
-    residualRatio =
-        pimple.dict().lookupOrDefault<scalar>("residualRatio", 10.0);
-
-    minOuterCorrectors =
-        pimple.dict().lookupOrDefault<label>("minOuterCorrectors", 4);
-
     nMaxEnergyCorrectors =
         pimple.dict().lookupOrDefault<label>("nMaxEnergyCorrectors", 20);
 
@@ -619,10 +613,11 @@ void Foam::solvers::OpenPDAC::preSolve()
     correctCoNum();
 
     finalMassChecked_ = false;
-    configureMassBalance();
+    configureOuterControls();
     pimpleIter = 0;
     forceFinalPimpleIter_ = false;
-    ratioFirstCheck = false;
+    pressureStreak_ = massStreak_ = skippedOuter_ = 0;
+    lastOuterMassError_ = prevPimpleInitialResidual_ = 0;
 
     if (tempOscillationControl_)
     {
@@ -641,20 +636,21 @@ void Foam::solvers::OpenPDAC::preSolve()
 void Foam::solvers::OpenPDAC::prePredictor()
 {
 
-    pimpleIter++;
-    // A pressure decision takes effect only at the next outer iteration.
+    // Count only completed work, excluding bypassed controller slots.
     skipCurrentOuter_ = forceFinalPimpleIter_ && !pimple.finalIter();
 
     if (skipCurrentOuter_)
     {
+        ++skippedOuter_;
         if (openPDACLogLevel(mesh.time()) >= 2)
         {
-            Info << "PIMPLE iter: " << pimpleIter
+            Info << "PIMPLE iter: " << pimpleIter + skippedOuter_
                  << " -> Bypassing (waiting for final iteration)." << endl;
         }
         return;
     }
 
+    ++pimpleIter;
     if (pimple.thermophysics() || pimple.flow())
     {
         alphaControls.correct(CoNum);

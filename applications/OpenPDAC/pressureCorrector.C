@@ -30,26 +30,53 @@ License
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
-// Scalar history consumed by Foundation's single-region PIMPLE controller.
-// The field carries the measured domain maximum, not a pressure residual.
-void Foam::solvers::OpenPDAC::configureMassBalance()
+void Foam::solvers::OpenPDAC::configureOuterControls()
 {
+    const dictionary& dict = pimple.dict();
+    const auto limit = [&](const word& key) -> scalar
+    {
+        if (!dict.found(key, false, false)) return 0;
+        const scalar value = dict.lookup<scalar>(key);
+        if (!std::isfinite(value) || value <= 0)
+        {
+            FatalIOErrorInFunction(dict)
+                << key << " must be finite and positive" << exit(FatalIOError);
+        }
+        return value;
+    };
+    pressureRatioLimit_ = dict.found("residualRatioPressure", false, false)
+        ? limit("residualRatioPressure") : limit("residualRatio");
+    massRatioLimit_ = limit("residualRatioMass");
     const dictionary controls =
-        pimple.dict().subOrEmptyDict("outerCorrectorResidualControl");
-    if (!controls.found("massBalance", false, false))
-    {
-        massBalance_.clear();
-        return;
-    }
-    const dictionary& cfg = controls.subDict("massBalance");
-    massMinOuter_ = pimple.dict().lookupOrDefault<label>(
+        dict.subOrEmptyDict("outerCorrectorResidualControl");
+    const bool massTarget = controls.found("massBalance", false, false);
+    if (!massTarget) massBalance_.clear();
+    if (!massTarget && !pressureRatioLimit_ && !massRatioLimit_) return;
+
+    minOuterCorrectors_ = dict.lookupOrDefault<label>(
         "minOuterCorrectors", min(label(4), pimple.nCorr()));
-    if (massMinOuter_ < 1 || massMinOuter_ > pimple.nCorr())
+    if (minOuterCorrectors_ < 1 || minOuterCorrectors_ > pimple.nCorr())
     {
-        FatalIOErrorInFunction(cfg)
+        FatalIOErrorInFunction(dict)
             << "Require 1 <= minOuterCorrectors <= nOuterCorrectors"
             << exit(FatalIOError);
     }
+    if (!pimple.flow())
+    {
+        FatalIOErrorInFunction(dict)
+            << "Outer stagnation and mass checks require flow yes"
+            << exit(FatalIOError);
+    }
+    pressureAbsTol_ = pressureRelTol_ = 0;
+    if (pressureRatioLimit_ && massRatioLimit_ && controls.found("p_rgh"))
+    {
+        const dictionary& p = controls.subDict("p_rgh");
+        pressureAbsTol_ = p.lookup<scalar>("tolerance");
+        pressureRelTol_ = p.lookup<scalar>("relTol");
+    }
+    massAbsTol_ = massRelTol_ = 0;
+    if (!massTarget) return;
+    const dictionary& cfg = controls.subDict("massBalance");
     massAbsTol_ = cfg.lookup<scalar>("tolerance");
     massRelTol_ = cfg.lookup<scalar>("relTol");
     if (!std::isfinite(massAbsTol_) || !std::isfinite(massRelTol_)
@@ -58,12 +85,6 @@ void Foam::solvers::OpenPDAC::configureMassBalance()
     {
         FatalIOErrorInFunction(cfg)
             << "Require tolerance >= 0, relTol in [0,1] and one positive target"
-            << exit(FatalIOError);
-    }
-    if (!pimple.flow())
-    {
-        FatalIOErrorInFunction(cfg)
-            << "massBalance requires an active pressure corrector (flow yes)"
             << exit(FatalIOError);
     }
     if (!massBalance_.valid())
@@ -166,6 +187,8 @@ bool Foam::solvers::OpenPDAC::reportMassBalance(bool verify)
         return passed;
     }
     lastOuterMassError_ = worst;
+    // A ratio alone must not register an extra convergence criterion.
+    if (!massBalance_.valid()) return false;
     massBalance_() = dimensionedScalar(dimless, worst);
     Residuals<scalar>::append(
         m,
@@ -180,17 +203,70 @@ bool Foam::solvers::OpenPDAC::reportMassBalance(bool verify)
     return passed;
 }
 
+// Compare real outer corrections only. Each enabled indicator must
+// stagnate twice, unless its own convergence target is already satisfied
+// and the other indicator has stagnated.
+void Foam::solvers::OpenPDAC::checkStagnation(const scalar previousMass,
+                                             const bool massPassed)
+{
+    const scalar p = currentPressureError_;
+    if (pimpleIter == 1) firstPressureError_ = p;
+    const scalar previousPressure = prevPimpleInitialResidual_;
+    prevPimpleInitialResidual_ = p;
+    if (pimpleIter == 1) return;
+
+    const scalar rp = p / max(previousPressure, ROOTVSMALL);
+    const scalar rm = lastOuterMassError_ / max(previousMass, ROOTVSMALL);
+    if (openPDACLogLevel(mesh().time()) >= 2)
+    {
+        Info << "residual ratio " << rp << endl;
+        if (massRatioLimit_) Info << "mass residual ratio " << rm << endl;
+    }
+    if (isMeshChanging_ || (!pressureRatioLimit_ && !massRatioLimit_)) return;
+
+    pressureStreak_ = pressureRatioLimit_ && rp > pressureRatioLimit_
+        ? pressureStreak_ + 1 : 0;
+    massStreak_ = massRatioLimit_ && rm > massRatioLimit_
+        ? massStreak_ + 1 : 0;
+
+    if (pimpleIter + 1 < minOuterCorrectors_) return;
+    const bool pressurePassed = p < pressureAbsTol_
+        || p / (firstPressureError_ + ROOTVSMALL) < pressureRelTol_;
+    const bool pressureStalled = pressureStreak_ >= 2;
+    const bool massStalled = massStreak_ >= 2;
+    if ((pressureStalled && (!massRatioLimit_ || massStalled || massPassed))
+        || (massStalled && (!pressureRatioLimit_ || pressurePassed)))
+    {
+        forceFinalPimpleIter_ = true;
+        if (openPDACLogLevel(mesh().time()) >= 2)
+        {
+            Info << "OpenPDAC stagnation after outer " << pimpleIter;
+            if (pressureRatioLimit_) Info << " pressureRatio " << rp;
+            if (massRatioLimit_) Info << " massRatio " << rm;
+            Info << ". Scheduling jump to final iter." << endl;
+        }
+    }
+}
+
+
 // foamRun has already scheduled its terminal pass. Complete any additional
 // coupled corrections here, before returning to the time/write loop. All
 // retries use the actual Final solver and relaxation settings.
-void Foam::solvers::OpenPDAC::finishMassBalance()
+void Foam::solvers::OpenPDAC::finishOuterCorrections()
 {
     if (checkingFinal_) return;
     checkingFinal_ = true;
     for (;;)
     {
-        const bool massOK = reportMassBalance();
-        const bool enough = pimpleIter >= massMinOuter_;
+        const bool massOK = !massBalance_.valid() || reportMassBalance();
+        const bool enough = pimpleIter >= minOuterCorrectors_;
+        // A scheduled stagnation exit still performs the full final pass
+        // and post-transport mass verification, without reopening the loop.
+        if (enough && (forceFinalPimpleIter_ || !massBalance_.valid()))
+        {
+            finalMassChecked_ = true;
+            break;
+        }
         const bool allOK = pimple.corrCriteriaSatisfied();
         if (massOK && enough && allOK)
         {
@@ -265,14 +341,8 @@ void Foam::solvers::OpenPDAC::pressureCorrector()
                  << Residuals<scalar>::field(mesh, "p_rgh").size() << endl;
         }
 
-        // The current PIMPLE pressure correction is being bypassed because the
-        // initial p_rgh residual has not decreased sufficiently over
-        // consecutive PIMPLE iterations.  Even though the pressure equation is
-        // not solved in this iteration, append a synthetic SolverPerformance
-        // entry to the p_rgh residual history.  This keeps the residual list
-        // aligned with the PIMPLE iteration count, so that the skipped
-        // iterations leave no gap and the final PIMPLE iteration can still be
-        // reached and executed with the final relaxation factors.
+        // Keep the controller histories aligned during bypass without
+        // treating these entries as new measurements of stagnation.
 
         Residuals<scalar>::append(
             mesh,
@@ -283,6 +353,13 @@ void Foam::solvers::OpenPDAC::pressureCorrector()
                                       0,
                                       false,
                                       false));
+
+        if (massBalance_.valid())
+        {
+            Residuals<scalar>::append(
+                mesh, SolverPerformance<scalar>("bypass", "massBalance",
+                    lastOuterMassError_, lastOuterMassError_, 0, false, false));
+        }
 
         if (openPDACLogLevel(mesh().time()) >= 2)
         {
@@ -390,12 +467,18 @@ void Foam::solvers::OpenPDAC::pressureCorrector()
     fluid_.correctContinuityError(dmdts_);
 
     fluid_.correctKinematics();
-    if (massBalance_.valid() && !checkingFinal_)
+    if (checkingFinal_) return;
+    const bool testRatio = pressureRatioLimit_ || massRatioLimit_;
+    if (pimple.finalIter())
     {
-        if (pimple.finalIter()) finishMassBalance();
-        else
-            reportMassBalance();
+        if (massBalance_.valid() || testRatio) finishOuterCorrections();
+        return;
     }
+    const scalar previousMass = lastOuterMassError_;
+    const bool massPassed = (massBalance_.valid() || massRatioLimit_)
+        && reportMassBalance();
+    // Keep the pressure ratio diagnostic even with both switches absent.
+    checkStagnation(previousMass, massPassed);
 }
 
 

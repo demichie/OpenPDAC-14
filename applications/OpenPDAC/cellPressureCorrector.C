@@ -384,62 +384,11 @@ void Foam::solvers::OpenPDAC::cellPressureCorrector()
                     if (pimple.firstNonOrthogonalIter()
                         && pimple.firstPisoIter() && !pimple.finalIter())
                     {
+                        currentPressureError_ = r0;
                         if (openPDACLogLevel(mesh().time()) >= 2)
                         {
                             Info << "PIMPLE iter: " << pimpleIter
                                  << ", Initial p_rgh residual: " << r0 << endl;
-                        }
-
-                        // Reset the state at the first PIMPLE iteration
-                        // (corr=1)
-                        if (pimpleIter == 1)
-                        {
-                            prevPimpleInitialResidual_ = r0;
-                        }
-                        // Apply the control logic in subsequent iterations
-                        else if (pimpleIter > (minOuterCorrectors - 3)
-                                 && !pimple.finalIter())
-                        {
-                            if (openPDACLogLevel(mesh().time()) >= 2)
-                            {
-                                Info << "residual ratio "
-                                     << r0
-                                            / max(prevPimpleInitialResidual_,
-                                                  SMALL)
-                                     << endl;
-                            }
-                            // If the residual has not decreased, set the flag
-                            if (r0 > prevPimpleInitialResidual_ * residualRatio
-                                && !isMeshChanging_ && !massBalance_.valid())
-                            {
-                                if (ratioFirstCheck)
-                                {
-                                    if (openPDACLogLevel(mesh().time()) >= 2)
-                                    {
-                                        Info
-                                            << "  --> PIMPLE: Initial residual "
-                                               "reduction insufficient. "
-                                            << "Scheduling jump to final iter."
-                                            << endl;
-                                    }
-                                    forceFinalPimpleIter_ = true;
-                                }
-                                else
-                                {
-                                    ratioFirstCheck = true;
-                                }
-                            }
-                            else
-                            {
-                                ratioFirstCheck = false;
-                            }
-
-                            prevPimpleInitialResidual_ = r0;
-                        }
-                        else
-                        {
-                            // Update the residual for the initial iterations
-                            prevPimpleInitialResidual_ = r0;
                         }
                     }
 

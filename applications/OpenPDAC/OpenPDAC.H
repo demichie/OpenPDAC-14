@@ -123,27 +123,27 @@ protected:
 
     scalar nonOrthogonalResidual;
 
-    scalar residualRatio;
-
-    label minOuterCorrectors;
-
-    scalar prevPimpleInitialResidual_;
-
-    bool forceFinalPimpleIter_;
+    // A zero threshold disables the corresponding stagnation check.
+    scalar pressureRatioLimit_ = 0, massRatioLimit_ = 0;
+    scalar pressureAbsTol_ = 0, pressureRelTol_ = 0;
+    scalar currentPressureError_ = 0, firstPressureError_ = 0;
+    scalar prevPimpleInitialResidual_ = 0;
+    label pressureStreak_ = 0, massStreak_ = 0;
+    bool forceFinalPimpleIter_ = false;
     bool skipCurrentOuter_ = false;
+    label skippedOuter_ = 0;
 
-    bool ratioFirstCheck;
-
+    void checkStagnation(const scalar previousMass, const bool massPassed);
     label pimpleIter;
     autoPtr<volScalarField> massBalance_;
     scalar massAbsTol_ = 0, massRelTol_ = 0, firstMassError_ = 0;
-    void configureMassBalance();
+    void configureOuterControls();
     bool reportMassBalance(bool verify = false);
-    void finishMassBalance();
+    void finishOuterCorrections();
     bool checkingFinal_ = false;
     bool finalMassChecked_ = false;
     scalar lastOuterMassError_ = 0;
-    label massMinOuter_ = 1;
+    label minOuterCorrectors_ = 1;
 
     //- Temperature oscillation tracking
     List<scalar> minTempMin_;
