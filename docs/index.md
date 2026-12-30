@@ -72,6 +72,10 @@ The repository also includes workflows for hydrostatic atmospheric
 initialization, DEM-based mesh generation, adaptive mesh refinement, ensemble
 generation, log analysis, and scientific post-processing.
 
+[Vulcano with ISA or ERA5](tutorials/vulcano.md) shows how to initialize
+a resting atmosphere or use a weather analysis for a chosen UTC hour
+before triggering the same phreatic explosion.
+
 ## High-performance computing
 
 [GPU acceleration with NVIDIA AmgX](hpc/gpu-amgx.md) describes the experimental

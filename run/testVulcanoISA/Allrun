@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -e
+cd "$(dirname "$0")"
+./01_run_meshing.sh
+./02_run_fieldInitialization.sh
+./03_run_simulation.sh
+./04_run_postprocessing.sh

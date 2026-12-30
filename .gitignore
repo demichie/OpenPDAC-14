@@ -11,3 +11,18 @@ platforms/
 *.so
 *.dylib
 *.a
+
+# Vulcano atmospheric tutorials generate complete cases at run time.
+/run/testVulcano/atmosphere/__pycache__/
+/run/testVulcano*/__pycache__/
+/run/testVulcano[IE]*/0/
+/run/testVulcano[IE]*/processor*/
+/run/testVulcano[IE]*/constant/
+/run/testVulcano[IE]*/system/
+/run/testVulcano[IE]*/dynamicCode/
+/run/testVulcano[IE]*/postProcessing/
+/run/testVulcano[IE]*/log.*
+/run/testVulcano[IE]*/log_analysis/
+/run/testVulcanoERA5/meteo.npz
+/run/testVulcanoERA5/.era5-*/
+/run/testVulcanoERA5/*.grib

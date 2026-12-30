@@ -223,7 +223,7 @@ several of the workflows under `run`.
 
 ## Tutorials and workflows
 
-The repository currently includes seven simulation tutorials and a separate
+The repository currently includes nine simulation tutorials and a separate
 framework for ensemble generation and parametric studies.
 
 | Directory | Description |
@@ -233,6 +233,8 @@ framework for ensemble generation and parametric studies.
 | `fluidisedBed` | Polydisperse fluidized bed with two Eulerian solid phases |
 | `Valentine2020_twoP` | Two-dimensional column collapse with coarse and fine particle phases, based on Valentine (2020) |
 | `testVulcano` | Three-dimensional phreatic explosion over the real topography of Vulcano Island |
+| [testVulcanoISA](run/testVulcanoISA/README.md) | Vulcano explosion in a resting International Standard Atmosphere |
+| [testVulcanoERA5](run/testVulcanoERA5/README.md) | Vulcano explosion with terrain-adjusted ERA5 winds for a chosen UTC hour |
 | `axisymmetricCrater` | Axisymmetric pressure-driven explosion using an Ubehebe Crater topographic transect |
 | `Etna_refinement` | Three-dimensional pyroclastic density current over Mt Etna with AMR and dynamic load balancing |
 | `ensembleWorkflow` | Latin-hypercube sampling and automated generation of simulation ensembles |
@@ -245,6 +247,11 @@ with:
 cd run/<case-name>
 ./Allrun
 ```
+
+Keep both atmospheric variants next to `run/testVulcano`. They extract the
+shared DEM at run time. For ERA5, [configure CDS and download a UTC analysis](run/testVulcanoERA5/README.md)
+before calling `./Allrun`. See the [atmosphere guide](docs/model/hydrostatic.md)
+for the initialization and transient pressure controls.
 
 Many cases also provide:
 

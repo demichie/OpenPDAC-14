@@ -25,6 +25,7 @@ parallel execution. The examples share the same smoothing defaults.
 
 | Case | Setup |
 | --- | --- |
+| [testVulcanoISA](../../../run/testVulcanoISA/README.md) and [testVulcanoERA5](../../../run/testVulcanoERA5/README.md) | Both extract the base Vulcano DEM during meshing and initialize the atmosphere on the deformed serial mesh. |
 | [testVulcano](../../../run/testVulcano/system/topoGridDict) | The preprocessing script generates `output_file.asc`. The mesh includes points below the reference plane. |
 | [Etna_refinement](../../../run/Etna_refinement/system/topoGridDict) | A multilevel mesh uses the Etna DEM and horizontal correction. |
 | [axisymmetricCrater](../../../run/axisymmetricCrater/system/topoGridDict) | Run `extrudeMesh` before deformation. The two wedge planes meet on the axis. |

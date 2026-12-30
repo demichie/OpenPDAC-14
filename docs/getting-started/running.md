@@ -1,6 +1,8 @@
 # Running a tutorial
 
-Each tutorial contains its own dictionaries, scripts, and README. A typical
+Each tutorial has scripts and a README. The [Vulcano atmospheric cases](../tutorials/vulcano.md)
+generate their dictionaries from the adjacent base case. For ERA5, download
+one analysis before running the workflow. A typical
 case can be executed with:
 
 ```bash

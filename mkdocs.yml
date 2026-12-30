@@ -52,7 +52,9 @@ nav:
       - AMR and load balancing: model/amr.md
   - Utilities:
       - topoGrid: utilities/topogrid.md
-  - Tutorials: tutorials/index.md
+  - Tutorials:
+      - Overview: tutorials/index.md
+      - Vulcano with ISA or ERA5: tutorials/vulcano.md
   - High-performance computing:
       - GPU acceleration with NVIDIA AmgX: hpc/gpu-amgx.md
   - Development:

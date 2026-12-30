@@ -1,0 +1,20 @@
+FoamFile
+{
+    format ascii;
+    class volScalarField;
+    object windPi;
+}
+dimensions [1 -1 -2 0 0 0 0];
+internalField uniform 0;
+boundaryField
+{
+    atm
+    {
+        type mixed;
+        refValue uniform 0;
+        refGradient uniform 0;
+        valueFraction uniform 1;
+        value uniform 0;
+    }
+    "(terrain_in|terrain_out|top)" { type zeroGradient; }
+}

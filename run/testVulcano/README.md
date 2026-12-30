@@ -9,6 +9,15 @@
 
 The workflow is designed to be reproducible and modular. Each stage can be run independently with the `01_*`--`04_*` scripts, or the full sequence can be executed with `Allrun`.
 
+## Related atmospheric cases
+
+Use [testVulcanoISA](../testVulcanoISA/README.md) for a resting standard
+atmosphere or [testVulcanoERA5](../testVulcanoERA5/README.md) for a wind
+field from a user-selected UTC analysis. Their scripts read this case's
+`constant/DEM/dsm.zip`, input templates and shared `atmosphere/` helpers.
+Run them from their own directories. This original case keeps its existing
+initialization and parallel meshing workflow.
+
 ## Requirements
 
 Before running the case, make sure that the following are available:
@@ -22,7 +31,9 @@ Before running the case, make sure that the following are available:
 
 ## Quick start
 
-To run the full case with the default DEM:
+For this original case, extract the default DEM once with
+`unzip -n constant/DEM/dsm.zip -d constant/DEM`. The two atmospheric
+variants handle extraction automatically. To run the base case:
 
 ```bash
 ./Allrun

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -e
+cd "$(dirname "$0")"
+if [ -f download_era5.py ] && [ ! -s meteo.npz ]; then
+    echo "Run python3 download_era5.py DATE HOUR first (UTC)." >&2
+    exit 1
+fi
+./01_run_meshing.sh
+./02_run_fieldInitialization.sh
+./03_run_simulation.sh
+./04_run_postprocessing.sh

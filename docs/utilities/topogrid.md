@@ -15,6 +15,10 @@ Use the case script to prepare the DEM and mesh. The axisymmetric example
 extrudes the wedge before calling `topoGrid`. For decomposed meshes, run
 the utility and the final mesh checks in parallel as shown in the case scripts.
 
+The [two atmospheric Vulcano variants](../tutorials/vulcano.md) read the
+same DEM archive from `run/testVulcano`. They run `topoGrid` in serial so
+the atmosphere is mapped onto the final geometry before decomposition.
+
 ## Configure deformation and smoothing
 
 Edit `system/topoGridDict`. For deformation, set `deform true;`, supply

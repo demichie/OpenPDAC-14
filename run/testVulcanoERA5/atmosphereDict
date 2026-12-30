@@ -1,0 +1,4 @@
+type wind;
+iterations 60;
+pseudoDeltaT 2;
+pressureRelaxation 0.35;

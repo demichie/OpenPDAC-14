@@ -4,7 +4,8 @@
 
 This repository contains a collection of advanced OpenFOAM tutorials designed to demonstrate and test the capabilities of the **OpenPDAC** solver for geophysical and multiphase flows. The cases cover a range of applications, from volcanic explosions to fluidized beds, and showcase sophisticated meshing and simulation workflows.
 
-Each tutorial is self-contained in its own directory and includes all necessary scripts to run the simulation from start to finish.
+Keep the Vulcano tutorials together. The two atmospheric variants use the
+original `testVulcano` inputs, scripts and DEM archive at run time.
 
 ______________________________________________________________________
 
@@ -25,11 +26,22 @@ Below is a brief description of each tutorial included in this collection.
 
 ### 1. `testVulcano` - 3D Phreatic Explosion with Real Topography
 
-This is the most complex case, simulating a phreatic explosion using the real-world topography of Vulcano Island, Italy.
+This example simulates a phreatic explosion using the real-world topography of Vulcano Island, Italy.
 
 - **Key Feature:** Uses the custom `topoGrid` utility (from OpenPDAC) to deform the mesh so it conforms to a real ESRI topography file.
 - **Physics:** Simulates an explosion originating from a sub-surface conduit beneath the topographic surface.
 - **Workflow:** Features a detailed, step-by-step execution (`01_...`, `02_...`, etc.) to guide the user through meshing, initialization, and the final run.
+
+#### Atmospheric variants
+
+- [testVulcanoISA](testVulcanoISA/README.md) imposes ISA temperature and roof
+  pressure, then computes the hydrostatic pressure field with OpenPDAC.
+- [testVulcanoERA5](testVulcanoERA5/README.md) takes a UTC date and hour via
+  `python3 download_era5.py YYYY-MM-DD HH` before `./Allrun`. Set up CDS first.
+  The wind is interpolated onto the deformed grid and corrected before the explosion.
+
+Both have four stages. They extract the shared DEM locally, initialize the
+gas in serial and run the explosion in parallel with open boundaries.
 
 ### 2. `synthTopo2D` - 2D Explosion with Conduit/Crater Geometry
 
@@ -65,7 +77,7 @@ This is a classic fluid mechanics case, adapted to test polydisperse models.
 
 ### 6. `ensembleWorkflow` - Framework for Parametric Study Automation
 
-Unlike the other self-contained tutorials, the `ensembleWorkflow` directory provides a powerful and generic framework for automating **parametric studies**, **sensitivity analyses**, and **uncertainty quantification**.
+The `ensembleWorkflow` directory provides a powerful and generic framework for automating **parametric studies**, **sensitivity analyses**, and **uncertainty quantification**.
 
 - **Key Feature:** A two-script workflow that decouples statistical sampling from simulation setup. It uses efficient **Latin Hypercube Sampling (LHS)** to generate a parameter space and then automatically creates a directory for each simulation run.
 - **Purpose:** Enables the user to systematically explore a parameter space by defining variables through a wide range of statistical distributions (`linear`, `log`, `power-law`, `truncated normal`, `truncated log-normal`, and `discrete`).
