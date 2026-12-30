@@ -6,6 +6,7 @@ facePressureCorrector.C
 cellPressureCorrector.C
 pressureCorrector.C
 myHydrostaticInitialisation.C
+atmosphericInitialisation.C
 OpenPDAC.C
 
 LIB = $(FOAM_USER_LIBBIN)/libOpenPDACSolver

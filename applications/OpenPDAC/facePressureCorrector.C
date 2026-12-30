@@ -55,7 +55,8 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
     volScalarField& p(p_);
     volScalarField& p_rgh = p_rgh_;
 
-    volScalarField rho("rho", fluid.rho());
+    // Pressure patches look up the registered mixture density.
+    rho = fluid.rho();
 
     // Correct p_rgh for consistency with the current density
     // p_rgh = p - rho*buoyancy.gh - buoyancy.pRef;
@@ -108,8 +109,10 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
         // Explicit force fluxes
         PtrList<surfaceScalarField> Ffs(momentumTransferSystem_.Ffs());
 
-        const surfaceScalarField ghSnGradRho(
+        surfaceScalarField ghSnGradRho(
             "ghSnGradRho", buoyancy.ghf * fvc::snGrad(rho) * mesh.magSf());
+
+        balanceHydrostaticFlux(ghSnGradRho);
 
         UPtrList<surfaceScalarField> movingAlphafs(movingPhases.size());
         PtrList<surfaceScalarField> Fgfs(movingPhases.size());
@@ -229,25 +232,7 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
         }
 
 
-        // Update the fixedFluxPressure BCs to ensure flux consistency
-        {
-            surfaceScalarField::Boundary phib(
-                surfaceScalarField::Internal::null(), phi.boundaryField());
-            phib = 0;
-
-            forAll(movingPhases, movingPhasei)
-            {
-                phaseModel& phase = movingPhases_[movingPhasei];
-
-                phib += alphafs[phase.index()].boundaryField()
-                      * phase.phi()().boundaryField();
-            }
-
-            setSnGrad<fixedFluxPressureFvPatchScalarField>(
-                p_rgh.boundaryFieldRef(),
-                (phiHbyA.boundaryField() - phib)
-                    / (mesh.magSf().boundaryField() * rAf.boundaryField()));
-        }
+        setPressureFluxGradient(alphafs, phiHbyA, rAf);
 
 
         // Compressible pressure equations
@@ -260,25 +245,7 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
         // Iterate over the pressure equation to correct for non-orthogonality
         while (pimple.correctNonOrthogonal())
         {
-            // Update the fixedFluxPressure BCs to ensure flux consistency
-            {
-                surfaceScalarField::Boundary phib(
-                    surfaceScalarField::Internal::null(), phi.boundaryField());
-                phib = 0;
-
-                forAll(movingPhases, movingPhasei)
-                {
-                    phaseModel& phase = movingPhases_[movingPhasei];
-
-                    phib += alphafs[phase.index()].boundaryField()
-                          * phase.phi()().boundaryField();
-                }
-
-                setSnGrad<fixedFluxPressureFvPatchScalarField>(
-                    p_rgh.boundaryFieldRef(),
-                    (phiHbyA.boundaryField() - phib)
-                        / (mesh.magSf().boundaryField() * rAf.boundaryField()));
-            }
+            setPressureFluxGradient(alphafs, phiHbyA, rAf);
 
             // Construct the transport part of the pressure equation
             fvScalarMatrix pEqnIncomp(fvc::div(phiHbyA)
@@ -463,22 +430,7 @@ void Foam::solvers::OpenPDAC::facePressureCorrector()
                              "facePressureCorrector: after p_rgh update");
             checkFiniteField(rho, "facePressureCorrector: after rho recompute");
 
-            surfaceScalarField::Boundary phib(
-                surfaceScalarField::Internal::null(), phi.boundaryField());
-            phib = 0;
-
-            forAll(movingPhases, movingPhasei)
-            {
-                phaseModel& phase = movingPhases_[movingPhasei];
-
-                phib += alphafs[phase.index()].boundaryField()
-                      * phase.phi()().boundaryField();
-            }
-
-            setSnGrad<fixedFluxPressureFvPatchScalarField>(
-                p_rgh.boundaryFieldRef(),
-                (phiHbyA.boundaryField() - phib)
-                    / (mesh.magSf().boundaryField() * rAf.boundaryField()));
+            setPressureFluxGradient(alphafs, phiHbyA, rAf);
             p_rgh.correctBoundaryConditions();
         }
 

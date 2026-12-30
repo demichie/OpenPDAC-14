@@ -27,8 +27,110 @@ License
 #include "OpenPDACLog.H"
 #include "OpenPDAC.H"
 #include "fvcDdt.H"
+#include "constrainPressure.H"
+#include "fixedValueFvPatchFields.H"
+#include "fvcSnGrad.H"
+#include "fvmLaplacian.H"
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
+
+void Foam::solvers::OpenPDAC::balanceHydrostaticFlux(surfaceScalarField& ghSnGradRho)
+{
+    const volScalarField& p_rgh = p_rgh_;
+    // A fixed reference removes only the face imbalance of the base
+    // atmosphere. The original matrix, rAf, EOS and phase forces remain.
+    const dictionary& controls = pimple.dict();
+    // The top-level switch is read only for pre-atmospheric legacy cases.
+    if
+    (
+        controls.found("atmosphericInitialisation")
+     || controls.lookupOrDefault<Switch>("balanceHydroFaces", false)
+    )
+    {
+        if (mesh.dynamic())
+            FatalErrorInFunction << "Hydrostatic face balancing needs a fixed mesh" << exit(FatalError);
+        const word key("hydroFaceDefect");
+        if (!mesh.foundObject<surfaceScalarField>(key))
+        {
+            const volScalarField baseP
+            (
+                IOobject("baseHydroP","0",mesh,IOobject::MUST_READ,IOobject::NO_WRITE),mesh
+            );
+            const volScalarField baseRho
+            (
+                IOobject("baseHydroRho","0",mesh,IOobject::MUST_READ,IOobject::NO_WRITE),mesh
+            );
+            // Use the transient p_rgh patch types, not those of ph_rgh.
+            volScalarField qH("hydroFaceQ",p_rgh);
+            // Freeze the hydrostatic reference independently of live pressure
+            // conditions. Matrix assembly can refresh prghPressure using the
+            // first predictor density, even when the initial flux is zero.
+            forAll(qH.boundaryField(), patchi)
+            {
+                if (qH.boundaryField()[patchi].fixesValue() && !qH.boundaryField()[patchi].coupled())
+                {
+                    qH.boundaryFieldRef().set
+                    (
+                        patchi,
+                        new fixedValueFvPatchScalarField(mesh.boundary()[patchi], qH)
+                    );
+                }
+            }
+            qH == baseP - baseRho*buoyancy.gh;
+            const surfaceScalarField gravityH
+            (
+                "gravityH",buoyancy.ghf*fvc::snGrad(baseRho)*mesh.magSf()
+            );
+            setSnGrad<fixedFluxPressureFvPatchScalarField>
+            (
+                qH.boundaryFieldRef(),
+                -gravityH.boundaryField()/mesh.magSf().boundaryField()
+            );
+            // For Gauss linear with scalar face diffusivity, unit
+            // diffusivity gives the same pressure flux divided by rAf.
+            const surfaceScalarField unitF
+            (
+                IOobject("hydroUnit",runTime.name(),mesh),
+                mesh,dimensionedScalar(dimless,1)
+            );
+            mesh.schemes().setFluxRequired(qH.name());
+            fvScalarMatrix lapH(fvm::laplacian(unitF,qH,"laplacian(rAf,p_rgh)"));
+            regIOobject::store(new surfaceScalarField
+            (
+                IOobject(key,runTime.name(),mesh,IOobject::NO_READ,IOobject::NO_WRITE),
+                gravityH + lapH.flux()
+            ));
+            Info<< "Hydrostatic face balance using reference from 0" << endl;
+        }
+        ghSnGradRho -= mesh.lookupObject<surfaceScalarField>(key);
+    }
+}
+
+void Foam::solvers::OpenPDAC::setPressureFluxGradient
+(
+    const PtrList<surfaceScalarField>& alphafs,
+    const surfaceScalarField& phiHbyA,
+    const surfaceScalarField& rAf
+)
+{
+    volScalarField& p_rgh = p_rgh_;
+    surfaceScalarField::Boundary phib(
+        surfaceScalarField::Internal::null(), phi.boundaryField());
+    phib = 0;
+
+    forAll(movingPhases, movingPhasei)
+    {
+        phaseModel& phase = movingPhases_[movingPhasei];
+
+        phib += alphafs[phase.index()].boundaryField()
+              * phase.phi()().boundaryField();
+    }
+
+    setSnGrad<fixedFluxPressureFvPatchScalarField>(
+        p_rgh.boundaryFieldRef(),
+        (phiHbyA.boundaryField() - phib)
+            / (mesh.magSf().boundaryField() * rAf.boundaryField()));
+}
 
 void Foam::solvers::OpenPDAC::configureOuterControls()
 {

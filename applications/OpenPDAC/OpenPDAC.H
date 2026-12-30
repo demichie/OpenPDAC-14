@@ -267,6 +267,17 @@ private:
     //- Face-based momentum equation predictor
     void faceMomentumPredictor();
 
+    //- Remove the discrete hydrostatic reference force on fixed meshes
+    void balanceHydrostaticFlux(surfaceScalarField& ghSnGradRho);
+
+    //- Match fixed-flux pressure gradients to the current phase fluxes
+    void setPressureFluxGradient
+    (
+        const PtrList<surfaceScalarField>& alphafs,
+        const surfaceScalarField& phiHbyA,
+        const surfaceScalarField& rAf
+    );
+
     //- Cell-based pressure equation predictor
     void cellPressureCorrector();
 

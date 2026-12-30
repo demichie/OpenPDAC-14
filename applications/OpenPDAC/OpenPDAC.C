@@ -34,6 +34,7 @@ License
 #include "fvcMeshPhi.H"
 #include "addToRunTimeSelectionTable.H"
 #include "myHydrostaticInitialisation.H"
+#include "atmosphericInitialisation.H"
 // #include "polyTopoChangeMap.H"
 // #include "polyMeshMap.H"
 // #include "collidingCloud.H"
@@ -379,6 +380,17 @@ Foam::solvers::OpenPDAC::OpenPDAC(fvMesh& mesh)
         IOobject("ph_rgh", "0", mesh, IOobject::MUST_READ, IOobject::NO_WRITE),
         mesh));
 
+    const dictionary& controls = pimple.dict();
+    const bool configured = controls.found("atmosphericInitialisation");
+    const bool legacyWind = controls.found("windInitialisation");
+    if (configured && legacyWind)
+        FatalErrorInFunction << "Choose one atmospheric initialisation block" << exit(FatalError);
+    const bool atmosphereStart = !mesh.time().restart()
+        && (configured || legacyWind)
+        && controls.lookupOrDefault<bool>("hydrostaticInitialisation", false);
+    if (!mesh.time().restart() && legacyWind && !atmosphereStart)
+        FatalErrorInFunction << "Wind requires hydrostatic initialisation" << exit(FatalError);
+
     // Initialization of hydrostatic pressure profile
     hydrostaticInitialisation(p_rgh_,
                               ph_rgh,
@@ -388,11 +400,25 @@ Foam::solvers::OpenPDAC::OpenPDAC(fvMesh& mesh)
                               buoyancy.gh,
                               buoyancy.ghf,
                               fluid_,
-                              pimple.dict());
+                              controls);
 
-
-    // Correct mixture thermodynamics with new pressure
-    fluid_.correctThermo();
+    if (atmosphereStart)
+    {
+        const dictionary& settings = controls.subDict
+        (
+            configured ? "atmosphericInitialisation" : "windInitialisation"
+        );
+        const word mode = configured ? settings.lookup<word>("type") : word("wind");
+        initialiseAtmosphere
+        (
+            fluid_, p_, p_rgh_, buoyancy.gh, buoyancy.ghf, buoyancy.g,
+            settings, mode
+        );
+    }
+    else
+    {
+        fluid_.correctThermo();
+    }
 
     // Pressure correction advances rho including its boundary values.
     // Older checkpoints have no phase density and retain the thermo fallback.
@@ -409,6 +435,8 @@ Foam::solvers::OpenPDAC::OpenPDAC(fvMesh& mesh)
             false);
         if (io.headerOk())
         {
+            if (atmosphereStart)
+                FatalErrorInFunction << "Atmospheric initialisation requires a fresh case without restartRho" << exit(FatalError);
             const volScalarField saved(io, mesh);
             phase.rho() == saved;
             Info << "Restored " << io.name() << endl;
@@ -470,7 +498,12 @@ Foam::solvers::OpenPDAC::OpenPDAC(fvMesh& mesh)
         clouds[cI].info();
     }
 
-    if (pimple.dict().lookupOrDefault<bool>("hydrostaticInitialisation", false))
+    if (atmosphereStart)
+    {
+        // No parcel seeding or synthetic time increment in a gas precursor.
+        const_cast<Time&>(mesh().time()).writeNow();
+    }
+    else if (pimple.dict().lookupOrDefault<bool>("hydrostaticInitialisation", false))
     {
 
         const Time& runTime = mesh().time();

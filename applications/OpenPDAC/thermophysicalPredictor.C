@@ -181,6 +181,15 @@ void Foam::solvers::OpenPDAC::thermophysicalPredictor()
 
     const word& continuousPhaseName_ = fluid.continuousPhaseName();
 
+    // Keep the legacy floor except for a cold standard atmosphere.
+    const dictionary& atmosphere =
+        pimple.dict().subOrEmptyDict("atmosphericInitialisation");
+    const dictionary& constraints = fvConstraints();
+    const scalar gasFloor =
+        atmosphere.lookupOrDefault<word>("profile", "field") == "ISA"
+      ? constraints.subOrEmptyDict("limitTgas").lookupOrDefault<scalar>("min", 180)
+      : 273;
+
     for (int Ecorr = 0; Ecorr < dynamicMaxCorrectors; Ecorr++)
     {
         const phaseModel& continuousPhase =
@@ -198,7 +207,7 @@ void Foam::solvers::OpenPDAC::thermophysicalPredictor()
                 // For the continuous phase, clip negative enthalpy to a minimum
                 // physical value to prevent crashes from non-physical T.
                 volScalarField Tmin(continuousPhase.thermo().T());
-                Tmin = dimensionedScalar(dimTemperature, 273.0);
+                Tmin = dimensionedScalar(dimTemperature, gasFloor);
                 volScalarField heMin(phase.thermo().he(p_, Tmin));
 
                 heNew =
@@ -316,7 +325,7 @@ void Foam::solvers::OpenPDAC::thermophysicalPredictor()
             if (Ecorr > 0)
             {
                 volScalarField Tmin(continuousPhase.thermo().T());
-                Tmin = dimensionedScalar(dimTemperature, 273.0);
+                Tmin = dimensionedScalar(dimTemperature, gasFloor);
                 he = max(he, continuousPhase.thermo().he(p_, Tmin));
                 he.correctBoundaryConditions();
                 fluid_.correctThermo();

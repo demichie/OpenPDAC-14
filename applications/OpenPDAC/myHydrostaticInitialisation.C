@@ -27,6 +27,8 @@ License
 #include "myHydrostaticInitialisation.H"
 
 #include "phaseSystem.H"
+#include "standardAtmosphere.H"
+#include "mixedFvPatchFields.H"
 #include "fvmLaplacian.H"
 #include "fvcDiv.H"
 #include "fvcSnGrad.H"
@@ -35,6 +37,58 @@ License
 #include "uniformDimensionedFields.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+namespace Foam
+{
+namespace
+{
+
+// Apply ISA only to temperature and roof pressure. The hydrostatic solve
+// below still computes internal pressure with the actual gas mixture.
+void applyStandardAtmosphere
+(
+    phaseModel& gas,
+    volScalarField& p,
+    volScalarField& ph,
+    const uniformDimensionedVectorField& g,
+    const word& patchName,
+    const scalar zTop,
+    dimensionedScalar& pBdry
+)
+{
+    const fvMesh& mesh = p.mesh();
+    const label roof = mesh.boundary().findIndex(patchName);
+    if (roof < 0 || mag(g.value()/mag(g.value()) + vector(0, 0, 1)) > 1e-8)
+        FatalErrorInFunction << "ISA needs a horizontal roof and vertical gravity" << exit(FatalError);
+    const vectorField& Cf = mesh.boundary()[roof].Cf();
+    forAll(Cf, i)
+        if (mag(Cf[i].z() - zTop) > 1e-6)
+            FatalErrorInFunction << "ISA roof must be level" << exit(FatalError);
+    const scalar Ttop = ISA::temperature(zTop, &pBdry.value());
+    p.boundaryFieldRef()[roof] == pBdry.value();
+    ph.boundaryFieldRef()[roof] == pBdry.value();
+
+    volScalarField& T = gas.thermo().T();
+    scalarField& cells = T.primitiveFieldRef();
+    forAll(cells, i) cells[i] = ISA::temperature(mesh.C()[i].z());
+    T.correctBoundaryConditions();
+    forAll(T.boundaryField(), patchi)
+    {
+        fvPatchScalarField& Tp = T.boundaryFieldRef()[patchi];
+        if (Tp.coupled() || (!Tp.fixesValue() && !isA<mixedFvPatchScalarField>(Tp)))
+            continue;
+        const vectorField& centres = Tp.patch().Cf();
+        forAll(Tp, i) Tp[i] = ISA::temperature(centres[i].z());
+        if (isA<mixedFvPatchScalarField>(Tp))
+            refCast<mixedFvPatchScalarField>(Tp).refValue() = Tp;
+    }
+    gas.thermo().he() == gas.thermo().he(p, T);
+    Info<< "ISA roof z " << zTop << " T " << Ttop
+        << " p " << pBdry.value() << endl;
+}
+
+} // namespace
+} // namespace Foam
 
 void Foam::hydrostaticInitialisation(volScalarField& p_rgh,
                                      volScalarField& ph_rgh,
@@ -56,11 +110,47 @@ void Foam::hydrostaticInitialisation(volScalarField& p_rgh,
     {
         const fvMesh& mesh = p_rgh.mesh();
 
-        // Create local copies of the mixture density and velocity fields.
-        // These are used for hydrostatic calculations without modifying the
-        // main solver fields until the end.
-        volScalarField rho("rho", fluid.rho());
-        volVectorField U("U", fluid.U());
+        // An atmospheric precursor contains only gas. Keep the original multiphase
+        // hydrostatic path for all other cases.
+        phaseModel* gas = nullptr;
+        if
+        (
+            !mesh.time().restart()
+         && (dict.found("windInitialisation") || dict.found("atmosphericInitialisation"))
+        )
+        {
+            gas = &fluid.phases()[fluid.continuousPhaseName()];
+            forAll(fluid.phases(), i)
+            {
+                const phaseModel& phase = fluid.phases()[i];
+                const scalar target = (&phase == gas ? 1 : 0);
+                scalar error = max(mag(phase.primitiveField()-target));
+                forAll(phase.boundaryField(), b)
+                    if (phase.boundaryField()[b].size())
+                        error = max(error,max(mag(phase.boundaryField()[b]-target)));
+                reduce(error,maxOp<scalar>());
+                if (error > 1e-10)
+                    FatalErrorInFunction << "Atmosphere requires gas only. Check "
+                        << phase.name() << " deviation " << error << exit(FatalError);
+            }
+            Info<< "Atmosphere gas-only hydrostatics and EOS: " << gas->name() << endl;
+        }
+        volScalarField rho("rho", gas ? tmp<volScalarField>(gas->rho()) : fluid.rho());
+        volVectorField U("U", gas ? gas->U() : fluid.U());
+        if (gas) U == dimensionedVector(dimVelocity, Zero);
+        auto updateDensity = [&]()
+        {
+            if (gas)
+            {
+                gas->correctThermo();
+                rho == gas->rho();
+            }
+            else
+            {
+                fluid.correctThermo();
+                rho = fluid.rho();
+            }
+        };
 
         // Reference height on the boundary, initialized to a very small number.
         dimensionedScalar hBdry("hBdry", dimLength, -VGREAT);
@@ -80,6 +170,7 @@ void Foam::hydrostaticInitialisation(volScalarField& p_rgh,
             // to use as a reference for the hydrostatic pressure.
             forAll(ph.boundaryField(), bdryID)
             {
+                if (ph.boundaryField()[bdryID].empty()) continue;
                 if ((mag(mesh.Sf().boundaryField()[bdryID][0] ^ g).value()
                      <= 1.0e-8 * mag(mesh.Sf().boundaryField()[bdryID][0])
                             * mag(g).value())
@@ -139,6 +230,24 @@ void Foam::hydrostaticInitialisation(volScalarField& p_rgh,
             reduce(pBdry, maxOp<dimensionedScalar>());
             reduce(hBdry, maxOp<dimensionedScalar>());
 
+            if (gas && dict.found("atmosphericInitialisation"))
+            {
+                const dictionary& settings = dict.subDict("atmosphericInitialisation");
+                const word profile = settings.lookupOrDefault<word>("profile", "field");
+                if (profile == "ISA")
+                {
+                    if (settings.lookup<word>("type") != "static")
+                        FatalErrorInFunction << "ISA requires type static" << exit(FatalError);
+
+                    applyStandardAtmosphere
+                    (
+                        *gas, p, ph, g, patchName, hBdry.value(), pBdry
+                    );
+                }
+                else if (profile != "field")
+                    FatalErrorInFunction << "Expected profile field or ISA" << exit(FatalError);
+            }
+
             // Initialize the 'ph' pressure field with the reference value.
             ph = pBdry;
 
@@ -151,8 +260,7 @@ void Foam::hydrostaticInitialisation(volScalarField& p_rgh,
                 // Update pressure and recalculate thermophysical properties
                 // (density).
                 p = ph;
-                fluid.correctThermo();
-                rho = fluid.rho();
+                updateDensity();
 
                 ph = pBdry
                    + ((g & mesh.C()) - (-mag(g) * hBdry)) * 0.5
@@ -170,8 +278,7 @@ void Foam::hydrostaticInitialisation(volScalarField& p_rgh,
             // The new hydrostatic pressure profile is used to update the
             // density field.
             p = ph;
-            fluid.correctThermo();
-            rho = fluid.rho();
+            updateDensity();
 
             // We initialize the field ph_rgh (pressure minus the hydrostatic
             // part) with the computed pressure and density. This field should
@@ -210,8 +317,7 @@ void Foam::hydrostaticInitialisation(volScalarField& p_rgh,
             constrainPressure(ph_rgh, rho, U, phig, rhof);
             p = ph_rgh + rho * gh;
 
-            fluid.correctThermo();
-            rho = fluid.rho();
+            updateDensity();
 
             const fvPatchScalarField& ph_rgh_top =
                 ph_rgh.boundaryField()[patchID];
@@ -227,8 +333,7 @@ void Foam::hydrostaticInitialisation(volScalarField& p_rgh,
                  << max_ph_rgh_top << endl;
 
             p = ph_rgh + rho * gh;
-            fluid.correctThermo();
-            rho = fluid.rho();
+            updateDensity();
 
             // --- Final Correction Loop for p_rgh ---
             // Solves a Poisson equation for p_rgh to smooth the field and
@@ -256,8 +361,7 @@ void Foam::hydrostaticInitialisation(volScalarField& p_rgh,
                 ph_rghEqn.solve();
 
                 p = ph_rgh + rho * gh;
-                fluid.correctThermo();
-                rho = fluid.rho();
+                updateDensity();
 
                 Info << "Hydrostatic pressure convergence (max delta) "
                      << max(mag(ph_rgh - ph_rgh_old)).value() << endl;
