@@ -24,7 +24,7 @@ jobs:
           source /etc/os-release
           curl -fsSL --retry 3 https://dl.openfoam.org/gpg.key -o "$RUNNER_TEMP/openfoam.asc"
           sudo install -Dm644 "$RUNNER_TEMP/openfoam.asc" /etc/apt/keyrings/openfoam.asc
-          echo "deb [signed-by=/etc/apt/keyrings/openfoam.asc] https://dl.openfoam.org/ubuntu ${VERSION_CODENAME} main" \
+          echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/openfoam.asc] https://dl.openfoam.org/ubuntu ${VERSION_CODENAME} main" \
             | sudo tee /etc/apt/sources.list.d/openfoam.list >/dev/null
           sudo apt-get update
           sudo apt-get -y install openfoam14 wget
